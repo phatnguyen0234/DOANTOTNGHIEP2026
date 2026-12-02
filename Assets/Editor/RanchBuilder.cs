@@ -108,19 +108,19 @@ public static class RanchBuilder
         deer.fleeDistance = 5f;
         fox.fleeDistance = 5f;
 
-        chicken.purchaseItem = PurchaseItem("animal_chicken", "Gà Con (Chick)", chicken, 800, "Cầm trên tay rồi chuột phải vào chuồng gà để thả. Ăn thóc, lúa mì, ngô, bắp cải. Lớn sau 3 ngày được ăn, ăn xong thì đẻ trứng.");
-        duck.purchaseItem = PurchaseItem("animal_duck", "Vịt Con (Duckling)", duck, 1200, "Thả vào chuồng gà. Ăn thóc, ngô, bắp cải. Lớn sau 4 ngày được ăn, cứ 2 bữa đẻ 1 trứng vịt.");
-        cow.purchaseItem = PurchaseItem("animal_cow", "Bê Con (Calf)", cow, 1500, "Thả vào chuồng bò. Thích ăn cà rốt. Lớn sau 5 ngày được ăn, ăn xong thì cho sữa; thân thiết thì cho sữa lớn.");
-        goat.purchaseItem = PurchaseItem("animal_goat", "Dê Con (Kid Goat)", goat, 2000, "Thả vào chuồng bò. Ăn cà rốt, bắp cải. Lớn sau 5 ngày được ăn, cứ 2 bữa cho 1 sữa dê.");
-        sheep.purchaseItem = PurchaseItem("animal_sheep", "Cừu Con (Lamb)", sheep, 2500, "Thả vào chuồng bò. Ăn bắp cải, cà rốt. Lớn sau 4 ngày được ăn, cứ 3 bữa cho 1 len.");
+        chicken.purchaseItem = PurchaseItem("animal_chicken", "Gà Con (Chick)", chicken, 800, "Cầm trên tay, chuột phải vào bãi chuồng gà để thả (tối đa 10 con). Ăn thóc, lúa mì, ngô, bắp cải. Lớn sau 3 ngày được ăn, ăn xong thì đẻ trứng.");
+        duck.purchaseItem = PurchaseItem("animal_duck", "Vịt Con (Duckling)", duck, 1200, "Cầm trên tay, chuột phải vào bãi chuồng gà để thả. Ăn thóc, ngô, bắp cải. Lớn sau 4 ngày được ăn, cứ 2 bữa đẻ 1 trứng vịt.");
+        cow.purchaseItem = PurchaseItem("animal_cow", "Bê Con (Calf)", cow, 1500, "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Thích ăn cà rốt. Lớn sau 5 ngày được ăn, ăn xong thì cho sữa; thân thiết thì cho sữa lớn.");
+        goat.purchaseItem = PurchaseItem("animal_goat", "Dê Con (Kid Goat)", goat, 2000, "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Ăn cà rốt, bắp cải. Lớn sau 5 ngày được ăn, cứ 2 bữa cho 1 sữa dê.");
+        sheep.purchaseItem = PurchaseItem("animal_sheep", "Cừu Con (Lamb)", sheep, 2500, "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Ăn bắp cải, cà rốt. Lớn sau 4 ngày được ăn, cứ 3 bữa cho 1 len.");
         foreach (AnimalSpecies s in new[] { chicken, duck, rabbit, cow, goat, sheep, deer, fox }) EditorUtility.SetDirty(s);
         AssetDatabase.SaveAssets();
 
         // 3. Prefab
         FarmAnimal farmPrefab = BuildAnimalPrefab<FarmAnimal>("FarmAnimal");
         WildAnimal wildPrefab = BuildAnimalPrefab<WildAnimal>("WildAnimal");
-        GameObject coopPrefab = BuildHousePrefab("Coop", coop, coopWinter, "Coop", "Chuồng gà", AnimalHome.Coop, 8, new Vector2(3.1f, 1.9f));
-        GameObject barnPrefab = BuildHousePrefab("Barn", barn, barnWinter, "Barn", "Chuồng bò", AnimalHome.Barn, 6, new Vector2(4.4f, 2.0f));
+        GameObject coopPrefab = BuildHousePrefab("Coop", coop, coopWinter, "Coop", "Chuồng gà", AnimalHome.Coop, 10, new Vector2(3.1f, 1.9f));
+        GameObject barnPrefab = BuildHousePrefab("Barn", barn, barnWinter, "Barn", "Chuồng bò", AnimalHome.Barn, 10, new Vector2(4.4f, 2.0f));
         GameObject troughPrefab = BuildTroughPrefab(troughFull, troughEmpty);
         GameObject keeperPrefab = BuildKeeperPrefab();
 
