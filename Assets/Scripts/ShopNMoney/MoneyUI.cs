@@ -8,18 +8,12 @@ public class MoneyUI : MonoBehaviour
 
     private void OnEnable()
     {
-        if (playerMoney != null)
-        {
-            playerMoney.OnMoneyChanged += UpdateMoneyDisplay;
-        }
+        PlayerMoney.OnMoneyChanged += UpdateMoneyDisplay;
     }
 
     private void OnDisable()
     {
-        if (playerMoney != null)
-        {
-            playerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
-        }
+        PlayerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
     }
 
     private void UpdateMoneyDisplay(int currentMoney)
