@@ -2,9 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 // Quản lý chăn nuôi trong scene Main: giữ dữ liệu con vật (RanchData), sinh con vật ra bãi quây,
 // xử lý ngày mới (đói lại, con non lớn), phím nhanh J (cho cả trang trại ăn) / K (thu hoạch tất cả) và lưu / tải cùng SaveManager.
+// Cầm con giống (gà con, bê con...) chuột phải vào bãi quây / chuồng đúng loại để thả con vật vào đó.
 public class RanchManager : MonoBehaviour
 {
     [System.Serializable]
@@ -32,18 +34,24 @@ public class RanchManager : MonoBehaviour
     [SerializeField, Min(0f)] private float quickActionMargin = 3f;
 
     [Header("Test (chỉ chạy trong Editor / bản Development)")]
-    [Tooltip("Ấn phím này để nhận thức ăn test vào túi.")]
+    [Tooltip("Ấn phím này để nhận thức ăn + con giống test vào túi.")]
     [SerializeField] private KeyCode testFoodKey = KeyCode.F8;
     [SerializeField] private string[] testFoodIds = { "carrot", "rice" };
     [SerializeField, Min(1)] private int testFoodAmount = 20;
+    [SerializeField] private string[] testAnimalIds = { "animal_chicken", "animal_cow" };
+    [SerializeField, Min(0)] private int testAnimalAmount = 2;
 
     private RanchData data;
     private readonly Dictionary<int, FarmAnimal> spawned = new Dictionary<int, FarmAnimal>();
     private bool initialized;
     private TimeManager subscribedTime;
+    private HotbarController hotbar;
 
     public IReadOnlyList<AnimalHouse> Houses => houses;
     public float LargeProductChance => largeProductChance;
+
+    // Đang cầm con giống trên tay -> chuột phải dùng để thả con vật (chuồng, máng, con vật khác bỏ qua cú bấm này).
+    public bool IsHoldingAnimal => SpeciesForPurchase(HeldItem()) != null;
 
     private void Awake()
     {
@@ -79,6 +87,7 @@ public class RanchManager : MonoBehaviour
         if (!initialized) return;
 
         if ((Application.isEditor || Debug.isDebugBuild) && Input.GetKeyDown(testFoodKey)) GiveTestFood();
+        if (Input.GetMouseButtonDown(1)) TryPlaceHeldAnimal();
 
         bool feed = Input.GetKeyDown(feedAllKey);
         bool harvest = !feed && Input.GetKeyDown(harvestAllKey);
@@ -97,22 +106,83 @@ public class RanchManager : MonoBehaviour
         else HarvestAll(at);
     }
 
-    // Phím test: thêm cà rốt + thóc vào túi để thử cho ăn.
+    // Phím test: thêm cà rốt + thóc + gà con, bê con vào túi để thử cho ăn và thả con vật.
     private void GiveTestFood()
     {
         PlayerMovement player = PlayerMovement.instance;
         if (player == null) return;
 
         List<string> given = new List<string>();
-        foreach (string id in testFoodIds)
+        GiveTestItems(testFoodIds, testFoodAmount, player.transform.position, given);
+        GiveTestItems(testAnimalIds, testAnimalAmount, player.transform.position, given);
+        if (given.Count > 0) RanchFeedback.Text(player.transform.position + new Vector3(0f, 0.6f, 0f), "+ " + string.Join(", ", given), RanchFeedback.Good);
+    }
+
+    private void GiveTestItems(string[] ids, int amount, Vector3 at, List<string> given)
+    {
+        if (ids == null || amount <= 0) return;
+        foreach (string id in ids)
         {
             ItemData item = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItemById(id) : null;
             if (item == null) item = species.Where(s => s != null && s.foods != null).SelectMany(s => s.foods).FirstOrDefault(f => f != null && f.ItemID == id);
+            if (item == null) item = species.Select(s => s != null ? s.purchaseItem : null).FirstOrDefault(p => p != null && p.ItemID == id);
             if (item == null) continue;
-            GiveItem(item, testFoodAmount, player.transform.position);
-            given.Add($"{testFoodAmount} {ShortName(item)}");
+            GiveItem(item, amount, at);
+            given.Add($"{amount} {ShortName(item)}");
         }
-        if (given.Count > 0) RanchFeedback.Text(player.transform.position + new Vector3(0f, 0.6f, 0f), "+ " + string.Join(", ", given), RanchFeedback.Good);
+    }
+
+    // ---------- Thả con vật đang cầm ----------
+
+    // Cầm con giống, chuột phải vào bãi quây hoặc toà chuồng: thả con non ngay chỗ bấm.
+    // Gà, vịt chỉ thả vào chuồng gà; bò, dê, cừu chỉ thả vào chuồng bò; chuồng đầy thì báo.
+    private void TryPlaceHeldAnimal()
+    {
+        ItemData held = HeldItem();
+        AnimalSpecies sp = SpeciesForPurchase(held);
+        if (sp == null) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;   // đang bấm lên giao diện
+
+        PlayerMovement player = PlayerMovement.instance;
+        Camera cam = Camera.main;
+        if (player == null || cam == null) return;
+
+        Vector2 point = cam.ScreenToWorldPoint(Input.mousePosition);
+        AnimalHouse house = houses.FirstOrDefault(h => h != null && h.ContainsPlacementPoint(point));
+        bool nearRanch = InRanchZone(player.transform.position);
+        if (house == null)
+        {
+            if (nearRanch) RanchFeedback.Text(point, $"Chuột phải vào trong bãi quây để thả {sp.displayName}", RanchFeedback.Info);
+            return;
+        }
+        if (!nearRanch)
+        {
+            RanchFeedback.Text(point, "Lại gần chuồng hơn để thả", RanchFeedback.Info);
+            return;
+        }
+        if (sp.home != house.Home)
+        {
+            AnimalHouse right = houses.FirstOrDefault(h => h != null && h.Home == sp.home);
+            string rightName = right != null ? right.DisplayName.ToLower() : "chuồng khác";
+            RanchFeedback.Text(point, $"{sp.displayName} phải thả vào {rightName}, không thả vào {house.DisplayName.ToLower()}", RanchFeedback.Warn);
+            return;
+        }
+        if (CountIn(house.HouseId) >= house.Capacity)
+        {
+            RanchFeedback.Text(point, $"{house.DisplayName} đã đầy ({house.Capacity}/{house.Capacity} con)", RanchFeedback.Warn);
+            return;
+        }
+        if (Inventory.Instance == null || !Inventory.Instance.TryRemoveItem(held, 1)) return;
+
+        AddAnimal(sp, house, false, -1, false, house.ClampToPen(point));
+        RanchFeedback.Text(point, $"Đã thả {sp.displayName} con vào {house.DisplayName.ToLower()} ({CountIn(house.HouseId)}/{house.Capacity})", RanchFeedback.Good);
+    }
+
+    private ItemData HeldItem()
+    {
+        if (hotbar == null) hotbar = FindAnyObjectByType<HotbarController>();
+        InventorySlot slot = hotbar != null ? hotbar.SelectedSlot : null;
+        return slot != null && !slot.IsEmpty() ? slot.ItemData : null;
     }
 
     // ---------- Lưu / tải (gọi từ SaveManager) ----------
@@ -299,10 +369,12 @@ public class RanchManager : MonoBehaviour
 
     public AnimalSpecies SpeciesForPurchase(ItemData item)
     {
-        return item == null ? null : species.FirstOrDefault(s => s != null && s.purchaseItem == item);
+        // So theo ItemID giống Inventory.
+        return item == null ? null : species.FirstOrDefault(s => s != null && s.purchaseItem != null && s.purchaseItem.ItemID == item.ItemID);
     }
 
-    public bool AddAnimal(AnimalSpecies sp, AnimalHouse house, bool adult, int variant = -1, bool fed = false)
+    // at = chỗ thả trong bãi (null = chỗ ngẫu nhiên).
+    public bool AddAnimal(AnimalSpecies sp, AnimalHouse house, bool adult, int variant = -1, bool fed = false, Vector2? at = null)
     {
         EnsureInitialized();
         if (sp == null || house == null || CountIn(house.HouseId) >= house.Capacity) return false;
@@ -310,6 +382,7 @@ public class RanchManager : MonoBehaviour
         if (variant < 0) variant = Random.Range(0, Mathf.Max(1, sp.variants.Length));
         AnimalRecord record = NewRecord(sp, variant, house, adult);
         record.fedToday = fed;
+        if (at.HasValue) record.position = at.Value;
         data.animals.Add(record);
         Spawn(record);
         UpdateTroughs();
