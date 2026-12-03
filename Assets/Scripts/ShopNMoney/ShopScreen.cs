@@ -119,11 +119,11 @@ public class ShopScreen : BlitzyUI.Screen
             playerMoney = FindAnyObjectByType<PlayerMoney>(FindObjectsInactive.Include);
         }
 
-        if (playerMoney != null)
+        PlayerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
+        PlayerMoney.OnMoneyChanged += UpdateMoneyDisplay;
+        if (PlayerMoney.Instance != null)
         {
-            playerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
-            playerMoney.OnMoneyChanged += UpdateMoneyDisplay;
-            UpdateMoneyDisplay(playerMoney.CurrentMoney);
+            UpdateMoneyDisplay(PlayerMoney.Instance.CurrentMoney);
         }
 
         PushFinished();
@@ -131,10 +131,7 @@ public class ShopScreen : BlitzyUI.Screen
 
     public override void OnPop()
     {
-        if (playerMoney != null)
-        {
-            playerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
-        }
+        PlayerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
 
         if (shopPanel != null)
         {
@@ -213,10 +210,7 @@ public class ShopScreen : BlitzyUI.Screen
             closeButton.onClick.RemoveListener(CloseScreen);
         }
 
-        if (playerMoney != null)
-        {
-            playerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
-        }
+        PlayerMoney.OnMoneyChanged -= UpdateMoneyDisplay;
     }
 
     private void UpdateMoneyDisplay(int currentMoney)

@@ -1,98 +1,158 @@
 using System;
-using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Netcode;
 
-public class PlayerMovement : MonoBehaviour
+/// <summary>
+/// Player movement component - Owner-authoritative via NetworkTransform.
+/// Input is gated by IsOwner (handled by FarmInputController).
+/// Legacy singleton bridge maintained for backward compatibility.
+/// </summary>
+public class PlayerMovement : NetworkBehaviour
 {
-    [SerializeField] private float baseSpeed;
+    [Header("Movement Settings")]
+    [SerializeField] private float baseSpeed = 5f;
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private Animator anim;
     [SerializeField] private SpriteRenderer spriteRenderer;
+
+    [Header("Particle Effects")]
+    [SerializeField] private GameObject particleLeafPrefab;
+    [SerializeField] private GameObject particleRockPrefab;
+
+    // Public state (synced via NetworkVariables in PlayerNetworkAvatar)
     public Vector2 lastDirection = Vector2.down;
     public Vector2 FacingDirection => lastDirection;
+
+    // Tool usage states (triggered by FarmInputController via Animation Events)
     public bool isUsingHoe = false;
     public bool isUsingWater = false;
     public bool isUsingAxe = false;
     public bool isUsingPickaxe = false;
     public bool isUsingSickle = false;
     public bool isUsingShovel = false;
-    public bool isSleeping = false; // Bed bật trong lúc màn hình tối khi ngủ để khoá di chuyển
-    Vector2 moveDirection;
-    [SerializeField] private FarmInputController controller;
-    [SerializeField] private GameObject particleLeafPrefab;
-    [SerializeField] private GameObject particleRockPrefab;
-    Vector3 currentTreePostion;
-    Vector3 currentRockPosition;
+    public bool isSleeping = false;
 
-    public static PlayerMovement instance;
-
-    // Hướng tự đi do MapNavigator (tìm đường A*) đặt mỗi bước vật lý; phím bấm luôn được ưu tiên hơn.
+    // Pathfinding support
     private Vector2 autoMoveDirection;
     public bool HasManualInput { get; private set; }
     private float moveSpeed;
-    private float multipleIndex;
+    private float speedMultiplier = 1f;
     public float MoveSpeed => moveSpeed;
 
-    public void SetAutoMoveDirection(Vector2 direction)
-    {
-        autoMoveDirection = Vector2.ClampMagnitude(direction, 1f);
-    }
+    // Internal references
+    private FarmInputController _controller;
+    private Vector3 _currentTreePosition;
+    private Vector3 _currentRockPosition;
+    private NetworkObject _networkObject;
 
-    private void Awake()
+    // Legacy singleton bridge (non-destructive, per-player)
+    public static PlayerMovement Instance { get; private set; }
+
+    // Legacy lowercase instance for backward compatibility (SaveManager, Bed, etc.)
+    public static PlayerMovement instance => Instance;
+
+    public override void OnNetworkSpawn()
     {
-        if(instance == null)
-        {
-            instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        _networkObject = NetworkObject;
+
+        // Initialize speed
         moveSpeed = baseSpeed;
-    }
 
-    private void OnEnable()
-    {
-        SceneManager.sceneLoaded += OnSceneLoaded;
+        // [MP-HOOK] Subscribe to stamina state changes regardless of spawn order
         PlayerStamina.onStateStaminaChanged += HandleStateChanged;
-    }
 
-    private void OnDisable()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        PlayerStamina.onStateStaminaChanged -= HandleStateChanged;
-    }
+        // Scene loaded callback for finding FarmInputController
+        SceneManager.sceneLoaded += OnSceneLoaded;
 
-    private void HandleStateChanged(PlayerStamina.state state)
-    {
-        if (state == PlayerStamina.state.exhausted)
+        // Legacy bridge: only set for local player
+        if (IsOwner)
         {
-            multipleIndex = 0.5f;
+            Instance = this;
+            // [MP-HOOK] Resolve FarmInputController immediately for already-loaded scene
+            _controller = GetComponentInChildren<FarmInputController>(true);
+            if (_controller == null)
+            {
+                _controller = FindFirstObjectByType<FarmInputController>();
+            }
+            if (anim != null)
+            {
+                anim.SetFloat("Speed", 0f);
+            }
         }
-        else multipleIndex = 1f;
-        moveSpeed = baseSpeed * multipleIndex;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        // [MP-HOOK] Always unsubscribe static event
+        PlayerStamina.onStateStaminaChanged -= HandleStateChanged;
+
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        controller = FindAnyObjectByType<FarmInputController>(FindObjectsInactive.Exclude);
+        // Find FarmInputController in the new scene (owner only)
+        if (IsOwner)
+        {
+            _controller = FindFirstObjectByType<FarmInputController>();
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    private void HandleStateChanged(PlayerStamina.StaminaState state)
     {
+        speedMultiplier = (state == PlayerStamina.StaminaState.Exhausted) ? 0.5f : 1f;
+        moveSpeed = baseSpeed * speedMultiplier;
+    }
+
+    // Legacy event subscriptions for backward compatibility
+    public static event Action<float, float> onStaminaChanged
+    {
+        add
+        {
+            if (PlayerStamina.Instance != null) PlayerStamina.onStaminaChanged += value;
+        }
+        remove
+        {
+            if (PlayerStamina.Instance != null) PlayerStamina.onStaminaChanged -= value;
+        }
+    }
+
+    public static event Action<PlayerStamina.StaminaState> onStateStaminaChanged
+    {
+        add
+        {
+            if (PlayerStamina.Instance != null) PlayerStamina.onStateStaminaChanged += value;
+        }
+        remove
+        {
+            if (PlayerStamina.Instance != null) PlayerStamina.onStateStaminaChanged -= value;
+        }
+    }
+
+    private void Update()
+    {
+        // Only process input/logic for owner
+        if (!IsOwner) return;
+
         bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
         if (isUsingHoe || isFishing || isSleeping)
         {
+            // Movement locked during tool use / fishing / sleep
             moveDirection = Vector2.zero;
+            HasManualInput = false;
             anim.SetFloat("Speed", 0f);
             return;
         }
 
+        // [MP-HOOK] Read owner WASD/Arrow movement input directly
         float x = Input.GetAxisRaw("Horizontal");
         float y = Input.GetAxisRaw("Vertical");
 
@@ -103,10 +163,60 @@ public class PlayerMovement : MonoBehaviour
         UpdateAnimation();
     }
 
+    private void FixedUpdate()
+    {
+        // Only owner moves the Rigidbody (NetworkTransform syncs to others)
+        if (!IsOwner) return;
+
+        bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
+                         (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
+
+        if (isUsingHoe || isFishing || isSleeping) return;
+
+        Vector2 direction = HasManualInput ? moveDirection : autoMoveDirection;
+        Vector2 movePosition = rb.position + direction * moveSpeed * Time.fixedDeltaTime;
+        rb.MovePosition(movePosition);
+    }
+
+    // Movement direction set by FarmInputController (owner only)
+    private Vector2 moveDirection;
+    public void SetMoveDirection(Vector2 direction, bool hasManualInput)
+    {
+        if (!IsOwner) return;
+        moveDirection = direction;
+        HasManualInput = hasManualInput;
+    }
+
+    public void SetAutoMoveDirection(Vector2 direction)
+    {
+        autoMoveDirection = Vector2.ClampMagnitude(direction, 1f);
+    }
+
+    private void UpdateAnimation()
+    {
+        if (moveDirection != Vector2.zero)
+        {
+            if (Mathf.Abs(moveDirection.x) > Mathf.Abs(moveDirection.y))
+            {
+                lastDirection = new Vector2(Mathf.Sign(moveDirection.x), 0f);
+            }
+            else
+            {
+                lastDirection = new Vector2(0f, Mathf.Sign(moveDirection.y));
+            }
+        }
+
+        anim.SetFloat("MoveX", lastDirection.x);
+        anim.SetFloat("MoveY", lastDirection.y);
+        anim.SetFloat("Speed", HasManualInput ? moveDirection.magnitude : 0f);
+    }
+
+    // ==================== TOOL USAGE METHODS (Called by FarmInputController) ====================
+
     public bool TryUseHoe(Vector2 requestFaceDirection)
     {
-        if (isUsingHoe) return false;
-        if(requestFaceDirection != Vector2.zero)
+        if (!IsOwner || isUsingHoe) return false;
+        if (requestFaceDirection != Vector2.zero)
         {
             lastDirection = requestFaceDirection.normalized;
         }
@@ -120,23 +230,32 @@ public class PlayerMovement : MonoBehaviour
         return true;
     }
 
+    // [MP-HOOK] Lazy fallback in case FarmInputController spawned/enabled after PlayerMovement
+    private FarmInputController GetFarmController()
+    {
+        if (_controller == null || !_controller.gameObject.activeInHierarchy)
+        {
+            _controller = GetComponentInChildren<FarmInputController>(true);
+            if (_controller == null) _controller = FindFirstObjectByType<FarmInputController>();
+        }
+        return _controller;
+    }
+
     public void OnHoeAnimationComplete()
     {
         if (!isUsingHoe) return;
         isUsingHoe = false;
-        controller.OnHoeAnimationComplete();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        GetFarmController()?.OnHoeAnimationComplete();
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
     }
 
     public void TryUseShovel(Vector2 requestFaceDirection)
     {
-        if (isUsingShovel) return;
+        if (!IsOwner || isUsingShovel) return;
         if (requestFaceDirection != Vector2.zero)
         {
             lastDirection = requestFaceDirection.normalized;
         }
-        //if(lastDirection.x < 0) spriteRenderer.flipX = true;
-        //else if (lastDirection.x > 0) spriteRenderer.flipX = false;
         isUsingShovel = true;
         moveDirection = Vector2.zero;
         anim.SetFloat("MoveX", lastDirection.x);
@@ -149,14 +268,13 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!isUsingShovel) return;
         isUsingShovel = false;
-        controller.OnShovelAnimationComplete();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        GetFarmController()?.OnShovelAnimationComplete();
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
     }
 
     public void UsingWater(Vector2 requestFaceDirection)
     {
-        if (isUsingWater) return;
-
+        if (!IsOwner || isUsingWater) return;
         if (requestFaceDirection != Vector2.zero)
         {
             lastDirection = requestFaceDirection.normalized;
@@ -172,84 +290,89 @@ public class PlayerMovement : MonoBehaviour
     public void OnWaterAnimationComplete()
     {
         isUsingWater = false;
-        controller.OnWaterAnimationComplete();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        GetFarmController()?.OnWaterAnimationComplete();
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
     }
 
     public void UsingAxe(Vector2 requestFaceDirect, Vector3 treePosition)
     {
-        if (isUsingAxe) return;
-        if(requestFaceDirect != Vector2.zero)
+        if (!IsOwner || isUsingAxe) return;
+        if (requestFaceDirect != Vector2.zero)
         {
             lastDirection = requestFaceDirect.normalized;
         }
-        currentTreePostion = treePosition;
+        _currentTreePosition = treePosition;
         isUsingAxe = true;
         moveDirection = Vector2.zero;
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
-        anim.SetFloat("Speed", 0);
+        anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UseAxe");
     }
 
     public void OnAxeAnimationComplete()
     {
         isUsingAxe = false;
-        PlayerStamina.Instance.ConsumeStamina(4f);
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(4f);
     }
 
     public void UsingPickaxe(Vector2 requestDirection, Vector3 rockPosition)
     {
-        if (isUsingPickaxe) return;
+        if (!IsOwner || isUsingPickaxe) return;
         lastDirection = requestDirection;
-        currentRockPosition = rockPosition;
+        _currentRockPosition = rockPosition;
         isUsingPickaxe = true;
         moveDirection = Vector2.zero;
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
-        anim.SetFloat("Speed", 0);
+        anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UsePickaxe");
     }
 
     public void TryUseSickle(Vector2 requestDirection)
     {
-        if (isUsingSickle) return;
-        if(requestDirection != Vector2.zero)
+        if (!IsOwner || isUsingSickle) return;
+        if (requestDirection != Vector2.zero)
         {
             lastDirection = requestDirection.normalized;
         }
-        //if(lastDirection.x < 0) spriteRenderer.flipX = true;
-        //else spriteRenderer.flipX = false;
         isUsingSickle = true;
         moveDirection = Vector2.zero;
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
-        anim.SetFloat("Speed", 0);
+        anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UseSickle");
     }
 
     public void OnSickleAnimationComplete()
     {
         isUsingSickle = false;
-        controller.OnCompleteSickle();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        GetFarmController()?.OnCompleteSickle();
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
     }
 
     public void OnCompletePickaxe()
     {
         isUsingPickaxe = false;
-        PlayerStamina.Instance.ConsumeStamina(4f);
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(4f);
     }
+
     public void LeafEffect()
     {
-        GameObject effect = Instantiate(particleLeafPrefab, currentTreePostion, Quaternion.identity);
-        Destroy(effect, 2f);
+        if (particleLeafPrefab != null)
+        {
+            GameObject effect = Instantiate(particleLeafPrefab, _currentTreePosition, Quaternion.identity);
+            Destroy(effect, 2f);
+        }
     }
 
     public void RockEffect()
     {
-        GameObject effect = Instantiate(particleRockPrefab, currentRockPosition, Quaternion.identity);
-        Destroy(effect, 2f);
+        if (particleRockPrefab != null)
+        {
+            GameObject effect = Instantiate(particleRockPrefab, _currentRockPosition, Quaternion.identity);
+            Destroy(effect, 2f);
+        }
     }
 
     public void SetFacingDirection(Vector2 direction)
@@ -272,33 +395,5 @@ public class PlayerMovement : MonoBehaviour
                 anim.SetFloat("Speed", 0f);
             }
         }
-    }
-
-    private void UpdateAnimation()
-    {
-        if(moveDirection != Vector2.zero)
-        {
-            if (Mathf.Abs(moveDirection.x) > Mathf.Abs(moveDirection.y))
-            {
-                lastDirection = new Vector2(Mathf.Sign(moveDirection.x), 0f);
-            }
-            else lastDirection = new Vector2(0f, Mathf.Sign(moveDirection.y));
-        }
-        
-        anim.SetFloat("MoveX", lastDirection.x);
-        anim.SetFloat("MoveY", lastDirection.y);
-        anim.SetFloat("Speed", moveDirection.magnitude);
-    }
-
-    private void FixedUpdate()
-    {
-        bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
-                         (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
-
-        if (isUsingHoe || isFishing || isSleeping) return;
-
-        Vector2 direction = HasManualInput ? moveDirection : autoMoveDirection;
-        Vector2 movePosition = rb.position + direction * moveSpeed * Time.fixedDeltaTime;
-        rb.MovePosition(movePosition);
     }
 }

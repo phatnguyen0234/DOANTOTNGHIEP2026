@@ -1,4 +1,6 @@
 using UnityEngine;
+// [MP-HOOK] Netcode ownership check for local item collection
+using Unity.Netcode;
 
 // Thành phần gắn trên Player chịu trách nhiệm hút (Magnet) và thu gom (Collect) vật phẩm vào Inventory.
 // Phân tách 2 vùng bán kính: Magnet Radius (hút từ xa) và Pickup Radius (thu nhặt khi tới gần).
@@ -37,7 +39,20 @@ public class ItemCollector : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Only local owner (or offline singleplayer) scans and attracts items
+        if (!CanCollectLocally()) return;
         ScanAndAttractItems();
+    }
+
+    // [MP-HOOK] Guards against remote avatars triggering local Inventory.AddItem
+    private bool CanCollectLocally()
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            return true;
+        }
+        var avatar = GetComponentInParent<PlayerNetworkAvatar>();
+        return avatar != null && avatar.IsOwner;
     }
 
     private void ResolveInventory()
@@ -89,6 +104,8 @@ public class ItemCollector : MonoBehaviour
     // Xử lý logic nhặt vật phẩm vào Inventory
     public void Collect(WorldItem worldItem)
     {
+        // [MP-HOOK] Prevent remote player avatars from collecting into local Inventory
+        if (!CanCollectLocally()) return;
         if (worldItem == null || !worldItem.CanPickup) return;
 
         if (inventory == null)
@@ -120,6 +137,8 @@ public class ItemCollector : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        // [MP-HOOK] OnTriggerEnter2D fires even when MonoBehaviour is disabled; enforce ownership check
+        if (!CanCollectLocally()) return;
         if (other.TryGetComponent<WorldItem>(out WorldItem worldItem))
         {
             if (worldItem.CanPickup)

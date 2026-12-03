@@ -51,11 +51,15 @@ public class FarmInputController : MonoBehaviour
         ResolveDependencies();
         UpdateCurrentTool();
 
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null)
+        // [MP-HOOK] Only fallback to tag lookup if no active local PlayerMovement is bound yet
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
         {
-            player = playerObj.transform;
-            playerMovement = playerObj.GetComponent<PlayerMovement>();
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null)
+            {
+                player = playerObj.transform;
+                playerMovement = playerObj.GetComponent<PlayerMovement>();
+            }
         }
     }
 
@@ -87,6 +91,15 @@ public class FarmInputController : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Lazily bind or rebind local player (handles inactive legacy Player serialized in scene)
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || !playerMovement.IsOwner ||
+            player == null || !player.gameObject.activeInHierarchy || player != playerMovement.transform ||
+            mainCamera == null)
+        {
+            ResolveDependencies();
+            if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || player == null || !player.gameObject.activeInHierarchy) return;
+        }
+
         SelectTool();
 
         bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
@@ -126,6 +139,21 @@ public class FarmInputController : MonoBehaviour
         if (mainCamera == null)
         {
             mainCamera = Camera.main;
+        }
+
+        // [MP-HOOK] Prefer active local owner PlayerMovement (rebind if null or pointing to inactive legacy Player)
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || !playerMovement.IsOwner)
+        {
+            playerMovement = GetComponentInParent<PlayerMovement>();
+            if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || !playerMovement.IsOwner)
+            {
+                playerMovement = PlayerMovement.Instance;
+            }
+        }
+
+        if (playerMovement != null && (player == null || !player.gameObject.activeInHierarchy || player != playerMovement.transform))
+        {
+            player = playerMovement.transform;
         }
     }
 

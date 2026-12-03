@@ -1,16 +1,21 @@
 using UnityEngine;
 
+/// <summary>
+/// Handles player interaction raycasts. Attached to the player's main camera.
+/// </summary>
 public class InteractController : MonoBehaviour
 {
-    [Header("Dependencies")]
-    [SerializeField] private Camera mainCamera;
-
-    [Header("Settings")]
+    [Header("Interaction Settings")]
     [SerializeField] private LayerMask interactableMask;
+    private Camera _mainCamera;
 
-    private void Start()
+    private void Awake()
     {
-        if (mainCamera == null) mainCamera = Camera.main;
+        _mainCamera = GetComponent<Camera>();
+        if (_mainCamera == null)
+        {
+            _mainCamera = Camera.main;
+        }
     }
 
     private void Update()
@@ -23,18 +28,17 @@ public class InteractController : MonoBehaviour
 
     private void TryInteract()
     {
-        Vector3 mouseWorldPos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        if (_mainCamera == null) return;
+
+        Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mouseWorldPos.z = 0;
 
         RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero, Mathf.Infinity, interactableMask);
-
         if (hit.collider != null)
         {
-            IInteractable interactable = hit.collider.GetComponent<IInteractable>();
-
+            var interactable = hit.collider.GetComponent<IInteractable>();
             if (interactable != null && interactable.CanInteract(gameObject))
             {
-                // Pass the Player gameObject so the interactable object knows who is interacting
                 interactable.Interact(gameObject);
             }
         }
