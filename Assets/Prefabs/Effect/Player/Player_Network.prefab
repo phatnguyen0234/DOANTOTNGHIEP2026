@@ -65,6 +65,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1808870438064819797}
+    - targetCorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3661449229273873683}
   m_SourcePrefab: {fileID: 100100000, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
 --- !u!95 &1816733052417122762 stripped
 Animator:
@@ -183,12 +186,32 @@ MonoBehaviour:
   _farmInputController: {fileID: 0}
   _hotbarController: {fileID: 0}
   _interactController: {fileID: 9221693970273540029}
-  _itemCollector: {fileID: 0}
+  _itemCollector: {fileID: 3661449229273873683}
   _cameraFollow: {fileID: 0}
   _audioListener: {fileID: 0}
   _spriteRenderer: {fileID: 8258405162245571306}
   _animator: {fileID: 1816733052417122762}
   facingSyncInterval: 0.05
+--- !u!114 &3661449229273873683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8577577525859800247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a42b98e61ec65414db27a811bb8ac986, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemCollector
+  inventory: {fileID: 0}
+  magnetRadius: 2
+  pickupRadius: 0.5
+  itemLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  pickupSound: {fileID: 0}
+  audioSource: {fileID: 0}
 --- !u!114 &8750468119902315649 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9114222705998827167, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}

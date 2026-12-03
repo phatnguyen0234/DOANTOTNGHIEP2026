@@ -4,9 +4,9 @@
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
 - **Active Sprint:** Sprint 2 - Per-Player Inventory, Hotbar, Chest, ShippingBin
 - **Current Task:** S2-T1 (Create InventoryNetworkBehaviour.cs - NetworkList-based per-player inventory)
-- **Last Completed File:** `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` (refactored for Rule D compliance)
-- **Next Action:** Create `Assets/Scripts/Networking/Inventory/InventoryNetworkBehaviour.cs` with NetworkList-based slots
-- **Known Blockers / Unity Editor Manual Steps Pending:** Unity Editor must resolve packages after manifest.json edit; Manual prefab variant setup required for Sprint 1 validation
+- **Last Completed File:** `Assets/Scripts/ShopNMoney/MoneyUI.cs`, `PlayerMoney.cs`, `ShopManager.cs` (dynamic local owner binding + IsOwner event guard)
+- **Next Action:** Wire `ItemCollector` onto `Player_Network.prefab` in Unity Inspector (`_itemCollector` on `PlayerNetworkAvatar`), then proceed to `S2-T1` (`InventoryNetworkBehaviour.cs`)
+- **Known Blockers / Unity Editor Manual Steps Pending:** Unity Editor must resolve packages after manifest.json edit; Add `ItemCollector` component to `Assets/Prefabs/Player/Player_Network.prefab` and assign `PlayerNetworkAvatar._itemCollector`
 
 ## SPRINT OVERVIEW (5-SPRINT ROADMAP)
 - [DONE] **Sprint 1:** Packages, Core Session (Solo / Relay Host / Join Code), Player Movement, Camera, Stamina, Money, InteractController, Minimap
@@ -62,6 +62,10 @@
 | POST-S1 FIX | `Assets/Scripts/ShopNMoney/MoneyUI.cs` | MODIFIED | Lines 9-22 | Fixed CS0176: static event access via type name |
 | POST-S1 FIX | `Assets/Scripts/PlayerMovement.cs` | MODIFIED | Line 52 | Fixed CS0117: added `public static PlayerMovement instance => Instance;` |
 | POST-S1 FIX | `Assets/Scripts/PlayerStamina.cs` | MODIFIED | Lines 41-43 | Fixed CS1061: added `Max` and `Current` property aliases |
+| POST-S1 FIX | `Assets/Scripts/Drops/ItemCollector.cs` | MODIFIED | Lines 1-3, 40-54, 105-110, 140-144 | Added `[MP-HOOK]` `CanCollectLocally()` (`IsOwner` + offline singleplayer fallback) to `Update()`, `Collect()`, and `OnTriggerEnter2D()` |
+| POST-S1 FIX | `Assets/Scripts/ShopNMoney/PlayerMoney.cs` | MODIFIED | Lines 30-39, 51-57, 71-76 | Guarded `Instance` fallback & `OnMoneyChangedInternal` with `IsOwner`; emit initial balance in `OnNetworkSpawn()` |
+| POST-S1 FIX | `Assets/Scripts/ShopNMoney/MoneyUI.cs` | MODIFIED | Lines 1-82 | Added throttled (`0.25s`) lazy rebind to active local `PlayerMoney` (ignoring inactive legacy `Player` and remote avatars) |
+| POST-S1 FIX | `Assets/Scripts/ShopNMoney/ShopManager.cs` | MODIFIED | Lines 49-58 | Updated `ResolveDependencies()` to rebind `playerMoney` if pointing to inactive legacy `Player` or remote avatar |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 

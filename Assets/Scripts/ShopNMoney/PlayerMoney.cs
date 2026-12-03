@@ -29,9 +29,13 @@ public class PlayerMoney : NetworkBehaviour
     {
         get
         {
-            if (_instance != null) return _instance;
-            // [MP-HOOK] Fallback for singleplayer/Play Solo mode without active NetworkBehaviour
-            return FindFirstObjectByType<PlayerMoney>();
+            if (_instance != null && _instance.gameObject.activeInHierarchy) return _instance;
+            // [MP-HOOK] Fallback only in offline singleplayer; in multiplayer wait for local IsOwner spawn
+            if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+            {
+                return FindFirstObjectByType<PlayerMoney>();
+            }
+            return null;
         }
         private set => _instance = value;
     }
@@ -45,6 +49,12 @@ public class PlayerMoney : NetworkBehaviour
         }
 
         _currentMoney.OnValueChanged += OnMoneyChangedInternal;
+
+        // [MP-HOOK] Notify already-mounted UI of initial owner balance on spawn
+        if (IsOwner)
+        {
+            OnMoneyChanged?.Invoke(_currentMoney.Value);
+        }
     }
 
     public override void OnNetworkDespawn()
@@ -60,6 +70,8 @@ public class PlayerMoney : NetworkBehaviour
     
     private void OnMoneyChangedInternal(int previous, int current)
     {
+        // [MP-HOOK] Only broadcast UI updates for the local owner (or offline singleplayer)
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !IsOwner) return;
         OnMoneyChanged?.Invoke(current);
     }
 
