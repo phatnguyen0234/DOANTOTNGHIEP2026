@@ -70,6 +70,10 @@ public class Inventory : MonoBehaviour
             if (Instance == null)
             {
                 Instance = this;
+                if (transform.parent == null)
+                {
+                    DontDestroyOnLoad(gameObject);
+                }
             }
             else if (Instance != this)
             {

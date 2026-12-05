@@ -168,6 +168,13 @@ public class WorldItem : MonoBehaviour
         magnetTarget = target;
     }
 
+    // Dừng trạng thái hút (dùng khi túi đồ đầy để vật phẩm nằm yên trên mặt đất)
+    public void StopAttract()
+    {
+        magnetTarget = null;
+        currentMagnetSpeed = baseMagnetSpeed;
+    }
+
     // Đánh dấu đã được nhặt thành công (ngăn các tương tác thừa)
     public void MarkAsCollected()
     {

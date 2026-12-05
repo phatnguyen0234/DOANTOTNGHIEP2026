@@ -39,6 +39,12 @@ public class MineEntrance : MonoBehaviour, IInteractable
                 PlayerMovement.instance.transform.position = spawnPos;
                 PlayerMovement.instance.SetFacingDirection(Vector2.down);
             }
+
+            // TODO [Mining Phase 5]: Tạm tắt tự lưu khi rời hầm
+            // if (SaveManager.Instance != null)
+            // {
+            //     SaveManager.Instance.SaveGame();
+            // }
         }
     }
 
@@ -64,10 +70,11 @@ public class MineEntrance : MonoBehaviour, IInteractable
         MineTransitionContext.ReturnEntranceId = entranceId;
         MineTransitionContext.IsReturningFromMine = false;
 
-        if (SaveManager.Instance != null)
-        {
-            SaveManager.Instance.SaveGame();
-        }
+        // TODO [Mining Phase 5]: Tạm tắt tự lưu khi vào hầm
+        // if (SaveManager.Instance != null)
+        // {
+        //     SaveManager.Instance.SaveGame();
+        // }
 
         SceneManager.LoadScene(mineSceneName);
     }

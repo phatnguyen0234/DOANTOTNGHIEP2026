@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -21,9 +22,12 @@ public class MineSystem : MonoBehaviour
     public bool IsTransitioning => isTransitioning;
 
     public event Action<int, MineFloorData> OnFloorLoaded;
+    public event Action<Rock> OnFloorRockBroken;
     public event Action OnMineExited;
 
     private bool isTransitioning = false;
+    private readonly List<Rock> trackedFloorRocks = new List<Rock>();
+    private ItemCollector subscribedCollector;
 
     private void Awake()
     {
@@ -44,6 +48,7 @@ public class MineSystem : MonoBehaviour
     private void Start()
     {
         ResolveDependencies();
+        EnsurePlayerItemCollector();
 
         int startFloor = Mathf.Max(1, MineTransitionContext.PendingStartFloor);
         Session.Reset(startFloor);
@@ -52,6 +57,9 @@ public class MineSystem : MonoBehaviour
 
     private void OnDestroy()
     {
+        UnsubscribeCurrentFloorRocks();
+        UnsubscribeItemCollector();
+
         if (Instance == this)
         {
             Instance = null;
@@ -98,6 +106,9 @@ public class MineSystem : MonoBehaviour
 
         try
         {
+            UnsubscribeCurrentFloorRocks();
+            ClearLeftoverWorldItems();
+
             MineGeneratedMapResult generated = mapGenerator.GenerateFloor(floorData);
             if (!generated.Success || generated.MapInstance == null)
             {
@@ -113,6 +124,7 @@ public class MineSystem : MonoBehaviour
             Session.ResetFloorState();
             Session.initialRockCount = generated.SpawnedRocks.Count;
             Session.remainingRockCount = generated.SpawnedRocks.Count;
+            SubscribeCurrentFloorRocks(generated.SpawnedRocks);
 
             if (player != null)
             {
@@ -165,6 +177,9 @@ public class MineSystem : MonoBehaviour
 
         OnMineExited?.Invoke();
 
+        UnsubscribeCurrentFloorRocks();
+        ClearLeftoverWorldItems();
+
         if (mapGenerator != null)
         {
             mapGenerator.ClearCurrentMap();
@@ -175,6 +190,91 @@ public class MineSystem : MonoBehaviour
             : MineTransitionContext.ReturnSceneName;
 
         SceneManager.LoadScene(returnScene);
+    }
+
+    private void SubscribeCurrentFloorRocks(List<Rock> rocks)
+    {
+        UnsubscribeCurrentFloorRocks();
+        if (rocks == null) return;
+
+        for (int i = 0; i < rocks.Count; i++)
+        {
+            Rock rock = rocks[i];
+            if (rock == null) continue;
+            rock.OnRockBroken += HandleRockBroken;
+            trackedFloorRocks.Add(rock);
+        }
+    }
+
+    private void UnsubscribeCurrentFloorRocks()
+    {
+        for (int i = 0; i < trackedFloorRocks.Count; i++)
+        {
+            if (trackedFloorRocks[i] != null)
+            {
+                trackedFloorRocks[i].OnRockBroken -= HandleRockBroken;
+            }
+        }
+        trackedFloorRocks.Clear();
+    }
+
+    private void HandleRockBroken(Rock brokenRock)
+    {
+        if (brokenRock != null)
+        {
+            brokenRock.OnRockBroken -= HandleRockBroken;
+            trackedFloorRocks.Remove(brokenRock);
+        }
+
+        Session.rocksBrokenCount++;
+        Session.remainingRockCount = Mathf.Max(0, Session.remainingRockCount - 1);
+        OnFloorRockBroken?.Invoke(brokenRock);
+    }
+
+    private void EnsurePlayerItemCollector()
+    {
+        PlayerMovement player = PlayerMovement.instance;
+        if (player == null) return;
+
+        ItemCollector collector = player.GetComponent<ItemCollector>();
+        if (collector == null)
+        {
+            collector = player.gameObject.AddComponent<ItemCollector>();
+        }
+
+        UnsubscribeItemCollector();
+        subscribedCollector = collector;
+        subscribedCollector.OnInventoryFull += HandleInventoryFull;
+    }
+
+    private void UnsubscribeItemCollector()
+    {
+        if (subscribedCollector != null)
+        {
+            subscribedCollector.OnInventoryFull -= HandleInventoryFull;
+            subscribedCollector = null;
+        }
+    }
+
+    private void HandleInventoryFull(ItemData item, int remainingAmount)
+    {
+        Vector3 pos = PlayerMovement.instance != null
+            ? PlayerMovement.instance.transform.position
+            : transform.position;
+
+        RanchFeedback.Text(pos, "Túi đồ đã đầy!", RanchFeedback.Warn);
+    }
+
+    private static void ClearLeftoverWorldItems()
+    {
+        WorldItem[] leftovers = FindObjectsByType<WorldItem>(FindObjectsInactive.Include);
+        for (int i = 0; i < leftovers.Length; i++)
+        {
+            if (leftovers[i] != null)
+            {
+                Destroy(leftovers[i].gameObject);
+            }
+        }
     }
 
     private void ResolveDependencies()

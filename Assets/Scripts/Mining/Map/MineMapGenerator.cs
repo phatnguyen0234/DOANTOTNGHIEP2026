@@ -12,6 +12,7 @@ public class MineGeneratedMapResult
     public MineSpawnPlan AppliedPlan;
     public MineMapValidationResult ValidationResult;
     public readonly List<Rock> SpawnedRocks = new List<Rock>();
+    public readonly List<Rock> SpawnedOres = new List<Rock>();
 }
 
 // Chịu trách nhiệm Instantiate Mine Map Prefab, snap SpawnPoint vào Grid,
@@ -106,11 +107,26 @@ public class MineMapGenerator : MonoBehaviour
             result.ValidExitCells.AddRange(selectedPlan.CandidateExitCells);
         }
 
-        // Sinh đá & quặng nếu tầng đã cấu hình Prefab (Phase 2 sẽ gán Prefab đầy đủ)
+        // Sinh đá thường & quặng theo cấu hình MineFloorData
         if (!result.UsedFallback)
         {
-            SpawnRocksForCells(currentMapInstance, selectedPlan.PlannedRockCells, floorData.RockPrefabs, result.SpawnedRocks);
-            SpawnRocksForCells(currentMapInstance, selectedPlan.PlannedOreCells, floorData.OrePrefabs, result.SpawnedRocks);
+            SpawnRocksForCells(
+                currentMapInstance,
+                selectedPlan.PlannedRockCells,
+                floorData.RockPrefabs,
+                floorData.RockDropTable,
+                floorData.RockDurability,
+                result.SpawnedRocks,
+                extraOutput: null);
+
+            SpawnRocksForCells(
+                currentMapInstance,
+                selectedPlan.PlannedOreCells,
+                floorData.OrePrefabs,
+                floorData.OreDropTable,
+                floorData.OreDurability,
+                result.SpawnedRocks,
+                extraOutput: result.SpawnedOres);
         }
 
         result.Success = true;
@@ -289,7 +305,10 @@ public class MineMapGenerator : MonoBehaviour
         MineMapInstance map,
         List<Vector3Int> cells,
         Rock[] prefabs,
-        List<Rock> spawnedOutput)
+        DropTable dropTableOverride,
+        int durability,
+        List<Rock> spawnedOutput,
+        List<Rock> extraOutput)
     {
         if (prefabs == null || prefabs.Length == 0 || cells == null || cells.Count == 0) return;
 
@@ -300,7 +319,10 @@ public class MineMapGenerator : MonoBehaviour
 
             Vector3 worldPos = map.GetCellCenterWorld(cells[i]);
             Rock instance = Instantiate(prefab, worldPos, Quaternion.identity, map.transform);
-            spawnedOutput.Add(instance);
+            instance.Configure(dropTableOverride, durability);
+
+            spawnedOutput?.Add(instance);
+            extraOutput?.Add(instance);
         }
     }
 

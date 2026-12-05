@@ -1,8 +1,9 @@
+using System;
 using UnityEngine;
 
 // Thành phần gắn trên Player chịu trách nhiệm hút (Magnet) và thu gom (Collect) vật phẩm vào Inventory.
 // Phân tách 2 vùng bán kính: Magnet Radius (hút từ xa) và Pickup Radius (thu nhặt khi tới gần).
-// Hỗ trợ xử lý thông minh khi túi đồ đầy: chỉ nhặt phần có thể chứa, giữ lại phần dư trên mặt đất.
+// Hỗ trợ xử lý thông minh khi túi đồ đầy: dừng hút, giữ lại phần dư trên mặt đất và phát sự kiện OnInventoryFull.
 public class ItemCollector : MonoBehaviour
 {
     [Header("Inventory Reference")]
@@ -19,11 +20,17 @@ public class ItemCollector : MonoBehaviour
     [Tooltip("LayerMask quét vật phẩm rơi để tối ưu hiệu năng (Mặc định: Tất cả).")]
     [SerializeField] private LayerMask itemLayerMask = ~0;
 
+    [Tooltip("Khoảng thời gian tối thiểu giữa 2 lần phát thông báo túi đồ đầy (giây).")]
+    [SerializeField, Min(0.2f)] private float fullNotificationCooldown = 2f;
+
     [Header("Audio & Effects (Optional)")]
     [SerializeField] private AudioClip pickupSound;
     [SerializeField] private AudioSource audioSource;
 
+    public event Action<ItemData, int> OnInventoryFull;
+
     private readonly Collider2D[] hitBuffer = new Collider2D[20];
+    private float nextFullNotifyTime = 0f;
 
     private void Awake()
     {
@@ -44,6 +51,11 @@ public class ItemCollector : MonoBehaviour
     {
         if (inventory == null)
         {
+            inventory = Inventory.Instance;
+        }
+
+        if (inventory == null)
+        {
             inventory = GetComponent<Inventory>();
         }
 
@@ -56,6 +68,14 @@ public class ItemCollector : MonoBehaviour
         {
             inventory = FindAnyObjectByType<Inventory>();
         }
+    }
+
+    private bool CanCollectAny(ItemData item)
+    {
+        if (item == null) return false;
+        if (inventory == null) ResolveInventory();
+        if (inventory == null) return false;
+        return inventory.CanAddItem(item, 1);
     }
 
     // Quét các vật phẩm trong tầm Magnet và Pickup
@@ -73,6 +93,16 @@ public class ItemCollector : MonoBehaviour
                 if (!worldItem.CanPickup) continue;
 
                 float distance = Vector2.Distance(transform.position, worldItem.transform.position);
+
+                if (!CanCollectAny(worldItem.Item))
+                {
+                    worldItem.StopAttract();
+                    if (distance <= pickupRadius)
+                    {
+                        NotifyInventoryFull(worldItem.Item, worldItem.Amount);
+                    }
+                    continue;
+                }
 
                 if (distance <= pickupRadius)
                 {
@@ -101,8 +131,9 @@ public class ItemCollector : MonoBehaviour
             }
         }
 
+        int originalAmount = worldItem.Amount;
         // Gọi AddItem: trả về số lượng còn dư không thể chứa hết trong kho
-        int remaining = inventory.AddItem(worldItem.Item, worldItem.Amount);
+        int remaining = inventory.AddItem(worldItem.Item, originalAmount);
 
         if (remaining <= 0)
         {
@@ -113,9 +144,23 @@ public class ItemCollector : MonoBehaviour
         }
         else
         {
-            // Kho đồ chỉ còn chỗ cho một phần, để lại phần dư trên mặt đất
+            // Kho đồ chỉ còn chỗ cho một phần (hoặc đầy hoàn toàn), giữ phần dư lại trên mặt đất và ngừng hút
+            if (remaining < originalAmount)
+            {
+                PlayPickupFeedback();
+            }
+
             worldItem.SetAmount(remaining);
+            worldItem.StopAttract();
+            NotifyInventoryFull(worldItem.Item, remaining);
         }
+    }
+
+    private void NotifyInventoryFull(ItemData item, int remainingAmount)
+    {
+        if (Time.time < nextFullNotifyTime) return;
+        nextFullNotifyTime = Time.time + fullNotificationCooldown;
+        OnInventoryFull?.Invoke(item, remainingAmount);
     }
 
     private void OnTriggerEnter2D(Collider2D other)

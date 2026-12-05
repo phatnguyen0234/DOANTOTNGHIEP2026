@@ -69,12 +69,26 @@ public class SaveManager : MonoBehaviour
         string json = File.ReadAllText(savepath);
         saveData = JsonUtility.FromJson<SaveData>(json);
 
-        GameObject player = GameObject.FindWithTag("Player");
-        player.transform.position = saveData.playerData.position;
-        PlayerMovement.instance.lastDirection = saveData.playerData.lastDirection;
-        PlayerStamina.Instance.LoadStamina(saveData.playerData.currentStamina, saveData.playerData.maxStamina);
+        // TODO [Mining Phase 5]: Tạm tắt cơ chế giữ phiên Mine khi quay về Main
+        // bool preserveMineSession = MineTransitionContext.IsReturningFromMine;
 
-        if (Inventory.Instance != null)
+        GameObject player = GameObject.FindWithTag("Player");
+        if (player != null)
+        {
+            player.transform.position = saveData.playerData.position;
+        }
+        if (PlayerMovement.instance != null)
+        {
+            PlayerMovement.instance.lastDirection = saveData.playerData.lastDirection;
+        }
+        // if (!preserveMineSession && PlayerStamina.Instance != null)
+        if (PlayerStamina.Instance != null)
+        {
+            PlayerStamina.Instance.LoadStamina(saveData.playerData.currentStamina, saveData.playerData.maxStamina);
+        }
+
+        // if (!preserveMineSession && Inventory.Instance != null && saveData.inventoryData != null)
+        if (Inventory.Instance != null && saveData.inventoryData != null)
         {
             Inventory.Instance.ClearAll();
             foreach(InventorySlotData slotData in saveData.inventoryData.slots)
