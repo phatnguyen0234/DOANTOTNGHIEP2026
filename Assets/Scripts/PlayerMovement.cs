@@ -29,10 +29,34 @@ public class PlayerMovement : MonoBehaviour
 
     // Hướng tự đi do MapNavigator (tìm đường A*) đặt mỗi bước vật lý; phím bấm luôn được ưu tiên hơn.
     private Vector2 autoMoveDirection;
+    private int movementLockCount = 0;
     public bool HasManualInput { get; private set; }
+    public bool IsMovementLocked => movementLockCount > 0;
     private float moveSpeed;
     private float multipleIndex;
     public float MoveSpeed => moveSpeed;
+
+    public void SetMovementLocked(bool locked)
+    {
+        if (locked)
+        {
+            movementLockCount++;
+            moveDirection = Vector2.zero;
+            autoMoveDirection = Vector2.zero;
+            HasManualInput = false;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+            if (anim != null) anim.SetFloat("Speed", 0f);
+        }
+        else
+        {
+            movementLockCount = Mathf.Max(0, movementLockCount - 1);
+        }
+    }
+
+    public void ResetMovementLocks()
+    {
+        movementLockCount = 0;
+    }
 
     public void SetAutoMoveDirection(Vector2 direction)
     {
@@ -77,6 +101,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        ResetMovementLocks();
         controller = FindAnyObjectByType<FarmInputController>(FindObjectsInactive.Exclude);
     }
 
@@ -86,9 +111,10 @@ public class PlayerMovement : MonoBehaviour
         bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
-        if (isUsingHoe || isFishing || isSleeping)
+        if (isUsingHoe || isFishing || isSleeping || IsMovementLocked)
         {
             moveDirection = Vector2.zero;
+            HasManualInput = false;
             anim.SetFloat("Speed", 0f);
             return;
         }
@@ -295,7 +321,7 @@ public class PlayerMovement : MonoBehaviour
         bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
-        if (isUsingHoe || isFishing || isSleeping) return;
+        if (isUsingHoe || isFishing || isSleeping || IsMovementLocked) return;
 
         Vector2 direction = HasManualInput ? moveDirection : autoMoveDirection;
         Vector2 movePosition = rb.position + direction * moveSpeed * Time.fixedDeltaTime;

@@ -22,7 +22,8 @@ public class AreaSwitch : MonoBehaviour
 
     private void Start()
     {
-        if (!string.IsNullOrEmpty(currentScene) && transitionScene == currentScene)
+        if (!string.IsNullOrEmpty(currentScene) && transitionScene == currentScene &&
+            PlayerMovement.instance != null && startPoint != null)
         {
             PlayerMovement.instance.transform.position = startPoint.position;
         }
@@ -32,7 +33,10 @@ public class AreaSwitch : MonoBehaviour
     {
         if (!collision.CompareTag("Player")) return;
 
-        SaveManager.Instance.SaveGame();
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.SaveGame();
+        }
 
         currentScene = transitionScene;
 

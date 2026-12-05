@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class InteractController : MonoBehaviour
 {
@@ -23,6 +24,14 @@ public class InteractController : MonoBehaviour
 
     private void TryInteract()
     {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
+            return;
+        }
+
+        if (mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) return;
+
         Vector3 mouseWorldPos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mouseWorldPos.z = 0;
 

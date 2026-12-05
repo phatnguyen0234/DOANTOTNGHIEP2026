@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b0e906cc5b6a8c4380124595039504c, type: 3}
+  m_Name: MineFloor_01
+  m_EditorClassIdentifier: Assembly-CSharp::MineFloorData
+  floorNumber: 1
+  floorType: 0
+  mapData: {fileID: 11400000, guid: c75a1d0178865d74b8e6803196f401eb, type: 2}
+  rockCountRange: {x: 8, y: 10}
+  oreCountRange: {x: 0, y: 1}
+  enemyCountRange: {x: 0, y: 0}
+  rockPrefabs: []
+  rockDropTable: {fileID: 0}
+  rockDurability: 1
+  orePrefabs: []
+  oreDropTable: {fileID: 0}
+  oreDurability: 2
+  enemyPrefabs: []
+  enemyDropTable: {fileID: 0}
+  exitCondition: 1
+  exitChancePerRock: 0.25
+  guaranteedExitAfterRocksBroken: 5
+  isElevatorCheckpoint: 1
+  hasRewardChest: 0
+  fixedRewards: []

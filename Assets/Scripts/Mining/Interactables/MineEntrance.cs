@@ -1,0 +1,79 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Cửa vào hầm mỏ đặt trên Scene Main (Layer 8: Interactable).
+// DefaultExecutionOrder(100) đảm bảo Start() chạy SAU SaveManager.LoadGame(),
+// giúp đặt Player chính xác trước cửa hầm khi quay về từ Mine.unity.
+[DefaultExecutionOrder(100)]
+[RequireComponent(typeof(Collider2D))]
+public class MineEntrance : MonoBehaviour, IInteractable
+{
+    [Header("Entrance Settings")]
+    [SerializeField] private string entranceId = "MineEntrance";
+    [SerializeField] private string mineSceneName = "Mine";
+    [SerializeField, Min(1)] private int defaultStartFloor = 1;
+    [SerializeField, Min(0.5f)] private float maxInteractDistance = 2.5f;
+
+    [Header("Return Spawn")]
+    [Tooltip("Vị trí đặt Player khi quay về từ hầm mỏ.")]
+    [SerializeField] private Transform returnSpawnPoint;
+
+    private bool isEntering = false;
+
+    public string InteractionPrompt => "Vào Hầm Mỏ";
+
+    private void Start()
+    {
+        if (MineTransitionContext.IsReturningFromMine &&
+            (string.IsNullOrEmpty(MineTransitionContext.ReturnEntranceId) ||
+             MineTransitionContext.ReturnEntranceId == entranceId))
+        {
+            MineTransitionContext.IsReturningFromMine = false;
+
+            if (PlayerMovement.instance != null)
+            {
+                Vector3 spawnPos = returnSpawnPoint != null
+                    ? returnSpawnPoint.position
+                    : transform.position + Vector3.down * 1.5f;
+
+                PlayerMovement.instance.transform.position = spawnPos;
+                PlayerMovement.instance.SetFacingDirection(Vector2.down);
+            }
+        }
+    }
+
+    public bool CanInteract(GameObject interactor)
+    {
+        if (isEntering || interactor == null) return false;
+        return Vector2.Distance(interactor.transform.position, transform.position) <= maxInteractDistance;
+    }
+
+    public void Interact(GameObject interactor)
+    {
+        if (!CanInteract(interactor)) return;
+        EnterMine(defaultStartFloor);
+    }
+
+    public void EnterMine(int startFloor)
+    {
+        if (isEntering) return;
+        isEntering = true;
+
+        MineTransitionContext.PendingStartFloor = Mathf.Max(1, startFloor);
+        MineTransitionContext.ReturnSceneName = SceneManager.GetActiveScene().name;
+        MineTransitionContext.ReturnEntranceId = entranceId;
+        MineTransitionContext.IsReturningFromMine = false;
+
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.SaveGame();
+        }
+
+        SceneManager.LoadScene(mineSceneName);
+    }
+
+    public void SetReturnSpawnPoint(Transform point)
+    {
+        returnSpawnPoint = point;
+    }
+}
