@@ -8,12 +8,11 @@ using UnityEngine.SceneManagement;
 // Công cụ Editor dựng tài nguyên Phase 2 – Mining Gameplay:
 // - Tạo Prefab quặng MineOre_Copper.prefab (2 hits) và MineOre_Iron.prefab (3 hits) trên Layer 7 (Rock)
 // - Cấu hình MineFloor_01.asset với Ground stones*.prefab + MineOre_Copper + DropTable_Rock_Basic/Copper
-// - Bổ sung ItemDropSpawner, MineActionController và InventoryCanvas (Hotbar + Bag UI) vào Mine.unity
+// - Bổ sung ItemDropSpawner, MineActionController, UIManager và MineHotbar vào Mine.unity
 public static class MinePhase2Builder
 {
     private const string OreSheetPath = "Assets/3rdAssetImport/Farm RPG - Tiny Asset Pack - (All in One)/Objects/Exterior/Mine and Dungeon/stone with minerals.png";
     private const string WorldItemPrefabPath = "Assets/Prefabs/WorldItem.prefab";
-    private const string InventoryCanvasPrefabPath = "Assets/Prefabs/UI/Inventory/InventoryCanvas.prefab";
 
     private const string DropTableBasicPath = "Assets/Data/DropTables/Rocks/DropTable_Rock_Basic.asset";
     private const string DropTableCopperPath = "Assets/Data/DropTables/Rocks/DropTable_Rock_Copper.asset";
@@ -191,20 +190,8 @@ public static class MinePhase2Builder
                 spawnerSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // 3. Tái sử dụng InventoryCanvas.prefab (HotbarController + HotbarUI + InventoryUI)
-            HotbarController existingHotbar = FindComponentInScene<HotbarController>(mineScene);
-            if (existingHotbar == null)
-            {
-                GameObject invCanvasPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(InventoryCanvasPrefabPath);
-                if (invCanvasPrefab != null)
-                {
-                    PrefabUtility.InstantiatePrefab(invCanvasPrefab, mineScene);
-                }
-                else
-                {
-                    Debug.LogWarning($"[MinePhase2Builder] Không tìm thấy '{InventoryCanvasPrefabPath}' để hiển thị Hotbar trong Mine.unity.");
-                }
-            }
+            // 3. Cấu hình UIManager + MineUIRootCanvas + MineHotbar sạch (dùng InventoryScreen.prefab qua UIManager)
+            MinePhase6Builder.SetupMineUIManagerAndHotbarInScene(mineScene);
 
             EditorSceneManager.MarkSceneDirty(mineScene);
             EditorSceneManager.SaveScene(mineScene);

@@ -1,0 +1,660 @@
+using System.IO;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// Công cụ Editor dựng trọn bộ tài nguyên UI Phase 6:
+// - 3 BlitzyUI.Screen Prefabs trong Assets/Resources/Prefabs/UI/Screens/
+//   (MineEntranceScreen, MineElevatorScreen, MineKnockoutScreen)
+// - Gán MineFloorDatabase vào MineEntrance.prefab
+// - Thêm MineHUDCanvas (MineHUD + MineToastUI) và MineAudioFeedback vào Mine.unity
+public static class MinePhase6Builder
+{
+    private const string ScreensResourceFolder = "Assets/Resources/Prefabs/UI/Screens";
+    private const string EntranceScreenPath = ScreensResourceFolder + "/MineEntranceScreen.prefab";
+    private const string ElevatorScreenPath = ScreensResourceFolder + "/MineElevatorScreen.prefab";
+    private const string KnockoutScreenPath = ScreensResourceFolder + "/MineKnockoutScreen.prefab";
+
+    private const string MineEntrancePrefabPath = "Assets/Prefabs/Mining/MineEntrance.prefab";
+    private const string FloorDatabasePath = "Assets/Data/Mining/MineFloorDatabase.asset";
+    private const string MineScenePath = "Assets/Scenes/Mine.unity";
+    private const string LegacyInventoryCanvasPrefabPath = "Assets/Prefabs/UI/Inventory/InventoryCanvas.prefab";
+    private const string MineUiPrefabFolder = "Assets/Prefabs/Mining/UI";
+    private const string MineHotbarPrefabPath = MineUiPrefabFolder + "/MineHotbar.prefab";
+    private const int UILayer = 5;
+
+    private static readonly Color BackdropColor = new Color(0f, 0f, 0f, 0.58f);
+    private static readonly Color PanelColor = new Color(0.14f, 0.13f, 0.18f, 0.96f);
+    private static readonly Color PrimaryBtnColor = new Color(0.22f, 0.50f, 0.30f, 1f);
+    private static readonly Color SecondaryBtnColor = new Color(0.22f, 0.36f, 0.55f, 1f);
+    private static readonly Color NeutralBtnColor = new Color(0.35f, 0.33f, 0.38f, 1f);
+    private static readonly Color DangerBtnColor = new Color(0.62f, 0.22f, 0.20f, 1f);
+
+    [MenuItem("Tools/Mining/Build Phase 6 UI Assets")]
+    public static void BuildPhase6Assets()
+    {
+        EnsureFolder(ScreensResourceFolder);
+
+        BuildEntranceScreenPrefab();
+        BuildElevatorScreenPrefab();
+        BuildKnockoutScreenPrefab();
+        LinkDatabaseToEntrancePrefab();
+        UpgradeMineSceneWithHUDAndAudio();
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+
+        Debug.Log("<color=green>[MinePhase6Builder]</color> Đã dựng xong toàn bộ UI Phase 6 (3 BlitzyUI Screens + MineHUD + MineToastUI + MineAudioFeedback + UIManager + MineHotbar)!");
+    }
+
+    [MenuItem("Tools/Mining/Setup Mine UIManager & Hotbar")]
+    public static void SetupMineUIManagerAndHotbarMenu()
+    {
+        if (!File.Exists(MineScenePath))
+        {
+            Debug.LogWarning($"[MinePhase6Builder] Không tìm thấy '{MineScenePath}'. Hãy chạy Phase 1 Builder trước.");
+            return;
+        }
+
+        EnsureOrExtractMineHotbarPrefab();
+
+        Scene previousActive = SceneManager.GetActiveScene();
+        bool alreadyOpen = previousActive.path == MineScenePath;
+        Scene mineScene = alreadyOpen
+            ? previousActive
+            : EditorSceneManager.OpenScene(MineScenePath, OpenSceneMode.Additive);
+
+        SceneManager.SetActiveScene(mineScene);
+
+        try
+        {
+            SetupMineUIManagerAndHotbarInScene(mineScene);
+            EditorSceneManager.MarkSceneDirty(mineScene);
+            EditorSceneManager.SaveScene(mineScene);
+        }
+        finally
+        {
+            if (!alreadyOpen)
+            {
+                EditorSceneManager.CloseScene(mineScene, removeScene: true);
+                if (previousActive.IsValid())
+                {
+                    SceneManager.SetActiveScene(previousActive);
+                }
+            }
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("<color=green>[MinePhase6Builder]</color> Đã cấu hình xong UIManager + MineUIRootCanvas + MineHotbar sạch trong Mine.unity (túi đồ dùng InventoryScreen.prefab qua UIManager).");
+    }
+
+    public static GameObject EnsureOrExtractMineHotbarPrefab()
+    {
+        EnsureFolder(MineUiPrefabFolder);
+
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(MineHotbarPrefabPath);
+        if (existing != null && existing.GetComponentInChildren<HotbarUI>(true) != null)
+        {
+            return existing;
+        }
+
+        GameObject legacyCanvasPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(LegacyInventoryCanvasPrefabPath);
+        if (legacyCanvasPrefab == null)
+        {
+            Debug.LogWarning($"[MinePhase6Builder] Không tìm thấy '{LegacyInventoryCanvasPrefabPath}' để trích xuất HotbarUI.");
+            return null;
+        }
+
+        GameObject tempCanvas = Object.Instantiate(legacyCanvasPrefab);
+        try
+        {
+            HotbarUI hotbarComp = tempCanvas.GetComponentInChildren<HotbarUI>(includeInactive: true);
+            if (hotbarComp == null)
+            {
+                Debug.LogWarning("[MinePhase6Builder] Không tìm thấy component HotbarUI trong InventoryCanvas.prefab.");
+                return null;
+            }
+
+            GameObject hotbarGo = hotbarComp.gameObject;
+            hotbarGo.name = "MineHotbar";
+            hotbarGo.transform.SetParent(null, false);
+            hotbarGo.SetActive(true);
+
+            // Đảm bảo có CanvasGroup để ẩn/hiện mượt theo sự kiện UIManager.OnAnyScreenActiveChanged
+            if (hotbarGo.GetComponent<CanvasGroup>() == null)
+            {
+                hotbarGo.AddComponent<CanvasGroup>();
+            }
+
+            // Đảm bảo không còn bất kỳ InventoryUI nào lọt vào prefab Hotbar
+            InventoryUI[] strayBagUIs = hotbarGo.GetComponentsInChildren<InventoryUI>(includeInactive: true);
+            for (int i = 0; i < strayBagUIs.Length; i++)
+            {
+                Object.DestroyImmediate(strayBagUIs[i].gameObject);
+            }
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(hotbarGo, MineHotbarPrefabPath);
+            Object.DestroyImmediate(hotbarGo);
+            return saved;
+        }
+        finally
+        {
+            if (tempCanvas != null)
+            {
+                Object.DestroyImmediate(tempCanvas);
+            }
+        }
+    }
+
+    public static void SetupMineUIManagerAndHotbarInScene(Scene mineScene)
+    {
+        // 1. Xóa InventoryCanvas cũ (chứa BagContainer đang bật sẵn) và các InventoryUI tĩnh trong Mine.unity
+        GameObject[] roots = mineScene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            GameObject root = roots[i];
+            if (root == null) continue;
+
+            if (root.name == "InventoryCanvas" ||
+                root.name == "UIManager_Blitzy" ||
+                root.name == "UIManager_RootCanvas" ||
+                root.GetComponentInChildren<InventoryUI>(includeInactive: true) != null)
+            {
+                Debug.Log($"[MinePhase6Builder] Đã gỡ UI Inventory cũ khỏi Mine.unity: '{root.name}'.");
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // 2. Tạo hoặc lấy MineUIRootCanvas (SortingOrder = 0 để mọi BlitzyUI Screen Order 1, 2... nằm trên)
+        Canvas rootCanvas = FindCanvasByNameInScene(mineScene, "MineUIRootCanvas");
+        if (rootCanvas == null)
+        {
+            GameObject canvasGo = new GameObject("MineUIRootCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasGo.layer = UILayer;
+
+            rootCanvas = canvasGo.GetComponent<Canvas>();
+            rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            rootCanvas.sortingOrder = 0;
+
+            CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1600f, 900f);
+            scaler.matchWidthOrHeight = 0.5f;
+        }
+        else
+        {
+            rootCanvas.gameObject.layer = UILayer;
+            rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            rootCanvas.sortingOrder = 0;
+        }
+
+        // 3. Đặt MineHotbar sạch vào trong MineUIRootCanvas (chỉ gồm HotbarUI + HotbarController)
+        HotbarController hotbarController = rootCanvas.GetComponentInChildren<HotbarController>(includeInactive: true);
+        if (hotbarController == null)
+        {
+            GameObject hotbarPrefab = EnsureOrExtractMineHotbarPrefab();
+            if (hotbarPrefab != null)
+            {
+                GameObject hotbarInstance = PrefabUtility.InstantiatePrefab(hotbarPrefab, rootCanvas.transform) as GameObject;
+                if (hotbarInstance != null)
+                {
+                    hotbarInstance.transform.SetAsFirstSibling();
+                    hotbarController = hotbarInstance.GetComponentInChildren<HotbarController>(includeInactive: true);
+                }
+            }
+        }
+
+        // 4. Đặt sẵn UIManager trong Mine.unity giống Main.unity (không để tự sinh UIManager_Blitzy runtime)
+        BlitzyUI.UIManager uiManager = FindComponentInScene<BlitzyUI.UIManager>(mineScene);
+        if (uiManager == null)
+        {
+            GameObject uiManagerGo = new GameObject("UIManager");
+            uiManager = uiManagerGo.AddComponent<BlitzyUI.UIManager>();
+        }
+
+        uiManager.resourcePrefabDirectory = "Prefabs/UI/Screens";
+        uiManager.rootCanvas = rootCanvas;
+        uiManager.inputOrderFixEnabled = true;
+        uiManager.handleEscapeKey = true;
+        EditorUtility.SetDirty(uiManager);
+
+        // 5. Hạ MineHUDCanvas về SortingOrder = 0 để không vẽ đè lên InventoryScreen (Order = 1)
+        Canvas hudCanvas = FindCanvasByNameInScene(mineScene, "MineHUDCanvas");
+        if (hudCanvas != null)
+        {
+            hudCanvas.sortingOrder = 0;
+            EditorUtility.SetDirty(hudCanvas);
+        }
+
+        // 6. Nối HotbarController mới vào MineActionController
+        MineActionController actionCtrl = FindComponentInScene<MineActionController>(mineScene);
+        if (actionCtrl != null && hotbarController != null)
+        {
+            SerializedObject actionSo = new SerializedObject(actionCtrl);
+            actionSo.FindProperty("hotbarController").objectReferenceValue = hotbarController;
+            actionSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(actionCtrl);
+        }
+    }
+
+    private static Canvas FindCanvasByNameInScene(Scene scene, string canvasName)
+    {
+        GameObject[] roots = scene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            if (roots[i] != null && roots[i].name == canvasName)
+            {
+                Canvas c = roots[i].GetComponent<Canvas>();
+                if (c != null) return c;
+            }
+        }
+        return null;
+    }
+
+    private static void BuildEntranceScreenPrefab()
+    {
+        GameObject root = CreateScreenRoot("MineEntranceScreen");
+        try
+        {
+            MineEntranceScreen screen = root.AddComponent<MineEntranceScreen>();
+            CreateBackdrop(root.transform, BackdropColor);
+
+            RectTransform panel = CreateCenteredPanel(root.transform, "Panel", new Vector2(540f, 400f), PanelColor);
+            VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(36, 36, 32, 32);
+            layout.spacing = 18f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            TMP_Text title = CreateLabel(panel, "TitleText", "HẦM MỎ – THE MINES", 32f, new Color(1f, 0.88f, 0.52f), 46f);
+            TMP_Text progress = CreateLabel(panel, "ProgressText", "Tầng sâu nhất đã đạt: 0 / 10", 22f, Color.white, 34f);
+
+            Button enterBtn = CreateButton(panel, "EnterFloor1Button", "Vào Tầng 1", PrimaryBtnColor, 58f);
+            Button elevatorBtn = CreateButton(panel, "OpenElevatorButton", "Thang Máy", SecondaryBtnColor, 58f);
+            Button closeBtn = CreateButton(panel, "CloseButton", "Đóng (ESC)", NeutralBtnColor, 48f);
+
+            screen.ConfigureReferences(title, progress, enterBtn, elevatorBtn, closeBtn);
+
+            PrefabUtility.SaveAsPrefabAsset(root, EntranceScreenPath);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    private static void BuildElevatorScreenPrefab()
+    {
+        GameObject root = CreateScreenRoot("MineElevatorScreen");
+        try
+        {
+            MineElevatorScreen screen = root.AddComponent<MineElevatorScreen>();
+            CreateBackdrop(root.transform, BackdropColor);
+
+            RectTransform panel = CreateCenteredPanel(root.transform, "Panel", new Vector2(560f, 460f), PanelColor);
+            VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(36, 36, 32, 32);
+            layout.spacing = 16f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            TMP_Text title = CreateLabel(panel, "TitleText", "THANG MÁY HẦM MỎ", 30f, new Color(0.58f, 0.86f, 1f), 44f);
+            TMP_Text subtitle = CreateLabel(panel, "SubtitleText", "Mốc cao nhất đã mở: Tầng 1", 20f, new Color(0.88f, 0.88f, 0.92f), 30f);
+
+            GameObject listGo = new GameObject("FloorListContainer", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(LayoutElement));
+            listGo.transform.SetParent(panel, false);
+            LayoutElement listLe = listGo.GetComponent<LayoutElement>();
+            listLe.preferredHeight = 220f;
+            listLe.flexibleHeight = 1f;
+
+            VerticalLayoutGroup listLayout = listGo.GetComponent<VerticalLayoutGroup>();
+            listLayout.spacing = 12f;
+            listLayout.childAlignment = TextAnchor.UpperCenter;
+            listLayout.childControlWidth = true;
+            listLayout.childControlHeight = false;
+            listLayout.childForceExpandWidth = true;
+            listLayout.childForceExpandHeight = false;
+
+            Button templateBtn = CreateButton(listGo.transform, "FloorButtonTemplate", "Tầng 1 – Đi tới ngay", PrimaryBtnColor, 54f);
+            templateBtn.gameObject.SetActive(false);
+
+            Button backBtn = CreateButton(panel, "BackButton", "Quay lại (ESC)", NeutralBtnColor, 48f);
+
+            screen.ConfigureReferences(title, subtitle, listGo.transform, templateBtn, backBtn);
+
+            PrefabUtility.SaveAsPrefabAsset(root, ElevatorScreenPath);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    private static void BuildKnockoutScreenPrefab()
+    {
+        GameObject root = CreateScreenRoot("MineKnockoutScreen");
+        try
+        {
+            MineKnockoutScreen screen = root.AddComponent<MineKnockoutScreen>();
+            CreateBackdrop(root.transform, new Color(0.18f, 0.02f, 0.02f, 0.72f));
+
+            RectTransform panel = CreateCenteredPanel(root.transform, "Panel", new Vector2(580f, 340f), PanelColor);
+            VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(36, 36, 32, 32);
+            layout.spacing = 22f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            TMP_Text title = CreateLabel(panel, "TitleText", "BẠN ĐÃ GỤC NGÃ", 34f, new Color(1f, 0.45f, 0.42f), 46f);
+            TMP_Text msg = CreateLabel(panel, "MessageText", "Bạn đã gục ngã trong hầm mỏ và sẽ được đưa về nông trại.", 22f, Color.white, 96f);
+            Button returnBtn = CreateButton(panel, "ReturnToFarmButton", "Trở về Nông trại", DangerBtnColor, 56f);
+
+            screen.ConfigureReferences(title, msg, returnBtn);
+
+            PrefabUtility.SaveAsPrefabAsset(root, KnockoutScreenPath);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    private static void LinkDatabaseToEntrancePrefab()
+    {
+        MineFloorDatabase db = AssetDatabase.LoadAssetAtPath<MineFloorDatabase>(FloorDatabasePath);
+        GameObject entrancePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MineEntrancePrefabPath);
+        if (db == null || entrancePrefab == null) return;
+
+        using (PrefabUtility.EditPrefabContentsScope scope = new PrefabUtility.EditPrefabContentsScope(MineEntrancePrefabPath))
+        {
+            MineEntrance entrance = scope.prefabContentsRoot.GetComponent<MineEntrance>();
+            if (entrance != null)
+            {
+                entrance.SetFloorDatabase(db);
+            }
+        }
+    }
+
+    private static void UpgradeMineSceneWithHUDAndAudio()
+    {
+        if (!File.Exists(MineScenePath))
+        {
+            Debug.LogWarning($"[MinePhase6Builder] Không tìm thấy '{MineScenePath}'. Hãy chạy Phase 1 Builder trước.");
+            return;
+        }
+
+        Scene previousActive = SceneManager.GetActiveScene();
+        bool alreadyOpen = previousActive.path == MineScenePath;
+        Scene mineScene = alreadyOpen
+            ? previousActive
+            : EditorSceneManager.OpenScene(MineScenePath, OpenSceneMode.Additive);
+
+        SceneManager.SetActiveScene(mineScene);
+
+        try
+        {
+            // 1. Gắn MineAudioFeedback lên MineSystem
+            MineSystem mineSystem = FindComponentInScene<MineSystem>(mineScene);
+            if (mineSystem != null && mineSystem.GetComponent<MineAudioFeedback>() == null)
+            {
+                mineSystem.gameObject.AddComponent<MineAudioFeedback>();
+            }
+
+            // 2. Tạo MineHUDCanvas (MineHUD + MineToastUI) nếu chưa có
+            MineHUD existingHud = FindComponentInScene<MineHUD>(mineScene);
+            if (existingHud == null)
+            {
+                BuildMineHUDCanvas();
+            }
+
+            // 3. Cấu hình UIManager + MineUIRootCanvas + MineHotbar sạch (thay thế InventoryCanvas cũ)
+            SetupMineUIManagerAndHotbarInScene(mineScene);
+
+            EditorSceneManager.MarkSceneDirty(mineScene);
+            EditorSceneManager.SaveScene(mineScene);
+        }
+        finally
+        {
+            if (!alreadyOpen)
+            {
+                EditorSceneManager.CloseScene(mineScene, removeScene: true);
+                if (previousActive.IsValid())
+                {
+                    SceneManager.SetActiveScene(previousActive);
+                }
+            }
+        }
+    }
+
+    private static void BuildMineHUDCanvas()
+    {
+        GameObject canvasGo = new GameObject("MineHUDCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        Canvas canvas = canvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 0;
+
+        CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1600f, 900f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        // --- Panel HUD góc trên-trái ---
+        GameObject hudRoot = new GameObject("MineHUD", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        hudRoot.transform.SetParent(canvasGo.transform, false);
+
+        RectTransform hudRect = hudRoot.GetComponent<RectTransform>();
+        hudRect.anchorMin = new Vector2(0f, 1f);
+        hudRect.anchorMax = new Vector2(0f, 1f);
+        hudRect.pivot = new Vector2(0f, 1f);
+        hudRect.anchoredPosition = new Vector2(20f, -20f);
+        hudRect.sizeDelta = new Vector2(340f, 138f);
+
+        Image hudBg = hudRoot.GetComponent<Image>();
+        hudBg.color = new Color(0.08f, 0.09f, 0.14f, 0.80f);
+        hudBg.raycastTarget = false;
+
+        CanvasGroup hudCg = hudRoot.GetComponent<CanvasGroup>();
+        hudCg.blocksRaycasts = false;
+
+        VerticalLayoutGroup hudLayout = hudRoot.AddComponent<VerticalLayoutGroup>();
+        hudLayout.padding = new RectOffset(16, 16, 12, 12);
+        hudLayout.spacing = 4f;
+        hudLayout.childControlWidth = true;
+        hudLayout.childControlHeight = false;
+        hudLayout.childForceExpandWidth = true;
+        hudLayout.childForceExpandHeight = false;
+
+        TMP_Text floorText = CreateLeftLabel(hudRoot.transform, "FloorText", "Tầng 1 / 10", 26f, new Color(1f, 0.88f, 0.50f), 32f);
+        TMP_Text mapNameText = CreateLeftLabel(hudRoot.transform, "MapNameText", "Open Chamber", 18f, new Color(0.85f, 0.88f, 0.95f), 24f);
+        TMP_Text objectiveText = CreateLeftLabel(hudRoot.transform, "ObjectiveText", "Tìm lối xuống...", 18f, Color.white, 24f);
+
+        // Thanh HP tùy chọn (ẩn mặc định cho tới khi Phase 4 kích hoạt)
+        GameObject hpRoot = new GameObject("HealthBar", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        hpRoot.transform.SetParent(hudRoot.transform, false);
+        hpRoot.GetComponent<LayoutElement>().preferredHeight = 22f;
+        Image hpBg = hpRoot.GetComponent<Image>();
+        hpBg.color = new Color(0.22f, 0.08f, 0.08f, 0.9f);
+        hpBg.raycastTarget = false;
+
+        GameObject hpFillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+        hpFillGo.transform.SetParent(hpRoot.transform, false);
+        StretchFull(hpFillGo.GetComponent<RectTransform>());
+        Image hpFill = hpFillGo.GetComponent<Image>();
+        hpFill.color = new Color(0.85f, 0.22f, 0.22f, 1f);
+        hpFill.type = Image.Type.Filled;
+        hpFill.fillMethod = Image.FillMethod.Horizontal;
+        hpFill.fillAmount = 1f;
+        hpFill.raycastTarget = false;
+
+        GameObject hpTxtGo = new GameObject("HpText", typeof(RectTransform), typeof(TextMeshProUGUI));
+        hpTxtGo.transform.SetParent(hpRoot.transform, false);
+        StretchFull(hpTxtGo.GetComponent<RectTransform>());
+        TextMeshProUGUI hpTxt = hpTxtGo.GetComponent<TextMeshProUGUI>();
+        hpTxt.text = "HP 100/100";
+        hpTxt.fontSize = 15f;
+        hpTxt.alignment = TextAlignmentOptions.Center;
+        hpTxt.color = Color.white;
+        hpTxt.raycastTarget = false;
+        hpRoot.SetActive(false);
+
+        MineHUD mineHud = hudRoot.AddComponent<MineHUD>();
+        mineHud.ConfigureReferences(hudCg, floorText, mapNameText, objectiveText, hpRoot, hpFill, hpTxt);
+
+        // --- Banner Toast góc trên-giữa ---
+        GameObject toastRoot = new GameObject("MineToastUI", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        toastRoot.transform.SetParent(canvasGo.transform, false);
+
+        RectTransform toastRect = toastRoot.GetComponent<RectTransform>();
+        toastRect.anchorMin = new Vector2(0.5f, 1f);
+        toastRect.anchorMax = new Vector2(0.5f, 1f);
+        toastRect.pivot = new Vector2(0.5f, 1f);
+        toastRect.anchoredPosition = new Vector2(0f, -28f);
+        toastRect.sizeDelta = new Vector2(540f, 58f);
+
+        Image toastBg = toastRoot.GetComponent<Image>();
+        toastBg.color = new Color(0.10f, 0.12f, 0.18f, 0.90f);
+        toastBg.raycastTarget = false;
+
+        CanvasGroup toastCg = toastRoot.GetComponent<CanvasGroup>();
+        toastCg.alpha = 0f;
+        toastCg.blocksRaycasts = false;
+        toastCg.interactable = false;
+
+        GameObject toastTxtGo = new GameObject("MessageText", typeof(RectTransform), typeof(TextMeshProUGUI));
+        toastTxtGo.transform.SetParent(toastRoot.transform, false);
+        StretchFull(toastTxtGo.GetComponent<RectTransform>());
+        TextMeshProUGUI toastTmp = toastTxtGo.GetComponent<TextMeshProUGUI>();
+        toastTmp.text = string.Empty;
+        toastTmp.fontSize = 24f;
+        toastTmp.alignment = TextAlignmentOptions.Center;
+        toastTmp.color = Color.white;
+        toastTmp.raycastTarget = false;
+
+        MineToastUI toastUi = toastRoot.AddComponent<MineToastUI>();
+        toastUi.ConfigureReferences(toastCg, toastBg, toastTmp);
+    }
+
+    private static GameObject CreateScreenRoot(string screenName)
+    {
+        GameObject root = new GameObject(screenName, typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+        StretchFull(root.GetComponent<RectTransform>());
+        return root;
+    }
+
+    private static void CreateBackdrop(Transform parent, Color color)
+    {
+        GameObject bg = new GameObject("Backdrop", typeof(RectTransform), typeof(Image));
+        bg.transform.SetParent(parent, false);
+        StretchFull(bg.GetComponent<RectTransform>());
+        bg.GetComponent<Image>().color = color;
+    }
+
+    private static RectTransform CreateCenteredPanel(Transform parent, string name, Vector2 size, Color color)
+    {
+        GameObject panel = new GameObject(name, typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(parent, false);
+        RectTransform rt = panel.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = size;
+        rt.anchoredPosition = Vector2.zero;
+        panel.GetComponent<Image>().color = color;
+        return rt;
+    }
+
+    private static TMP_Text CreateLabel(Transform parent, string name, string text, float fontSize, Color color, float height)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement));
+        go.transform.SetParent(parent, false);
+        go.GetComponent<LayoutElement>().preferredHeight = height;
+
+        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+        tmp.text = text;
+        tmp.fontSize = fontSize;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = color;
+        tmp.raycastTarget = false;
+        return tmp;
+    }
+
+    private static TMP_Text CreateLeftLabel(Transform parent, string name, string text, float fontSize, Color color, float height)
+    {
+        TMP_Text tmp = CreateLabel(parent, name, text, fontSize, color, height);
+        tmp.alignment = TextAlignmentOptions.MidlineLeft;
+        return tmp;
+    }
+
+    private static Button CreateButton(Transform parent, string name, string label, Color color, float height)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+        go.transform.SetParent(parent, false);
+        go.GetComponent<LayoutElement>().preferredHeight = height;
+
+        Image img = go.GetComponent<Image>();
+        img.color = color;
+
+        Button btn = go.GetComponent<Button>();
+        btn.targetGraphic = img;
+
+        GameObject txtGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        txtGo.transform.SetParent(go.transform, false);
+        StretchFull(txtGo.GetComponent<RectTransform>());
+
+        TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
+        tmp.text = label;
+        tmp.fontSize = 23f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = Color.white;
+        tmp.raycastTarget = false;
+
+        return btn;
+    }
+
+    private static void StretchFull(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+    }
+
+    private static T FindComponentInScene<T>(Scene scene) where T : Component
+    {
+        GameObject[] roots = scene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            T comp = roots[i].GetComponentInChildren<T>(includeInactive: true);
+            if (comp != null) return comp;
+        }
+        return null;
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+
+        string parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
+        string folderName = Path.GetFileName(path);
+
+        if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
+        {
+            EnsureFolder(parent);
+        }
+
+        AssetDatabase.CreateFolder(parent, folderName);
+    }
+}

@@ -166,6 +166,7 @@ public class InventoryUI : BlitzyUI.Screen
     public override void OnPush(Data data)
     {
         ResolveInventory();
+        ResolveRootCanvas();
         if (!isInitialized)
         {
             Initialize();
@@ -203,10 +204,27 @@ public class InventoryUI : BlitzyUI.Screen
         if (inventory == null)
         {
             inventory = Inventory.Instance != null ? Inventory.Instance : FindFirstObjectByType<Inventory>();
-            if (inventory != null)
+        }
+
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= RefreshAllSlots;
+            inventory.OnInventoryChanged += RefreshAllSlots;
+        }
+    }
+
+    private void ResolveRootCanvas()
+    {
+        if (rootCanvas == null)
+        {
+            rootCanvas = GetComponent<Canvas>();
+            if (rootCanvas == null)
             {
-                inventory.OnInventoryChanged -= RefreshAllSlots;
-                inventory.OnInventoryChanged += RefreshAllSlots;
+                rootCanvas = GetComponentInParent<Canvas>();
+            }
+            if (rootCanvas == null && UIManager.Instance != null)
+            {
+                rootCanvas = UIManager.Instance.rootCanvas;
             }
         }
     }
@@ -521,6 +539,7 @@ public class InventoryUI : BlitzyUI.Screen
     {
         if (dragGhostImage != null) return;
 
+        ResolveRootCanvas();
         Transform parentTransform = rootCanvas != null ? rootCanvas.transform : transform;
 
         GameObject ghostObj = new GameObject("Inventory_DragGhost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
@@ -566,6 +585,7 @@ public class InventoryUI : BlitzyUI.Screen
 
     private void UpdateDragPosition(PointerEventData eventData)
     {
+        ResolveRootCanvas();
         if (dragGhostRect == null || rootCanvas == null) return;
 
         if (rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay)

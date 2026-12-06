@@ -14,6 +14,10 @@ public class MineEntrance : MonoBehaviour, IInteractable
     [SerializeField, Min(1)] private int defaultStartFloor = 1;
     [SerializeField, Min(0.5f)] private float maxInteractDistance = 2.5f;
 
+    [Header("Optional Database (UI Phase 6)")]
+    [Tooltip("MineFloorDatabase để hiển thị mốc thang máy và tổng số tầng trên UI.")]
+    [SerializeField] private MineFloorDatabase floorDatabase;
+
     [Header("Return Spawn")]
     [Tooltip("Vị trí đặt Player khi quay về từ hầm mỏ.")]
     [SerializeField] private Transform returnSpawnPoint;
@@ -21,6 +25,7 @@ public class MineEntrance : MonoBehaviour, IInteractable
     private bool isEntering = false;
 
     public string InteractionPrompt => "Vào Hầm Mỏ";
+    public MineFloorDatabase FloorDatabase => floorDatabase;
 
     private void Start()
     {
@@ -57,6 +62,21 @@ public class MineEntrance : MonoBehaviour, IInteractable
     public void Interact(GameObject interactor)
     {
         if (!CanInteract(interactor)) return;
+
+        // Ưu tiên mở MineEntranceScreen qua BlitzyUI.UIManager nếu đã có Screen prefab
+        if (BlitzyUI.UIManager.Instance != null &&
+            Resources.Load<GameObject>($"Prefabs/UI/Screens/{BlitzyUI.ScreenIds.MineEntrance.defaultPrefabName}") != null)
+        {
+            BlitzyUI.Screen.Data data = new BlitzyUI.Screen.Data();
+            data.Add("entrance", this);
+            if (floorDatabase != null)
+            {
+                data.Add("database", floorDatabase);
+            }
+            BlitzyUI.UIManager.Instance.QueuePush(BlitzyUI.ScreenIds.MineEntrance, data);
+            return;
+        }
+
         EnterMine(defaultStartFloor);
     }
 
@@ -82,5 +102,10 @@ public class MineEntrance : MonoBehaviour, IInteractable
     public void SetReturnSpawnPoint(Transform point)
     {
         returnSpawnPoint = point;
+    }
+
+    public void SetFloorDatabase(MineFloorDatabase database)
+    {
+        floorDatabase = database;
     }
 }

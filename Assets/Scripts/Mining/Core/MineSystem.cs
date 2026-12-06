@@ -1,10 +1,23 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// Snapshot trạng thái tầng hiện tại gửi tới MineHUD để tránh coupling trực tiếp.
+public struct MineFloorStatus
+{
+    public int FloorNumber;
+    public int MaxFloorNumber;
+    public string MapDisplayName;
+    public MineFloorType FloorType;
+    public int RemainingRocks;
+    public int AliveEnemies;
+    public bool ExitSpawned;
+}
+
 // Điều phối trung tâm mỏng trong Scene Mine.unity.
-// Kết nối MineFloorDatabase, MineMapGenerator, CameraFollow (dùng chung từ Main) và PlayerMovement.
+// Kết nối MineFloorDatabase, MineMapGenerator, MineExitController, CameraFollow (dùng chung từ Main) và PlayerMovement.
 public class MineSystem : MonoBehaviour
 {
     public static MineSystem Instance { get; private set; }
@@ -14,14 +27,22 @@ public class MineSystem : MonoBehaviour
 
     [Header("Scene Dependencies")]
     [SerializeField] private MineMapGenerator mapGenerator;
+    [SerializeField] private MineExitController exitController;
     [SerializeField] private CameraFollow cameraFollow;
+
+    [Header("Floor Transition")]
+    [SerializeField, Min(0.05f)] private float floorFadeDuration = 0.25f;
+    [SerializeField, Min(0f)] private float floorHoldDuration = 0.25f;
 
     public MineSessionData Session { get; private set; }
     public MineFloorData CurrentFloorData { get; private set; }
     public MineGeneratedMapResult CurrentMapResult { get; private set; }
+    public MineExitController ExitController => exitController;
+    public MineFloorDatabase FloorDatabase => floorDatabase;
     public bool IsTransitioning => isTransitioning;
 
     public event Action<int, MineFloorData> OnFloorLoaded;
+    public event Action<MineFloorStatus> OnFloorStatusChanged;
     public event Action<Rock> OnFloorRockBroken;
     public event Action OnMineExited;
 
@@ -59,6 +80,11 @@ public class MineSystem : MonoBehaviour
     {
         UnsubscribeCurrentFloorRocks();
         UnsubscribeItemCollector();
+
+        if (exitController != null)
+        {
+            exitController.CleanupFloor();
+        }
 
         if (Instance == this)
         {
@@ -107,6 +133,10 @@ public class MineSystem : MonoBehaviour
         try
         {
             UnsubscribeCurrentFloorRocks();
+            if (exitController != null)
+            {
+                exitController.CleanupFloor();
+            }
             ClearLeftoverWorldItems();
 
             MineGeneratedMapResult generated = mapGenerator.GenerateFloor(floorData);
@@ -148,8 +178,15 @@ public class MineSystem : MonoBehaviour
                 cameraFollow.transform.position = new Vector3(generated.EntryWorldPosition.x, generated.EntryWorldPosition.y, camPos.z);
             }
 
+            bool hasNextFloor = floorDatabase.HasFloor(floorNumber + 1);
+            if (exitController != null)
+            {
+                exitController.InitializeFloor(floorData, generated, hasNextFloor, initialEnemyCount: 0);
+            }
+
             OnFloorLoaded?.Invoke(floorNumber, floorData);
-            Debug.Log($"[MineSystem] Đã khởi tạo Tầng {floorNumber} (Map: {Session.selectedMapId}, Fallback: {generated.UsedFallback}).");
+            EmitFloorStatusChanged();
+            Debug.Log($"[MineSystem] Đã khởi tạo Tầng {floorNumber} (Map: {Session.selectedMapId}, Rocks: {Session.initialRockCount}, Fallback: {generated.UsedFallback}).");
             return true;
         }
         finally
@@ -158,6 +195,65 @@ public class MineSystem : MonoBehaviour
             {
                 player.SetMovementLocked(false);
             }
+        }
+    }
+
+    public bool CanTransitionToNextFloor()
+    {
+        if (isTransitioning || floorDatabase == null || Session == null) return false;
+        return floorDatabase.HasFloor(Session.currentFloor + 1);
+    }
+
+    public bool RequestNextFloor()
+    {
+        if (!CanTransitionToNextFloor()) return false;
+
+        int nextFloor = Session.currentFloor + 1;
+        StartCoroutine(TransitionToFloorRoutine(nextFloor));
+        return true;
+    }
+
+    private IEnumerator TransitionToFloorRoutine(int targetFloor)
+    {
+        isTransitioning = true;
+
+        PlayerMovement player = PlayerMovement.instance;
+        if (player != null)
+        {
+            player.SetMovementLocked(true);
+        }
+
+        try
+        {
+            if (ScreenFader.Instance != null)
+            {
+                bool fadeFinished = false;
+                ScreenFader.Instance.FadeTransition(
+                    midAction: () => LoadFloor(targetFloor),
+                    message: $"Tầng {targetFloor}",
+                    customFadeDuration: floorFadeDuration,
+                    holdDuration: floorHoldDuration,
+                    onComplete: () => fadeFinished = true
+                );
+
+                while (!fadeFinished)
+                {
+                    yield return null;
+                }
+            }
+            else
+            {
+                LoadFloor(targetFloor);
+                yield return null;
+            }
+        }
+        finally
+        {
+            if (player != null)
+            {
+                player.SetMovementLocked(false);
+            }
+            isTransitioning = false;
         }
     }
 
@@ -178,6 +274,10 @@ public class MineSystem : MonoBehaviour
         OnMineExited?.Invoke();
 
         UnsubscribeCurrentFloorRocks();
+        if (exitController != null)
+        {
+            exitController.CleanupFloor();
+        }
         ClearLeftoverWorldItems();
 
         if (mapGenerator != null)
@@ -228,7 +328,35 @@ public class MineSystem : MonoBehaviour
 
         Session.rocksBrokenCount++;
         Session.remainingRockCount = Mathf.Max(0, Session.remainingRockCount - 1);
+
+        if (exitController != null)
+        {
+            exitController.NotifyRockBroken(brokenRock);
+        }
+
         OnFloorRockBroken?.Invoke(brokenRock);
+        EmitFloorStatusChanged();
+    }
+
+    public MineFloorStatus BuildCurrentFloorStatus()
+    {
+        return new MineFloorStatus
+        {
+            FloorNumber = Session != null ? Session.currentFloor : 1,
+            MaxFloorNumber = floorDatabase != null ? Mathf.Max(1, floorDatabase.MaxFloorNumber) : 10,
+            MapDisplayName = CurrentFloorData != null && CurrentFloorData.MapData != null
+                ? CurrentFloorData.MapData.DisplayName
+                : string.Empty,
+            FloorType = CurrentFloorData != null ? CurrentFloorData.FloorType : MineFloorType.Normal,
+            RemainingRocks = Session != null ? Session.remainingRockCount : 0,
+            AliveEnemies = exitController != null ? exitController.AliveEnemyCount : (Session != null ? Session.aliveEnemyCount : 0),
+            ExitSpawned = exitController != null ? exitController.ExitSpawned : (Session != null && Session.exitSpawned)
+        };
+    }
+
+    public void EmitFloorStatusChanged()
+    {
+        OnFloorStatusChanged?.Invoke(BuildCurrentFloorStatus());
     }
 
     private void EnsurePlayerItemCollector()
@@ -258,6 +386,12 @@ public class MineSystem : MonoBehaviour
 
     private void HandleInventoryFull(ItemData item, int remainingAmount)
     {
+        if (MineToastUI.Instance != null)
+        {
+            MineToastUI.Instance.ShowToast("Túi đồ đã đầy!", MineToastType.Warn);
+            return;
+        }
+
         Vector3 pos = PlayerMovement.instance != null
             ? PlayerMovement.instance.transform.position
             : transform.position;
@@ -283,6 +417,12 @@ public class MineSystem : MonoBehaviour
         {
             mapGenerator = GetComponent<MineMapGenerator>();
             if (mapGenerator == null) mapGenerator = FindAnyObjectByType<MineMapGenerator>();
+        }
+
+        if (exitController == null)
+        {
+            exitController = GetComponent<MineExitController>();
+            if (exitController == null) exitController = FindAnyObjectByType<MineExitController>();
         }
 
         if (cameraFollow == null && Camera.main != null)

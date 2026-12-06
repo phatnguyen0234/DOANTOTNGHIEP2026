@@ -80,13 +80,13 @@ public class PlayerMovement : MonoBehaviour
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
-        PlayerStamina.onStateStaminaChanged += HandleStateChanged;
+        // PlayerStamina.onStateStaminaChanged += HandleStateChanged;
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
-        PlayerStamina.onStateStaminaChanged -= HandleStateChanged;
+        // PlayerStamina.onStateStaminaChanged -= HandleStateChanged;
     }
 
     private void HandleStateChanged(PlayerStamina.state state)
@@ -151,7 +151,7 @@ public class PlayerMovement : MonoBehaviour
         if (!isUsingHoe) return;
         isUsingHoe = false;
         controller.OnHoeAnimationComplete();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 
     public void TryUseShovel(Vector2 requestFaceDirection)
@@ -176,7 +176,7 @@ public class PlayerMovement : MonoBehaviour
         if (!isUsingShovel) return;
         isUsingShovel = false;
         controller.OnShovelAnimationComplete();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 
     public void UsingWater(Vector2 requestFaceDirection)
@@ -199,7 +199,7 @@ public class PlayerMovement : MonoBehaviour
     {
         isUsingWater = false;
         controller.OnWaterAnimationComplete();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 
     public void UsingAxe(Vector2 requestFaceDirect, Vector3 treePosition)
@@ -221,7 +221,7 @@ public class PlayerMovement : MonoBehaviour
     public void OnAxeAnimationComplete()
     {
         isUsingAxe = false;
-        PlayerStamina.Instance.ConsumeStamina(4f);
+        // PlayerStamina.Instance.ConsumeStamina(4f);
     }
 
     public void UsingPickaxe(Vector2 requestDirection, Vector3 rockPosition)
@@ -258,13 +258,13 @@ public class PlayerMovement : MonoBehaviour
     {
         isUsingSickle = false;
         controller.OnCompleteSickle();
-        PlayerStamina.Instance.ConsumeStamina(2f);
+        // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 
     public void OnCompletePickaxe()
     {
         isUsingPickaxe = false;
-        PlayerStamina.Instance.ConsumeStamina(4f);
+        // PlayerStamina.Instance.ConsumeStamina(4f);
     }
     public void LeafEffect()
     {

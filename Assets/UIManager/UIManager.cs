@@ -136,6 +136,11 @@ namespace BlitzyUI
         {
             if (_instance == this)
             {
+                StopWatchdog();
+                _cache?.Clear();
+                _queue?.Clear();
+                _stack?.Clear();
+                _state = State.Ready;
                 _instance = null;
             }
         }
@@ -229,11 +234,15 @@ namespace BlitzyUI
 
             if (rootCanvas == null)
             {
-                // Ưu tiên tìm kiếm Canvas chính của Scene (root canvas khác với UIManager_RootCanvas)
+                // Ưu tiên tìm kiếm Canvas chính của Scene (bỏ qua ScreenFader, HUD và UIManager_RootCanvas)
                 var allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 foreach (var c in allCanvases)
                 {
-                    if (c.isRootCanvas && c.gameObject.name != "UIManager_RootCanvas" && c.gameObject.activeInHierarchy)
+                    if (c.isRootCanvas &&
+                        c.gameObject.name != "UIManager_RootCanvas" &&
+                        c.gameObject.name != "MineHUDCanvas" &&
+                        c.GetComponent<ScreenFader>() == null &&
+                        c.gameObject.activeInHierarchy)
                     {
                         if (c.gameObject.layer == 5 || c.transform.childCount > 1)
                         {
@@ -414,23 +423,31 @@ namespace BlitzyUI
 
             if (queued is QueuedScreenPush queuedPush)
             {
-                Screen screenInstance;
+                Screen screenInstance = null;
+                bool reusedFromCache = false;
 
-                if (_cache.TryGetValue(queuedPush.prefabName, out screenInstance))
+                if (_cache.TryGetValue(queuedPush.prefabName, out Screen cachedScreen))
                 {
                     _cache.Remove(queuedPush.prefabName);
-                    Transform rootScreenTransform = (screenInstance.transform.parent != null && screenInstance.transform.parent != rootCanvas.transform)
-                        ? screenInstance.transform.parent
-                        : screenInstance.transform;
+                    if (cachedScreen != null)
+                    {
+                        screenInstance = cachedScreen;
+                        reusedFromCache = true;
 
-                    rootScreenTransform.SetAsLastSibling();
-                    rootScreenTransform.gameObject.SetActive(true);
-                    screenInstance.gameObject.SetActive(true);
+                        Transform rootScreenTransform = (screenInstance.transform.parent != null && screenInstance.transform.parent != rootCanvas.transform)
+                            ? screenInstance.transform.parent
+                            : screenInstance.transform;
 
-                    var cachedScaler = rootScreenTransform.GetComponent<CanvasScaler>();
-                    if (cachedScaler != null) Destroy(cachedScaler);
+                        rootScreenTransform.SetAsLastSibling();
+                        rootScreenTransform.gameObject.SetActive(true);
+                        screenInstance.gameObject.SetActive(true);
+
+                        var cachedScaler = rootScreenTransform.GetComponent<CanvasScaler>();
+                        if (cachedScaler != null) Destroy(cachedScaler);
+                    }
                 }
-                else
+
+                if (!reusedFromCache)
                 {
                     // Kiểm tra xem màn hình này đã có sẵn trong rootCanvas (Scene) hay chưa
                     if (rootCanvas != null)

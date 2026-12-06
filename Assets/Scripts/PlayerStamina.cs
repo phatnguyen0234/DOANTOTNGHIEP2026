@@ -37,26 +37,26 @@ public class PlayerStamina : MonoBehaviour
 
     public void ConsumeStamina(float amount)
     {
-        //  Debug.Log(amount);
-        if (statePlayer == state.passout || (PlayerMovement.instance != null && PlayerMovement.instance.isSleeping))
-        {
-            return;
-        }
-        currentStamina -= amount;
-        onStaminaChanged?.Invoke(currentStamina, max);
-        if(currentStamina <= -15f)
-        {
-            statePlayer = state.passout;
-            if (ScreenFader.Instance != null)
-            {
-                ScreenFader.Instance.TriggerPassOutSleep();
-            }
-        }
-        else if(currentStamina <= 0f)
-        {
-            statePlayer = state.exhausted;
-            onStateStaminaChanged?.Invoke(statePlayer);
-        }
+        // Tạm thời tắt cơ chế tiêu hao / kiệt sức / ngất vì Stamina
+        // if (statePlayer == state.passout || (PlayerMovement.instance != null && PlayerMovement.instance.isSleeping))
+        // {
+        //     return;
+        // }
+        // currentStamina -= amount;
+        // onStaminaChanged?.Invoke(currentStamina, max);
+        // if(currentStamina <= -15f)
+        // {
+        //     statePlayer = state.passout;
+        //     if (ScreenFader.Instance != null)
+        //     {
+        //         ScreenFader.Instance.TriggerPassOutSleep();
+        //     }
+        // }
+        // else if(currentStamina <= 0f)
+        // {
+        //     statePlayer = state.exhausted;
+        //     onStateStaminaChanged?.Invoke(statePlayer);
+        // }
     }
 
     public void ResetStamina()
