@@ -20,10 +20,11 @@ public static class MinePhase6Builder
 
     private const string MineEntrancePrefabPath = "Assets/Prefabs/Mining/MineEntrance.prefab";
     private const string FloorDatabasePath = "Assets/Data/Mining/MineFloorDatabase.asset";
+    private const string MainScenePath = "Assets/Scenes/Main.unity";
     private const string MineScenePath = "Assets/Scenes/Mine.unity";
-    private const string LegacyInventoryCanvasPrefabPath = "Assets/Prefabs/UI/Inventory/InventoryCanvas.prefab";
-    private const string MineUiPrefabFolder = "Assets/Prefabs/Mining/UI";
-    private const string MineHotbarPrefabPath = MineUiPrefabFolder + "/MineHotbar.prefab";
+    private const string SharedUiPrefabFolder = "Assets/Prefabs/UI";
+    private const string SharedHotBarPrefabPath = SharedUiPrefabFolder + "/HotBar.prefab";
+    private const string DeprecatedMineHotbarPrefabPath = "Assets/Prefabs/Mining/UI/MineHotbar.prefab";
     private const int UILayer = 5;
 
     private static readonly Color BackdropColor = new Color(0f, 0f, 0f, 0.58f);
@@ -47,7 +48,13 @@ public static class MinePhase6Builder
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        Debug.Log("<color=green>[MinePhase6Builder]</color> Đã dựng xong toàn bộ UI Phase 6 (3 BlitzyUI Screens + MineHUD + MineToastUI + MineAudioFeedback + UIManager + MineHotbar)!");
+        Debug.Log("<color=green>[MinePhase6Builder]</color> Đã dựng xong toàn bộ UI Phase 6 (3 BlitzyUI Screens + MineHUD + MineToastUI + MineAudioFeedback + UIManager + HotBar dùng chung)!");
+    }
+
+    [MenuItem("Tools/Mining/Setup Shared HotBar Prefab (Main -> Mine)")]
+    public static void SetupSharedHotBarFromMainMenu()
+    {
+        SetupMineUIManagerAndHotbarMenu();
     }
 
     [MenuItem("Tools/Mining/Setup Mine UIManager & Hotbar")]
@@ -59,12 +66,13 @@ public static class MinePhase6Builder
             return;
         }
 
-        EnsureOrExtractMineHotbarPrefab();
+        EnsureSharedHotBarPrefabFromMain();
 
         Scene previousActive = SceneManager.GetActiveScene();
-        bool alreadyOpen = previousActive.path == MineScenePath;
+        Scene loadedMine = SceneManager.GetSceneByPath(MineScenePath);
+        bool alreadyOpen = loadedMine.IsValid() && loadedMine.isLoaded;
         Scene mineScene = alreadyOpen
-            ? previousActive
+            ? loadedMine
             : EditorSceneManager.OpenScene(MineScenePath, OpenSceneMode.Additive);
 
         SceneManager.SetActiveScene(mineScene);
@@ -80,72 +88,98 @@ public static class MinePhase6Builder
             if (!alreadyOpen)
             {
                 EditorSceneManager.CloseScene(mineScene, removeScene: true);
-                if (previousActive.IsValid())
-                {
-                    SceneManager.SetActiveScene(previousActive);
-                }
             }
+
+            if (previousActive.IsValid() && previousActive.isLoaded)
+            {
+                SceneManager.SetActiveScene(previousActive);
+            }
+        }
+
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(DeprecatedMineHotbarPrefabPath) != null)
+        {
+            AssetDatabase.DeleteAsset(DeprecatedMineHotbarPrefabPath);
+            Debug.Log($"[MinePhase6Builder] Đã dọn prefab cũ '{DeprecatedMineHotbarPrefabPath}' để dùng chung '{SharedHotBarPrefabPath}'.");
         }
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("<color=green>[MinePhase6Builder]</color> Đã cấu hình xong UIManager + MineUIRootCanvas + MineHotbar sạch trong Mine.unity (túi đồ dùng InventoryScreen.prefab qua UIManager).");
+        Debug.Log("<color=green>[MinePhase6Builder]</color> Đã đồng bộ HotBar.prefab từ Main.unity sang Mine.unity (kèm UIManager + MineUIRootCanvas, túi đồ dùng InventoryScreen.prefab).");
     }
 
-    public static GameObject EnsureOrExtractMineHotbarPrefab()
+    public static GameObject EnsureSharedHotBarPrefabFromMain()
     {
-        EnsureFolder(MineUiPrefabFolder);
+        EnsureFolder(SharedUiPrefabFolder);
 
-        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(MineHotbarPrefabPath);
-        if (existing != null && existing.GetComponentInChildren<HotbarUI>(true) != null)
+        GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(SharedHotBarPrefabPath);
+        if (existing != null &&
+            existing.GetComponentInChildren<HotbarUI>(true) != null &&
+            existing.GetComponentInChildren<HotbarController>(true) != null)
         {
             return existing;
         }
 
-        GameObject legacyCanvasPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(LegacyInventoryCanvasPrefabPath);
-        if (legacyCanvasPrefab == null)
+        if (!File.Exists(MainScenePath))
         {
-            Debug.LogWarning($"[MinePhase6Builder] Không tìm thấy '{LegacyInventoryCanvasPrefabPath}' để trích xuất HotbarUI.");
+            Debug.LogWarning($"[MinePhase6Builder] Không tìm thấy '{MainScenePath}' để trích xuất HotBar thành Prefab.");
             return null;
         }
 
-        GameObject tempCanvas = Object.Instantiate(legacyCanvasPrefab);
+        Scene previousActive = SceneManager.GetActiveScene();
+        Scene loadedMain = SceneManager.GetSceneByPath(MainScenePath);
+        bool alreadyOpen = loadedMain.IsValid() && loadedMain.isLoaded;
+        Scene mainScene = alreadyOpen
+            ? loadedMain
+            : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+
         try
         {
-            HotbarUI hotbarComp = tempCanvas.GetComponentInChildren<HotbarUI>(includeInactive: true);
-            if (hotbarComp == null)
+            HotbarUI hotbarUi = FindComponentInScene<HotbarUI>(mainScene);
+            if (hotbarUi == null)
             {
-                Debug.LogWarning("[MinePhase6Builder] Không tìm thấy component HotbarUI trong InventoryCanvas.prefab.");
+                Debug.LogWarning("[MinePhase6Builder] Không tìm thấy HotbarUI trên Main.unity.");
                 return null;
             }
 
-            GameObject hotbarGo = hotbarComp.gameObject;
-            hotbarGo.name = "MineHotbar";
-            hotbarGo.transform.SetParent(null, false);
-            hotbarGo.SetActive(true);
+            GameObject hotbarGo = hotbarUi.gameObject;
 
             // Đảm bảo có CanvasGroup để ẩn/hiện mượt theo sự kiện UIManager.OnAnyScreenActiveChanged
-            if (hotbarGo.GetComponent<CanvasGroup>() == null)
+            CanvasGroup cg = hotbarGo.GetComponent<CanvasGroup>();
+            if (cg == null)
             {
-                hotbarGo.AddComponent<CanvasGroup>();
+                cg = hotbarGo.AddComponent<CanvasGroup>();
             }
 
-            // Đảm bảo không còn bất kỳ InventoryUI nào lọt vào prefab Hotbar
-            InventoryUI[] strayBagUIs = hotbarGo.GetComponentsInChildren<InventoryUI>(includeInactive: true);
-            for (int i = 0; i < strayBagUIs.Length; i++)
+            SerializedObject hotbarSo = new SerializedObject(hotbarUi);
+            SerializedProperty cgProp = hotbarSo.FindProperty("hotbarCanvasGroup");
+            if (cgProp != null && cgProp.objectReferenceValue == null)
             {
-                Object.DestroyImmediate(strayBagUIs[i].gameObject);
+                cgProp.objectReferenceValue = cg;
+                hotbarSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            GameObject saved = PrefabUtility.SaveAsPrefabAsset(hotbarGo, MineHotbarPrefabPath);
-            Object.DestroyImmediate(hotbarGo);
-            return saved;
+            // Chuyển HotBar trên Main.unity thành Prefab tại chỗ bằng SaveAsPrefabAssetAndConnect
+            // -> giữ nguyên 100% các tham chiếu trên Main.unity (FarmInputController, BagInventory, ToolTest...)
+            GameObject savedPrefab = PrefabUtility.SaveAsPrefabAssetAndConnect(
+                hotbarGo,
+                SharedHotBarPrefabPath,
+                InteractionMode.AutomatedAction);
+
+            EditorSceneManager.MarkSceneDirty(mainScene);
+            EditorSceneManager.SaveScene(mainScene);
+            Debug.Log($"[MinePhase6Builder] Đã chuyển '{hotbarGo.name}' trên Main.unity thành Prefab dùng chung tại '{SharedHotBarPrefabPath}'.");
+            return savedPrefab;
         }
         finally
         {
-            if (tempCanvas != null)
+            if (!alreadyOpen)
             {
-                Object.DestroyImmediate(tempCanvas);
+                EditorSceneManager.CloseScene(mainScene, removeScene: true);
+            }
+
+            if (previousActive.IsValid() && previousActive.isLoaded)
+            {
+                SceneManager.SetActiveScene(previousActive);
             }
         }
     }
@@ -169,7 +203,7 @@ public static class MinePhase6Builder
             }
         }
 
-        // 2. Tạo hoặc lấy MineUIRootCanvas (SortingOrder = 0 để mọi BlitzyUI Screen Order 1, 2... nằm trên)
+        // 2. Tạo hoặc lấy MineUIRootCanvas (SortingOrder = 0, Scaler 1600x900 Match 0.5 khớp Main.unity)
         Canvas rootCanvas = FindCanvasByNameInScene(mineScene, "MineUIRootCanvas");
         if (rootCanvas == null)
         {
@@ -192,19 +226,36 @@ public static class MinePhase6Builder
             rootCanvas.sortingOrder = 0;
         }
 
-        // 3. Đặt MineHotbar sạch vào trong MineUIRootCanvas (chỉ gồm HotbarUI + HotbarController)
-        HotbarController hotbarController = rootCanvas.GetComponentInChildren<HotbarController>(includeInactive: true);
-        if (hotbarController == null)
+        // 3. Gắn HotBar.prefab dùng chung từ Main.unity vào MineUIRootCanvas (thay thế MineHotbar cũ nếu có)
+        GameObject sharedHotBarPrefab = EnsureSharedHotBarPrefabFromMain();
+        HotbarController hotbarController = null;
+
+        HotbarUI[] existingHotbars = rootCanvas.GetComponentsInChildren<HotbarUI>(includeInactive: true);
+        for (int i = 0; i < existingHotbars.Length; i++)
         {
-            GameObject hotbarPrefab = EnsureOrExtractMineHotbarPrefab();
-            if (hotbarPrefab != null)
+            HotbarUI hb = existingHotbars[i];
+            if (hb == null) continue;
+
+            string sourcePath = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(hb.gameObject);
+            if (sourcePath == SharedHotBarPrefabPath && hotbarController == null)
             {
-                GameObject hotbarInstance = PrefabUtility.InstantiatePrefab(hotbarPrefab, rootCanvas.transform) as GameObject;
-                if (hotbarInstance != null)
-                {
-                    hotbarInstance.transform.SetAsFirstSibling();
-                    hotbarController = hotbarInstance.GetComponentInChildren<HotbarController>(includeInactive: true);
-                }
+                hotbarController = hb.GetComponentInChildren<HotbarController>(includeInactive: true);
+                hb.transform.SetAsFirstSibling();
+            }
+            else
+            {
+                Debug.Log($"[MinePhase6Builder] Thay thế Hotbar cũ '{hb.gameObject.name}' bằng '{SharedHotBarPrefabPath}'.");
+                Object.DestroyImmediate(hb.gameObject);
+            }
+        }
+
+        if (hotbarController == null && sharedHotBarPrefab != null)
+        {
+            GameObject hotbarInstance = PrefabUtility.InstantiatePrefab(sharedHotBarPrefab, rootCanvas.transform) as GameObject;
+            if (hotbarInstance != null)
+            {
+                hotbarInstance.transform.SetAsFirstSibling();
+                hotbarController = hotbarInstance.GetComponentInChildren<HotbarController>(includeInactive: true);
             }
         }
 
