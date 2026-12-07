@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39c78bc313bacd843a2ccd71659616b4, type: 3}
+  m_Name: MineMap_NarrowCorridor
+  m_EditorClassIdentifier: Assembly-CSharp::MineMapData
+  mapId: narrow_corridor
+  displayName: Narrow Corridor
+  layoutType: 1
+  mapPrefab: {fileID: 6992338910275286286, guid: 8a0f20f90076656449f5642332a83355, type: 3}
+  safeZoneRadius: 2.5
+  recommendedMinRocks: 8
+  recommendedMaxRocks: 18

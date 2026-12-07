@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39c78bc313bacd843a2ccd71659616b4, type: 3}
+  m_Name: MineMap_BranchingPaths
+  m_EditorClassIdentifier: Assembly-CSharp::MineMapData
+  mapId: branching_paths
+  displayName: Branching Paths
+  layoutType: 2
+  mapPrefab: {fileID: 7143653371058392831, guid: 1d1d1b6f0fd70b046a79ded40b6a2984, type: 3}
+  safeZoneRadius: 2.5
+  recommendedMinRocks: 10
+  recommendedMaxRocks: 22
