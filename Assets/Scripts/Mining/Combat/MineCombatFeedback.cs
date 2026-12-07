@@ -6,16 +6,20 @@ using UnityEngine;
 public static class MineCombatFeedback
 {
     public static readonly Color EnemyDamageColor = new Color(1f, 0.90f, 0.35f, 1f);
+    public static readonly Color CritDamageColor = new Color(1f, 0.48f, 0.16f, 1f);
     public static readonly Color PlayerDamageColor = new Color(1f, 0.32f, 0.32f, 1f);
     public static readonly Color HealColor = new Color(0.45f, 1f, 0.55f, 1f);
 
-    public static void ShowDamagePopup(Vector3 worldPos, int amount, bool isPlayerDamage)
+    public static void ShowDamagePopup(Vector3 worldPos, int amount, bool isPlayerDamage, bool isCritical = false)
     {
         if (amount <= 0) return;
 
-        string text = $"-{amount}";
-        Color color = isPlayerDamage ? PlayerDamageColor : EnemyDamageColor;
-        SpawnFloatingText(worldPos, text, color, isPlayerDamage ? 3.8f : 3.4f);
+        string text = isCritical && !isPlayerDamage ? $"-{amount}!" : $"-{amount}";
+        Color color = isPlayerDamage
+            ? PlayerDamageColor
+            : (isCritical ? CritDamageColor : EnemyDamageColor);
+        float size = isPlayerDamage ? 3.8f : (isCritical ? 4.5f : 3.4f);
+        SpawnFloatingText(worldPos, text, color, size);
     }
 
     public static void ShowHealPopup(Vector3 worldPos, int amount)

@@ -13,6 +13,10 @@ public class PlayerCombatController : MonoBehaviour
         public float Reach;
         public Vector2 HitboxSize;
         public float KnockbackForce;
+        public float CritChance;
+        public float CritMultiplier;
+        public float StaminaCost;
+        public float AnimationSpeed;
         public Color SlashColor;
         public float SlashScale;
     }
@@ -82,6 +86,12 @@ public class PlayerCombatController : MonoBehaviour
         return false;
     }
 
+    public bool TryMeleeAttack(WeaponData weaponData, Vector3 targetWorldPos)
+    {
+        if (weaponData == null || weaponData.ItemData == null) return false;
+        return TryMeleeAttack(weaponData.ItemData, targetWorldPos);
+    }
+
     public bool TryMeleeAttack(ItemData weapon, Vector3 targetWorldPos)
     {
         if (weapon == null || Time.time < nextAttackTime) return false;
@@ -104,7 +114,20 @@ public class PlayerCombatController : MonoBehaviour
         }
 
         nextAttackTime = Time.time + profile.Cooldown;
-        player.SetFacingDirection(direction);
+
+        if (weapon.ToolType == ToolType.Sword || weapon.IsWeapon)
+        {
+            player.UsingSword(direction, profile.AnimationSpeed);
+        }
+        else
+        {
+            player.SetFacingDirection(direction);
+        }
+
+        if (profile.StaminaCost > 0f && PlayerStamina.Instance != null)
+        {
+            PlayerStamina.Instance.ConsumeStamina(profile.StaminaCost);
+        }
 
         SpawnSlashVisual(playerPos + direction * (profile.Reach * 0.45f), direction, profile);
         OnAttackPerformed?.Invoke(weapon, direction);
@@ -127,13 +150,23 @@ public class PlayerCombatController : MonoBehaviour
             Vector2 knockDir = (Vector2)target.Transform.position - playerPos;
             if (knockDir.sqrMagnitude <= 0.0001f) knockDir = direction;
 
+            bool isCrit = profile.CritChance > 0f && UnityEngine.Random.value < profile.CritChance;
+            int finalDamage = isCrit
+                ? Mathf.Max(1, Mathf.RoundToInt(profile.Damage * profile.CritMultiplier))
+                : profile.Damage;
+
+            string sourceWeaponName = weapon.WeaponData != null && !string.IsNullOrWhiteSpace(weapon.WeaponData.WeaponName)
+                ? weapon.WeaponData.WeaponName
+                : weapon.ItemName;
+
             DamageInfo dmgInfo = new DamageInfo(
-                amount: profile.Damage,
+                amount: finalDamage,
                 knockbackDirection: knockDir.normalized,
-                knockbackForce: profile.KnockbackForce,
+                knockbackForce: isCrit ? profile.KnockbackForce * 1.15f : profile.KnockbackForce,
                 attacker: player.gameObject,
                 sourceItem: weapon,
-                sourceName: weapon.ItemName
+                sourceName: sourceWeaponName,
+                isCritical: isCrit
             );
 
             if (target.TakeDamage(dmgInfo))
@@ -170,9 +203,28 @@ public class PlayerCombatController : MonoBehaviour
         enemyLayerMask = enemyLayer >= 0 ? (1 << enemyLayer) : ~0;
     }
 
-    // Suy luận chỉ số chiến đấu từ ItemData hiện có để tương thích 100% với tài nguyên vũ khí/công cụ của project
+    // Ưu tiên đọc trực tiếp từ WeaponData (ScriptableObject); fallback theo tier tên nếu vũ khí chưa gắn WeaponData
     private static WeaponProfile ResolveWeaponProfile(ItemData item)
     {
+        if (item != null && item.WeaponData != null)
+        {
+            WeaponData wd = item.WeaponData;
+            return new WeaponProfile
+            {
+                Damage = wd.Damage,
+                Cooldown = wd.AttackCooldown,
+                Reach = wd.AttackRange,
+                HitboxSize = wd.HitboxSize,
+                KnockbackForce = wd.KnockbackForce,
+                CritChance = wd.CritChance,
+                CritMultiplier = wd.CritMultiplier,
+                StaminaCost = wd.StaminaCost,
+                AnimationSpeed = wd.AnimationSpeed,
+                SlashColor = wd.SlashColor,
+                SlashScale = wd.SlashScale
+            };
+        }
+
         int tier = ResolveTier(item);
 
         if (item != null && (item.ToolType == ToolType.Sword || item.IsWeapon))
@@ -186,48 +238,68 @@ public class PlayerCombatController : MonoBehaviour
                     Reach = 1.55f,
                     HitboxSize = new Vector2(1.85f, 1.50f),
                     KnockbackForce = 7.5f,
-                    SlashColor = new Color(0.75f, 0.55f, 1f, 0.95f),
-                    SlashScale = 1.2f
+                    CritChance = 0.18f,
+                    CritMultiplier = 1.7f,
+                    StaminaCost = 0f,
+                    AnimationSpeed = 1.2f,
+                    SlashColor = new Color(0.75f, 0.55f, 1f, 0.72f),
+                    SlashScale = 1.05f
                 },
                 4 => new WeaponProfile
                 {
-                    Damage = 36,
-                    Cooldown = 0.30f,
-                    Reach = 1.50f,
-                    HitboxSize = new Vector2(1.80f, 1.45f),
-                    KnockbackForce = 7.0f,
-                    SlashColor = new Color(1f, 0.88f, 0.38f, 0.95f),
-                    SlashScale = 1.15f
+                    Damage = 34,
+                    Cooldown = 0.34f,
+                    Reach = 1.45f,
+                    HitboxSize = new Vector2(1.75f, 1.40f),
+                    KnockbackForce = 6.2f,
+                    CritChance = 0.12f,
+                    CritMultiplier = 1.6f,
+                    StaminaCost = 0f,
+                    AnimationSpeed = 1.1f,
+                    SlashColor = new Color(1f, 0.88f, 0.38f, 0.72f),
+                    SlashScale = 1.0f
                 },
                 3 => new WeaponProfile
                 {
-                    Damage = 28,
-                    Cooldown = 0.32f,
-                    Reach = 1.45f,
-                    HitboxSize = new Vector2(1.75f, 1.40f),
-                    KnockbackForce = 6.5f,
-                    SlashColor = new Color(0.85f, 0.93f, 1f, 0.92f),
-                    SlashScale = 1.1f
+                    Damage = 25,
+                    Cooldown = 0.36f,
+                    Reach = 1.40f,
+                    HitboxSize = new Vector2(1.70f, 1.35f),
+                    KnockbackForce = 5.8f,
+                    CritChance = 0.08f,
+                    CritMultiplier = 1.5f,
+                    StaminaCost = 0f,
+                    AnimationSpeed = 1.05f,
+                    SlashColor = new Color(0.85f, 0.93f, 1f, 0.70f),
+                    SlashScale = 0.98f
                 },
                 2 => new WeaponProfile
                 {
-                    Damage = 20,
-                    Cooldown = 0.33f,
-                    Reach = 1.40f,
-                    HitboxSize = new Vector2(1.70f, 1.35f),
-                    KnockbackForce = 6.0f,
-                    SlashColor = new Color(1f, 0.72f, 0.45f, 0.92f),
-                    SlashScale = 1.05f
+                    Damage = 18,
+                    Cooldown = 0.38f,
+                    Reach = 1.35f,
+                    HitboxSize = new Vector2(1.65f, 1.30f),
+                    KnockbackForce = 5.2f,
+                    CritChance = 0.06f,
+                    CritMultiplier = 1.5f,
+                    StaminaCost = 0f,
+                    AnimationSpeed = 1.0f,
+                    SlashColor = new Color(1f, 0.72f, 0.45f, 0.70f),
+                    SlashScale = 0.95f
                 },
                 _ => new WeaponProfile
                 {
-                    Damage = 14,
-                    Cooldown = 0.35f,
-                    Reach = 1.35f,
-                    HitboxSize = new Vector2(1.60f, 1.30f),
-                    KnockbackForce = 5.5f,
-                    SlashColor = new Color(1f, 0.96f, 0.85f, 0.88f),
-                    SlashScale = 1.0f
+                    Damage = 12,
+                    Cooldown = 0.40f,
+                    Reach = 1.30f,
+                    HitboxSize = new Vector2(1.55f, 1.25f),
+                    KnockbackForce = 4.8f,
+                    CritChance = 0.05f,
+                    CritMultiplier = 1.5f,
+                    StaminaCost = 0f,
+                    AnimationSpeed = 1.0f,
+                    SlashColor = new Color(1f, 0.96f, 0.85f, 0.68f),
+                    SlashScale = 0.92f
                 }
             };
         }
@@ -248,8 +320,12 @@ public class PlayerCombatController : MonoBehaviour
             Reach = 1.25f,
             HitboxSize = new Vector2(1.30f, 1.10f),
             KnockbackForce = 4.0f,
-            SlashColor = new Color(0.85f, 0.85f, 0.9f, 0.75f),
-            SlashScale = 0.82f
+            CritChance = 0f,
+            CritMultiplier = 1f,
+            StaminaCost = 0f,
+            AnimationSpeed = 1.0f,
+            SlashColor = new Color(0.85f, 0.85f, 0.9f, 0.65f),
+            SlashScale = 0.80f
         };
     }
 

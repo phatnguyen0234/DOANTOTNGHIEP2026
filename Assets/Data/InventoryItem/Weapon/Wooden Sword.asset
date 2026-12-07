@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wooden_sword
   itemName: "Ki\u1EBFm G\u1ED7 (Wood Sword)"
-  description: "Thanh ki\u1EBFm G\u1ED7 s\u1EAFc l\u1EB9m g\xE2y s\xE1t th\u01B0\u01A1ng
-    cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "Thanh ki\u1EBFm g\u1ED7 nh\u1EB9 nh\xE0ng d\xE0nh cho ng\u01B0\u1EDDi
+    m\u1EDBi xu\u1ED1ng h\u1EA7m m\u1ECF. S\xE1t th\u01B0\u01A1ng 12, t\u1EC9 l\u1EC7
+    ch\xED m\u1EA1ng 5%."
   icon: {fileID: 712035800519618848, guid: f4154aed8c5f61f4fac914e629759f19, type: 3}
   itemType: 8
   toolType: 10
@@ -23,7 +24,8 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
+  weaponData: {fileID: 11400000, guid: 4ed74bef121a0ad4cbe0ad2f284ceb0e, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
   buyPrice: 100
   sellPrice: 40

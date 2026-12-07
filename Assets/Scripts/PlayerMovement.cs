@@ -17,6 +17,7 @@ public class PlayerMovement : MonoBehaviour
     public bool isUsingPickaxe = false;
     public bool isUsingSickle = false;
     public bool isUsingShovel = false;
+    public bool isUsingSword = false;
     public bool isSleeping = false; // Bed bật trong lúc màn hình tối khi ngủ để khoá di chuyển
     Vector2 moveDirection;
     [SerializeField] private FarmInputController controller;
@@ -33,6 +34,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 knockbackVelocity;
     private float knockbackTimer = 0f;
     private float knockbackTotalDuration = 0.14f;
+    private float swordSafetyTimer = 0f;
     public bool HasManualInput { get; private set; }
     public bool IsMovementLocked => movementLockCount > 0;
     public bool IsInKnockback => knockbackTimer > 0f;
@@ -49,6 +51,8 @@ public class PlayerMovement : MonoBehaviour
             autoMoveDirection = Vector2.zero;
             knockbackVelocity = Vector2.zero;
             knockbackTimer = 0f;
+            isUsingSword = false;
+            swordSafetyTimer = 0f;
             HasManualInput = false;
             if (rb != null) rb.linearVelocity = Vector2.zero;
             if (anim != null) anim.SetFloat("Speed", 0f);
@@ -64,6 +68,8 @@ public class PlayerMovement : MonoBehaviour
         movementLockCount = 0;
         knockbackVelocity = Vector2.zero;
         knockbackTimer = 0f;
+        isUsingSword = false;
+        swordSafetyTimer = 0f;
     }
 
     public void ApplyKnockback(Vector2 direction, float speed, float duration = 0.14f)
@@ -124,10 +130,19 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (isUsingSword)
+        {
+            swordSafetyTimer -= Time.deltaTime;
+            if (swordSafetyTimer <= 0f)
+            {
+                isUsingSword = false;
+            }
+        }
+
         bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
-        if (isUsingHoe || isFishing || isSleeping || IsMovementLocked)
+        if (isUsingHoe || isUsingSword || isFishing || isSleeping || IsMovementLocked)
         {
             moveDirection = Vector2.zero;
             HasManualInput = false;
@@ -282,6 +297,58 @@ public class PlayerMovement : MonoBehaviour
         isUsingPickaxe = false;
         // PlayerStamina.Instance.ConsumeStamina(4f);
     }
+
+    public void UsingSword(Vector2 requestDirection, float animSpeed = 1f)
+    {
+        if (requestDirection != Vector2.zero)
+        {
+            SetFacingDirection(requestDirection);
+        }
+
+        isUsingSword = true;
+        moveDirection = Vector2.zero;
+
+        bool hasSwordTrigger = HasAnimatorParameter("UseSword", AnimatorControllerParameterType.Trigger);
+        if (anim != null && hasSwordTrigger)
+        {
+            anim.SetFloat("MoveX", lastDirection.x);
+            anim.SetFloat("MoveY", lastDirection.y);
+            anim.SetFloat("Speed", 0f);
+            if (HasAnimatorParameter("SwordSpeed", AnimatorControllerParameterType.Float))
+            {
+                anim.SetFloat("SwordSpeed", Mathf.Clamp(animSpeed, 0.5f, 2.5f));
+            }
+            anim.ResetTrigger("UseSword");
+            anim.SetTrigger("UseSword");
+            // Safety fallback phòng trường hợp clip bị cắt ngang bởi Knockout/đổi scene
+            swordSafetyTimer = Mathf.Clamp(0.45f / Mathf.Max(0.5f, animSpeed), 0.18f, 0.65f);
+        }
+        else
+        {
+            // Nếu chưa chạy Builder tạo clip Sword trong Player.controller -> chỉ dừng ngắn 0.15s
+            swordSafetyTimer = 0.15f;
+        }
+    }
+
+    public void OnCompleteSword()
+    {
+        isUsingSword = false;
+        swordSafetyTimer = 0f;
+    }
+
+    private bool HasAnimatorParameter(string paramName, AnimatorControllerParameterType type)
+    {
+        if (anim == null || anim.runtimeAnimatorController == null) return false;
+        AnimatorControllerParameter[] parameters = anim.parameters;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (parameters[i].type == type && parameters[i].name == paramName)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     public void LeafEffect()
     {
         GameObject effect = Instantiate(particleLeafPrefab, currentTreePostion, Quaternion.identity);
@@ -337,7 +404,7 @@ public class PlayerMovement : MonoBehaviour
         bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
-        if (isUsingHoe || isFishing || isSleeping || IsMovementLocked) return;
+        if (isUsingHoe || isUsingSword || isFishing || isSleeping || IsMovementLocked) return;
 
         if (knockbackTimer > 0f)
         {

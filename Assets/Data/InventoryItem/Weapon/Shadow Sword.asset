@@ -13,15 +13,19 @@ MonoBehaviour:
   m_Name: Shadow Sword
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: shadow_sword
-  itemName: "Kiếm Hắc Ám (Shadow Sword)"
-  description: "Thanh kiếm Hắc Ám sắc lẹm gây sát thương cao khi chiến đấu."
+  itemName: "Ki\u1EBFm H\u1EAFc \xC1m (Shadow Sword)"
+  description: "Thanh ki\u1EBFm b\xF3ng t\u1ED1i \u1EA9n ch\u1EE9a t\u1ED1c \u0111\u1ED9
+    \u0111\xE1ng kinh ng\u1EA1c v\xE0 \u0111\xF2n ch\xED m\u1EA1ng ch\xED t\u1EED.
+    S\xE1t th\u01B0\u01A1ng 74, ch\xED m\u1EA1ng 22%."
   icon: {fileID: 712035800519618848, guid: 2ff639fb5697dde4b8cc3777ace28222, type: 3}
   itemType: 8
   toolType: 10
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
+  weaponData: {fileID: 11400000, guid: 210353728f4cd8f4fbec9d2a6582f7d7, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
   buyPrice: 14000
   sellPrice: 6500

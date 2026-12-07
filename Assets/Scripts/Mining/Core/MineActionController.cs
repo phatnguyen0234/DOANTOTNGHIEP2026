@@ -82,7 +82,7 @@ public class MineActionController : MonoBehaviour
         }
 
         PlayerMovement player = PlayerMovement.instance;
-        if (player == null || player.IsMovementLocked || player.isSleeping || player.isUsingPickaxe)
+        if (player == null || player.IsMovementLocked || player.isSleeping || player.isUsingPickaxe || player.isUsingSword)
         {
             return true;
         }

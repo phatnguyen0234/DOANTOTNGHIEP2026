@@ -42,9 +42,23 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
         if (UITooltipManager.Instance == null)
             return;
 
-        string label = !string.IsNullOrEmpty(customTooltipText)
-            ? customTooltipText
-            : (currentItem != null ? currentItem.ItemName : string.Empty);
+        string label;
+        if (!string.IsNullOrEmpty(customTooltipText))
+        {
+            label = customTooltipText;
+        }
+        else if (currentItem != null)
+        {
+            label = currentItem.ItemName;
+            if (currentItem.WeaponData != null)
+            {
+                label += $"\n<size=85%><color=#FFD580>{currentItem.WeaponData.BuildTooltipStatsLine()}</color></size>";
+            }
+        }
+        else
+        {
+            label = string.Empty;
+        }
 
         if (!string.IsNullOrEmpty(label))
         {

@@ -423,7 +423,7 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
 
         currentHp = Mathf.Max(0, currentHp - info.Amount);
         healthBar?.UpdateHealth(currentHp, MaxHp);
-        MineCombatFeedback.ShowDamagePopup(transform.position, info.Amount, isPlayerDamage: false);
+        MineCombatFeedback.ShowDamagePopup(transform.position, info.Amount, isPlayerDamage: false, isCritical: info.IsCritical);
 
         // Hủy đòn windup hiện tại khi bị đánh trúng
         if (attackCoroutine != null)
