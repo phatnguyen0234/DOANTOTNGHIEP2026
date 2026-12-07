@@ -30,7 +30,9 @@ MonoBehaviour:
   - {fileID: 6103547535711243531, guid: 25619b8bc7aa1244eab0963aa9386d1a, type: 3}
   oreDropTable: {fileID: 11400000, guid: f2b04586071705c32e9d23cfbc9ef409, type: 2}
   oreDurability: 2
-  enemyPrefabs: []
+  enemyPrefabs:
+  - {fileID: 6156520779152223556, guid: 3bcf8a3bb1be5794db97e295b72eb95e, type: 3}
+  - {fileID: 8423758849235492426, guid: 399453dba593eec428989a6ba3399179, type: 3}
   enemyDropTable: {fileID: 11400000, guid: 1af2e7bf526d04689618137f8412498a, type: 2}
   exitCondition: 1
   exitChancePerRock: 0.16

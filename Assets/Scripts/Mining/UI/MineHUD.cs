@@ -19,6 +19,7 @@ public class MineHUD : MonoBehaviour
     [SerializeField] private TMP_Text hpText;
 
     private MineSystem boundMineSystem;
+    private PlayerHealth boundPlayerHealth;
 
     public void ConfigureReferences(
         CanvasGroup canvasGroup,
@@ -61,11 +62,13 @@ public class MineHUD : MonoBehaviour
         }
 
         TryBindMineSystem();
+        TryBindPlayerHealth();
     }
 
     private void Start()
     {
         TryBindMineSystem();
+        TryBindPlayerHealth();
         if (boundMineSystem != null && boundMineSystem.Session != null)
         {
             HandleFloorStatusChanged(boundMineSystem.BuildCurrentFloorStatus());
@@ -76,12 +79,14 @@ public class MineHUD : MonoBehaviour
     {
         BlitzyUI.UIManager.OnAnyScreenActiveChanged -= HandleAnyScreenActiveChanged;
         UnbindMineSystem();
+        UnbindPlayerHealth();
     }
 
     private void OnDestroy()
     {
         BlitzyUI.UIManager.OnAnyScreenActiveChanged -= HandleAnyScreenActiveChanged;
         UnbindMineSystem();
+        UnbindPlayerHealth();
     }
 
     // API mở cho Phase 4 (PlayerHealth.OnHealthChanged) cập nhật thanh máu
@@ -116,6 +121,8 @@ public class MineHUD : MonoBehaviour
         {
             boundMineSystem.OnFloorStatusChanged -= HandleFloorStatusChanged;
             boundMineSystem.OnFloorStatusChanged += HandleFloorStatusChanged;
+            boundMineSystem.OnFloorLoaded -= HandleFloorLoaded;
+            boundMineSystem.OnFloorLoaded += HandleFloorLoaded;
         }
     }
 
@@ -124,8 +131,39 @@ public class MineHUD : MonoBehaviour
         if (boundMineSystem != null)
         {
             boundMineSystem.OnFloorStatusChanged -= HandleFloorStatusChanged;
+            boundMineSystem.OnFloorLoaded -= HandleFloorLoaded;
             boundMineSystem = null;
         }
+    }
+
+    private void TryBindPlayerHealth()
+    {
+        if (boundPlayerHealth != null) return;
+
+        boundPlayerHealth = PlayerHealth.Instance != null
+            ? PlayerHealth.Instance
+            : (PlayerMovement.instance != null ? PlayerMovement.instance.GetComponent<PlayerHealth>() : null);
+
+        if (boundPlayerHealth != null)
+        {
+            boundPlayerHealth.OnHealthChanged -= SetHealth;
+            boundPlayerHealth.OnHealthChanged += SetHealth;
+            SetHealth(boundPlayerHealth.CurrentHp, boundPlayerHealth.MaxHp);
+        }
+    }
+
+    private void UnbindPlayerHealth()
+    {
+        if (boundPlayerHealth != null)
+        {
+            boundPlayerHealth.OnHealthChanged -= SetHealth;
+            boundPlayerHealth = null;
+        }
+    }
+
+    private void HandleFloorLoaded(int floorNumber, MineFloorData floorData)
+    {
+        TryBindPlayerHealth();
     }
 
     private void HandleFloorStatusChanged(MineFloorStatus status)

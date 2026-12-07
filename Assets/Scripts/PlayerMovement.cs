@@ -30,8 +30,12 @@ public class PlayerMovement : MonoBehaviour
     // Hướng tự đi do MapNavigator (tìm đường A*) đặt mỗi bước vật lý; phím bấm luôn được ưu tiên hơn.
     private Vector2 autoMoveDirection;
     private int movementLockCount = 0;
+    private Vector2 knockbackVelocity;
+    private float knockbackTimer = 0f;
+    private float knockbackTotalDuration = 0.14f;
     public bool HasManualInput { get; private set; }
     public bool IsMovementLocked => movementLockCount > 0;
+    public bool IsInKnockback => knockbackTimer > 0f;
     private float moveSpeed;
     private float multipleIndex;
     public float MoveSpeed => moveSpeed;
@@ -43,6 +47,8 @@ public class PlayerMovement : MonoBehaviour
             movementLockCount++;
             moveDirection = Vector2.zero;
             autoMoveDirection = Vector2.zero;
+            knockbackVelocity = Vector2.zero;
+            knockbackTimer = 0f;
             HasManualInput = false;
             if (rb != null) rb.linearVelocity = Vector2.zero;
             if (anim != null) anim.SetFloat("Speed", 0f);
@@ -56,6 +62,16 @@ public class PlayerMovement : MonoBehaviour
     public void ResetMovementLocks()
     {
         movementLockCount = 0;
+        knockbackVelocity = Vector2.zero;
+        knockbackTimer = 0f;
+    }
+
+    public void ApplyKnockback(Vector2 direction, float speed, float duration = 0.14f)
+    {
+        if (direction.sqrMagnitude <= 0.0001f || speed <= 0f || duration <= 0f) return;
+        knockbackVelocity = direction.normalized * speed;
+        knockbackTotalDuration = Mathf.Max(0.02f, duration);
+        knockbackTimer = knockbackTotalDuration;
     }
 
     public void SetAutoMoveDirection(Vector2 direction)
@@ -322,6 +338,19 @@ public class PlayerMovement : MonoBehaviour
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
         if (isUsingHoe || isFishing || isSleeping || IsMovementLocked) return;
+
+        if (knockbackTimer > 0f)
+        {
+            float ratio = Mathf.Clamp01(knockbackTimer / knockbackTotalDuration);
+            Vector2 knockStep = knockbackVelocity * ratio * Time.fixedDeltaTime;
+            rb.MovePosition(rb.position + knockStep);
+            knockbackTimer = Mathf.Max(0f, knockbackTimer - Time.fixedDeltaTime);
+            if (knockbackTimer <= 0f)
+            {
+                knockbackVelocity = Vector2.zero;
+            }
+            return;
+        }
 
         Vector2 direction = HasManualInput ? moveDirection : autoMoveDirection;
         Vector2 movePosition = rb.position + direction * moveSpeed * Time.fixedDeltaTime;

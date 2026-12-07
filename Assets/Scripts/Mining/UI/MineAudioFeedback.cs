@@ -13,8 +13,17 @@ public class MineAudioFeedback : MonoBehaviour
     [SerializeField] private AudioClip floorLoadedClip;
     [SerializeField] private AudioClip rewardClaimClip;
 
+    [Header("Optional Combat & Knockout SFX (Phase 4)")]
+    [SerializeField] private AudioClip swordSwingClip;
+    [SerializeField] private AudioClip enemyHitClip;
+    [SerializeField] private AudioClip enemyDieClip;
+    [SerializeField] private AudioClip playerHurtClip;
+    [SerializeField] private AudioClip knockoutClip;
+
     private MineSystem boundSystem;
     private MineExitController boundExitController;
+    private PlayerCombatController boundCombatController;
+    private PlayerHealth boundPlayerHealth;
 
     private void Awake()
     {
@@ -62,6 +71,10 @@ public class MineAudioFeedback : MonoBehaviour
             boundSystem.OnFloorLoaded += HandleFloorLoaded;
             boundSystem.OnFloorRockBroken -= HandleRockBroken;
             boundSystem.OnFloorRockBroken += HandleRockBroken;
+            boundSystem.OnFloorEnemyDied -= HandleEnemyDied;
+            boundSystem.OnFloorEnemyDied += HandleEnemyDied;
+            boundSystem.OnPlayerKnockedOut -= HandlePlayerKnockedOut;
+            boundSystem.OnPlayerKnockedOut += HandlePlayerKnockedOut;
             boundExitController = boundSystem.ExitController;
         }
 
@@ -75,6 +88,17 @@ public class MineAudioFeedback : MonoBehaviour
             boundExitController.OnExitSpawned -= HandleExitSpawned;
             boundExitController.OnExitSpawned += HandleExitSpawned;
         }
+
+        boundCombatController = GetComponent<PlayerCombatController>() ?? FindAnyObjectByType<PlayerCombatController>();
+        if (boundCombatController != null)
+        {
+            boundCombatController.OnAttackPerformed -= HandleAttackPerformed;
+            boundCombatController.OnAttackPerformed += HandleAttackPerformed;
+            boundCombatController.OnTargetHit -= HandleTargetHit;
+            boundCombatController.OnTargetHit += HandleTargetHit;
+        }
+
+        TryBindPlayerHealth();
     }
 
     private void UnbindEvents()
@@ -83,6 +107,8 @@ public class MineAudioFeedback : MonoBehaviour
         {
             boundSystem.OnFloorLoaded -= HandleFloorLoaded;
             boundSystem.OnFloorRockBroken -= HandleRockBroken;
+            boundSystem.OnFloorEnemyDied -= HandleEnemyDied;
+            boundSystem.OnPlayerKnockedOut -= HandlePlayerKnockedOut;
             boundSystem = null;
         }
 
@@ -91,10 +117,35 @@ public class MineAudioFeedback : MonoBehaviour
             boundExitController.OnExitSpawned -= HandleExitSpawned;
             boundExitController = null;
         }
+
+        if (boundCombatController != null)
+        {
+            boundCombatController.OnAttackPerformed -= HandleAttackPerformed;
+            boundCombatController.OnTargetHit -= HandleTargetHit;
+            boundCombatController = null;
+        }
+
+        if (boundPlayerHealth != null)
+        {
+            boundPlayerHealth.OnDamaged -= HandlePlayerDamaged;
+            boundPlayerHealth = null;
+        }
+    }
+
+    private void TryBindPlayerHealth()
+    {
+        if (boundPlayerHealth != null) return;
+        boundPlayerHealth = PlayerHealth.Instance;
+        if (boundPlayerHealth != null)
+        {
+            boundPlayerHealth.OnDamaged -= HandlePlayerDamaged;
+            boundPlayerHealth.OnDamaged += HandlePlayerDamaged;
+        }
     }
 
     private void HandleFloorLoaded(int floor, MineFloorData data)
     {
+        TryBindPlayerHealth();
         PlayClip(floorLoadedClip);
     }
 
@@ -106,5 +157,30 @@ public class MineAudioFeedback : MonoBehaviour
     private void HandleExitSpawned(Vector3 pos)
     {
         PlayClip(exitSpawnClip);
+    }
+
+    private void HandleAttackPerformed(ItemData weapon, Vector2 dir)
+    {
+        PlayClip(swordSwingClip);
+    }
+
+    private void HandleTargetHit(IDamageable target, DamageInfo info)
+    {
+        PlayClip(enemyHitClip);
+    }
+
+    private void HandleEnemyDied(MineEnemy enemy, Vector3 pos)
+    {
+        PlayClip(enemyDieClip);
+    }
+
+    private void HandlePlayerDamaged(DamageInfo info)
+    {
+        PlayClip(playerHurtClip);
+    }
+
+    private void HandlePlayerKnockedOut(string reason)
+    {
+        PlayClip(knockoutClip);
     }
 }

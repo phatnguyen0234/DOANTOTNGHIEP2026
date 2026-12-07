@@ -707,6 +707,14 @@ public static class MinePhase7Builder
 
         so.FindProperty("enemyDropTable").objectReferenceValue = enemyDropTable;
 
+        // Tự động gắn hoặc bảo toàn enemyPrefabs của Phase 4 nếu các Prefab đã được tạo
+        SerializedProperty enemyPrefabsProp = so.FindProperty("enemyPrefabs");
+        if (enemyRange.y > 0 && enemyPrefabsProp.arraySize == 0)
+        {
+            GameObject[] defaultEnemies = ResolvePhase4EnemiesForFloor(floorNumber);
+            WriteObjectArray(enemyPrefabsProp, defaultEnemies);
+        }
+
         so.FindProperty("exitCondition").enumValueIndex = (int)exitCondition;
         so.FindProperty("exitChancePerRock").floatValue = exitChance;
         so.FindProperty("guaranteedExitAfterRocksBroken").intValue = Mathf.Max(1, guaranteedRocks);
@@ -786,6 +794,37 @@ public static class MinePhase7Builder
             {
                 list.Add(rock);
             }
+        }
+        return list.ToArray();
+    }
+
+    private static GameObject[] ResolvePhase4EnemiesForFloor(int floorNumber)
+    {
+        GameObject green = AssetDatabase.LoadAssetAtPath<GameObject>(MinePhase4Builder.GreenSlimePrefabPath);
+        GameObject purple = AssetDatabase.LoadAssetAtPath<GameObject>(MinePhase4Builder.PurpleSlimePrefabPath);
+        GameObject goblin = AssetDatabase.LoadAssetAtPath<GameObject>(MinePhase4Builder.SpearGoblinPrefabPath);
+
+        List<GameObject> list = new List<GameObject>();
+        switch (floorNumber)
+        {
+            case 3:
+            case 4:
+                if (green != null) list.Add(green);
+                break;
+            case 6:
+                if (green != null) list.Add(green);
+                if (purple != null) list.Add(purple);
+                break;
+            case 7:
+            case 9:
+                if (purple != null) list.Add(purple);
+                if (goblin != null) list.Add(goblin);
+                break;
+            case 8:
+                if (green != null) list.Add(green);
+                if (purple != null) list.Add(purple);
+                if (goblin != null) list.Add(goblin);
+                break;
         }
         return list.ToArray();
     }

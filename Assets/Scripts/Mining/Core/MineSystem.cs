@@ -40,15 +40,22 @@ public class MineSystem : MonoBehaviour
     public MineExitController ExitController => exitController;
     public MineFloorDatabase FloorDatabase => floorDatabase;
     public bool IsTransitioning => isTransitioning;
+    public bool IsKnockoutInProgress => isKnockoutInProgress;
 
     public event Action<int, MineFloorData> OnFloorLoaded;
     public event Action<MineFloorStatus> OnFloorStatusChanged;
     public event Action<Rock> OnFloorRockBroken;
+    public event Action<MineEnemy, Vector3> OnFloorEnemyDied;
+    public event Action<string> OnPlayerKnockedOut;
     public event Action OnMineExited;
 
     private bool isTransitioning = false;
+    private bool isKnockoutInProgress = false;
+    private float clearEnemiesWatchdogTimer = 0f;
     private readonly List<Rock> trackedFloorRocks = new List<Rock>();
+    private readonly List<MineEnemy> trackedFloorEnemies = new List<MineEnemy>();
     private ItemCollector subscribedCollector;
+    private PlayerHealth subscribedPlayerHealth;
 
     private void Awake()
     {
@@ -70,16 +77,38 @@ public class MineSystem : MonoBehaviour
     {
         ResolveDependencies();
         EnsurePlayerItemCollector();
+        EnsurePlayerHealth();
 
         int startFloor = Mathf.Max(1, MineTransitionContext.PendingStartFloor);
         Session.Reset(startFloor);
         LoadFloor(startFloor);
     }
 
+    private void Update()
+    {
+        if (isTransitioning || isKnockoutInProgress) return;
+        if (CurrentFloorData == null || CurrentFloorData.ExitCondition != MineExitConditionType.ClearAllEnemies) return;
+        if (exitController == null || exitController.ExitSpawned) return;
+
+        clearEnemiesWatchdogTimer += Time.deltaTime;
+        if (clearEnemiesWatchdogTimer < 0.5f) return;
+        clearEnemiesWatchdogTimer = 0f;
+
+        int actualAlive = CountAliveTrackedEnemies();
+        if (actualAlive != Session.aliveEnemyCount)
+        {
+            Session.aliveEnemyCount = actualAlive;
+            exitController.SyncAliveEnemyCount(actualAlive);
+            EmitFloorStatusChanged();
+        }
+    }
+
     private void OnDestroy()
     {
         UnsubscribeCurrentFloorRocks();
+        UnsubscribeCurrentFloorEnemies();
         UnsubscribeItemCollector();
+        UnsubscribePlayerHealth();
 
         if (exitController != null)
         {
@@ -133,6 +162,7 @@ public class MineSystem : MonoBehaviour
         try
         {
             UnsubscribeCurrentFloorRocks();
+            UnsubscribeCurrentFloorEnemies();
             if (exitController != null)
             {
                 exitController.CleanupFloor();
@@ -154,7 +184,9 @@ public class MineSystem : MonoBehaviour
             Session.ResetFloorState();
             Session.initialRockCount = generated.SpawnedRocks.Count;
             Session.remainingRockCount = generated.SpawnedRocks.Count;
+            Session.aliveEnemyCount = generated.SpawnedEnemies.Count;
             SubscribeCurrentFloorRocks(generated.SpawnedRocks);
+            SubscribeCurrentFloorEnemies(generated.SpawnedEnemies);
 
             if (player != null)
             {
@@ -181,12 +213,20 @@ public class MineSystem : MonoBehaviour
             bool hasNextFloor = floorDatabase.HasFloor(floorNumber + 1);
             if (exitController != null)
             {
-                exitController.InitializeFloor(floorData, generated, hasNextFloor, initialEnemyCount: 0);
+                exitController.InitializeFloor(floorData, generated, hasNextFloor, initialEnemyCount: generated.SpawnedEnemies.Count);
             }
 
             OnFloorLoaded?.Invoke(floorNumber, floorData);
             EmitFloorStatusChanged();
-            Debug.Log($"[MineSystem] Đã khởi tạo Tầng {floorNumber} (Map: {Session.selectedMapId}, Rocks: {Session.initialRockCount}, Fallback: {generated.UsedFallback}).");
+
+            if (floorData.FloorType == MineFloorType.ClearEnemies && generated.SpawnedEnemies.Count > 0 && MineToastUI.Instance != null)
+            {
+                MineToastUI.Instance.ShowToast(
+                    $"Phòng Quái Vật! Tiêu diệt toàn bộ {generated.SpawnedEnemies.Count} quái để mở lối xuống!",
+                    MineToastType.Warn);
+            }
+
+            Debug.Log($"[MineSystem] Đã khởi tạo Tầng {floorNumber} (Map: {Session.selectedMapId}, Rocks: {Session.initialRockCount}, Enemies: {Session.aliveEnemyCount}, Fallback: {generated.UsedFallback}).");
             return true;
         }
         finally
@@ -200,7 +240,7 @@ public class MineSystem : MonoBehaviour
 
     public bool CanTransitionToNextFloor()
     {
-        if (isTransitioning || floorDatabase == null || Session == null) return false;
+        if (isTransitioning || isKnockoutInProgress || floorDatabase == null || Session == null) return false;
         return floorDatabase.HasFloor(Session.currentFloor + 1);
     }
 
@@ -218,10 +258,16 @@ public class MineSystem : MonoBehaviour
         isTransitioning = true;
 
         PlayerMovement player = PlayerMovement.instance;
+        PlayerHealth playerHealth = PlayerHealth.Instance;
         if (player != null)
         {
             player.SetMovementLocked(true);
         }
+        if (playerHealth != null)
+        {
+            playerHealth.SetExternalInvulnerable(true);
+        }
+        FreezeAllEnemies(true);
 
         try
         {
@@ -249,6 +295,10 @@ public class MineSystem : MonoBehaviour
         }
         finally
         {
+            if (playerHealth != null)
+            {
+                playerHealth.SetExternalInvulnerable(false);
+            }
             if (player != null)
             {
                 player.SetMovementLocked(false);
@@ -274,6 +324,7 @@ public class MineSystem : MonoBehaviour
         OnMineExited?.Invoke();
 
         UnsubscribeCurrentFloorRocks();
+        UnsubscribeCurrentFloorEnemies();
         if (exitController != null)
         {
             exitController.CleanupFloor();
@@ -336,6 +387,180 @@ public class MineSystem : MonoBehaviour
 
         OnFloorRockBroken?.Invoke(brokenRock);
         EmitFloorStatusChanged();
+    }
+
+    private void SubscribeCurrentFloorEnemies(List<MineEnemy> enemies)
+    {
+        UnsubscribeCurrentFloorEnemies();
+        if (enemies == null) return;
+
+        for (int i = 0; i < enemies.Count; i++)
+        {
+            MineEnemy enemy = enemies[i];
+            if (enemy == null || enemy.IsDead) continue;
+            enemy.OnDied += HandleEnemyDied;
+            trackedFloorEnemies.Add(enemy);
+        }
+    }
+
+    private void UnsubscribeCurrentFloorEnemies()
+    {
+        for (int i = 0; i < trackedFloorEnemies.Count; i++)
+        {
+            if (trackedFloorEnemies[i] != null)
+            {
+                trackedFloorEnemies[i].OnDied -= HandleEnemyDied;
+            }
+        }
+        trackedFloorEnemies.Clear();
+    }
+
+    private void FreezeAllEnemies(bool frozen)
+    {
+        for (int i = 0; i < trackedFloorEnemies.Count; i++)
+        {
+            if (trackedFloorEnemies[i] != null && !trackedFloorEnemies[i].IsDead)
+            {
+                trackedFloorEnemies[i].SetFrozen(frozen);
+            }
+        }
+    }
+
+    private void HandleEnemyDied(MineEnemy deadEnemy, Vector3 deathPos)
+    {
+        if (deadEnemy != null)
+        {
+            deadEnemy.OnDied -= HandleEnemyDied;
+            trackedFloorEnemies.Remove(deadEnemy);
+        }
+
+        int actualAlive = CountAliveTrackedEnemies();
+        Session.aliveEnemyCount = actualAlive;
+
+        if (exitController != null)
+        {
+            exitController.NotifyEnemyDied(deathPos);
+            exitController.SyncAliveEnemyCount(actualAlive, deathPos);
+        }
+
+        OnFloorEnemyDied?.Invoke(deadEnemy, deathPos);
+        EmitFloorStatusChanged();
+    }
+
+    private int CountAliveTrackedEnemies()
+    {
+        int alive = 0;
+        for (int i = trackedFloorEnemies.Count - 1; i >= 0; i--)
+        {
+            MineEnemy enemy = trackedFloorEnemies[i];
+            if (enemy == null || enemy.IsDead)
+            {
+                trackedFloorEnemies.RemoveAt(i);
+                continue;
+            }
+            alive++;
+        }
+        return alive;
+    }
+
+    private void EnsurePlayerHealth()
+    {
+        PlayerMovement player = PlayerMovement.instance;
+        if (player == null) return;
+
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+        if (health == null)
+        {
+            health = player.gameObject.AddComponent<PlayerHealth>();
+        }
+
+        UnsubscribePlayerHealth();
+        subscribedPlayerHealth = health;
+        subscribedPlayerHealth.OnKnockedOut += HandlePlayerKnockedOut;
+
+        // Bắt đầu chuyến đi hầm mỏ với đầy máu
+        subscribedPlayerHealth.ResetFullHealth();
+    }
+
+    private void UnsubscribePlayerHealth()
+    {
+        if (subscribedPlayerHealth != null)
+        {
+            subscribedPlayerHealth.OnKnockedOut -= HandlePlayerKnockedOut;
+            subscribedPlayerHealth = null;
+        }
+    }
+
+    private void HandlePlayerKnockedOut(string reason)
+    {
+        if (isKnockoutInProgress || isTransitioning) return;
+        isKnockoutInProgress = true;
+
+        FreezeAllEnemies(true);
+
+        PlayerMovement player = PlayerMovement.instance;
+        if (player != null)
+        {
+            player.SetMovementLocked(true);
+        }
+
+        OnPlayerKnockedOut?.Invoke(reason);
+
+        int currentFloor = Session != null ? Session.currentFloor : 1;
+
+        if (BlitzyUI.UIManager.Instance != null &&
+            Resources.Load<GameObject>($"Prefabs/UI/Screens/{BlitzyUI.ScreenIds.MineKnockout.defaultPrefabName}") != null)
+        {
+            // Đóng mọi màn hình phụ đang mở (ví dụ InventoryScreen) để MineKnockoutScreen luôn sạch trên cùng
+            int guard = 0;
+            while (BlitzyUI.UIManager.Instance.HasActiveScreens && guard < 8)
+            {
+                BlitzyUI.Screen top = BlitzyUI.UIManager.Instance.GetTopScreen();
+                if (top == null || top.id == BlitzyUI.ScreenIds.MineKnockout) break;
+
+                int countBefore = BlitzyUI.UIManager.Instance.ActiveScreenCount;
+                BlitzyUI.UIManager.Instance.QueuePop();
+                guard++;
+
+                // Nếu màn hình đóng bất đồng bộ, dừng vòng lặp tránh xếp hàng Pop trùng lặp
+                if (BlitzyUI.UIManager.Instance.ActiveScreenCount >= countBefore) break;
+            }
+
+            BlitzyUI.Screen.Data data = new BlitzyUI.Screen.Data();
+            data.Add("reason", reason);
+            data.Add("floor", currentFloor);
+            data.Add("onConfirm", (Action)CompleteKnockoutReturnToFarm);
+
+            BlitzyUI.UIManager.Instance.QueuePush(BlitzyUI.ScreenIds.MineKnockout, data);
+            return;
+        }
+
+        StartCoroutine(KnockoutFallbackRoutine(reason));
+    }
+
+    private IEnumerator KnockoutFallbackRoutine(string reason)
+    {
+        if (MineToastUI.Instance != null)
+        {
+            MineToastUI.Instance.ShowToast(reason, MineToastType.Warn);
+        }
+        yield return new WaitForSecondsRealtime(1.2f);
+        CompleteKnockoutReturnToFarm();
+    }
+
+    private void CompleteKnockoutReturnToFarm()
+    {
+        if (subscribedPlayerHealth != null)
+        {
+            subscribedPlayerHealth.ResetFullHealth();
+        }
+        else if (PlayerHealth.Instance != null)
+        {
+            PlayerHealth.Instance.ResetFullHealth();
+        }
+
+        isKnockoutInProgress = false;
+        ExitMineToFarm();
     }
 
     public MineFloorStatus BuildCurrentFloorStatus()

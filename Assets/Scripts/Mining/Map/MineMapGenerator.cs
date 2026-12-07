@@ -13,6 +13,7 @@ public class MineGeneratedMapResult
     public MineMapValidationResult ValidationResult;
     public readonly List<Rock> SpawnedRocks = new List<Rock>();
     public readonly List<Rock> SpawnedOres = new List<Rock>();
+    public readonly List<MineEnemy> SpawnedEnemies = new List<MineEnemy>();
 }
 
 // Chịu trách nhiệm Instantiate Mine Map Prefab, snap SpawnPoint vào Grid,
@@ -127,6 +128,28 @@ public class MineMapGenerator : MonoBehaviour
                 floorData.OreDurability,
                 result.SpawnedRocks,
                 extraOutput: result.SpawnedOres);
+
+            // Đảm bảo tầng ClearEnemies luôn có ít nhất 1 vị trí spawn quái hợp lệ ngoài SafeZone
+            if (floorData.FloorType == MineFloorType.ClearEnemies &&
+                selectedPlan.PlannedEnemyCells.Count == 0 &&
+                floorData.EnemyPrefabs != null &&
+                floorData.EnemyPrefabs.Length > 0)
+            {
+                TryAddFallbackEnemyCells(
+                    currentMapInstance,
+                    mapData,
+                    selectedPlan,
+                    lastValidation,
+                    Mathf.Max(1, floorData.EnemyCountRange.x));
+            }
+
+            // Sinh quái vật hầm mỏ theo cấu hình MineFloorData (Phase 4)
+            SpawnEnemiesForCells(
+                currentMapInstance,
+                selectedPlan.PlannedEnemyCells,
+                floorData.EnemyPrefabs,
+                floorData.EnemyDropTable,
+                result.SpawnedEnemies);
         }
 
         result.Success = true;
@@ -323,6 +346,74 @@ public class MineMapGenerator : MonoBehaviour
 
             spawnedOutput?.Add(instance);
             extraOutput?.Add(instance);
+        }
+    }
+
+    private static void SpawnEnemiesForCells(
+        MineMapInstance map,
+        List<Vector3Int> cells,
+        GameObject[] prefabs,
+        DropTable dropTableOverride,
+        List<MineEnemy> spawnedOutput)
+    {
+        if (prefabs == null || prefabs.Length == 0 || cells == null || cells.Count == 0) return;
+
+        List<GameObject> validPrefabs = new List<GameObject>(prefabs.Length);
+        for (int i = 0; i < prefabs.Length; i++)
+        {
+            if (prefabs[i] != null && prefabs[i].GetComponent<MineEnemy>() != null)
+            {
+                validPrefabs.Add(prefabs[i]);
+            }
+        }
+
+        if (validPrefabs.Count == 0) return;
+
+        for (int i = 0; i < cells.Count; i++)
+        {
+            GameObject prefab = validPrefabs[Random.Range(0, validPrefabs.Count)];
+            Vector3 worldPos = map.GetCellCenterWorld(cells[i]);
+            GameObject instanceGo = Instantiate(prefab, worldPos, Quaternion.identity, map.transform);
+
+            if (instanceGo.TryGetComponent<MineEnemy>(out MineEnemy enemy))
+            {
+                enemy.Configure(dropTableOverride, worldPos);
+                spawnedOutput?.Add(enemy);
+            }
+        }
+    }
+
+    private static void TryAddFallbackEnemyCells(
+        MineMapInstance map,
+        MineMapData mapData,
+        MineSpawnPlan plan,
+        MineMapValidationResult validation,
+        int neededCount)
+    {
+        if (validation == null || validation.ReachableCells.Count == 0) return;
+
+        HashSet<Vector3Int> blocked = new HashSet<Vector3Int> { plan.EntryCell };
+        if (plan.ReturnDoorCell.HasValue) blocked.Add(plan.ReturnDoorCell.Value);
+        if (plan.PlannedRewardChestCell.HasValue) blocked.Add(plan.PlannedRewardChestCell.Value);
+        for (int i = 0; i < plan.PlannedRockCells.Count; i++) blocked.Add(plan.PlannedRockCells[i]);
+        for (int i = 0; i < plan.PlannedOreCells.Count; i++) blocked.Add(plan.PlannedOreCells[i]);
+
+        Vector3 entryWorld = map.GetCellCenterWorld(plan.EntryCell);
+        List<Vector3Int> candidates = new List<Vector3Int>();
+
+        foreach (Vector3Int cell in validation.ReachableCells)
+        {
+            if (blocked.Contains(cell)) continue;
+            if (!map.IsStructurallyWalkable(cell)) continue;
+            if (Vector2.Distance(entryWorld, map.GetCellCenterWorld(cell)) <= mapData.SafeZoneRadius) continue;
+            candidates.Add(cell);
+        }
+
+        Shuffle(candidates);
+        int count = Mathf.Min(neededCount, candidates.Count);
+        for (int i = 0; i < count; i++)
+        {
+            plan.PlannedEnemyCells.Add(candidates[i]);
         }
     }
 

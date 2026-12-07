@@ -2332,6 +2332,7 @@ GameObject:
   - component: {fileID: 1918089404}
   - component: {fileID: 1918089405}
   - component: {fileID: 1918089406}
+  - component: {fileID: 1918089407}
   m_Layer: 0
   m_Name: MineSystem
   m_TagString: Untagged
@@ -2400,6 +2401,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MineActionController
   hotbarController: {fileID: 1224127315}
+  combatController: {fileID: 1918089407}
   mainCamera: {fileID: 0}
   rockLayerMask:
     serializedVersion: 2
@@ -2436,6 +2438,27 @@ MonoBehaviour:
   exitSpawnClip: {fileID: 0}
   floorLoadedClip: {fileID: 0}
   rewardClaimClip: {fileID: 0}
+  swordSwingClip: {fileID: 0}
+  enemyHitClip: {fileID: 0}
+  enemyDieClip: {fileID: 0}
+  playerHurtClip: {fileID: 0}
+  knockoutClip: {fileID: 0}
+--- !u!114 &1918089407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1918089400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd3381579f16e914aa0dc468bf538a73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombatController
+  enemyLayerMask:
+    serializedVersion: 2
+    m_Bits: 512
+  slashEffectPrefab: {fileID: 0}
 --- !u!1 &2002401223
 GameObject:
   m_ObjectHideFlags: 0

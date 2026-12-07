@@ -2,12 +2,14 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Xử lý thao tác công cụ trong Scene Mine.unity (tách biệt hoàn toàn với FarmInputController & SoilManager).
-// Phase 2: Nhận click chuột trái khi đang cầm ToolType.Pickaxe để đập đá & quặng trên Layer 7 (Rock).
+// Xử lý thao tác công cụ & chiến đấu trong Scene Mine.unity (tách biệt hoàn toàn với FarmInputController & SoilManager).
+// Phase 2: Đập đá & quặng trên Layer 7 (Rock) bằng Pickaxe.
+// Phase 4: Chiến đấu bằng Kiếm (ToolType.Sword / IsWeapon) hoặc tự vệ bằng Pickaxe khi không đập đá.
 public class MineActionController : MonoBehaviour
 {
     [Header("Dependencies")]
     [SerializeField] private HotbarController hotbarController;
+    [SerializeField] private PlayerCombatController combatController;
     [SerializeField] private Camera mainCamera;
 
     [Header("Mining Settings")]
@@ -44,9 +46,16 @@ public class MineActionController : MonoBehaviour
         ItemData equipped = GetEquippedItem();
         if (equipped == null) return;
 
-        if (equipped.ToolType == ToolType.Pickaxe)
+        if (equipped.ToolType == ToolType.Sword || equipped.IsWeapon)
         {
-            TryMineRockAtMouse(equipped);
+            TryAttackWithWeapon(equipped);
+        }
+        else if (equipped.ToolType == ToolType.Pickaxe)
+        {
+            if (!TryMineRockAtMouse(equipped))
+            {
+                TrySelfDefenseWithPickaxe(equipped);
+            }
         }
     }
 
@@ -78,26 +87,31 @@ public class MineActionController : MonoBehaviour
             return true;
         }
 
+        if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsKnockedOut)
+        {
+            return true;
+        }
+
         return false;
     }
 
-    private void TryMineRockAtMouse(ItemData pickaxeItem)
+    private bool TryMineRockAtMouse(ItemData pickaxeItem)
     {
         if (mainCamera == null) mainCamera = Camera.main;
-        if (mainCamera == null) return;
+        if (mainCamera == null) return false;
 
         PlayerMovement player = PlayerMovement.instance;
-        if (player == null) return;
+        if (player == null) return false;
 
         Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mouseWorld.z = 0f;
 
         Rock targetRock = FindRockAtPoint(mouseWorld);
-        if (targetRock == null || targetRock.IsBroken) return;
+        if (targetRock == null || targetRock.IsBroken) return false;
 
         Vector3 playerPos = player.transform.position;
         float distance = Vector2.Distance(playerPos, targetRock.transform.position);
-        if (distance > maxMineRange) return;
+        if (distance > maxMineRange) return false;
 
         Vector2 direction = ((Vector2)(targetRock.transform.position - playerPos)).normalized;
         if (direction == Vector2.zero) direction = player.FacingDirection;
@@ -107,6 +121,41 @@ public class MineActionController : MonoBehaviour
         // UsingPickaxe sẽ chạy animation Pickaxe_*, spawn StoneEffect và trừ 4 Stamina ở OnCompletePickaxe()
         player.UsingPickaxe(direction, targetRock.transform.position);
         targetRock.Hit(player.gameObject, pickaxeItem, toolLevel, damage: 1);
+        return true;
+    }
+
+    private void TryAttackWithWeapon(ItemData weaponItem)
+    {
+        if (combatController == null) return;
+        if (mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) return;
+
+        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
+
+        combatController.TryMeleeAttack(weaponItem, mouseWorld);
+    }
+
+    private void TrySelfDefenseWithPickaxe(ItemData pickaxeItem)
+    {
+        if (combatController == null) return;
+        if (mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) return;
+
+        PlayerMovement player = PlayerMovement.instance;
+        if (player == null) return;
+
+        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
+
+        Vector2 dir = ((Vector2)(mouseWorld - player.transform.position)).normalized;
+        if (dir == Vector2.zero) dir = player.FacingDirection;
+
+        if (combatController.HasEnemyNearPoint(mouseWorld, 0.85f) ||
+            combatController.HasEnemyInMeleeRange(player.transform.position, dir, pickaxeItem))
+        {
+            combatController.TryMeleeAttack(pickaxeItem, mouseWorld);
+        }
     }
 
     private Rock FindRockAtPoint(Vector3 worldPoint)
@@ -150,6 +199,19 @@ public class MineActionController : MonoBehaviour
         if (hotbarController == null)
         {
             hotbarController = FindAnyObjectByType<HotbarController>(FindObjectsInactive.Include);
+        }
+
+        if (combatController == null)
+        {
+            combatController = GetComponent<PlayerCombatController>();
+            if (combatController == null)
+            {
+                combatController = FindAnyObjectByType<PlayerCombatController>(FindObjectsInactive.Include);
+            }
+            if (combatController == null)
+            {
+                combatController = gameObject.AddComponent<PlayerCombatController>();
+            }
         }
 
         if (mainCamera == null)
