@@ -3,6 +3,7 @@ using System;
 [Serializable]
 public class QuestProgressData
 {
+    public bool hasNotifiedUI;
     public enum QuestStatus
     {
         Locked,
@@ -13,4 +14,16 @@ public class QuestProgressData
     public string questId;
     public int amount;
     public QuestStatus status;
+
+    public QuestProgressData(string questId, int amount, bool hasNotifiedUI)
+    {
+        this.questId = questId;
+        this.amount = amount;
+        this.hasNotifiedUI = hasNotifiedUI;
+    }
+
+    public void SetSatus(QuestStatus status)
+    {
+        this.status = status;
+    }
 }
