@@ -35,6 +35,7 @@ public class FeedTrough : MonoBehaviour, IInteractable
     public void Interact(GameObject interactor)
     {
         if (!CanInteract(interactor) || RanchManager.Instance == null) return;
+        if (RanchManager.Instance.IsHoldingAnimal) return;   // đang cầm con giống: cú bấm dùng để thả con vật
         RanchManager.Instance.FeedAll(house, transform.position);
     }
 }

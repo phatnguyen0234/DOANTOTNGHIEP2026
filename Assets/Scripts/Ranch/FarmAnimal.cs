@@ -110,6 +110,7 @@ public class FarmAnimal : MonoBehaviour, IInteractable
     public void Interact(GameObject interactor)
     {
         if (!CanInteract(interactor)) return;
+        if (RanchManager.Instance != null && RanchManager.Instance.IsHoldingAnimal) return;   // đang cầm con giống: cú bấm dùng để thả con vật
 
         if (IsReadyToHarvest)
         {

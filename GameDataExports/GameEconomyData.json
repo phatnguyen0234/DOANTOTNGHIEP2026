@@ -1,5 +1,5 @@
 ﻿{
-    "exportedAtUtc": "2026-11-24T14:44:20.4658521Z",
+    "exportedAtUtc": "2026-11-25T16:16:31.5994072Z",
     "items": [
         {
             "itemID": "albacore",
@@ -4955,6 +4955,19 @@
             "description": "Thỏi kim loại bóng đêm huyền bí sở hữu sức mạnh hủy diệt."
         },
         {
+            "itemID": "thread",
+            "itemName": "Sợi dệt (Thread)",
+            "itemType": "Material",
+            "toolType": "None",
+            "cropId": "",
+            "fertilizerType": "None",
+            "maxStack": 99,
+            "buyPrice": 40,
+            "sellPrice": 20,
+            "canSell": true,
+            "description": "Sợi được bện từ các loại lông động vật."
+        },
+        {
             "itemID": "vine_rope",
             "itemName": "Dây Thừng Dây Leo (Vine Rope)",
             "itemType": "Material",
@@ -5722,6 +5735,32 @@
             "description": "Viên hoàng ngọc vàng cam ấm áp mang lại may mắn."
         },
         {
+            "itemID": "wood",
+            "itemName": "Gỗ (Wood)",
+            "itemType": "Resource",
+            "toolType": "None",
+            "cropId": "",
+            "fertilizerType": "None",
+            "maxStack": 99,
+            "buyPrice": 10,
+            "sellPrice": 4,
+            "canSell": true,
+            "description": "Tài nguyên gỗ cơ bản thu thập được khi chặt cây."
+        },
+        {
+            "itemID": "wood_board",
+            "itemName": "Ván Gỗ (Wood Board)",
+            "itemType": "Resource",
+            "toolType": "None",
+            "cropId": "",
+            "fertilizerType": "None",
+            "maxStack": 99,
+            "buyPrice": 0,
+            "sellPrice": 0,
+            "canSell": true,
+            "description": " Ván gỗ thu thập được khi chế tạo từ gỗ."
+        },
+        {
             "itemID": "wooden_stick",
             "itemName": "Gậy Gỗ (Wooden Stick",
             "itemType": "Resource",
@@ -6281,32 +6320,6 @@
             "description": "Túi hạt giống hạt lúa mì, có thể gieo trồng trên ô đất đã cuốc."
         },
         {
-            "itemID": "wood",
-            "itemName": "Gỗ (Wood)",
-            "itemType": "Seed",
-            "toolType": "None",
-            "cropId": "",
-            "fertilizerType": "None",
-            "maxStack": 99,
-            "buyPrice": 10,
-            "sellPrice": 4,
-            "canSell": true,
-            "description": "Tài nguyên gỗ cơ bản thu thập được khi chặt cây."
-        },
-        {
-            "itemID": "wood_board",
-            "itemName": "Ván Gỗ (Wood Board)",
-            "itemType": "Seed",
-            "toolType": "None",
-            "cropId": "",
-            "fertilizerType": "None",
-            "maxStack": 99,
-            "buyPrice": 0,
-            "sellPrice": 0,
-            "canSell": true,
-            "description": " Ván gỗ thu thập được khi chế tạo từ gỗ."
-        },
-        {
             "itemID": "axe",
             "itemName": "Rìu (Axe)",
             "itemType": "Tool",
@@ -6552,19 +6565,6 @@
             "sellPrice": 10000,
             "canSell": true,
             "description": "Liềm Thần Tiên bén ngót dùng để gặt lúa và cắt cỏ dại."
-        },
-        {
-            "itemID": "fishingrod",
-            "itemName": "Wooden Fishing Rod",
-            "itemType": "Tool",
-            "toolType": "fishingRod",
-            "cropId": "",
-            "fertilizerType": "None",
-            "maxStack": 1,
-            "buyPrice": 600,
-            "sellPrice": 250,
-            "canSell": true,
-            "description": "Cần câu cơ bản làm từ gỗ mộc tre."
         },
         {
             "itemID": "fishingrod_copper",
@@ -7061,19 +7061,6 @@
             "description": "Dùng để gặt lúa, cắt cỏ dại và thu hoạch nông sản."
         },
         {
-            "itemID": "watering_can",
-            "itemName": "Bình Tưới (Watering Can)",
-            "itemType": "Tool",
-            "toolType": "WateringCan",
-            "cropId": "waterCan",
-            "fertilizerType": "None",
-            "maxStack": 1,
-            "buyPrice": 600,
-            "sellPrice": 250,
-            "canSell": true,
-            "description": "Dùng để tưới nước cho đất và cây trồng."
-        },
-        {
             "itemID": "wood_axe",
             "itemName": "Rìu Gỗ (Wood Axe)",
             "itemType": "Tool",
@@ -7516,7 +7503,7 @@
             "description": "Thanh kiếm Hắc Ám sắc lẹm gây sát thương cao khi chiến đấu."
         },
         {
-            "itemID": "wood_bow",
+            "itemID": "wooden_bow",
             "itemName": "Cung Gỗ (Wood Bow)",
             "itemType": "Weapon",
             "toolType": "Bow",
@@ -7529,7 +7516,7 @@
             "description": "Cây cung Gỗ tầm xa uy lực giúp tấn công từ cự ly an toàn."
         },
         {
-            "itemID": "wood_staff",
+            "itemID": "wooden_staff",
             "itemName": "Gậy Phép Gỗ (Wood Staff)",
             "itemType": "Weapon",
             "toolType": "Staff",
@@ -7542,7 +7529,7 @@
             "description": "Gậy phép Gỗ tích tụ ma lực phóng ra phép thuật mạnh mẽ."
         },
         {
-            "itemID": "wood_sword",
+            "itemID": "wooden_sword",
             "itemName": "Kiếm Gỗ (Wood Sword)",
             "itemType": "Weapon",
             "toolType": "Sword",
@@ -7579,6 +7566,38 @@
             "sellPrice": 0,
             "unlocksRecipeName": "Frost Staff",
             "unlocksResultItemID": "frost_staff"
+        },
+        {
+            "scrollItemID": "large_health_potion_scroll",
+            "scrollName": "Công thức chế tạo Thuốc HP Lớn",
+            "buyPrice": 0,
+            "sellPrice": 0,
+            "unlocksRecipeName": "Large Health Potion",
+            "unlocksResultItemID": "large_health_potion"
+        },
+        {
+            "scrollItemID": "large_mana_potion_scroll",
+            "scrollName": "Công thức chế tạo Thuốc Mana Lớn",
+            "buyPrice": 0,
+            "sellPrice": 0,
+            "unlocksRecipeName": "Large Mana Potion",
+            "unlocksResultItemID": "large_mana_potion"
+        },
+        {
+            "scrollItemID": "medium_health_potion_scroll",
+            "scrollName": "Công thức chế tạo Thuốc HP Vừa",
+            "buyPrice": 0,
+            "sellPrice": 0,
+            "unlocksRecipeName": "Medium Health Potion",
+            "unlocksResultItemID": "medium_health_potion"
+        },
+        {
+            "scrollItemID": "medium_mana_potion_scroll",
+            "scrollName": "Công thức chế tạo Thuốc Mana Vừa",
+            "buyPrice": 0,
+            "sellPrice": 0,
+            "unlocksRecipeName": "Medium Mana Potion",
+            "unlocksResultItemID": "medium_mana_potion"
         },
         {
             "scrollItemID": "obsidianstaff_scroll",
@@ -7905,6 +7924,76 @@
                 {
                     "itemID": "pepper",
                     "itemName": "Hạt Tiêu (Pepper)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Bacon",
+            "category": "Consumable",
+            "unlockType": "DefaultUnlocked",
+            "resultItemID": "bacon",
+            "resultItemName": "Thịt Xông Khói (Bacon)",
+            "resultAmount": 1,
+            "slot0": "beef:1",
+            "slot1": "coal:1",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Thịt Bò (Beef) (beef) + 1x Than Đá (Coal) (coal)",
+            "ingredients": [
+                {
+                    "itemID": "beef",
+                    "itemName": "Thịt Bò (Beef)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Bag Bomb",
+            "category": "Consumable",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "bag_bomb",
+            "resultItemName": "Túi Bom (Bag Bomb)",
+            "resultAmount": 1,
+            "slot0": "iron_ore:2",
+            "slot1": "coal:2",
+            "slot2": "cloth:1",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Quặng Sắt (Iron Ore) (iron_ore) + 2x Than Đá (Coal) (coal) + 1x Vải Dệt (Cloth) (cloth)",
+            "ingredients": [
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
                     "totalAmount": 1,
                     "isWildcardGroup": false
                 }
@@ -8369,6 +8458,32 @@
             ]
         },
         {
+            "recipeAssetName": "Boiled Egg",
+            "category": "Consumable",
+            "unlockType": "DefaultUnlocked",
+            "resultItemID": "boiled_egg",
+            "resultItemName": "Trứng Luộc (Boiled Egg)",
+            "resultAmount": 1,
+            "slot0": "chicken_egg:1",
+            "slot1": "",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Trứng Gà (Chicken Egg) (chicken_egg)",
+            "ingredients": [
+                {
+                    "itemID": "chicken_egg",
+                    "itemName": "Trứng Gà (Chicken Egg)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Bread",
             "category": "Consumable",
             "unlockType": "DefaultUnlocked",
@@ -8504,6 +8619,32 @@
                     "itemID": "pepper",
                     "itemName": "Hạt Tiêu (Pepper)",
                     "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Butter",
+            "category": "Consumable",
+            "unlockType": "DefaultUnlocked",
+            "resultItemID": "butter",
+            "resultItemName": "Bơ Sữa (Butter)",
+            "resultAmount": 1,
+            "slot0": "small_cow_milk:2",
+            "slot1": "",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Sữa Bò Nhỏ (Small Cow Milk) (small_cow_milk)",
+            "ingredients": [
+                {
+                    "itemID": "small_cow_milk",
+                    "itemName": "Sữa Bò Nhỏ (Small Cow Milk)",
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -8885,6 +9026,32 @@
                 {
                     "itemID": "aloe",
                     "itemName": "Nha Đam (Aloe)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Cheese",
+            "category": "Consumable",
+            "unlockType": "DefaultUnlocked",
+            "resultItemID": "cheese",
+            "resultItemName": "Phô Mai (Cheese)",
+            "resultAmount": 1,
+            "slot0": "large_cow_milk:1",
+            "slot1": "",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Sữa Bò Lớn (Large Cow Milk) (large_cow_milk)",
+            "ingredients": [
+                {
+                    "itemID": "large_cow_milk",
+                    "itemName": "Sữa Bò Lớn (Large Cow Milk)",
                     "totalAmount": 1,
                     "isWildcardGroup": false
                 }
@@ -10623,6 +10790,32 @@
             ]
         },
         {
+            "recipeAssetName": "Goat Cheese",
+            "category": "Consumable",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "goat_cheese",
+            "resultItemName": "Phô Mai Dê (Goat Cheese)",
+            "resultAmount": 1,
+            "slot0": "large_goat_milk:1",
+            "slot1": "",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Sữa Dê Lớn (Large Goat Milk) (large_goat_milk)",
+            "ingredients": [
+                {
+                    "itemID": "large_goat_milk",
+                    "itemName": "Sữa Dê Lớn (Large Goat Milk)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Green Tea",
             "category": "Consumable",
             "unlockType": "DefaultUnlocked",
@@ -11211,7 +11404,7 @@
         {
             "recipeAssetName": "Large Health Potion",
             "category": "Consumable",
-            "unlockType": "AutoByIngredients",
+            "unlockType": "ManualViaScroll",
             "resultItemID": "large_health_potion",
             "resultItemName": "Bình Máu Lớn (Large Health Potion)",
             "resultAmount": 1,
@@ -11255,7 +11448,7 @@
         {
             "recipeAssetName": "Large Mana Potion",
             "category": "Consumable",
-            "unlockType": "AutoByIngredients",
+            "unlockType": "ManualViaScroll",
             "resultItemID": "large_mana_potion",
             "resultItemName": "Bình Năng Lượng Lớn (Large Mana Potion)",
             "resultAmount": 1,
@@ -11645,7 +11838,7 @@
         {
             "recipeAssetName": "Medium Health Potion",
             "category": "Consumable",
-            "unlockType": "AutoByIngredients",
+            "unlockType": "ManualViaScroll",
             "resultItemID": "medium_health_potion",
             "resultItemName": "Bình Máu Vừa (Medium Health Potion)",
             "resultAmount": 1,
@@ -11683,7 +11876,7 @@
         {
             "recipeAssetName": "Medium Mana Potion",
             "category": "Consumable",
-            "unlockType": "AutoByIngredients",
+            "unlockType": "ManualViaScroll",
             "resultItemID": "medium_mana_potion",
             "resultItemName": "Bình Năng Lượng Vừa (Medium Mana Potion)",
             "resultAmount": 1,
@@ -14367,27 +14560,139 @@
             ]
         },
         {
+            "recipeAssetName": "Amulet of Protection",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "amulet_of_protection",
+            "resultItemName": "Bùa Hộ Mệnh (Amulet of Protection)",
+            "resultAmount": 1,
+            "slot0": "platinum_bar:1",
+            "slot1": "enhanced_amethyst:1",
+            "slot2": "obsidian_bar:1",
+            "slot3": "",
+            "slot4": "emerald:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "obsidian_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst) + 1x Thỏi Hắc Diệu Thạch (Obsidian Bar) (obsidian_bar) + 1x Ngọc Lục Bảo (Emerald) (emerald) + 1x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore)",
+            "ingredients": [
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_bar",
+                    "itemName": "Thỏi Hắc Diệu Thạch (Obsidian Bar)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "emerald",
+                    "itemName": "Ngọc Lục Bảo (Emerald)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_ore",
+                    "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Amulet of Speed",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "amulet_of_speed",
+            "resultItemName": "Bùa Phong Hành (Amulet of Speed)",
+            "resultAmount": 1,
+            "slot0": "cloth:1",
+            "slot1": "group:Any_Feather:1",
+            "slot2": "cloth:1",
+            "slot3": "platinum_bar:1",
+            "slot4": "sapphire:1",
+            "slot5": "platinum_bar:1",
+            "slot6": "",
+            "slot7": "platinum_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Vải Dệt (Cloth) (cloth) + 1x [Group: Any Feather] (group:Any_Feather) + 2x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Lam Ngọc (Sapphire) (sapphire) + 1x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "group:Any_Feather",
+                    "itemName": "[Group: Any Feather]",
+                    "totalAmount": 1,
+                    "isWildcardGroup": true
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Copper Boots",
             "category": "Equipment",
             "unlockType": "AutoByIngredients",
             "resultItemID": "copper_boots",
             "resultItemName": "Giày Giáp Đồng (Copper Boots)",
             "resultAmount": 1,
-            "slot0": "",
+            "slot0": "leather:1",
             "slot1": "",
-            "slot2": "",
-            "slot3": "copper_ore:1",
+            "slot2": "leather:1",
+            "slot3": "copper_bar:1",
             "slot4": "",
-            "slot5": "copper_ore:1",
-            "slot6": "copper_ore:1",
-            "slot7": "",
-            "slot8": "copper_ore:1",
-            "ingredientsSummary": "4x Quặng Đồng (Copper Ore) (copper_ore)",
+            "slot5": "copper_bar:1",
+            "slot6": "",
+            "slot7": "copper_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Da Thú (Leather) (leather) + 2x Thỏi Đồng (Copper Bar) (copper_bar) + 1x Quặng Đồng (Copper Ore) (copper_ore)",
             "ingredients": [
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "copper_bar",
+                    "itemName": "Thỏi Đồng (Copper Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
                 {
                     "itemID": "copper_ore",
                     "itemName": "Quặng Đồng (Copper Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 1,
                     "isWildcardGroup": false
                 }
             ]
@@ -14399,27 +14704,33 @@
             "resultItemID": "copper_chestplate",
             "resultItemName": "Áo Giáp Đồng (Copper Chestplate)",
             "resultAmount": 1,
-            "slot0": "copper_ore:1",
+            "slot0": "copper_bar:1",
             "slot1": "leather:1",
-            "slot2": "copper_ore:1",
+            "slot2": "copper_bar:1",
             "slot3": "copper_ore:1",
-            "slot4": "copper_ore:1",
+            "slot4": "copper_bar:1",
             "slot5": "copper_ore:1",
-            "slot6": "copper_ore:1",
-            "slot7": "copper_ore:1",
-            "slot8": "copper_ore:1",
-            "ingredientsSummary": "8x Quặng Đồng (Copper Ore) (copper_ore) + 1x Da Thú (Leather) (leather)",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "3x Thỏi Đồng (Copper Bar) (copper_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Đồng (Copper Ore) (copper_ore)",
             "ingredients": [
                 {
-                    "itemID": "copper_ore",
-                    "itemName": "Quặng Đồng (Copper Ore)",
-                    "totalAmount": 8,
+                    "itemID": "copper_bar",
+                    "itemName": "Thỏi Đồng (Copper Bar)",
+                    "totalAmount": 3,
                     "isWildcardGroup": false
                 },
                 {
                     "itemID": "leather",
                     "itemName": "Da Thú (Leather)",
                     "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "copper_ore",
+                    "itemName": "Quặng Đồng (Copper Ore)",
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -14431,21 +14742,33 @@
             "resultItemID": "copper_helmet",
             "resultItemName": "Mũ Giáp Đồng (Copper Helmet)",
             "resultAmount": 1,
-            "slot0": "copper_ore:1",
-            "slot1": "copper_ore:1",
-            "slot2": "copper_ore:1",
+            "slot0": "copper_bar:1",
+            "slot1": "leather:1",
+            "slot2": "copper_bar:1",
             "slot3": "copper_ore:1",
             "slot4": "",
             "slot5": "copper_ore:1",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "5x Quặng Đồng (Copper Ore) (copper_ore)",
+            "ingredientsSummary": "2x Thỏi Đồng (Copper Bar) (copper_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Đồng (Copper Ore) (copper_ore)",
             "ingredients": [
+                {
+                    "itemID": "copper_bar",
+                    "itemName": "Thỏi Đồng (Copper Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
                 {
                     "itemID": "copper_ore",
                     "itemName": "Quặng Đồng (Copper Ore)",
-                    "totalAmount": 5,
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -14457,26 +14780,2224 @@
             "resultItemID": "copper_leggings",
             "resultItemName": "Quần Giáp Đồng (Copper Leggings)",
             "resultAmount": 1,
-            "slot0": "copper_ore:1",
+            "slot0": "copper_bar:1",
             "slot1": "leather:1",
-            "slot2": "copper_ore:1",
+            "slot2": "copper_bar:1",
             "slot3": "copper_ore:1",
             "slot4": "",
             "slot5": "copper_ore:1",
-            "slot6": "copper_ore:1",
+            "slot6": "copper_bar:1",
             "slot7": "",
-            "slot8": "copper_ore:1",
-            "ingredientsSummary": "6x Quặng Đồng (Copper Ore) (copper_ore) + 1x Da Thú (Leather) (leather)",
+            "slot8": "copper_bar:1",
+            "ingredientsSummary": "4x Thỏi Đồng (Copper Bar) (copper_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Đồng (Copper Ore) (copper_ore)",
             "ingredients": [
                 {
-                    "itemID": "copper_ore",
-                    "itemName": "Quặng Đồng (Copper Ore)",
-                    "totalAmount": 6,
+                    "itemID": "copper_bar",
+                    "itemName": "Thỏi Đồng (Copper Bar)",
+                    "totalAmount": 4,
                     "isWildcardGroup": false
                 },
                 {
                     "itemID": "leather",
                     "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "copper_ore",
+                    "itemName": "Quặng Đồng (Copper Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Crimson Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "crimson_boots",
+            "resultItemName": "Giày Giáp Huyết Nguyệt (Crimson Boots)",
+            "resultAmount": 1,
+            "slot0": "leather:1",
+            "slot1": "ruby:1",
+            "slot2": "leather:1",
+            "slot3": "crimson_bar:1",
+            "slot4": "",
+            "slot5": "crimson_bar:1",
+            "slot6": "",
+            "slot7": "crimson_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Da Thú (Leather) (leather) + 1x Hồng Ngọc (Ruby) (ruby) + 2x Thỏi Huyết Nguyệt (Crimson Bar) (crimson_bar) + 1x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore)",
+            "ingredients": [
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "crimson_bar",
+                    "itemName": "Thỏi Huyết Nguyệt (Crimson Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "crimson_ore",
+                    "itemName": "Quặng Huyết Nguyệt (Crimson Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Crimson Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "crimson_chestplate",
+            "resultItemName": "Áo Giáp Huyết Nguyệt (Crimson Chestplate)",
+            "resultAmount": 1,
+            "slot0": "crimson_bar:1",
+            "slot1": "leather:1",
+            "slot2": "crimson_bar:1",
+            "slot3": "crimson_ore:1",
+            "slot4": "ruby:1",
+            "slot5": "crimson_ore:1",
+            "slot6": "crimson_bar:1",
+            "slot7": "topaz:1",
+            "slot8": "crimson_bar:1",
+            "ingredientsSummary": "4x Thỏi Huyết Nguyệt (Crimson Bar) (crimson_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore) + 1x Hồng Ngọc (Ruby) (ruby) + 1x Hoàng Ngọc (Topaz) (topaz)",
+            "ingredients": [
+                {
+                    "itemID": "crimson_bar",
+                    "itemName": "Thỏi Huyết Nguyệt (Crimson Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "crimson_ore",
+                    "itemName": "Quặng Huyết Nguyệt (Crimson Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Crimson Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "crimson_helmet",
+            "resultItemName": "Mũ Giáp Huyết Nguyệt (Crimson Helmet)",
+            "resultAmount": 1,
+            "slot0": "crimson_bar:1",
+            "slot1": "ruby:1",
+            "slot2": "crimson_bar:1",
+            "slot3": "crimson_ore:1",
+            "slot4": "leather:1",
+            "slot5": "crimson_ore:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Huyết Nguyệt (Crimson Bar) (crimson_bar) + 1x Hồng Ngọc (Ruby) (ruby) + 2x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore) + 1x Da Thú (Leather) (leather)",
+            "ingredients": [
+                {
+                    "itemID": "crimson_bar",
+                    "itemName": "Thỏi Huyết Nguyệt (Crimson Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "crimson_ore",
+                    "itemName": "Quặng Huyết Nguyệt (Crimson Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Crimson Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "crimson_leggings",
+            "resultItemName": "Quần Giáp Huyết Nguyệt (Crimson Leggings)",
+            "resultAmount": 1,
+            "slot0": "crimson_bar:1",
+            "slot1": "ruby:1",
+            "slot2": "crimson_bar:1",
+            "slot3": "crimson_bar:1",
+            "slot4": "",
+            "slot5": "crimson_bar:1",
+            "slot6": "crimson_ore:1",
+            "slot7": "",
+            "slot8": "crimson_ore:1",
+            "ingredientsSummary": "4x Thỏi Huyết Nguyệt (Crimson Bar) (crimson_bar) + 1x Hồng Ngọc (Ruby) (ruby) + 2x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore)",
+            "ingredients": [
+                {
+                    "itemID": "crimson_bar",
+                    "itemName": "Thỏi Huyết Nguyệt (Crimson Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "crimson_ore",
+                    "itemName": "Quặng Huyết Nguyệt (Crimson Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Diamond Amulet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "diamond_amulet",
+            "resultItemName": "Dây Chuyền Kim Cương (Diamond Amulet)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "",
+            "slot2": "vine_rope:1",
+            "slot3": "platinum_bar:1",
+            "slot4": "diamond:1",
+            "slot5": "gold_bar:1",
+            "slot6": "",
+            "slot7": "platinum_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Kim Cương (Diamond) (diamond) + 1x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "diamond",
+                    "itemName": "Kim Cương (Diamond)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Diamond Ring",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "diamond_ring",
+            "resultItemName": "Nhẫn Kim Cương (Diamond Ring)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "diamond:1",
+            "slot2": "",
+            "slot3": "platinum_bar:1",
+            "slot4": "",
+            "slot5": "platinum_bar:1",
+            "slot6": "",
+            "slot7": "platinum_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Kim Cương (Diamond) (diamond) + 2x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "diamond",
+                    "itemName": "Kim Cương (Diamond)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Emerald Amulet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "emerald_amulet",
+            "resultItemName": "Dây Chuyền Lục Bảo (Emerald Amulet)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "",
+            "slot2": "vine_rope:1",
+            "slot3": "gold_bar:1",
+            "slot4": "emerald:1",
+            "slot5": "platinum_bar:1",
+            "slot6": "",
+            "slot7": "gold_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Ngọc Lục Bảo (Emerald) (emerald) + 1x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "emerald",
+                    "itemName": "Ngọc Lục Bảo (Emerald)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Emerald Ring",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "emerald_ring",
+            "resultItemName": "Nhẫn Lục Bảo (Emerald Ring)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "emerald:1",
+            "slot2": "",
+            "slot3": "gold_bar:1",
+            "slot4": "",
+            "slot5": "gold_bar:1",
+            "slot6": "",
+            "slot7": "gold_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Ngọc Lục Bảo (Emerald) (emerald) + 2x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredients": [
+                {
+                    "itemID": "emerald",
+                    "itemName": "Ngọc Lục Bảo (Emerald)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Fairy Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "fairy_boots",
+            "resultItemName": "Giày Giáp Thần Tiên (Fairy Boots)",
+            "resultAmount": 1,
+            "slot0": "cloth:1",
+            "slot1": "",
+            "slot2": "cloth:1",
+            "slot3": "pink_sapphire:1",
+            "slot4": "",
+            "slot5": "pink_sapphire:1",
+            "slot6": "enhanced_amethyst:1",
+            "slot7": "",
+            "slot8": "enhanced_amethyst:1",
+            "ingredientsSummary": "2x Vải Dệt (Cloth) (cloth) + 2x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 2x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst)",
+            "ingredients": [
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "pink_sapphire",
+                    "itemName": "Lam Ngọc Hồng (Pink Sapphire)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Fairy Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "fairy_chestplate",
+            "resultItemName": "Áo Giáp Thần Tiên (Fairy Chestplate)",
+            "resultAmount": 1,
+            "slot0": "pink_sapphire:1",
+            "slot1": "cloth:1",
+            "slot2": "pink_sapphire:1",
+            "slot3": "pink_sapphire:1",
+            "slot4": "diamond:1",
+            "slot5": "pink_sapphire:1",
+            "slot6": "pink_sapphire:1",
+            "slot7": "enhanced_amethyst:1",
+            "slot8": "pink_sapphire:1",
+            "ingredientsSummary": "6x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 1x Vải Dệt (Cloth) (cloth) + 1x Kim Cương (Diamond) (diamond) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst)",
+            "ingredients": [
+                {
+                    "itemID": "pink_sapphire",
+                    "itemName": "Lam Ngọc Hồng (Pink Sapphire)",
+                    "totalAmount": 6,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "diamond",
+                    "itemName": "Kim Cương (Diamond)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Fairy Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "fairy_helmet",
+            "resultItemName": "Mũ Giáp Thần Tiên (Fairy Helmet)",
+            "resultAmount": 1,
+            "slot0": "pink_sapphire:1",
+            "slot1": "enhanced_amethyst:1",
+            "slot2": "pink_sapphire:1",
+            "slot3": "pink_sapphire:1",
+            "slot4": "cloth:1",
+            "slot5": "pink_sapphire:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "4x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst) + 1x Vải Dệt (Cloth) (cloth)",
+            "ingredients": [
+                {
+                    "itemID": "pink_sapphire",
+                    "itemName": "Lam Ngọc Hồng (Pink Sapphire)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Fairy Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "fairy_leggings",
+            "resultItemName": "Quần Giáp Thần Tiên (Fairy Leggings)",
+            "resultAmount": 1,
+            "slot0": "pink_sapphire:1",
+            "slot1": "enhanced_amethyst:1",
+            "slot2": "pink_sapphire:1",
+            "slot3": "pink_sapphire:1",
+            "slot4": "",
+            "slot5": "pink_sapphire:1",
+            "slot6": "pink_sapphire:1",
+            "slot7": "",
+            "slot8": "pink_sapphire:1",
+            "ingredientsSummary": "6x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst)",
+            "ingredients": [
+                {
+                    "itemID": "pink_sapphire",
+                    "itemName": "Lam Ngọc Hồng (Pink Sapphire)",
+                    "totalAmount": 6,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Frost Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "frost_boots",
+            "resultItemName": "Giày Giáp Băng Tuyết (Frost Boots)",
+            "resultAmount": 1,
+            "slot0": "cloth:1",
+            "slot1": "sapphire:1",
+            "slot2": "cloth:1",
+            "slot3": "frost_bar:1",
+            "slot4": "",
+            "slot5": "frost_bar:1",
+            "slot6": "",
+            "slot7": "frost_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Vải Dệt (Cloth) (cloth) + 1x Lam Ngọc (Sapphire) (sapphire) + 2x Thỏi Băng Tuyết (Frost Bar) (frost_bar) + 1x Quặng Băng Tuyết (Frost Ore) (frost_ore)",
+            "ingredients": [
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "frost_bar",
+                    "itemName": "Thỏi Băng Tuyết (Frost Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "frost_ore",
+                    "itemName": "Quặng Băng Tuyết (Frost Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Frost Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "frost_chestplate",
+            "resultItemName": "Áo Giáp Băng Tuyết (Frost Chestplate)",
+            "resultAmount": 1,
+            "slot0": "frost_bar:1",
+            "slot1": "cloth:1",
+            "slot2": "frost_bar:1",
+            "slot3": "frost_ore:1",
+            "slot4": "sapphire:1",
+            "slot5": "frost_ore:1",
+            "slot6": "frost_bar:1",
+            "slot7": "diamond:1",
+            "slot8": "frost_bar:1",
+            "ingredientsSummary": "4x Thỏi Băng Tuyết (Frost Bar) (frost_bar) + 1x Vải Dệt (Cloth) (cloth) + 2x Quặng Băng Tuyết (Frost Ore) (frost_ore) + 1x Lam Ngọc (Sapphire) (sapphire) + 1x Kim Cương (Diamond) (diamond)",
+            "ingredients": [
+                {
+                    "itemID": "frost_bar",
+                    "itemName": "Thỏi Băng Tuyết (Frost Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "frost_ore",
+                    "itemName": "Quặng Băng Tuyết (Frost Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "diamond",
+                    "itemName": "Kim Cương (Diamond)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Frost Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "frost_helmet",
+            "resultItemName": "Mũ Giáp Băng Tuyết (Frost Helmet)",
+            "resultAmount": 1,
+            "slot0": "frost_bar:1",
+            "slot1": "sapphire:1",
+            "slot2": "frost_bar:1",
+            "slot3": "frost_ore:1",
+            "slot4": "cloth:1",
+            "slot5": "frost_ore:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Băng Tuyết (Frost Bar) (frost_bar) + 1x Lam Ngọc (Sapphire) (sapphire) + 2x Quặng Băng Tuyết (Frost Ore) (frost_ore) + 1x Vải Dệt (Cloth) (cloth)",
+            "ingredients": [
+                {
+                    "itemID": "frost_bar",
+                    "itemName": "Thỏi Băng Tuyết (Frost Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "frost_ore",
+                    "itemName": "Quặng Băng Tuyết (Frost Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Frost Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "frost_leggings",
+            "resultItemName": "Quần Giáp Băng Tuyết (Frost Leggings)",
+            "resultAmount": 1,
+            "slot0": "frost_bar:1",
+            "slot1": "sapphire:1",
+            "slot2": "frost_bar:1",
+            "slot3": "frost_bar:1",
+            "slot4": "",
+            "slot5": "frost_bar:1",
+            "slot6": "frost_ore:1",
+            "slot7": "",
+            "slot8": "frost_ore:1",
+            "ingredientsSummary": "4x Thỏi Băng Tuyết (Frost Bar) (frost_bar) + 1x Lam Ngọc (Sapphire) (sapphire) + 2x Quặng Băng Tuyết (Frost Ore) (frost_ore)",
+            "ingredients": [
+                {
+                    "itemID": "frost_bar",
+                    "itemName": "Thỏi Băng Tuyết (Frost Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "frost_ore",
+                    "itemName": "Quặng Băng Tuyết (Frost Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Gold Amulet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "gold_amulet",
+            "resultItemName": "Dây Chuyền Vàng (Gold Amulet)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "",
+            "slot2": "vine_rope:1",
+            "slot3": "",
+            "slot4": "gold_bar:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "topaz:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Hoàng Ngọc (Topaz) (topaz)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Gold Ring",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "gold_ring",
+            "resultItemName": "Nhẫn Vàng (Gold Ring)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "topaz:1",
+            "slot2": "",
+            "slot3": "gold_bar:1",
+            "slot4": "",
+            "slot5": "gold_bar:1",
+            "slot6": "",
+            "slot7": "gold_bar:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Hoàng Ngọc (Topaz) (topaz) + 3x Thỏi Vàng (Gold Bar) (gold_bar)",
+            "ingredients": [
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Golden Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "golden_boots",
+            "resultItemName": "Giày Giáp Vàng (Golden Boots)",
+            "resultAmount": 1,
+            "slot0": "cloth:1",
+            "slot1": "",
+            "slot2": "cloth:1",
+            "slot3": "gold_bar:1",
+            "slot4": "",
+            "slot5": "gold_bar:1",
+            "slot6": "leather:1",
+            "slot7": "",
+            "slot8": "leather:1",
+            "ingredientsSummary": "2x Vải Dệt (Cloth) (cloth) + 2x Thỏi Vàng (Gold Bar) (gold_bar) + 2x Da Thú (Leather) (leather)",
+            "ingredients": [
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Golden Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "golden_chestplate",
+            "resultItemName": "Áo Giáp Vàng (Golden Chestplate)",
+            "resultAmount": 1,
+            "slot0": "gold_bar:1",
+            "slot1": "cloth:1",
+            "slot2": "gold_bar:1",
+            "slot3": "gold_ore:1",
+            "slot4": "sapphire:1",
+            "slot5": "gold_ore:1",
+            "slot6": "gold_bar:1",
+            "slot7": "leather:1",
+            "slot8": "gold_bar:1",
+            "ingredientsSummary": "4x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Vải Dệt (Cloth) (cloth) + 2x Quặng Vàng (Gold Ore) (gold_ore) + 1x Lam Ngọc (Sapphire) (sapphire) + 1x Da Thú (Leather) (leather)",
+            "ingredients": [
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Golden Gauntlets",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "golden_gauntlets",
+            "resultItemName": "Găng Tay Vàng (Golden Gauntlets)",
+            "resultAmount": 1,
+            "slot0": "gold_bar:1",
+            "slot1": "",
+            "slot2": "gold_bar:1",
+            "slot3": "cloth:1",
+            "slot4": "",
+            "slot5": "cloth:1",
+            "slot6": "topaz:1",
+            "slot7": "",
+            "slot8": "topaz:1",
+            "ingredientsSummary": "2x Thỏi Vàng (Gold Bar) (gold_bar) + 2x Vải Dệt (Cloth) (cloth) + 2x Hoàng Ngọc (Topaz) (topaz)",
+            "ingredients": [
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Golden Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "golden_helmet",
+            "resultItemName": "Mũ Giáp Vàng (Golden Helmet)",
+            "resultAmount": 1,
+            "slot0": "gold_bar:1",
+            "slot1": "topaz:1",
+            "slot2": "gold_bar:1",
+            "slot3": "gold_ore:1",
+            "slot4": "cloth:1",
+            "slot5": "gold_ore:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Hoàng Ngọc (Topaz) (topaz) + 2x Quặng Vàng (Gold Ore) (gold_ore) + 1x Vải Dệt (Cloth) (cloth)",
+            "ingredients": [
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Golden Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "golden_leggings",
+            "resultItemName": "Quần Giáp Vàng (Golden Leggings)",
+            "resultAmount": 1,
+            "slot0": "gold_bar:1",
+            "slot1": "leather:1",
+            "slot2": "gold_bar:1",
+            "slot3": "gold_bar:1",
+            "slot4": "",
+            "slot5": "gold_bar:1",
+            "slot6": "gold_ore:1",
+            "slot7": "",
+            "slot8": "gold_ore:1",
+            "ingredientsSummary": "4x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredients": [
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Hunter Quiver",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "hunter_quiver",
+            "resultItemName": "Ống Đựng Tên (Hunter Quiver)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "leather:1",
+            "slot2": "group:Any_Feather:1",
+            "slot3": "",
+            "slot4": "leather:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "wood_board:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 2x Da Thú (Leather) (leather) + 1x [Group: Any Feather] (group:Any_Feather) + 1x Ván Gỗ (Wood Board) (wood_board)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "group:Any_Feather",
+                    "itemName": "[Group: Any Feather]",
+                    "totalAmount": 1,
+                    "isWildcardGroup": true
+                },
+                {
+                    "itemID": "wood_board",
+                    "itemName": "Ván Gỗ (Wood Board)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Iron Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "iron_boots",
+            "resultItemName": "Giày Giáp Sắt (Iron Boots)",
+            "resultAmount": 1,
+            "slot0": "leather:1",
+            "slot1": "amethyst:1",
+            "slot2": "leather:1",
+            "slot3": "iron_bar:1",
+            "slot4": "",
+            "slot5": "iron_bar:1",
+            "slot6": "",
+            "slot7": "iron_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Da Thú (Leather) (leather) + 1x Thạch Anh Tím (Amethyst) (amethyst) + 2x Thỏi Sắt (Iron Bar) (iron_bar) + 1x Quặng Sắt (Iron Ore) (iron_ore)",
+            "ingredients": [
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "amethyst",
+                    "itemName": "Thạch Anh Tím (Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_bar",
+                    "itemName": "Thỏi Sắt (Iron Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Iron Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "iron_chestplate",
+            "resultItemName": "Áo Giáp Sắt (Iron Chestplate)",
+            "resultAmount": 1,
+            "slot0": "iron_bar:1",
+            "slot1": "leather:1",
+            "slot2": "iron_bar:1",
+            "slot3": "iron_ore:1",
+            "slot4": "amethyst:1",
+            "slot5": "iron_ore:1",
+            "slot6": "iron_bar:1",
+            "slot7": "topaz:1",
+            "slot8": "iron_bar:1",
+            "ingredientsSummary": "4x Thỏi Sắt (Iron Bar) (iron_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Sắt (Iron Ore) (iron_ore) + 1x Thạch Anh Tím (Amethyst) (amethyst) + 1x Hoàng Ngọc (Topaz) (topaz)",
+            "ingredients": [
+                {
+                    "itemID": "iron_bar",
+                    "itemName": "Thỏi Sắt (Iron Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "amethyst",
+                    "itemName": "Thạch Anh Tím (Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Iron Gauntlets",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "iron_gauntlets",
+            "resultItemName": "Găng Tay Sắt (Iron Gauntlets)",
+            "resultAmount": 1,
+            "slot0": "iron_bar:1",
+            "slot1": "",
+            "slot2": "iron_bar:1",
+            "slot3": "leather:1",
+            "slot4": "iron_ore:1",
+            "slot5": "leather:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Sắt (Iron Bar) (iron_bar) + 2x Da Thú (Leather) (leather) + 1x Quặng Sắt (Iron Ore) (iron_ore)",
+            "ingredients": [
+                {
+                    "itemID": "iron_bar",
+                    "itemName": "Thỏi Sắt (Iron Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Iron Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "iron_helmet",
+            "resultItemName": "Mũ Giáp Sắt (Iron Helmet)",
+            "resultAmount": 1,
+            "slot0": "iron_bar:1",
+            "slot1": "amethyst:1",
+            "slot2": "iron_bar:1",
+            "slot3": "iron_ore:1",
+            "slot4": "leather:1",
+            "slot5": "iron_ore:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Sắt (Iron Bar) (iron_bar) + 1x Thạch Anh Tím (Amethyst) (amethyst) + 2x Quặng Sắt (Iron Ore) (iron_ore) + 1x Da Thú (Leather) (leather)",
+            "ingredients": [
+                {
+                    "itemID": "iron_bar",
+                    "itemName": "Thỏi Sắt (Iron Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "amethyst",
+                    "itemName": "Thạch Anh Tím (Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Iron Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "iron_leggings",
+            "resultItemName": "Quần Giáp Sắt (Iron Leggings)",
+            "resultAmount": 1,
+            "slot0": "iron_bar:1",
+            "slot1": "amethyst:1",
+            "slot2": "iron_bar:1",
+            "slot3": "iron_bar:1",
+            "slot4": "",
+            "slot5": "iron_bar:1",
+            "slot6": "iron_ore:1",
+            "slot7": "",
+            "slot8": "iron_ore:1",
+            "ingredientsSummary": "4x Thỏi Sắt (Iron Bar) (iron_bar) + 1x Thạch Anh Tím (Amethyst) (amethyst) + 2x Quặng Sắt (Iron Ore) (iron_ore)",
+            "ingredients": [
+                {
+                    "itemID": "iron_bar",
+                    "itemName": "Thỏi Sắt (Iron Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "amethyst",
+                    "itemName": "Thạch Anh Tím (Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Leather Gloves",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "leather_gloves",
+            "resultItemName": "Găng Tay Da (Leather Gloves)",
+            "resultAmount": 1,
+            "slot0": "leather:1",
+            "slot1": "",
+            "slot2": "leather:1",
+            "slot3": "vine_rope:1",
+            "slot4": "",
+            "slot5": "vine_rope:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Da Thú (Leather) (leather) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope)",
+            "ingredients": [
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Obsidian Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "obsidian_boots",
+            "resultItemName": "Giày Giáp Hắc Diệu Thạch (Obsidian Boots)",
+            "resultAmount": 1,
+            "slot0": "leather:1",
+            "slot1": "enhanced_ruby:1",
+            "slot2": "leather:1",
+            "slot3": "obsidian_bar:1",
+            "slot4": "",
+            "slot5": "obsidian_bar:1",
+            "slot6": "",
+            "slot7": "obsidian_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Da Thú (Leather) (leather) + 1x Hồng Ngọc Cường Hóa (Enhanced Ruby) (enhanced_ruby) + 2x Thỏi Hắc Diệu Thạch (Obsidian Bar) (obsidian_bar) + 1x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore)",
+            "ingredients": [
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_ruby",
+                    "itemName": "Hồng Ngọc Cường Hóa (Enhanced Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_bar",
+                    "itemName": "Thỏi Hắc Diệu Thạch (Obsidian Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_ore",
+                    "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Obsidian Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "obsidian_chestplate",
+            "resultItemName": "Áo Giáp Hắc Diệu Thạch (Obsidian Chestplate)",
+            "resultAmount": 1,
+            "slot0": "obsidian_bar:1",
+            "slot1": "leather:1",
+            "slot2": "obsidian_bar:1",
+            "slot3": "obsidian_ore:1",
+            "slot4": "enhanced_ruby:1",
+            "slot5": "obsidian_ore:1",
+            "slot6": "obsidian_bar:1",
+            "slot7": "diamond:1",
+            "slot8": "obsidian_bar:1",
+            "ingredientsSummary": "4x Thỏi Hắc Diệu Thạch (Obsidian Bar) (obsidian_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore) + 1x Hồng Ngọc Cường Hóa (Enhanced Ruby) (enhanced_ruby) + 1x Kim Cương (Diamond) (diamond)",
+            "ingredients": [
+                {
+                    "itemID": "obsidian_bar",
+                    "itemName": "Thỏi Hắc Diệu Thạch (Obsidian Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_ore",
+                    "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_ruby",
+                    "itemName": "Hồng Ngọc Cường Hóa (Enhanced Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "diamond",
+                    "itemName": "Kim Cương (Diamond)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Obsidian Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "obsidian_helmet",
+            "resultItemName": "Mũ Giáp Hắc Diệu Thạch (Obsidian Helmet)",
+            "resultAmount": 1,
+            "slot0": "obsidian_bar:1",
+            "slot1": "enhanced_ruby:1",
+            "slot2": "obsidian_bar:1",
+            "slot3": "obsidian_ore:1",
+            "slot4": "leather:1",
+            "slot5": "obsidian_ore:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Hắc Diệu Thạch (Obsidian Bar) (obsidian_bar) + 1x Hồng Ngọc Cường Hóa (Enhanced Ruby) (enhanced_ruby) + 2x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore) + 1x Da Thú (Leather) (leather)",
+            "ingredients": [
+                {
+                    "itemID": "obsidian_bar",
+                    "itemName": "Thỏi Hắc Diệu Thạch (Obsidian Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_ruby",
+                    "itemName": "Hồng Ngọc Cường Hóa (Enhanced Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_ore",
+                    "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Obsidian Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "obsidian_leggings",
+            "resultItemName": "Quần Giáp Hắc Diệu Thạch (Obsidian Leggings)",
+            "resultAmount": 1,
+            "slot0": "obsidian_bar:1",
+            "slot1": "enhanced_ruby:1",
+            "slot2": "obsidian_bar:1",
+            "slot3": "obsidian_bar:1",
+            "slot4": "",
+            "slot5": "obsidian_bar:1",
+            "slot6": "obsidian_ore:1",
+            "slot7": "",
+            "slot8": "obsidian_ore:1",
+            "ingredientsSummary": "4x Thỏi Hắc Diệu Thạch (Obsidian Bar) (obsidian_bar) + 1x Hồng Ngọc Cường Hóa (Enhanced Ruby) (enhanced_ruby) + 2x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore)",
+            "ingredients": [
+                {
+                    "itemID": "obsidian_bar",
+                    "itemName": "Thỏi Hắc Diệu Thạch (Obsidian Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_ruby",
+                    "itemName": "Hồng Ngọc Cường Hóa (Enhanced Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_ore",
+                    "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Platinum Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "platinum_boots",
+            "resultItemName": "Giày Giáp Bạch Kim (Platinum Boots)",
+            "resultAmount": 1,
+            "slot0": "cloth:1",
+            "slot1": "topaz:1",
+            "slot2": "cloth:1",
+            "slot3": "platinum_bar:1",
+            "slot4": "",
+            "slot5": "platinum_bar:1",
+            "slot6": "",
+            "slot7": "platinum_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Vải Dệt (Cloth) (cloth) + 1x Hoàng Ngọc (Topaz) (topaz) + 2x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Platinum Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "platinum_chestplate",
+            "resultItemName": "Áo Giáp Bạch Kim (Platinum Chestplate)",
+            "resultAmount": 1,
+            "slot0": "platinum_bar:1",
+            "slot1": "cloth:1",
+            "slot2": "platinum_bar:1",
+            "slot3": "platinum_ore:1",
+            "slot4": "topaz:1",
+            "slot5": "platinum_ore:1",
+            "slot6": "platinum_bar:1",
+            "slot7": "sapphire:1",
+            "slot8": "platinum_bar:1",
+            "ingredientsSummary": "4x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Vải Dệt (Cloth) (cloth) + 2x Quặng Bạch Kim (Platinum Ore) (platinum_ore) + 1x Hoàng Ngọc (Topaz) (topaz) + 1x Lam Ngọc (Sapphire) (sapphire)",
+            "ingredients": [
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Platinum Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "platinum_helmet",
+            "resultItemName": "Mũ Giáp Bạch Kim (Platinum Helmet)",
+            "resultAmount": 1,
+            "slot0": "platinum_bar:1",
+            "slot1": "topaz:1",
+            "slot2": "platinum_bar:1",
+            "slot3": "platinum_ore:1",
+            "slot4": "cloth:1",
+            "slot5": "platinum_ore:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Hoàng Ngọc (Topaz) (topaz) + 2x Quặng Bạch Kim (Platinum Ore) (platinum_ore) + 1x Vải Dệt (Cloth) (cloth)",
+            "ingredients": [
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Platinum Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "platinum_leggings",
+            "resultItemName": "Quần Giáp Bạch Kim (Platinum Leggings)",
+            "resultAmount": 1,
+            "slot0": "platinum_bar:1",
+            "slot1": "topaz:1",
+            "slot2": "platinum_bar:1",
+            "slot3": "platinum_bar:1",
+            "slot4": "",
+            "slot5": "platinum_bar:1",
+            "slot6": "platinum_ore:1",
+            "slot7": "",
+            "slot8": "platinum_ore:1",
+            "ingredientsSummary": "4x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Hoàng Ngọc (Topaz) (topaz) + 2x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Ring of Life",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "ring_of_life",
+            "resultItemName": "Nhẫn Sinh Mệnh (Ring of Life)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "emerald:1",
+            "slot2": "",
+            "slot3": "platinum_bar:1",
+            "slot4": "pink_sapphire:1",
+            "slot5": "platinum_bar:1",
+            "slot6": "",
+            "slot7": "platinum_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Ngọc Lục Bảo (Emerald) (emerald) + 2x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 1x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "emerald",
+                    "itemName": "Ngọc Lục Bảo (Emerald)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "pink_sapphire",
+                    "itemName": "Lam Ngọc Hồng (Pink Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Ring of Power",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "ring_of_power",
+            "resultItemName": "Nhẫn Sức Mạnh (Ring of Power)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "enhanced_ruby:1",
+            "slot2": "",
+            "slot3": "obsidian_bar:1",
+            "slot4": "diamond:1",
+            "slot5": "obsidian_bar:1",
+            "slot6": "",
+            "slot7": "obsidian_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Hồng Ngọc Cường Hóa (Enhanced Ruby) (enhanced_ruby) + 2x Thỏi Hắc Diệu Thạch (Obsidian Bar) (obsidian_bar) + 1x Kim Cương (Diamond) (diamond) + 1x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore)",
+            "ingredients": [
+                {
+                    "itemID": "enhanced_ruby",
+                    "itemName": "Hồng Ngọc Cường Hóa (Enhanced Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_bar",
+                    "itemName": "Thỏi Hắc Diệu Thạch (Obsidian Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "diamond",
+                    "itemName": "Kim Cương (Diamond)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_ore",
+                    "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Ruby Amulet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "ruby_amulet",
+            "resultItemName": "Dây Chuyền Hồng Ngọc (Ruby Amulet)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "",
+            "slot2": "vine_rope:1",
+            "slot3": "gold_bar:1",
+            "slot4": "ruby:1",
+            "slot5": "gold_bar:1",
+            "slot6": "",
+            "slot7": "gold_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 2x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Hồng Ngọc (Ruby) (ruby) + 1x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Ruby Ring",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "ruby_ring",
+            "resultItemName": "Nhẫn Hồng Ngọc (Ruby Ring)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "ruby:1",
+            "slot2": "",
+            "slot3": "gold_bar:1",
+            "slot4": "",
+            "slot5": "gold_bar:1",
+            "slot6": "",
+            "slot7": "gold_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Hồng Ngọc (Ruby) (ruby) + 2x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredients": [
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Sapphire Amulet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "sapphire_amulet",
+            "resultItemName": "Dây Chuyền Lam Ngọc (Sapphire Amulet)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "",
+            "slot2": "vine_rope:1",
+            "slot3": "gold_bar:1",
+            "slot4": "sapphire:1",
+            "slot5": "gold_bar:1",
+            "slot6": "",
+            "slot7": "gold_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 2x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Lam Ngọc (Sapphire) (sapphire) + 1x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Sapphire Ring",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "sapphire_ring",
+            "resultItemName": "Nhẫn Lam Ngọc (Sapphire Ring)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "sapphire:1",
+            "slot2": "",
+            "slot3": "gold_bar:1",
+            "slot4": "",
+            "slot5": "gold_bar:1",
+            "slot6": "",
+            "slot7": "gold_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Lam Ngọc (Sapphire) (sapphire) + 2x Thỏi Vàng (Gold Bar) (gold_bar) + 1x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredients": [
+                {
+                    "itemID": "sapphire",
+                    "itemName": "Lam Ngọc (Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_bar",
+                    "itemName": "Thỏi Vàng (Gold Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "gold_ore",
+                    "itemName": "Quặng Vàng (Gold Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Shadow Boots",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "shadow_boots",
+            "resultItemName": "Giày Giáp Hắc Ám (Shadow Boots)",
+            "resultAmount": 1,
+            "slot0": "leather:1",
+            "slot1": "enhanced_amethyst:1",
+            "slot2": "leather:1",
+            "slot3": "shadow_bar:1",
+            "slot4": "",
+            "slot5": "shadow_bar:1",
+            "slot6": "",
+            "slot7": "shadow_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Da Thú (Leather) (leather) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst) + 2x Thỏi Hắc Ám (Shadow Bar) (shadow_bar) + 1x Quặng Hắc Ám (Shadow Ore) (shadow_ore)",
+            "ingredients": [
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "shadow_bar",
+                    "itemName": "Thỏi Hắc Ám (Shadow Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "shadow_ore",
+                    "itemName": "Quặng Hắc Ám (Shadow Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Shadow Chestplate",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "shadow_chestplate",
+            "resultItemName": "Áo Giáp Hắc Ám (Shadow Chestplate)",
+            "resultAmount": 1,
+            "slot0": "shadow_bar:1",
+            "slot1": "leather:1",
+            "slot2": "shadow_bar:1",
+            "slot3": "shadow_ore:1",
+            "slot4": "enhanced_amethyst:1",
+            "slot5": "shadow_ore:1",
+            "slot6": "shadow_bar:1",
+            "slot7": "emerald:1",
+            "slot8": "shadow_bar:1",
+            "ingredientsSummary": "4x Thỏi Hắc Ám (Shadow Bar) (shadow_bar) + 1x Da Thú (Leather) (leather) + 2x Quặng Hắc Ám (Shadow Ore) (shadow_ore) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst) + 1x Ngọc Lục Bảo (Emerald) (emerald)",
+            "ingredients": [
+                {
+                    "itemID": "shadow_bar",
+                    "itemName": "Thỏi Hắc Ám (Shadow Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "shadow_ore",
+                    "itemName": "Quặng Hắc Ám (Shadow Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "emerald",
+                    "itemName": "Ngọc Lục Bảo (Emerald)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Shadow Helmet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "shadow_helmet",
+            "resultItemName": "Mũ Giáp Hắc Ám (Shadow Helmet)",
+            "resultAmount": 1,
+            "slot0": "shadow_bar:1",
+            "slot1": "enhanced_amethyst:1",
+            "slot2": "shadow_bar:1",
+            "slot3": "shadow_ore:1",
+            "slot4": "leather:1",
+            "slot5": "shadow_ore:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Thỏi Hắc Ám (Shadow Bar) (shadow_bar) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst) + 2x Quặng Hắc Ám (Shadow Ore) (shadow_ore) + 1x Da Thú (Leather) (leather)",
+            "ingredients": [
+                {
+                    "itemID": "shadow_bar",
+                    "itemName": "Thỏi Hắc Ám (Shadow Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "shadow_ore",
+                    "itemName": "Quặng Hắc Ám (Shadow Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Shadow Leggings",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "shadow_leggings",
+            "resultItemName": "Quần Giáp Hắc Ám (Shadow Leggings)",
+            "resultAmount": 1,
+            "slot0": "shadow_bar:1",
+            "slot1": "enhanced_amethyst:1",
+            "slot2": "shadow_bar:1",
+            "slot3": "shadow_bar:1",
+            "slot4": "",
+            "slot5": "shadow_bar:1",
+            "slot6": "shadow_ore:1",
+            "slot7": "",
+            "slot8": "shadow_ore:1",
+            "ingredientsSummary": "4x Thỏi Hắc Ám (Shadow Bar) (shadow_bar) + 1x Thạch Anh Tím Cường Hóa (Enhanced Amethyst) (enhanced_amethyst) + 2x Quặng Hắc Ám (Shadow Ore) (shadow_ore)",
+            "ingredients": [
+                {
+                    "itemID": "shadow_bar",
+                    "itemName": "Thỏi Hắc Ám (Shadow Bar)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "enhanced_amethyst",
+                    "itemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "shadow_ore",
+                    "itemName": "Quặng Hắc Ám (Shadow Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Silk Gloves",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "silk_gloves",
+            "resultItemName": "Găng Tay Lụa (Silk Gloves)",
+            "resultAmount": 1,
+            "slot0": "cloth:1",
+            "slot1": "",
+            "slot2": "cloth:1",
+            "slot3": "iron_ore:1",
+            "slot4": "",
+            "slot5": "iron_ore:1",
+            "slot6": "group:Any_Feather:1",
+            "slot7": "",
+            "slot8": "group:Any_Feather:1",
+            "ingredientsSummary": "2x Vải Dệt (Cloth) (cloth) + 2x Quặng Sắt (Iron Ore) (iron_ore) + 2x [Group: Any Feather] (group:Any_Feather)",
+            "ingredients": [
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "group:Any_Feather",
+                    "itemName": "[Group: Any Feather]",
+                    "totalAmount": 2,
+                    "isWildcardGroup": true
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Silver Amulet",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "silver_amulet",
+            "resultItemName": "Dây Chuyền Bạc (Silver Amulet)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "",
+            "slot2": "vine_rope:1",
+            "slot3": "platinum_bar:1",
+            "slot4": "topaz:1",
+            "slot5": "platinum_bar:1",
+            "slot6": "",
+            "slot7": "platinum_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 2x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Hoàng Ngọc (Topaz) (topaz) + 1x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Silver Ring",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "silver_ring",
+            "resultItemName": "Nhẫn Bạc (Silver Ring)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "topaz:1",
+            "slot2": "",
+            "slot3": "platinum_bar:1",
+            "slot4": "",
+            "slot5": "platinum_bar:1",
+            "slot6": "",
+            "slot7": "platinum_ore:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Hoàng Ngọc (Topaz) (topaz) + 2x Thỏi Bạch Kim (Platinum Bar) (platinum_bar) + 1x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredients": [
+                {
+                    "itemID": "topaz",
+                    "itemName": "Hoàng Ngọc (Topaz)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_bar",
+                    "itemName": "Thỏi Bạch Kim (Platinum Bar)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "platinum_ore",
+                    "itemName": "Quặng Bạch Kim (Platinum Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Traveler Backpack",
+            "category": "Equipment",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "traveler_backpack",
+            "resultItemName": "Ba Lô Du Lịch (Traveler Backpack)",
+            "resultAmount": 1,
+            "slot0": "vine_rope:1",
+            "slot1": "cloth:1",
+            "slot2": "vine_rope:1",
+            "slot3": "leather:1",
+            "slot4": "cloth:1",
+            "slot5": "leather:1",
+            "slot6": "leather:1",
+            "slot7": "iron_bar:1",
+            "slot8": "leather:1",
+            "ingredientsSummary": "2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 2x Vải Dệt (Cloth) (cloth) + 4x Da Thú (Leather) (leather) + 1x Thỏi Sắt (Iron Bar) (iron_bar)",
+            "ingredients": [
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "cloth",
+                    "itemName": "Vải Dệt (Cloth)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "leather",
+                    "itemName": "Da Thú (Leather)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "iron_bar",
+                    "itemName": "Thỏi Sắt (Iron Bar)",
                     "totalAmount": 1,
                     "isWildcardGroup": false
                 }
@@ -14611,6 +17132,70 @@
             ]
         },
         {
+            "recipeAssetName": "Artificial Bait",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "artificial_bait",
+            "resultItemName": "Mồi Câu Giả (Artificial Bait)",
+            "resultAmount": 5,
+            "slot0": "copper_ore:1",
+            "slot1": "group:Any_Feather:1",
+            "slot2": "vine_rope:1",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Quặng Đồng (Copper Ore) (copper_ore) + 1x [Group: Any Feather] (group:Any_Feather) + 1x Dây Thừng Dây Leo (Vine Rope) (vine_rope)",
+            "ingredients": [
+                {
+                    "itemID": "copper_ore",
+                    "itemName": "Quặng Đồng (Copper Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "group:Any_Feather",
+                    "itemName": "[Group: Any Feather]",
+                    "totalAmount": 1,
+                    "isWildcardGroup": true
+                },
+                {
+                    "itemID": "vine_rope",
+                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Cloth",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "cloth",
+            "resultItemName": "Vải Dệt (Cloth)",
+            "resultAmount": 1,
+            "slot0": "thread:1",
+            "slot1": "thread:1",
+            "slot2": "",
+            "slot3": "thread:1",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "3x Sợi dệt (Thread) (thread)",
+            "ingredients": [
+                {
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Copper Arrow",
             "category": "Resource",
             "unlockType": "AutoByIngredients",
@@ -14657,20 +17242,64 @@
             "resultAmount": 1,
             "slot0": "copper_ore:1",
             "slot1": "copper_ore:1",
-            "slot2": "",
-            "slot3": "copper_ore:1",
-            "slot4": "copper_ore:1",
+            "slot2": "copper_ore:1",
+            "slot3": "",
+            "slot4": "coal:1",
             "slot5": "",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Đồng (Copper Ore) (copper_ore)",
+            "ingredientsSummary": "3x Quặng Đồng (Copper Ore) (copper_ore) + 1x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "copper_ore",
                     "itemName": "Quặng Đồng (Copper Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 3,
                     "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Crimson Arrow",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "crimson_arrow",
+            "resultItemName": "Mũi Tên Huyết Nguyệt (Crimson Arrow)",
+            "resultAmount": 3,
+            "slot0": "",
+            "slot1": "crimson_ore:1",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "wooden_stick:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "group:Any_Feather:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore) + 1x Gậy Gỗ (Wooden Stick (wooden_stick) + 1x [Group: Any Feather] (group:Any_Feather)",
+            "ingredients": [
+                {
+                    "itemID": "crimson_ore",
+                    "itemName": "Quặng Huyết Nguyệt (Crimson Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wooden_stick",
+                    "itemName": "Gậy Gỗ (Wooden Stick",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "group:Any_Feather",
+                    "itemName": "[Group: Any Feather]",
+                    "totalAmount": 1,
+                    "isWildcardGroup": true
                 }
             ]
         },
@@ -14683,19 +17312,101 @@
             "resultAmount": 1,
             "slot0": "crimson_ore:1",
             "slot1": "crimson_ore:1",
-            "slot2": "",
-            "slot3": "crimson_ore:1",
-            "slot4": "crimson_ore:1",
+            "slot2": "crimson_ore:1",
+            "slot3": "",
+            "slot4": "coal:1",
             "slot5": "",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore)",
+            "ingredientsSummary": "3x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore) + 1x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "crimson_ore",
                     "itemName": "Quặng Huyết Nguyệt (Crimson Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Enhanced Amethyst",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "enhanced_amethyst",
+            "resultItemName": "Thạch Anh Tím Cường Hóa (Enhanced Amethyst)",
+            "resultAmount": 1,
+            "slot0": "amethyst:1",
+            "slot1": "coal:2",
+            "slot2": "drop_of_honey:1",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Thạch Anh Tím (Amethyst) (amethyst) + 2x Than Đá (Coal) (coal) + 1x Giọt Mật Ong (Drop of honey) (drop_of_honey)",
+            "ingredients": [
+                {
+                    "itemID": "amethyst",
+                    "itemName": "Thạch Anh Tím (Amethyst)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "drop_of_honey",
+                    "itemName": "Giọt Mật Ong (Drop of honey)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Enhanced Ruby",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "enhanced_ruby",
+            "resultItemName": "Hồng Ngọc Cường Hóa (Enhanced Ruby)",
+            "resultAmount": 1,
+            "slot0": "ruby:1",
+            "slot1": "obsidian_ore:1",
+            "slot2": "coal:2",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Hồng Ngọc (Ruby) (ruby) + 1x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore) + 2x Than Đá (Coal) (coal)",
+            "ingredients": [
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "obsidian_ore",
+                    "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -14785,19 +17496,25 @@
             "resultAmount": 1,
             "slot0": "frost_ore:1",
             "slot1": "frost_ore:1",
-            "slot2": "",
-            "slot3": "frost_ore:1",
-            "slot4": "frost_ore:1",
+            "slot2": "frost_ore:1",
+            "slot3": "",
+            "slot4": "coal:1",
             "slot5": "",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Băng Tuyết (Frost Ore) (frost_ore)",
+            "ingredientsSummary": "3x Quặng Băng Tuyết (Frost Ore) (frost_ore) + 1x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "frost_ore",
                     "itemName": "Quặng Băng Tuyết (Frost Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
                     "isWildcardGroup": false
                 }
             ]
@@ -14811,19 +17528,25 @@
             "resultAmount": 1,
             "slot0": "gold_ore:1",
             "slot1": "gold_ore:1",
-            "slot2": "",
-            "slot3": "gold_ore:1",
-            "slot4": "gold_ore:1",
+            "slot2": "gold_ore:1",
+            "slot3": "",
+            "slot4": "coal:1",
             "slot5": "",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Vàng (Gold Ore) (gold_ore)",
+            "ingredientsSummary": "3x Quặng Vàng (Gold Ore) (gold_ore) + 1x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "gold_ore",
                     "itemName": "Quặng Vàng (Gold Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
                     "isWildcardGroup": false
                 }
             ]
@@ -14913,19 +17636,51 @@
             "resultAmount": 1,
             "slot0": "iron_ore:1",
             "slot1": "iron_ore:1",
-            "slot2": "",
-            "slot3": "iron_ore:1",
-            "slot4": "iron_ore:1",
+            "slot2": "iron_ore:1",
+            "slot3": "",
+            "slot4": "coal:1",
             "slot5": "",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Sắt (Iron Ore) (iron_ore)",
+            "ingredientsSummary": "3x Quặng Sắt (Iron Ore) (iron_ore) + 1x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "iron_ore",
                     "itemName": "Quặng Sắt (Iron Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Leather",
+            "category": "Resource",
+            "unlockType": "DefaultUnlocked",
+            "resultItemID": "leather",
+            "resultItemName": "Da Thú (Leather)",
+            "resultAmount": 1,
+            "slot0": "black_rabbit_fur:1",
+            "slot1": "black_rabbit_fur:1",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Lông Thỏ Đen (Black Rabbit Fur) (black_rabbit_fur)",
+            "ingredients": [
+                {
+                    "itemID": "black_rabbit_fur",
+                    "itemName": "Lông Thỏ Đen (Black Rabbit Fur)",
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -14977,19 +17732,25 @@
             "resultAmount": 1,
             "slot0": "obsidian_ore:1",
             "slot1": "obsidian_ore:1",
-            "slot2": "",
-            "slot3": "obsidian_ore:1",
+            "slot2": "obsidian_ore:1",
+            "slot3": "coal:1",
             "slot4": "obsidian_ore:1",
-            "slot5": "",
+            "slot5": "coal:1",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore)",
+            "ingredientsSummary": "4x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore) + 2x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "obsidian_ore",
                     "itemName": "Quặng Hắc Diệu Thạch (Obsidian Ore)",
                     "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -15041,19 +17802,25 @@
             "resultAmount": 1,
             "slot0": "platinum_ore:1",
             "slot1": "platinum_ore:1",
-            "slot2": "",
-            "slot3": "platinum_ore:1",
-            "slot4": "platinum_ore:1",
+            "slot2": "platinum_ore:1",
+            "slot3": "",
+            "slot4": "coal:1",
             "slot5": "",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Bạch Kim (Platinum Ore) (platinum_ore)",
+            "ingredientsSummary": "3x Quặng Bạch Kim (Platinum Ore) (platinum_ore) + 1x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "platinum_ore",
                     "itemName": "Quặng Bạch Kim (Platinum Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
                     "isWildcardGroup": false
                 }
             ]
@@ -15105,19 +17872,51 @@
             "resultAmount": 1,
             "slot0": "shadow_ore:1",
             "slot1": "shadow_ore:1",
-            "slot2": "",
-            "slot3": "shadow_ore:1",
-            "slot4": "shadow_ore:1",
+            "slot2": "shadow_ore:1",
+            "slot3": "",
+            "slot4": "coal:1",
             "slot5": "",
             "slot6": "",
             "slot7": "",
             "slot8": "",
-            "ingredientsSummary": "4x Quặng Hắc Ám (Shadow Ore) (shadow_ore)",
+            "ingredientsSummary": "3x Quặng Hắc Ám (Shadow Ore) (shadow_ore) + 1x Than Đá (Coal) (coal)",
             "ingredients": [
                 {
                     "itemID": "shadow_ore",
                     "itemName": "Quặng Hắc Ám (Shadow Ore)",
-                    "totalAmount": 4,
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Thread",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "thread",
+            "resultItemName": "Sợi dệt (Thread)",
+            "resultAmount": 2,
+            "slot0": "wool:1",
+            "slot1": "wool:1",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "2x Cuộn Len Cừu (Wool) (wool)",
+            "ingredients": [
+                {
+                    "itemID": "wool",
+                    "itemName": "Cuộn Len Cừu (Wool)",
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -15240,6 +18039,38 @@
                     "itemID": "wooden_stick",
                     "itemName": "Gậy Gỗ (Wooden Stick",
                     "totalAmount": 3,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Bug Net",
+            "category": "Tool",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "bug_net",
+            "resultItemName": "Vợt Bắt Bướm (Bug Net)",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "thread:1",
+            "slot2": "thread:1",
+            "slot3": "",
+            "slot4": "wooden_stick:1",
+            "slot5": "thread:1",
+            "slot6": "wooden_stick:1",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "3x Sợi dệt (Thread) (thread) + 2x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "ingredients": [
+                {
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wooden_stick",
+                    "itemName": "Gậy Gỗ (Wooden Stick",
+                    "totalAmount": 2,
                     "isWildcardGroup": false
                 }
             ]
@@ -15736,11 +18567,11 @@
             "slot2": "copper_ore:1",
             "slot3": "",
             "slot4": "copper_ore:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Quặng Đồng (Copper Ore) (copper_ore) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Đồng (Copper Ore) (copper_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "copper_ore",
@@ -15749,8 +18580,8 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -15774,11 +18605,11 @@
             "slot2": "crimson_ore:1",
             "slot3": "",
             "slot4": "crimson_ore:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Huyết Nguyệt (Crimson Ore) (crimson_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "crimson_ore",
@@ -15787,8 +18618,8 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -15812,11 +18643,11 @@
             "slot2": "pink_sapphire:1",
             "slot3": "",
             "slot4": "pink_sapphire:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "pink_sapphire",
@@ -15825,8 +18656,8 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -15850,11 +18681,11 @@
             "slot2": "frost_ore:1",
             "slot3": "",
             "slot4": "frost_ore:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Quặng Băng Tuyết (Frost Ore) (frost_ore) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Băng Tuyết (Frost Ore) (frost_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "frost_ore",
@@ -15863,8 +18694,8 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -15888,11 +18719,11 @@
             "slot2": "gold_ore:1",
             "slot3": "",
             "slot4": "gold_ore:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Quặng Vàng (Gold Ore) (gold_ore) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Vàng (Gold Ore) (gold_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "gold_ore",
@@ -15901,8 +18732,46 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wooden_stick",
+                    "itemName": "Gậy Gỗ (Wooden Stick",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Iron Fishing Rod",
+            "category": "Tool",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "fishingrod_iron",
+            "resultItemName": "Iron Fishing Rod",
+            "resultAmount": 1,
+            "slot0": "",
+            "slot1": "",
+            "slot2": "iron_ore:1",
+            "slot3": "",
+            "slot4": "iron_ore:1",
+            "slot5": "thread:1",
+            "slot6": "wooden_stick:1",
+            "slot7": "",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Sắt (Iron Ore) (iron_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "ingredients": [
+                {
+                    "itemID": "iron_ore",
+                    "itemName": "Quặng Sắt (Iron Ore)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -15926,11 +18795,11 @@
             "slot2": "obsidian_ore:1",
             "slot3": "",
             "slot4": "obsidian_ore:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Hắc Diệu Thạch (Obsidian Ore) (obsidian_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "obsidian_ore",
@@ -15939,8 +18808,8 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -15964,11 +18833,11 @@
             "slot2": "platinum_ore:1",
             "slot3": "",
             "slot4": "platinum_ore:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Quặng Bạch Kim (Platinum Ore) (platinum_ore) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Bạch Kim (Platinum Ore) (platinum_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "platinum_ore",
@@ -15977,8 +18846,8 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -16002,11 +18871,11 @@
             "slot2": "shadow_ore:1",
             "slot3": "",
             "slot4": "shadow_ore:1",
-            "slot5": "vine_rope:1",
+            "slot5": "thread:1",
             "slot6": "wooden_stick:1",
             "slot7": "",
-            "slot8": "vine_rope:1",
-            "ingredientsSummary": "2x Quặng Hắc Ám (Shadow Ore) (shadow_ore) + 2x Dây Thừng Dây Leo (Vine Rope) (vine_rope) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "slot8": "thread:1",
+            "ingredientsSummary": "2x Quặng Hắc Ám (Shadow Ore) (shadow_ore) + 2x Sợi dệt (Thread) (thread) + 1x Gậy Gỗ (Wooden Stick (wooden_stick)",
             "ingredients": [
                 {
                     "itemID": "shadow_ore",
@@ -16015,8 +18884,8 @@
                     "isWildcardGroup": false
                 },
                 {
-                    "itemID": "vine_rope",
-                    "itemName": "Dây Thừng Dây Leo (Vine Rope)",
+                    "itemID": "thread",
+                    "itemName": "Sợi dệt (Thread)",
                     "totalAmount": 2,
                     "isWildcardGroup": false
                 },
@@ -16989,7 +19858,7 @@
             ]
         },
         {
-            "recipeAssetName": "Wood Fishing Rod",
+            "recipeAssetName": "Wooden Fishing Rod",
             "category": "Tool",
             "unlockType": "AutoByIngredients",
             "resultItemID": "wood_fishing_rod",
@@ -18120,7 +20989,7 @@
             "recipeAssetName": "Wooden Bow",
             "category": "Weapon",
             "unlockType": "AutoByIngredients",
-            "resultItemID": "wood_bow",
+            "resultItemID": "wooden_bow",
             "resultItemName": "Cung Gỗ (Wood Bow)",
             "resultAmount": 1,
             "slot0": "",
@@ -18152,7 +21021,7 @@
             "recipeAssetName": "Wooden Staff",
             "category": "Weapon",
             "unlockType": "AutoByIngredients",
-            "resultItemID": "wood_staff",
+            "resultItemID": "wooden_staff",
             "resultItemName": "Gậy Phép Gỗ (Wood Staff)",
             "resultAmount": 1,
             "slot0": "wood:1",
@@ -18184,7 +21053,7 @@
             "recipeAssetName": "Wooden Sword",
             "category": "Weapon",
             "unlockType": "AutoByIngredients",
-            "resultItemID": "wood_sword",
+            "resultItemID": "wooden_sword",
             "resultItemName": "Kiếm Gỗ (Wood Sword)",
             "resultAmount": 1,
             "slot0": "",
