@@ -34,6 +34,8 @@ public class CharacterInventoryPanel : MonoBehaviour
     [Header("Visual Colors")]
     [SerializeField] private Color activeTabColor = new Color(0.28f, 0.22f, 0.16f, 0.98f);
     [SerializeField] private Color inactiveTabColor = new Color(0.16f, 0.13f, 0.10f, 0.85f);
+    [SerializeField] private Color activeTabTextColor = new Color(1f, 0.92f, 0.72f, 1f);
+    [SerializeField] private Color inactiveTabTextColor = new Color(0.76f, 0.72f, 0.66f, 0.90f);
 
     private static readonly StatType[] DetailStatsOrder =
     {
@@ -77,6 +79,11 @@ public class CharacterInventoryPanel : MonoBehaviour
     private bool listenersBound = false;
 
     public ActiveTab CurrentTab => currentTab;
+    public IReadOnlyList<EquipmentSlotUI> EquipmentSlots => equipmentSlots;
+    public int QuickRowCount => quickRows.Count;
+    public int DetailRowCount => detailRows.Count;
+    public string CurrentResourceSummaryText => resourceSummaryText != null ? resourceSummaryText.text : string.Empty;
+    public string CurrentWeaponSummaryText => weaponSummaryText != null ? weaponSummaryText.text : string.Empty;
 
     public void ConfigureReferences(
         Button eqTabBtn,
@@ -132,6 +139,7 @@ public class CharacterInventoryPanel : MonoBehaviour
     public void SelectTab(ActiveTab tab)
     {
         currentTab = tab;
+        UITooltipManager.HideTooltipSafe();
 
         if (equipmentTabContent != null)
         {
@@ -153,6 +161,36 @@ public class CharacterInventoryPanel : MonoBehaviour
             statsTabBg.color = tab == ActiveTab.StatsDetail ? activeTabColor : inactiveTabColor;
         }
 
+        UpdateTabButtonTextColor(equipmentTabButton, tab == ActiveTab.Equipment);
+        UpdateTabButtonTextColor(statsTabButton, tab == ActiveTab.StatsDetail);
+
+        RefreshAll();
+    }
+
+    private void UpdateTabButtonTextColor(Button button, bool isActive)
+    {
+        if (button == null) return;
+        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            label.color = isActive ? activeTabTextColor : inactiveTabTextColor;
+        }
+    }
+
+    public void BindDependencies(
+        CharacterStats stats,
+        EquipmentSystem equipment,
+        PlayerHealth health = null,
+        PlayerStamina stamina = null,
+        HotbarController hotbar = null)
+    {
+        UnsubscribeAll();
+        characterStats = stats;
+        equipmentSystem = equipment;
+        playerHealth = health;
+        playerStamina = stamina;
+        hotbarController = hotbar;
+        ResolveAndSubscribe();
         RefreshAll();
     }
 
@@ -230,6 +268,8 @@ public class CharacterInventoryPanel : MonoBehaviour
             equipmentSystem.OnEquipmentChanged += HandleEquipmentChanged;
             equipmentSystem.OnEquipmentReloaded -= HandleEquipmentReloaded;
             equipmentSystem.OnEquipmentReloaded += HandleEquipmentReloaded;
+            equipmentSystem.OnEquipmentActionFailed -= HandleEquipmentActionFailed;
+            equipmentSystem.OnEquipmentActionFailed += HandleEquipmentActionFailed;
         }
 
         if (playerHealth != null)
@@ -259,6 +299,7 @@ public class CharacterInventoryPanel : MonoBehaviour
         {
             equipmentSystem.OnEquipmentChanged -= HandleEquipmentChanged;
             equipmentSystem.OnEquipmentReloaded -= HandleEquipmentReloaded;
+            equipmentSystem.OnEquipmentActionFailed -= HandleEquipmentActionFailed;
         }
 
         if (playerHealth != null)
@@ -277,6 +318,23 @@ public class CharacterInventoryPanel : MonoBehaviour
     private void HandleStatsChanged() => RefreshAll();
     private void HandleEquipmentChanged(EquipmentSlotType slot, ItemData oldItem, ItemData newItem) => RefreshAll();
     private void HandleEquipmentReloaded() => RefreshAll();
+    private void HandleEquipmentActionFailed(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+        if (MineToastUI.Instance != null)
+        {
+            MineToastUI.Instance.ShowToast(message, MineToastType.Warn);
+            return;
+        }
+        if (PlayerMovement.instance != null)
+        {
+            RanchFeedback.Text(PlayerMovement.instance.transform.position, message, RanchFeedback.Warn);
+        }
+        else
+        {
+            Debug.LogWarning($"[CharacterInventoryPanel] {message}");
+        }
+    }
     private void HandleHealthChanged(int cur, int max) => RefreshQuickSummary();
     private void HandleStaminaChanged(float cur, float max) => RefreshQuickSummary();
     private void HandleSelectedSlotChanged(int index) => RefreshQuickSummary();
@@ -328,7 +386,7 @@ public class CharacterInventoryPanel : MonoBehaviour
         BindStatRow(quickRows[2], "Phòng thủ", $"{Mathf.RoundToInt(GetStat(StatType.Defense, 0f))}", BuildDefenseTooltip());
         BindStatRow(quickRows[3], "Chí mạng", $"{Mathf.RoundToInt(attack.CritChance * 100f)}%", BuildCritTooltip(attack));
         BindStatRow(quickRows[4], "Tốc đánh", $"{attack.AttacksPerSecond:0.00}/s", BuildBreakdownTooltip(StatType.AttackSpeed));
-        BindStatRow(quickRows[5], "Đào quặng", $"{mining.MiningDamage}", BuildBreakdownTooltip(StatType.MiningPowerBonus));
+        BindStatRow(quickRows[5], "Đào quặng", $"{mining.MiningDamage}", BuildMiningTooltip(mining));
         BindStatRow(quickRows[6], "Tốc độ", $"{GetStat(StatType.MoveSpeed, 8f):0.0}", BuildBreakdownTooltip(StatType.MoveSpeed));
         BindStatRow(quickRows[7], "May mắn", $"{Mathf.RoundToInt(GetStat(StatType.Luck, 0f) * 100f)}%", BuildBreakdownTooltip(StatType.Luck));
     }
@@ -393,6 +451,14 @@ public class CharacterInventoryPanel : MonoBehaviour
         return BuildBreakdownTooltip(StatType.Defense) + $"\n<size=85%><color=#9EE6FF>Giảm sát thương nhận vào: {reduction * 100f:0.0}% (tối đa 75%)</color></size>";
     }
 
+    private string BuildMiningTooltip(ResolvedMiningProfile mining)
+    {
+        float miningPowerBonus = GetStat(StatType.MiningPowerBonus, 0f);
+        float miningSpeed = GetStat(StatType.MiningSpeed, 1f);
+        float yieldBonus = GetStat(StatType.MiningYieldBonus, 0f);
+        return $"<b>Khai thác ({mining.ToolDisplayName})</b>\n<size=85%>Sức đào công cụ gốc: {mining.BaseToolPower}\nCộng thêm nhân vật: +{Mathf.FloorToInt(miningPowerBonus)}\nTốc độ đào: {Mathf.RoundToInt(miningSpeed * 100f)}% (Cooldown: {mining.Cooldown:0.00}s)\nTỉ lệ thêm quặng: +{Mathf.RoundToInt(yieldBonus * 100f)}%\n<color=#FFD580><b>Sát thương lên đá: {mining.MiningDamage}</b></color></size>";
+    }
+
     private void BindStatRow(CharacterStatRowUI row, string label, string value, string tooltip)
     {
         if (row == null) return;
@@ -414,11 +480,12 @@ public class CharacterInventoryPanel : MonoBehaviour
             }
         }
 
+        TMP_FontAsset sharedFont = resourceSummaryText != null ? resourceSummaryText.font : null;
         while (pool.Count < requiredCount)
         {
             CharacterStatRowUI created = statRowPrefab != null
                 ? Instantiate(statRowPrefab, container)
-                : CreateRuntimeStatRow(container, $"StatRow_{pool.Count}");
+                : CreateRuntimeStatRow(container, $"StatRow_{pool.Count}", sharedFont);
             pool.Add(created);
         }
 
@@ -428,7 +495,7 @@ public class CharacterInventoryPanel : MonoBehaviour
         }
     }
 
-    private static CharacterStatRowUI CreateRuntimeStatRow(Transform parent, string name)
+    private static CharacterStatRowUI CreateRuntimeStatRow(Transform parent, string name, TMP_FontAsset sharedFont = null)
     {
         GameObject rowObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(CharacterStatRowUI));
         rowObj.transform.SetParent(parent, false);
@@ -450,6 +517,7 @@ public class CharacterInventoryPanel : MonoBehaviour
         GameObject labelObj = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
         labelObj.transform.SetParent(rowObj.transform, false);
         TextMeshProUGUI labelTmp = labelObj.GetComponent<TextMeshProUGUI>();
+        if (sharedFont != null) labelTmp.font = sharedFont;
         labelTmp.fontSize = 13f;
         labelTmp.alignment = TextAlignmentOptions.MidlineLeft;
         labelTmp.color = new Color(0.92f, 0.89f, 0.82f, 1f);
@@ -458,6 +526,7 @@ public class CharacterInventoryPanel : MonoBehaviour
         GameObject valueObj = new GameObject("Value", typeof(RectTransform), typeof(TextMeshProUGUI));
         valueObj.transform.SetParent(rowObj.transform, false);
         TextMeshProUGUI valueTmp = valueObj.GetComponent<TextMeshProUGUI>();
+        if (sharedFont != null) valueTmp.font = sharedFont;
         valueTmp.fontSize = 13f;
         valueTmp.fontStyle = FontStyles.Bold;
         valueTmp.alignment = TextAlignmentOptions.MidlineRight;

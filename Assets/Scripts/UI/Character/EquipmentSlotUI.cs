@@ -4,8 +4,15 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Ô trang bị trong CharacterInventoryPanel (1 trong 6 ô: Head, Body, Boots, Ring1, Ring2, Accessory).
-// Hỗ trợ kéo thả hai chiều với InventorySlotUI, hoán đổi giữa 2 ô nhẫn và Right-click để tháo nhanh.
-public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+// Hỗ trợ kéo thả hai chiều với InventorySlotUI, hoán đổi giữa 2 ô nhẫn, highlight hợp lệ khi kéo qua và Right-click để tháo nhanh.
+public class EquipmentSlotUI : MonoBehaviour,
+    IPointerClickHandler,
+    IPointerEnterHandler,
+    IPointerExitHandler,
+    IBeginDragHandler,
+    IDragHandler,
+    IEndDragHandler,
+    IDropHandler
 {
     [Header("Slot Configuration")]
     [SerializeField] private EquipmentSlotType slotType = EquipmentSlotType.Ring1;
@@ -17,11 +24,22 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private ItemTooltipTrigger tooltipTrigger;
 
+    [Header("Drag-Over Highlight Colors")]
+    [SerializeField] private Color normalBackgroundColor = new Color(0.22f, 0.18f, 0.14f, 0.95f);
+    [SerializeField] private Color validDropHighlightColor = new Color(0.22f, 0.45f, 0.25f, 0.98f);
+    [SerializeField] private Color invalidDropHighlightColor = new Color(0.48f, 0.18f, 0.18f, 0.98f);
+
     private ItemData currentItem;
     private bool isDragging;
+    private bool hasCachedNormalColor;
 
     public EquipmentSlotType SlotType => slotType;
     public ItemData CurrentItem => currentItem;
+
+    private void Awake()
+    {
+        CacheNormalColor();
+    }
 
     public void Configure(
         EquipmentSlotType type,
@@ -46,11 +64,14 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
         {
             tooltipTrigger = gameObject.AddComponent<ItemTooltipTrigger>();
         }
+
+        CacheNormalColor();
     }
 
     public void Refresh(ItemData equippedItem)
     {
         currentItem = equippedItem;
+        ResetHighlight();
 
         if (slotLabelText != null)
         {
@@ -102,15 +123,40 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
         }
     }
 
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (eventData == null || !eventData.dragging || eventData.pointerDrag == null || backgroundImage == null)
+        {
+            return;
+        }
+
+        CacheNormalColor();
+        ItemData draggedItem = ResolveDraggedItem(eventData.pointerDrag, out EquipmentSlotUI fromEquipSlot);
+        if (draggedItem == null && fromEquipSlot == null)
+        {
+            return;
+        }
+
+        bool canAccept = CanAcceptDraggedItem(draggedItem, fromEquipSlot);
+        backgroundImage.color = canAccept ? validDropHighlightColor : invalidDropHighlightColor;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        ResetHighlight();
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (currentItem == null || currentItem.Icon == null)
+        if (eventData.button != PointerEventData.InputButton.Left || currentItem == null || currentItem.Icon == null)
         {
             eventData.pointerDrag = null;
             return;
         }
 
         isDragging = true;
+        UITooltipManager.HideTooltipSafe();
+
         if (canvasGroup != null)
         {
             canvasGroup.alpha = 0.5f;
@@ -136,6 +182,7 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
     {
         if (!isDragging) return;
         isDragging = false;
+        ResetHighlight();
 
         if (canvasGroup != null)
         {
@@ -151,6 +198,7 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
 
     public void OnDrop(PointerEventData eventData)
     {
+        ResetHighlight();
         if (eventData.pointerDrag == null || EquipmentSystem.Instance == null) return;
 
         // Thả từ ô túi đồ lên ô trang bị
@@ -171,6 +219,7 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
 
     private void OnDisable()
     {
+        ResetHighlight();
         if (isDragging)
         {
             isDragging = false;
@@ -180,5 +229,62 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerClickHandler, IBeginDragHa
                 canvasGroup.blocksRaycasts = true;
             }
         }
+    }
+
+    private void CacheNormalColor()
+    {
+        if (!hasCachedNormalColor && backgroundImage != null)
+        {
+            normalBackgroundColor = backgroundImage.color;
+            hasCachedNormalColor = true;
+        }
+    }
+
+    private void ResetHighlight()
+    {
+        if (backgroundImage != null)
+        {
+            CacheNormalColor();
+            backgroundImage.color = normalBackgroundColor;
+        }
+    }
+
+    private static ItemData ResolveDraggedItem(GameObject pointerDrag, out EquipmentSlotUI fromEquipSlot)
+    {
+        fromEquipSlot = pointerDrag.GetComponentInParent<EquipmentSlotUI>();
+        if (fromEquipSlot != null)
+        {
+            return fromEquipSlot.CurrentItem;
+        }
+
+        InventorySlotUI fromInvSlot = pointerDrag.GetComponentInParent<InventorySlotUI>();
+        if (fromInvSlot != null && fromInvSlot.AssignedInventory != null && fromInvSlot.AssignedInventory.IsPlayerInventory)
+        {
+            Inventory inv = fromInvSlot.AssignedInventory;
+            if (inv.IsValidIndex(fromInvSlot.SlotIndex))
+            {
+                InventorySlot slot = inv.GetSlot(fromInvSlot.SlotIndex);
+                return slot != null && !slot.IsEmpty() ? slot.ItemData : null;
+            }
+        }
+
+        return null;
+    }
+
+    private bool CanAcceptDraggedItem(ItemData draggedItem, EquipmentSlotUI fromEquipSlot)
+    {
+        if (fromEquipSlot == this) return false;
+        if (draggedItem == null || draggedItem.EquipmentData == null) return false;
+
+        bool draggedFitsHere = EquipmentSlotRules.CanEquipInSlot(draggedItem.EquipmentData.Category, slotType);
+        if (!draggedFitsHere) return false;
+
+        if (fromEquipSlot != null && currentItem != null)
+        {
+            return currentItem.EquipmentData != null
+                && EquipmentSlotRules.CanEquipInSlot(currentItem.EquipmentData.Category, fromEquipSlot.SlotType);
+        }
+
+        return true;
     }
 }

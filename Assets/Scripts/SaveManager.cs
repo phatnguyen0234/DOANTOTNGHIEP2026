@@ -1,4 +1,4 @@
-using NUnit.Framework;
+using System;
 using System.IO;
 using UnityEngine;
 using System.Collections.Generic;
@@ -31,22 +31,38 @@ public class SaveManager : MonoBehaviour
             saveData = new SaveData();
         }
 
-        if (PlayerMovement.instance != null && PlayerStamina.Instance != null)
+        GameObject player = PlayerMovement.instance != null
+            ? PlayerMovement.instance.gameObject
+            : GameObject.FindWithTag("Player");
+
+        PlayerStamina stamina = player != null ? player.GetComponent<PlayerStamina>() : PlayerStamina.Instance;
+        if (stamina == null) stamina = PlayerStamina.Instance;
+
+        if (PlayerMovement.instance != null && stamina != null)
         {
             saveData.playerData = new PlayerData(
                 PlayerMovement.instance.transform.position,
                 PlayerMovement.instance.lastDirection,
-                PlayerStamina.Instance.CurrentStamina,
-                PlayerStamina.Instance.Max);
+                stamina.CurrentStamina,
+                stamina.Max);
         }
+
+        CharacterStats stats = player != null ? player.GetComponent<CharacterStats>() : CharacterStats.Instance;
+        if (stats == null) stats = CharacterStats.Instance;
+        PlayerHealth health = player != null ? player.GetComponent<PlayerHealth>() : PlayerHealth.Instance;
+        if (health == null) health = PlayerHealth.Instance;
+        EquipmentSystem equipment = player != null ? player.GetComponent<EquipmentSystem>() : EquipmentSystem.Instance;
+        if (equipment == null) equipment = EquipmentSystem.Instance;
+        SkillProgressionSystem skills = player != null ? player.GetComponent<SkillProgressionSystem>() : SkillProgressionSystem.Instance;
+        if (skills == null) skills = SkillProgressionSystem.Instance;
 
         // Lưu hợp đồng chỉ số nhân vật (chỉ lưu dữ liệu gốc/trạng thái, không lưu Final Stats)
         saveData.characterStatsData = CharacterStatsSaveHandler.CaptureData(
-            CharacterStats.Instance,
-            PlayerHealth.Instance,
-            PlayerStamina.Instance,
-            EquipmentSystem.Instance,
-            SkillProgressionSystem.Instance);
+            stats,
+            health,
+            stamina,
+            equipment,
+            skills);
 
         if(Inventory.Instance != null)
         {
@@ -80,16 +96,39 @@ public class SaveManager : MonoBehaviour
 
     public void LoadGame()
     {
-        if(!File.Exists(savepath))
+        if (!File.Exists(savepath))
         {
+            // Nếu chưa có file save nhưng vừa rời hầm mỏ về, vẫn tiêu thụ cờ preserve cho sạch sẽ
+            MineTransitionContext.ConsumePreserveMineSessionOnLoad();
             return;
         }
 
-        string json = File.ReadAllText(savepath);
-        saveData = JsonUtility.FromJson<SaveData>(json);
+        try
+        {
+            string json = File.ReadAllText(savepath);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                MineTransitionContext.ConsumePreserveMineSessionOnLoad();
+                return;
+            }
+            saveData = JsonUtility.FromJson<SaveData>(json);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[SaveManager] Không thể đọc file save '{savepath}': {ex.Message}");
+            MineTransitionContext.ConsumePreserveMineSessionOnLoad();
+            return;
+        }
+
+        if (saveData == null)
+        {
+            MineTransitionContext.ConsumePreserveMineSessionOnLoad();
+            return;
+        }
 
         // Khi vừa rời Mine.unity quay về Main.unity, giữ nguyên trạng thái Player runtime (Inventory, Equipment, Stats, HP, Stamina)
-        bool preserveMineSession = MineTransitionContext.IsReturningFromMine;
+        // Chỉ tiêu thụ cờ PendingPreserveMineSessionOnLoad để MineEntrance.Start() vẫn nhận được cờ đặt vị trí trước cửa hầm.
+        bool preserveMineSession = MineTransitionContext.ConsumePreserveMineSessionOnLoad();
 
         GameObject player = PlayerMovement.instance != null
             ? PlayerMovement.instance.gameObject
@@ -132,11 +171,12 @@ public class SaveManager : MonoBehaviour
                 stamina.LoadStamina(saveData.playerData.currentStamina, saveData.playerData.maxStamina);
             }
 
-            if (Inventory.Instance != null && saveData.inventoryData != null)
+            if (Inventory.Instance != null && saveData.inventoryData != null && saveData.inventoryData.slots != null)
             {
                 Inventory.Instance.ClearAll();
                 foreach (InventorySlotData slotData in saveData.inventoryData.slots)
                 {
+                    if (slotData == null || string.IsNullOrEmpty(slotData.itemId)) continue;
                     ItemData itemData = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItemById(slotData.itemId) : null;
                     if (itemData != null)
                     {
@@ -145,19 +185,15 @@ public class SaveManager : MonoBehaviour
                 }
             }
         }
-        else
-        {
-            MineTransitionContext.IsReturningFromMine = false;
-        }
 
-        if (TimeManager.Instance != null)
+        if (TimeManager.Instance != null && saveData.gameTimeData != null)
         {
             TimeManager.Instance.currentHour = saveData.gameTimeData.currentHour;
             TimeManager.Instance.currentDay = saveData.gameTimeData.currentDay;
             TimeManager.Instance.currentSeason = saveData.gameTimeData.currentSeason;
         }
 
-        if(SoilManager.Instance != null)
+        if (SoilManager.Instance != null && saveData.farmData != null)
         {
             SoilManager.Instance.currentFarmData = saveData.farmData;
             SoilManager.Instance.ReBuildFarm();
@@ -165,7 +201,10 @@ public class SaveManager : MonoBehaviour
             SoilManager.Instance.ReBuildRock();
         }
 
-        if (RanchManager.Instance != null) RanchManager.Instance.RestoreData(saveData.ranchData);
+        if (RanchManager.Instance != null && saveData.ranchData != null)
+        {
+            RanchManager.Instance.RestoreData(saveData.ranchData);
+        }
     }
 
     [ContextMenu("Open json")]

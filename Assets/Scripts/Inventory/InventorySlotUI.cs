@@ -39,6 +39,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
     [SerializeField] private Sprite silverStarSprite;
     [SerializeField] private Sprite goldStarSprite;
     [SerializeField] private Sprite iridiumStarSprite;
+    [SerializeField] private ItemTooltipTrigger tooltipTrigger;
 
     public int SlotIndex => slotIndex;
     public Image BackgroundImage => backgroundImage;
@@ -234,6 +235,15 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
         {
             emptyStateVisual.SetActive(true);
         }
+
+        if (tooltipTrigger == null)
+        {
+            tooltipTrigger = GetComponent<ItemTooltipTrigger>();
+            if (tooltipTrigger == null)
+            {
+                tooltipTrigger = gameObject.AddComponent<ItemTooltipTrigger>();
+            }
+        }
     }
 
     // Cập nhật hiển thị giao diện dựa trên dữ liệu hiện tại của InventorySlot.
@@ -260,6 +270,11 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
             {
                 qualityStarImage.gameObject.SetActive(false);
             }
+
+            if (tooltipTrigger != null)
+            {
+                tooltipTrigger.SetTooltipData(null, null);
+            }
             return;
         }
 
@@ -278,6 +293,11 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
         if (qualityStarImage != null)
         {
             qualityStarImage.gameObject.SetActive(false);
+        }
+
+        if (tooltipTrigger != null)
+        {
+            tooltipTrigger.SetTooltipData(slot.ItemData, null);
         }
     }
 
@@ -312,14 +332,17 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
 
         if (eventData.button == PointerEventData.InputButton.Right)
         {
-            Inventory inv = AssignedInventory;
-            if (inv != null && inv.IsPlayerInventory && inv.IsValidIndex(slotIndex))
+            if (CanQuickEquipFromSlot())
             {
-                InventorySlot slot = inv.GetSlot(slotIndex);
-                if (slot != null && !slot.IsEmpty() && slot.ItemData != null && slot.ItemData.EquipmentData != null && EquipmentSystem.Instance != null)
+                Inventory inv = AssignedInventory;
+                if (inv != null && inv.IsPlayerInventory && inv.IsValidIndex(slotIndex))
                 {
-                    EquipmentSystem.Instance.TryEquipFromInventory(slotIndex);
-                    return;
+                    InventorySlot slot = inv.GetSlot(slotIndex);
+                    if (slot != null && !slot.IsEmpty() && slot.ItemData != null && slot.ItemData.EquipmentData != null && EquipmentSystem.Instance != null)
+                    {
+                        EquipmentSystem.Instance.TryEquipFromInventory(slotIndex);
+                        return;
+                    }
                 }
             }
         }
@@ -328,6 +351,26 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
         {
             Debug.Log($"<color=lime>[InventorySlotUI] [OnPointerClick] Slot Index: {slotIndex}</color>", this);
         }
+    }
+
+    // Chỉ cho phép chuột phải mặc nhanh trang bị khi không có Rương / Cửa hàng / Chế tạo / Sách công thức đang mở
+    private static bool CanQuickEquipFromSlot()
+    {
+        if (ChestUI.Instance != null && ChestUI.Instance.IsOpen)
+        {
+            return false;
+        }
+
+        BlitzyUI.UIManager uiManager = BlitzyUI.UIManager.Instance;
+        if (uiManager == null)
+        {
+            return true;
+        }
+
+        return uiManager.GetScreen(BlitzyUI.ScreenIds.Chest) == null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.Shop) == null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.Crafting) == null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.DataBook) == null;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -457,6 +500,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
 
         isDragging = true;
         EnsureActive();
+        UITooltipManager.HideTooltipSafe();
 
         if (canvasGroup != null)
         {

@@ -13,6 +13,7 @@ public class EquipmentSystem : MonoBehaviour
 
     public event Action<EquipmentSlotType, ItemData, ItemData> OnEquipmentChanged;
     public event Action OnEquipmentReloaded;
+    public event Action<string> OnEquipmentActionFailed;
 
     private readonly Dictionary<EquipmentSlotType, ItemData> equippedItems = new Dictionary<EquipmentSlotType, ItemData>();
 
@@ -164,6 +165,7 @@ public class EquipmentSystem : MonoBehaviour
         {
             if (!CanEquipItem(itemToEquip, preferredSlot.Value))
             {
+                OnEquipmentActionFailed?.Invoke($"Không thể lắp '{itemToEquip.ItemName}' vào ô {EquipmentSlotRules.GetDisplayName(preferredSlot.Value)}!");
                 return false;
             }
             targetSlot = preferredSlot.Value;
@@ -189,6 +191,7 @@ public class EquipmentSystem : MonoBehaviour
             // Trường hợp 2: stack > 1 -> kiểm tra túi còn chỗ chứa previousEquipped trước khi trừ
             if (previousEquipped != null && !playerInventory.CanAddItem(previousEquipped, 1))
             {
+                OnEquipmentActionFailed?.Invoke("Túi đồ đã đầy, không thể đổi trang bị!");
                 return false;
             }
 
@@ -239,11 +242,13 @@ public class EquipmentSystem : MonoBehaviour
         // Thả vào chỗ trống bất kỳ trong Inventory (từ chối nếu túi đầy để không làm mất đồ)
         if (!playerInventory.CanAddItem(equippedItem, 1))
         {
+            OnEquipmentActionFailed?.Invoke("Túi đồ đã đầy, không thể tháo trang bị!");
             return false;
         }
 
         if (!playerInventory.TryAddItem(equippedItem, 1))
         {
+            OnEquipmentActionFailed?.Invoke("Túi đồ đã đầy, không thể tháo trang bị!");
             return false;
         }
 
@@ -252,7 +257,7 @@ public class EquipmentSystem : MonoBehaviour
         return true;
     }
 
-    // Hoán đổi trực tiếp giữa 2 ô trang bị (ví dụ Ring1 <-> Ring2)
+    // Hoán đổi trực tiếp giữa 2 ô trang bị (ví dụ Ring1 <-> Ring2) trong 1 batch thống nhất
     public bool SwapEquipmentSlots(EquipmentSlotType slotA, EquipmentSlotType slotB)
     {
         EnsureSlotsInitialized();
@@ -268,8 +273,8 @@ public class EquipmentSystem : MonoBehaviour
         equippedItems[slotA] = itemB;
         equippedItems[slotB] = itemA;
 
-        OnEquipmentChanged?.Invoke(slotA, itemA, itemB);
-        OnEquipmentChanged?.Invoke(slotB, itemB, itemA);
+        // Phát OnEquipmentReloaded để EquipmentStatProvider cập nhật cả 2 slot trong 1 batch duy nhất (STAT-22)
+        OnEquipmentReloaded?.Invoke();
         return true;
     }
 

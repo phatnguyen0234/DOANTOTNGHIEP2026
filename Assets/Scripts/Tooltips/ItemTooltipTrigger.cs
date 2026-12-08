@@ -31,10 +31,7 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
     public void OnPointerExit(PointerEventData eventData)
     {
         isPointerOver = false;
-        if (UITooltipManager.Instance != null)
-        {
-            UITooltipManager.Instance.HideTooltip();
-        }
+        UITooltipManager.HideTooltipSafe();
     }
 
     private void RefreshTooltip()
@@ -85,9 +82,6 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
     private void OnDisable()
     {
         isPointerOver = false;
-        if (UITooltipManager.Instance != null)
-        {
-            UITooltipManager.Instance.HideTooltip();
-        }
+        UITooltipManager.HideTooltipSafe();
     }
 }

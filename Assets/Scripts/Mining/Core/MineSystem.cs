@@ -77,6 +77,7 @@ public class MineSystem : MonoBehaviour
     {
         ResolveDependencies();
         EnsurePlayerCharacterStats();
+        EnsurePlayerEquipment();
         EnsurePlayerItemCollector();
         EnsurePlayerHealth();
 
@@ -319,8 +320,7 @@ public class MineSystem : MonoBehaviour
             player.SetMovementLocked(true);
         }
 
-        MineTransitionContext.IsReturningFromMine = true;
-        MineTransitionContext.IsInMine = false;
+        MineTransitionContext.MarkReturningFromMine();
 
         OnMineExited?.Invoke();
 
@@ -475,6 +475,30 @@ public class MineSystem : MonoBehaviour
             stats = player.gameObject.AddComponent<CharacterStats>();
         }
         stats.EnsureInitialized();
+    }
+
+    private void EnsurePlayerEquipment()
+    {
+        PlayerMovement player = PlayerMovement.instance;
+        if (player == null) return;
+
+        CharacterStats stats = player.GetComponent<CharacterStats>();
+        EquipmentSystem equipment = player.GetComponent<EquipmentSystem>();
+        if (equipment == null)
+        {
+            equipment = player.gameObject.AddComponent<EquipmentSystem>();
+        }
+
+        EquipmentStatProvider provider = player.GetComponent<EquipmentStatProvider>();
+        if (provider == null)
+        {
+            provider = player.gameObject.AddComponent<EquipmentStatProvider>();
+        }
+
+        if (stats != null)
+        {
+            provider.Bind(stats, equipment);
+        }
     }
 
     private void EnsurePlayerHealth()

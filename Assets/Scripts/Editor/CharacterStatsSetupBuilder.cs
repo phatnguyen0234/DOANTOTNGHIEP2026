@@ -27,6 +27,7 @@ public static class CharacterStatsSetupBuilder
         CreateAndLinkEquipmentData();
         AttachComponentsToPlayerInOpenScene();
         BuildCharacterPanelInInventoryPrefab();
+        SyncMainSceneForPhase5();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("<color=#80FF80>[CharacterStatsSetup] Đã hoàn tất toàn bộ cấu hình Character Stats System!</color>");
@@ -277,6 +278,44 @@ public static class CharacterStatsSetupBuilder
         Debug.Log($"[CharacterStatsSetup] Đã tạo và liên kết {linkedCount} EquipmentData (thuộc 6 slot: Head, Body, Boots, Ring, Accessory).");
     }
 
+    [MenuItem("Tools/Character Stats/Debug: Give Sample 6-Slot Equipment (Play Mode)")]
+    public static void GiveSampleEquipmentInPlayMode()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.LogWarning("[CharacterStatsSetup] Hãy vào Play Mode trước khi gọi lệnh nhận bộ 6 trang bị mẫu!");
+            return;
+        }
+
+        if (Inventory.Instance == null)
+        {
+            Debug.LogWarning("[CharacterStatsSetup] Không tìm thấy Inventory.Instance trong Play Mode.");
+            return;
+        }
+
+        string[] samplePaths =
+        {
+            "Assets/Data/InventoryItem/Equipment/Copper Helmet.asset",
+            "Assets/Data/InventoryItem/Equipment/Iron Chestplate.asset",
+            "Assets/Data/InventoryItem/Equipment/Iron Boots.asset",
+            "Assets/Data/InventoryItem/Equipment/Ring of Life.asset",
+            "Assets/Data/InventoryItem/Equipment/Ring of Power.asset",
+            "Assets/Data/InventoryItem/Equipment/Amulet of Speed.asset"
+        };
+
+        int added = 0;
+        for (int i = 0; i < samplePaths.Length; i++)
+        {
+            ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(samplePaths[i]);
+            if (item != null && Inventory.Instance.TryAddItem(item, 1))
+            {
+                added++;
+            }
+        }
+
+        Debug.Log($"<color=#80FF80>[CharacterStatsSetup] Đã thêm {added}/6 trang bị mẫu vào túi đồ! Nhấn Esc hoặc Tab để mặc thử.</color>");
+    }
+
     [MenuItem("Tools/Character Stats/4. Attach Components To Player In Open Scene")]
     public static void AttachComponentsToPlayerInOpenScene()
     {
@@ -520,6 +559,75 @@ public static class CharacterStatsSetupBuilder
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
+    }
+
+    [MenuItem("Tools/Character Stats/5b. Sync Main Scene For Phase 5 (Remove Legacy BagInventory & Sync ItemDatabase)")]
+    public static void SyncMainSceneForPhase5()
+    {
+        const string mainScenePath = "Assets/Scenes/Main.unity";
+        if (!File.Exists(mainScenePath))
+        {
+            Debug.LogWarning($"[CharacterStatsSetup] Không tìm thấy {mainScenePath}.");
+            return;
+        }
+
+        UnityEngine.SceneManagement.Scene activeScene = EditorSceneManager.GetActiveScene();
+        bool needOpenMain = activeScene.path != mainScenePath;
+        if (needOpenMain)
+        {
+            activeScene = EditorSceneManager.OpenScene(mainScenePath, OpenSceneMode.Single);
+        }
+
+        int removedLegacyBags = 0;
+        InventoryUI[] sceneInventoryUIs = Object.FindObjectsByType<InventoryUI>(FindObjectsInactive.Include);
+        for (int i = 0; i < sceneInventoryUIs.Length; i++)
+        {
+            InventoryUI ui = sceneInventoryUIs[i];
+            if (ui == null) continue;
+
+            // Gỡ bỏ BagInventory cũ trong Main.unity (chưa có CharacterInventoryPanel) để UIManager luôn load thống nhất InventoryScreen.prefab
+            if (ui.GetComponentInChildren<CharacterInventoryPanel>(true) == null)
+            {
+                Debug.Log($"[CharacterStatsSetup] Gỡ bỏ InventoryUI cũ '{ui.gameObject.name}' khỏi Main.unity để dùng thống nhất InventoryScreen.prefab.");
+                Object.DestroyImmediate(ui.gameObject);
+                removedLegacyBags++;
+            }
+        }
+
+        // Xóa tham chiếu inventoryUI cũ trên Player Inventory để tránh trỏ nhầm đối tượng đã gỡ
+        Inventory[] inventories = Object.FindObjectsByType<Inventory>(FindObjectsInactive.Include);
+        for (int i = 0; i < inventories.Length; i++)
+        {
+            Inventory inv = inventories[i];
+            if (inv == null || !inv.IsPlayerInventory) continue;
+            AssignSerializedReference(inv, "inventoryUI", null);
+        }
+
+        // Đồng bộ đầy đủ toàn bộ ItemData (gồm toàn bộ Equipment 6 slot) vào ItemDatabase trong Main.unity để Save/Load không trả về null
+        int syncedItemCount = 0;
+        ItemDatabase itemDb = Object.FindAnyObjectByType<ItemDatabase>(FindObjectsInactive.Include);
+        if (itemDb != null)
+        {
+            string[] guids = AssetDatabase.FindAssets("t:ItemData");
+            List<ItemData> allItems = new List<ItemData>(guids.Length);
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+                if (item != null)
+                {
+                    allItems.Add(item);
+                }
+            }
+
+            itemDb.itemDatabase = allItems;
+            EditorUtility.SetDirty(itemDb);
+            syncedItemCount = allItems.Count;
+        }
+
+        EditorSceneManager.MarkSceneDirty(activeScene);
+        EditorSceneManager.SaveScene(activeScene);
+        Debug.Log($"[CharacterStatsSetup] Hoàn tất Phase 5 Main.unity sync: đã gỡ {removedLegacyBags} BagInventory cũ, đồng bộ {syncedItemCount} ItemData vào ItemDatabase.");
     }
 
     private static Button CreateTabButton(Transform parent, string name, string title, out Image bg)

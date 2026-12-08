@@ -23,6 +23,8 @@ public static class CharacterStatsVerificationRunner
         RunTest("STAT-05 Remove By Source", Test_STAT05_RemoveBySource, ref passed, ref failed, report);
         RunTest("STAT-06 Equip/Unequip 100 Times", Test_STAT06_Equip100Times, ref passed, ref failed, report);
         RunTest("STAT-07 Two Identical Rings Independent", Test_STAT07_TwoIdenticalRings, ref passed, ref failed, report);
+        RunTest("PHASE4 Inventory Equip/Unequip/Swap & Auto Ring1->Ring2", Test_PHASE4_InventoryEquipmentFlow, ref passed, ref failed, report);
+        RunTest("PHASE4 Bag-Full Unequip Safety & Wrong-Slot Rejection", Test_PHASE4_BagFullAndWrongSlot, ref passed, ref failed, report);
         RunTest("STAT-10 MaxHealth Decrease Clamps CurrentHp", Test_STAT10_ClampCurrentHp, ref passed, ref failed, report);
         RunTest("STAT-11 MaxHealth Toggle No Free Heal", Test_STAT11_NoFreeHeal, ref passed, ref failed, report);
         RunTest("STAT-14 Weapon Swap CombatStatResolver", Test_STAT14_WeaponSwap, ref passed, ref failed, report);
@@ -34,6 +36,8 @@ public static class CharacterStatsVerificationRunner
         RunTest("STAT-17 Crit Chance Clamp 50% & Non-Negative", Test_STAT17_CritClamp, ref passed, ref failed, report);
         RunTest("STAT-18 Save & Load No Double Counting", Test_STAT18_SaveLoadReconstruction, ref passed, ref failed, report);
         RunTest("STAT-19 Legacy Save Migration", Test_STAT19_LegacySaveMigration, ref passed, ref failed, report);
+        RunTest("STAT-13 Mine Return Flag Independence & Persistence", Test_STAT13_MineReturnFlagsAndPersistence, ref passed, ref failed, report);
+        RunTest("PHASE5 InventoryScreen CharacterPanel, 6 Slots & Breakdown", Test_PHASE5_CharacterInventoryPanelUI, ref passed, ref failed, report);
         RunTest("STAT-20 Knockout No Auto-Revive On MaxHp Change", Test_STAT20_KnockoutNoAutoRevive, ref passed, ref failed, report);
         RunTest("STAT-21 Reject NaN & Infinity Modifiers", Test_STAT21_RejectNaNInfinity, ref passed, ref failed, report);
         RunTest("STAT-22 Batch Update Consistent UI Snapshot", Test_STAT22_BatchConsistency, ref passed, ref failed, report);
@@ -197,6 +201,146 @@ public static class CharacterStatsVerificationRunner
             UnityEngine.Object.DestroyImmediate(go);
             UnityEngine.Object.DestroyImmediate(ringItem);
             UnityEngine.Object.DestroyImmediate(ringData);
+        }
+    }
+
+    private static void Test_PHASE4_InventoryEquipmentFlow()
+    {
+        GameObject go = new GameObject("V_P4_FLOW");
+        ItemData ringA = ScriptableObject.CreateInstance<ItemData>();
+        EquipmentData ringAData = ScriptableObject.CreateInstance<EquipmentData>();
+        ItemData ringB = ScriptableObject.CreateInstance<ItemData>();
+        EquipmentData ringBData = ScriptableObject.CreateInstance<EquipmentData>();
+        try
+        {
+            SetPrivateField(ringA, "itemID", "test_ring_a");
+            SetPrivateField(ringA, "itemName", "Ring A");
+            SetPrivateField(ringA, "maxStack", 1);
+            ringAData.Configure(ringA, EquipmentCategory.Ring, new List<StatModifierData>
+            {
+                new StatModifierData(StatType.MaxHealth, StatModifierType.Flat, 20f)
+            });
+            SetPrivateField(ringA, "equipmentData", ringAData);
+
+            SetPrivateField(ringB, "itemID", "test_ring_b");
+            SetPrivateField(ringB, "itemName", "Ring B");
+            SetPrivateField(ringB, "maxStack", 1);
+            ringBData.Configure(ringB, EquipmentCategory.Ring, new List<StatModifierData>
+            {
+                new StatModifierData(StatType.Defense, StatModifierType.Flat, 10f)
+            });
+            SetPrivateField(ringB, "equipmentData", ringBData);
+
+            Inventory inv = go.AddComponent<Inventory>();
+            inv.SetAsPlayerInventory(false);
+            SetPrivateField(inv, "capacity", 4);
+            inv.GetType().GetMethod("InitializeSlots", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(inv, null);
+            inv.AddItemToSlot(0, ringA, 1);
+            inv.AddItemToSlot(1, ringB, 1);
+
+            CharacterStats stats = go.AddComponent<CharacterStats>();
+            stats.Initialize();
+            EquipmentSystem eq = go.AddComponent<EquipmentSystem>();
+            eq.BindInventory(inv);
+            EquipmentStatProvider provider = go.AddComponent<EquipmentStatProvider>();
+            provider.Bind(stats, eq);
+
+            // Auto-equip Ring A -> Ring1, Ring B -> Ring2
+            AssertTrue(eq.TryEquipFromInventory(0), "Equip Ring A failed");
+            AssertTrue(eq.GetEquippedItem(EquipmentSlotType.Ring1) == ringA, "Ring A should go to Ring1");
+            AssertTrue(inv.GetSlot(0).IsEmpty(), "Inventory slot 0 must be emptied");
+
+            AssertTrue(eq.TryEquipFromInventory(1), "Equip Ring B failed");
+            AssertTrue(eq.GetEquippedItem(EquipmentSlotType.Ring2) == ringB, "Ring B should go to Ring2");
+            AssertEqual(120f, stats.GetValue(StatType.MaxHealth), 0.001f, "MaxHealth +20");
+            AssertEqual(10f, stats.GetValue(StatType.Defense), 0.001f, "Defense +10");
+
+            // Swap Ring1 <-> Ring2 (atomic batch)
+            int batchEvents = 0;
+            stats.OnStatsBatchChanged += () => batchEvents++;
+            AssertTrue(eq.SwapEquipmentSlots(EquipmentSlotType.Ring1, EquipmentSlotType.Ring2), "Swap failed");
+            AssertTrue(eq.GetEquippedItem(EquipmentSlotType.Ring1) == ringB, "Ring1 should now be Ring B");
+            AssertTrue(eq.GetEquippedItem(EquipmentSlotType.Ring2) == ringA, "Ring2 should now be Ring A");
+            AssertEqual(120f, stats.GetValue(StatType.MaxHealth), 0.001f, "Stats unchanged after swap");
+            AssertEqual(10f, stats.GetValue(StatType.Defense), 0.001f, "Defense unchanged after swap");
+            AssertEqual(0, batchEvents, 0.001f, "Swapping two rings keeps total stats identical without spurious events");
+
+            // Unequip Ring1 về đúng ô Inventory số 2
+            AssertTrue(eq.TryUnequipToInventory(EquipmentSlotType.Ring1, 2), "Unequip to slot 2 failed");
+            AssertTrue(eq.GetEquippedItem(EquipmentSlotType.Ring1) == null, "Ring1 emptied");
+            AssertTrue(inv.GetSlot(2).ItemData == ringB, "Ring B placed into slot 2");
+            AssertEqual(0f, stats.GetValue(StatType.Defense), 0.001f, "Defense restored to 0");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(ringA);
+            UnityEngine.Object.DestroyImmediate(ringAData);
+            UnityEngine.Object.DestroyImmediate(ringB);
+            UnityEngine.Object.DestroyImmediate(ringBData);
+        }
+    }
+
+    private static void Test_PHASE4_BagFullAndWrongSlot()
+    {
+        GameObject go = new GameObject("V_P4_SAFETY");
+        ItemData bootsItem = ScriptableObject.CreateInstance<ItemData>();
+        EquipmentData bootsData = ScriptableObject.CreateInstance<EquipmentData>();
+        ItemData fillerItem = ScriptableObject.CreateInstance<ItemData>();
+        try
+        {
+            SetPrivateField(bootsItem, "itemID", "test_boots");
+            SetPrivateField(bootsItem, "itemName", "Test Boots");
+            SetPrivateField(bootsItem, "maxStack", 1);
+            bootsData.Configure(bootsItem, EquipmentCategory.Boots, new List<StatModifierData>
+            {
+                new StatModifierData(StatType.MoveSpeed, StatModifierType.PercentAdd, 0.10f)
+            });
+            SetPrivateField(bootsItem, "equipmentData", bootsData);
+
+            SetPrivateField(fillerItem, "itemID", "test_filler");
+            SetPrivateField(fillerItem, "itemName", "Stone");
+            SetPrivateField(fillerItem, "maxStack", 1);
+
+            Inventory inv = go.AddComponent<Inventory>();
+            inv.SetAsPlayerInventory(false);
+            SetPrivateField(inv, "capacity", 2);
+            inv.GetType().GetMethod("InitializeSlots", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(inv, null);
+            inv.AddItemToSlot(0, bootsItem, 1);
+            inv.AddItemToSlot(1, fillerItem, 1);
+
+            CharacterStats stats = go.AddComponent<CharacterStats>();
+            stats.Initialize();
+            EquipmentSystem eq = go.AddComponent<EquipmentSystem>();
+            eq.BindInventory(inv);
+            EquipmentStatProvider provider = go.AddComponent<EquipmentStatProvider>();
+            provider.Bind(stats, eq);
+
+            string lastError = null;
+            eq.OnEquipmentActionFailed += msg => lastError = msg;
+
+            // 1. Sai loại ô: cố lắp Boots vào ô Ring1 -> từ chối, không đổi túi đồ hay stats
+            AssertTrue(!eq.TryEquipFromInventory(0, EquipmentSlotType.Ring1), "Boots must not equip into Ring1");
+            AssertTrue(!string.IsNullOrEmpty(lastError), "Wrong-slot error event expected");
+            AssertTrue(inv.GetSlot(0).ItemData == bootsItem, "Boots remains in inventory");
+
+            // 2. Mặc đúng ô Boots rồi lấp đầy túi đồ -> cố tháo phải bị từ chối và KHÔNG mất giày
+            AssertTrue(eq.TryEquipFromInventory(0, EquipmentSlotType.Boots), "Boots equip failed");
+            AssertEqual(8.8f, stats.GetValue(StatType.MoveSpeed), 0.001f, "MoveSpeed +10%");
+            inv.AddItemToSlot(0, fillerItem, 1); // Túi 2/2 đầy hoàn toàn
+
+            lastError = null;
+            AssertTrue(!eq.TryUnequipToInventory(EquipmentSlotType.Boots), "Unequip must fail when bag is full");
+            AssertTrue(!string.IsNullOrEmpty(lastError), "Bag-full error event expected");
+            AssertTrue(eq.GetEquippedItem(EquipmentSlotType.Boots) == bootsItem, "Boots must NOT be lost when bag is full");
+            AssertEqual(8.8f, stats.GetValue(StatType.MoveSpeed), 0.001f, "Stats remain intact");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(bootsItem);
+            UnityEngine.Object.DestroyImmediate(bootsData);
+            UnityEngine.Object.DestroyImmediate(fillerItem);
         }
     }
 
@@ -468,19 +612,24 @@ public static class CharacterStatsVerificationRunner
             provider.Bind(stats, eq);
 
             eq.TryEquipDirect(ringItem, EquipmentSlotType.Ring1, out _);
+            stats.AddModifier(new StatModifier(StatType.MaxStamina, StatModifierType.Flat, 30f, "Permanent.Stardrop"));
             health.RestoreHealth(130);
+            stamina.RestoreCurrentStamina(285f);
             AssertEqual(150, health.MaxHp);
+            AssertEqual(300f, stamina.Max);
 
             CharacterStatsSaveData saved = CharacterStatsSaveHandler.CaptureData(stats, health, stamina, eq);
             string json = JsonUtility.ToJson(saved);
             CharacterStatsSaveData loaded = JsonUtility.FromJson<CharacterStatsSaveData>(json);
 
-            // Restore lặp lại 3 lần để chứng minh không bao giờ cộng đôi thành 200 HP
+            // Restore lặp lại 3 lần để chứng minh không bao giờ cộng đôi thành 200 HP hay 330 Stamina
             for (int i = 0; i < 3; i++)
             {
                 CharacterStatsSaveHandler.RestoreData(loaded, null, stats, health, stamina, eq, provider, itemResolver: id => id == "test_ring_hp" ? ringItem : null);
                 AssertEqual(150, health.MaxHp, 0.001f, $"Load #{i + 1} MaxHp");
                 AssertEqual(130, health.CurrentHp, 0.001f, $"Load #{i + 1} CurrentHp");
+                AssertEqual(300f, stamina.Max, 0.001f, $"Load #{i + 1} MaxStamina");
+                AssertEqual(285f, stamina.CurrentStamina, 0.001f, $"Load #{i + 1} CurrentStamina");
             }
         }
         finally
@@ -513,8 +662,163 @@ public static class CharacterStatsVerificationRunner
             AssertEqual(100, health.CurrentHp);
             AssertEqual(270f, stamina.Max);
             AssertEqual(180f, stamina.CurrentStamina);
+
+            // Trường hợp file save cũ có object characterStatsData nhưng version == 0
+            CharacterStatsSaveData v0 = new CharacterStatsSaveData { version = 0, currentHealth = 0, currentStamina = 0f };
+            CharacterStatsSaveHandler.RestoreData(v0, legacy, stats, health, stamina, eq, provider);
+            AssertEqual(100, health.MaxHp);
+            AssertEqual(100, health.CurrentHp);
+            AssertEqual(270f, stamina.Max);
+            AssertEqual(180f, stamina.CurrentStamina);
         }
         finally { UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    private static void Test_STAT13_MineReturnFlagsAndPersistence()
+    {
+        bool prevPreserve = MineTransitionContext.PendingPreserveMineSessionOnLoad;
+        bool prevSpawn = MineTransitionContext.PendingReturnEntranceSpawn;
+        string prevEntrance = MineTransitionContext.ReturnEntranceId;
+        bool prevInMine = MineTransitionContext.IsInMine;
+
+        GameObject go = new GameObject("V_STAT13");
+        ItemData ringItem = ScriptableObject.CreateInstance<ItemData>();
+        EquipmentData ringData = ScriptableObject.CreateInstance<EquipmentData>();
+        try
+        {
+            MineTransitionContext.ReturnEntranceId = "MineEntrance";
+            MineTransitionContext.IsInMine = true;
+            MineTransitionContext.MarkReturningFromMine();
+
+            AssertTrue(!MineTransitionContext.IsInMine, "IsInMine must be false after MarkReturningFromMine");
+            AssertTrue(MineTransitionContext.IsReturningFromMine, "IsReturningFromMine should be true");
+
+            // 1. SaveManager (order 0) tiêu thụ cờ preserve session
+            AssertTrue(MineTransitionContext.ConsumePreserveMineSessionOnLoad(), "SaveManager must consume preserve flag once");
+            AssertTrue(!MineTransitionContext.ConsumePreserveMineSessionOnLoad(), "Preserve flag must not fire twice");
+
+            // 2. MineEntrance (order 100) vẫn phải nhận được cờ spawn cho đúng entranceId (không bị SaveManager xóa mất!)
+            AssertTrue(!MineTransitionContext.ConsumeReturnEntranceSpawn("WrongEntrance"), "Wrong entrance must not consume spawn flag");
+            AssertTrue(MineTransitionContext.ConsumeReturnEntranceSpawn("MineEntrance"), "Matching MineEntrance must still receive return spawn flag");
+            AssertTrue(!MineTransitionContext.IsReturningFromMine, "All return flags should be cleared after both consumers finish");
+
+            // 3. Mô phỏng giữ nguyên trang bị & stats qua nhiều tầng hầm mỏ (không reset/cộng đôi khi provider.Bind lặp lại)
+            SetPrivateField(ringItem, "itemID", "test_mine_ring");
+            ringData.Configure(ringItem, EquipmentCategory.Ring, new List<StatModifierData>
+            {
+                new StatModifierData(StatType.Defense, StatModifierType.Flat, 10f),
+                new StatModifierData(StatType.MaxHealth, StatModifierType.Flat, 25f)
+            });
+            SetPrivateField(ringItem, "equipmentData", ringData);
+
+            CharacterStats stats = go.AddComponent<CharacterStats>();
+            stats.Initialize();
+            EquipmentSystem eq = go.AddComponent<EquipmentSystem>();
+            EquipmentStatProvider provider = go.AddComponent<EquipmentStatProvider>();
+            provider.Bind(stats, eq);
+
+            eq.TryEquipDirect(ringItem, EquipmentSlotType.Ring1, out _);
+            for (int floor = 1; floor <= 5; floor++)
+            {
+                stats.EnsureInitialized();
+                provider.Bind(stats, eq);
+                AssertEqual(125f, stats.GetValue(StatType.MaxHealth), 0.001f, $"Floor {floor} MaxHealth");
+                AssertEqual(10f, stats.GetValue(StatType.Defense), 0.001f, $"Floor {floor} Defense");
+                AssertTrue(eq.GetEquippedItem(EquipmentSlotType.Ring1) == ringItem, $"Floor {floor} Ring1 preserved");
+            }
+        }
+        finally
+        {
+            MineTransitionContext.PendingPreserveMineSessionOnLoad = prevPreserve;
+            MineTransitionContext.PendingReturnEntranceSpawn = prevSpawn;
+            MineTransitionContext.ReturnEntranceId = prevEntrance;
+            MineTransitionContext.IsInMine = prevInMine;
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(ringItem);
+            UnityEngine.Object.DestroyImmediate(ringData);
+        }
+    }
+
+    private static void Test_PHASE5_CharacterInventoryPanelUI()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/UI/Screens/InventoryScreen.prefab");
+        AssertTrue(prefab != null, "InventoryScreen.prefab must exist");
+
+        GameObject uiInstance = UnityEngine.Object.Instantiate(prefab);
+        GameObject playerGo = new GameObject("V_P5_PLAYER");
+        ItemData diamondRing = ScriptableObject.CreateInstance<ItemData>();
+        EquipmentData diamondRingData = ScriptableObject.CreateInstance<EquipmentData>();
+        try
+        {
+            CharacterInventoryPanel panel = uiInstance.GetComponentInChildren<CharacterInventoryPanel>(true);
+            AssertTrue(panel != null, "InventoryScreen.prefab must contain CharacterInventoryPanel");
+            AssertEqual(6, panel.EquipmentSlots.Count, 0.001f, "CharacterInventoryPanel must have exactly 6 EquipmentSlotUI");
+
+            HashSet<EquipmentSlotType> slotSet = new HashSet<EquipmentSlotType>();
+            for (int i = 0; i < panel.EquipmentSlots.Count; i++)
+            {
+                slotSet.Add(panel.EquipmentSlots[i].SlotType);
+            }
+            AssertEqual(6, slotSet.Count, 0.001f, "All 6 EquipmentSlotType values must be unique");
+
+            SetPrivateField(diamondRing, "itemID", "test_p5_diamond_ring");
+            SetPrivateField(diamondRing, "itemName", "Diamond Ring");
+            diamondRingData.Configure(diamondRing, EquipmentCategory.Ring, new List<StatModifierData>
+            {
+                new StatModifierData(StatType.MaxHealth, StatModifierType.Flat, 25f),
+                new StatModifierData(StatType.Defense, StatModifierType.Flat, 6f),
+                new StatModifierData(StatType.Luck, StatModifierType.Flat, 0.05f)
+            });
+            SetPrivateField(diamondRing, "equipmentData", diamondRingData);
+
+            CharacterStats stats = playerGo.AddComponent<CharacterStats>();
+            stats.Initialize();
+            PlayerHealth health = playerGo.AddComponent<PlayerHealth>();
+            health.BindCharacterStats(stats);
+            PlayerStamina stamina = playerGo.AddComponent<PlayerStamina>();
+            stamina.BindCharacterStats(stats);
+            EquipmentSystem eq = playerGo.AddComponent<EquipmentSystem>();
+            EquipmentStatProvider provider = playerGo.AddComponent<EquipmentStatProvider>();
+            provider.Bind(stats, eq);
+
+            panel.BindDependencies(stats, eq, health, stamina);
+            AssertEqual(8, panel.QuickRowCount, 0.001f, "Quick summary must populate 8 stat rows");
+
+            eq.TryEquipDirect(diamondRing, EquipmentSlotType.Ring1, out _);
+            AssertTrue(panel.CurrentResourceSummaryText.Contains("/125"), "Resource summary must reflect updated MaxHp=125");
+
+            EquipmentSlotUI ring1SlotUI = null;
+            for (int i = 0; i < panel.EquipmentSlots.Count; i++)
+            {
+                if (panel.EquipmentSlots[i].SlotType == EquipmentSlotType.Ring1)
+                {
+                    ring1SlotUI = panel.EquipmentSlots[i];
+                    break;
+                }
+            }
+            AssertTrue(ring1SlotUI != null && ring1SlotUI.CurrentItem == diamondRing, "Ring1 EquipmentSlotUI must display equipped Diamond Ring");
+
+            StatBreakdown hpBreakdown = stats.GetStatBreakdown(StatType.MaxHealth);
+            AssertEqual(100f, hpBreakdown.BaseValue, 0.001f, "HP BaseValue");
+            AssertEqual(25f, hpBreakdown.EquipmentFlat, 0.001f, "HP EquipmentFlat");
+            AssertEqual(125f, hpBreakdown.FinalValue, 0.001f, "HP FinalValue");
+            string tooltip = hpBreakdown.BuildTooltipText(stats.GetDefinition(StatType.MaxHealth));
+            AssertTrue(tooltip.Contains("Trang bị") && tooltip.Contains("Tổng cộng"), "Breakdown tooltip must include Equipment and Total lines");
+
+            panel.SelectTab(CharacterInventoryPanel.ActiveTab.StatsDetail);
+            AssertTrue(panel.CurrentTab == CharacterInventoryPanel.ActiveTab.StatsDetail, "Should switch to StatsDetail tab");
+            AssertEqual(24, panel.DetailRowCount, 0.001f, "StatsDetail tab must populate all 24 stats");
+
+            panel.SelectTab(CharacterInventoryPanel.ActiveTab.Equipment);
+            AssertTrue(panel.CurrentTab == CharacterInventoryPanel.ActiveTab.Equipment, "Should switch back to Equipment tab");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(uiInstance);
+            UnityEngine.Object.DestroyImmediate(playerGo);
+            UnityEngine.Object.DestroyImmediate(diamondRing);
+            UnityEngine.Object.DestroyImmediate(diamondRingData);
+        }
     }
 
     private static void Test_STAT20_KnockoutNoAutoRevive()

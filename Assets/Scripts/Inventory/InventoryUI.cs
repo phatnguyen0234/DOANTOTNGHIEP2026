@@ -347,6 +347,7 @@ public class InventoryUI : BlitzyUI.Screen
     private void CloseBagInternal()
     {
         EndDragging();
+        UITooltipManager.HideTooltipSafe();
 
         GameObject target = bagPanel != null ? bagPanel : gameObject;
         if (target.activeSelf)
@@ -544,6 +545,7 @@ public class InventoryUI : BlitzyUI.Screen
         }
 
         RefreshAllSlots();
+        RefreshCharacterPanel();
     }
 
     public void HandleDrop(int fromSlotIndex, int toSlotIndex)

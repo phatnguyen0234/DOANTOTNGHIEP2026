@@ -49,18 +49,12 @@ public class CharacterStatRowUI : MonoBehaviour, IPointerEnterHandler, IPointerE
     public void OnPointerExit(PointerEventData eventData)
     {
         isPointerOver = false;
-        if (UITooltipManager.Instance != null)
-        {
-            UITooltipManager.Instance.HideTooltip();
-        }
+        UITooltipManager.HideTooltipSafe();
     }
 
     private void OnDisable()
     {
         isPointerOver = false;
-        if (UITooltipManager.Instance != null)
-        {
-            UITooltipManager.Instance.HideTooltip();
-        }
+        UITooltipManager.HideTooltipSafe();
     }
 }

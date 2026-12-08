@@ -29,12 +29,8 @@ public class MineEntrance : MonoBehaviour, IInteractable
 
     private void Start()
     {
-        if (MineTransitionContext.IsReturningFromMine &&
-            (string.IsNullOrEmpty(MineTransitionContext.ReturnEntranceId) ||
-             MineTransitionContext.ReturnEntranceId == entranceId))
+        if (MineTransitionContext.ConsumeReturnEntranceSpawn(entranceId))
         {
-            MineTransitionContext.IsReturningFromMine = false;
-
             if (PlayerMovement.instance != null)
             {
                 Vector3 spawnPos = returnSpawnPoint != null
@@ -43,6 +39,7 @@ public class MineEntrance : MonoBehaviour, IInteractable
 
                 PlayerMovement.instance.transform.position = spawnPos;
                 PlayerMovement.instance.SetFacingDirection(Vector2.down);
+                PlayerMovement.instance.SetMovementLocked(false);
             }
 
             // TODO [Mining Phase 5]: Tạm tắt tự lưu khi rời hầm
@@ -88,7 +85,7 @@ public class MineEntrance : MonoBehaviour, IInteractable
         MineTransitionContext.PendingStartFloor = Mathf.Max(1, startFloor);
         MineTransitionContext.ReturnSceneName = SceneManager.GetActiveScene().name;
         MineTransitionContext.ReturnEntranceId = entranceId;
-        MineTransitionContext.IsReturningFromMine = false;
+        MineTransitionContext.ClearReturnFlags();
 
         // TODO [Mining Phase 5]: Tạm tắt tự lưu khi vào hầm
         // if (SaveManager.Instance != null)
