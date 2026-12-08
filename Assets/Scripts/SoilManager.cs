@@ -128,6 +128,7 @@ public class SoilManager : MonoBehaviour
             cell = currentFarmData.SetRockCell(pos);
         }
         cell.isDestroyed = true;
+        rockCells.Remove(pos);
     }
 
     public void BuildTile()

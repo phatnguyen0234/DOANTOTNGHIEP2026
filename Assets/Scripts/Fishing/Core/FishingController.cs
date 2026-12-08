@@ -85,18 +85,24 @@ public class FishingController : MonoBehaviour
     private void OnDestroy()
     {
         UnbindEvents();
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     private void ResolveDependencies()
     {
-        if (playerMovement == null) playerMovement = FindAnyObjectByType<PlayerMovement>();
+        if (PlayerMovement.instance != null) playerMovement = PlayerMovement.instance;
+        else if (playerMovement == null) playerMovement = FindAnyObjectByType<PlayerMovement>();
         if (castingController == null) castingController = GetComponentInChildren<CastingController>();
         if (waterDetector == null) waterDetector = GetComponentInChildren<WaterDetector>();
         if (waterDetector == null) waterDetector = FindAnyObjectByType<WaterDetector>(FindObjectsInactive.Include);
         if (fishSpawner == null) fishSpawner = GetComponentInChildren<FishSpawner>();
         if (fishSpawner == null) fishSpawner = FindAnyObjectByType<FishSpawner>(FindObjectsInactive.Include);
         if (minigame == null) minigame = GetComponentInChildren<FishingMinigame>();
-        if (inventory == null) inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        if (Inventory.Instance != null) inventory = Inventory.Instance;
+        else if (inventory == null) inventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         if (itemDropSpawner == null) itemDropSpawner = FindAnyObjectByType<ItemDropSpawner>(FindObjectsInactive.Include);
 
         if (powerBarUI == null) powerBarUI = FindAnyObjectByType<FishingPowerBarUI>(FindObjectsInactive.Include);

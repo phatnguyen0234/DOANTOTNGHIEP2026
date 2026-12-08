@@ -77,6 +77,7 @@ public class Inventory : MonoBehaviour
             }
             else if (Instance != this)
             {
+                gameObject.SetActive(false);
                 Destroy(gameObject);
                 return;
             }

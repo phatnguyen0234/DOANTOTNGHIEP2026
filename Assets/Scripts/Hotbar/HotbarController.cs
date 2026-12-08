@@ -35,6 +35,7 @@ public class HotbarController : MonoBehaviour
     {
         get
         {
+            ResolveInventory();
             if (inventory == null) return null;
             return inventory.GetSlot(SelectedSlotIndex);
         }
@@ -43,12 +44,14 @@ public class HotbarController : MonoBehaviour
     // Sự kiện phát ra khi chỉ số slot được chọn thay đổi.
     public event Action<int> OnSelectedSlotChanged;
 
+    private void Awake()
+    {
+        ResolveInventory();
+    }
+
     private void Start()
     {
-        if (inventory == null)
-        {
-            inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
-        }
+        ResolveInventory();
 
         if (inventory == null)
         {
@@ -58,6 +61,18 @@ public class HotbarController : MonoBehaviour
 
         // Khởi tạo trạng thái mặc định chọn ô đầu tiên (Slot 0)
         SelectSlot(0);
+    }
+
+    private void ResolveInventory()
+    {
+        if (Inventory.Instance != null)
+        {
+            inventory = Inventory.Instance;
+        }
+        else if (inventory == null)
+        {
+            inventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        }
     }
 
     private void Update()
@@ -105,6 +120,7 @@ public class HotbarController : MonoBehaviour
     // Tính toán số lượng slot thực tế khả dụng của Hotbar
     public int GetEffectiveHotbarSize()
     {
+        ResolveInventory();
         if (inventory == null) return hotbarSize;
         return Mathf.Min(hotbarSize, inventory.Capacity);
     }

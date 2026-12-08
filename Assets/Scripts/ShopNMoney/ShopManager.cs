@@ -48,8 +48,17 @@ public class ShopManager : MonoBehaviour
 
     private void ResolveDependencies()
     {
-        if (playerInventory == null) playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
-        if (playerMoney == null) playerMoney = FindAnyObjectByType<PlayerMoney>(FindObjectsInactive.Include);
+        if (Inventory.Instance != null) playerInventory = Inventory.Instance;
+        else if (playerInventory == null) playerInventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+
+        if (PlayerMovement.instance != null && PlayerMovement.instance.TryGetComponent<PlayerMoney>(out PlayerMoney activeMoney))
+        {
+            playerMoney = activeMoney;
+        }
+        else if (playerMoney == null)
+        {
+            playerMoney = FindAnyObjectByType<PlayerMoney>(FindObjectsInactive.Include);
+        }
     }
 
     private void Start()

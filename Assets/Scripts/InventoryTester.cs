@@ -184,9 +184,13 @@ public class InventoryTester : MonoBehaviour
 
     private void EnsureDependencies()
     {
-        if (inventory == null)
+        if (Inventory.Instance != null)
         {
-            inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>();
+            inventory = Inventory.Instance;
+        }
+        else if (inventory == null)
+        {
+            inventory = FindAnyObjectByType<Inventory>();
         }
 
         if (hotbarController == null)

@@ -58,9 +58,17 @@ public class HotbarUI : MonoBehaviour
 
     private void ResolveDependencies()
     {
-        if (inventory == null)
+        if (Inventory.Instance != null)
         {
-            inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+            if (inventory != null && inventory != Inventory.Instance)
+            {
+                inventory.OnInventoryChanged -= RefreshAllSlots;
+            }
+            inventory = Inventory.Instance;
+        }
+        else if (inventory == null)
+        {
+            inventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         }
 
         if (hotbarController == null)

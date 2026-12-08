@@ -49,44 +49,25 @@ public class FarmInputController : MonoBehaviour
     private void Start()
     {
         ResolveDependencies();
+        SubscribeEvents();
         UpdateCurrentTool();
-
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null)
-        {
-            player = playerObj.transform;
-            playerMovement = playerObj.GetComponent<PlayerMovement>();
-        }
     }
 
     private void OnEnable()
     {
         ResolveDependencies();
-        if (hotbarController != null)
-        {
-            hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
-        }
-        if (inventory != null)
-        {
-            inventory.OnInventoryChanged += HandleInventoryChanged;
-        }
+        SubscribeEvents();
         UpdateCurrentTool();
     }
 
     private void OnDisable()
     {
-        if (hotbarController != null)
-        {
-            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
-        }
-        if (inventory != null)
-        {
-            inventory.OnInventoryChanged -= HandleInventoryChanged;
-        }
+        UnsubscribeEvents();
     }
 
     private void Update()
     {
+        ResolveDependencies();
         SelectTool();
 
         bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
@@ -111,9 +92,51 @@ public class FarmInputController : MonoBehaviour
 
     #region Dependency Resolution & Tool Selection
 
+    private void SubscribeEvents()
+    {
+        if (hotbarController != null)
+        {
+            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+            hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+        }
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= HandleInventoryChanged;
+            inventory.OnInventoryChanged += HandleInventoryChanged;
+        }
+    }
+
+    private void UnsubscribeEvents()
+    {
+        if (hotbarController != null)
+        {
+            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+        }
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= HandleInventoryChanged;
+        }
+    }
+
     private void ResolveDependencies()
     {
-        if (inventory == null)
+        if (Inventory.Instance != null)
+        {
+            if (inventory != Inventory.Instance)
+            {
+                if (inventory != null)
+                {
+                    inventory.OnInventoryChanged -= HandleInventoryChanged;
+                }
+                inventory = Inventory.Instance;
+                if (isActiveAndEnabled)
+                {
+                    inventory.OnInventoryChanged -= HandleInventoryChanged;
+                    inventory.OnInventoryChanged += HandleInventoryChanged;
+                }
+            }
+        }
+        else if (inventory == null)
         {
             inventory = FindAnyObjectByType<Inventory>();
         }
@@ -121,6 +144,29 @@ public class FarmInputController : MonoBehaviour
         if (hotbarController == null)
         {
             hotbarController = FindAnyObjectByType<HotbarController>();
+            if (hotbarController != null && isActiveAndEnabled)
+            {
+                hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+                hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+            }
+        }
+
+        if (PlayerMovement.instance != null)
+        {
+            if (playerMovement != PlayerMovement.instance || player == null)
+            {
+                playerMovement = PlayerMovement.instance;
+                player = playerMovement.transform;
+            }
+        }
+        else if (player == null || playerMovement == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null)
+            {
+                player = playerObj.transform;
+                playerMovement = playerObj.GetComponent<PlayerMovement>();
+            }
         }
 
         if (mainCamera == null)
@@ -271,6 +317,8 @@ public class FarmInputController : MonoBehaviour
 
         // Bỏ qua nếu túi đồ đang mở
         if (inventory != null && inventory.IsBagOpen) return;
+
+        if (mainCamera == null || player == null || playerMovement == null) return;
 
         Debug.Log(CurrentTool);
         switch (CurrentTool)
@@ -599,19 +647,40 @@ public class FarmInputController : MonoBehaviour
 
     public void Pickaxe()
     {
+        if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null || SoilManager.Instance == null)
+        {
+            return;
+        }
+
+        if (playerMovement.isUsingPickaxe)
+        {
+            return;
+        }
+
         Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
         Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = mouseCell - playerCell;
         bool isRange = CheckDistance(distance);
-        if(isRange)
+        if (isRange)
         {
-            if(SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
+            if (SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
             {
-                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rock.transform.position);
-                rock.Hit();
-                Vector3Int rockcell = groundTileMap.WorldToCell(rock.transform.position);
-                SoilManager.Instance.OnHitRock(rockcell);
+                if (rock == null || rock.IsBroken)
+                {
+                    SoilManager.Instance.rockCells.Remove(mouseCell);
+                    return;
+                }
+
+                Vector3 rockPos = rock.transform.position;
+                Vector3Int rockcell = groundTileMap.WorldToCell(rockPos);
+                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rockPos);
+                rock.Hit(player.gameObject);
+                if (rock == null || rock.IsBroken)
+                {
+                    SoilManager.Instance.OnHitRock(rockcell);
+                }
             }
         }
     }

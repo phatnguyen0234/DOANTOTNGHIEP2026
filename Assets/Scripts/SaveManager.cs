@@ -72,7 +72,9 @@ public class SaveManager : MonoBehaviour
         // TODO [Mining Phase 5]: Tạm tắt cơ chế giữ phiên Mine khi quay về Main
         // bool preserveMineSession = MineTransitionContext.IsReturningFromMine;
 
-        GameObject player = GameObject.FindWithTag("Player");
+        GameObject player = PlayerMovement.instance != null
+            ? PlayerMovement.instance.gameObject
+            : GameObject.FindWithTag("Player");
         if (player != null)
         {
             player.transform.position = saveData.playerData.position;

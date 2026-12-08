@@ -68,8 +68,30 @@ public class PlayerMovement : MonoBehaviour
         movementLockCount = 0;
         knockbackVelocity = Vector2.zero;
         knockbackTimer = 0f;
+        isUsingHoe = false;
+        isUsingWater = false;
+        isUsingAxe = false;
+        isUsingPickaxe = false;
+        isUsingSickle = false;
+        isUsingShovel = false;
         isUsingSword = false;
         swordSafetyTimer = 0f;
+
+        ResetToolAnimatorTriggers();
+    }
+
+    private void ResetToolAnimatorTriggers()
+    {
+        if (anim == null || anim.runtimeAnimatorController == null) return;
+
+        string[] triggers = { "UseHoe", "UseWater", "UseAxe", "UsePickaxe", "UseSickle", "UseShovel", "UseSword" };
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            if (HasAnimatorParameter(triggers[i], AnimatorControllerParameterType.Trigger))
+            {
+                anim.ResetTrigger(triggers[i]);
+            }
+        }
     }
 
     public void ApplyKnockback(Vector2 direction, float speed, float duration = 0.14f)
@@ -87,14 +109,16 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
-        if(instance == null)
+        if (instance == null)
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
         }
-        else
+        else if (instance != this)
         {
+            gameObject.SetActive(false);
             Destroy(gameObject);
+            return;
         }
         moveSpeed = baseSpeed;
     }
@@ -181,7 +205,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!isUsingHoe) return;
         isUsingHoe = false;
-        controller.OnHoeAnimationComplete();
+        if (controller != null) controller.OnHoeAnimationComplete();
         // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 
@@ -206,7 +230,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!isUsingShovel) return;
         isUsingShovel = false;
-        controller.OnShovelAnimationComplete();
+        if (controller != null) controller.OnShovelAnimationComplete();
         // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 
@@ -229,7 +253,7 @@ public class PlayerMovement : MonoBehaviour
     public void OnWaterAnimationComplete()
     {
         isUsingWater = false;
-        controller.OnWaterAnimationComplete();
+        if (controller != null) controller.OnWaterAnimationComplete();
         // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 
@@ -288,7 +312,7 @@ public class PlayerMovement : MonoBehaviour
     public void OnSickleAnimationComplete()
     {
         isUsingSickle = false;
-        controller.OnCompleteSickle();
+        if (controller != null) controller.OnCompleteSickle();
         // PlayerStamina.Instance.ConsumeStamina(2f);
     }
 

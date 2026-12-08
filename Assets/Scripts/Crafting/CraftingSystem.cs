@@ -19,7 +19,16 @@ public class CraftingSystem : MonoBehaviour
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (Inventory.Instance != null)
+        {
+            playerInventory = Inventory.Instance;
+        }
     }
 
     private void OnEnable()
@@ -44,9 +53,13 @@ public class CraftingSystem : MonoBehaviour
         craftingGridInventory = gridInv;
         outputUI = outUI;
 
-        if (playerInventory == null)
+        if (Inventory.Instance != null)
         {
-            playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+            playerInventory = Inventory.Instance;
+        }
+        else if (playerInventory == null)
+        {
+            playerInventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         }
 
         if (craftingGridInventory != null)
@@ -226,9 +239,13 @@ public class CraftingSystem : MonoBehaviour
     {
         if (currentValidRecipe == null) return;
 
-        if (playerInventory == null)
+        if (Inventory.Instance != null)
         {
-            playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+            playerInventory = Inventory.Instance;
+        }
+        else if (playerInventory == null)
+        {
+            playerInventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         }
         if (playerInventory == null) return;
 
