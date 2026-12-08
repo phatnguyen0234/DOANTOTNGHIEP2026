@@ -172,11 +172,14 @@ public class MineMapGenerator : MonoBehaviour
         }
         reserved.Add(plan.EntryCell);
 
-        // Chừa ít nhất 1 ô thông thoáng ngay phía dưới/xung quanh Entry để Player không bị kẹt
+        // Chừa các ô kề quanh Entry để Player không bao giờ bị đá/quặng chặn kín cửa vào
         HashSet<Vector3Int> entryBufferCells = new HashSet<Vector3Int>
         {
             plan.EntryCell,
-            plan.EntryCell + Vector3Int.down
+            plan.EntryCell + Vector3Int.down,
+            plan.EntryCell + Vector3Int.up,
+            plan.EntryCell + Vector3Int.left,
+            plan.EntryCell + Vector3Int.right
         };
 
         // 2. ReturnDoor
@@ -260,26 +263,47 @@ public class MineMapGenerator : MonoBehaviour
     {
         if (targetCount <= 0 || sourcePoints == null || sourcePoints.Count == 0) return;
 
-        List<Vector3Int> candidates = new List<Vector3Int>();
+        List<Vector3Int> requiredCandidates = new List<Vector3Int>();
+        List<Vector3Int> optionalCandidates = new List<Vector3Int>();
         HashSet<Vector3Int> seen = new HashSet<Vector3Int>();
 
-        for (int i = 0; i < sourcePoints.Count; i++)
+        // Pass 0: ưu tiên các điểm chốt chặn (isRequired = true), Pass 1: các điểm tùy chọn
+        for (int pass = 0; pass < 2; pass++)
         {
-            Vector3Int cell = map.WorldToCell(sourcePoints[i].transform.position);
-            if (!map.IsStructurallyWalkable(cell)) continue;
-            if (reserved.Contains(cell)) continue;
-            if (avoidCells != null && avoidCells.Contains(cell)) continue;
-            if (!seen.Add(cell)) continue;
+            bool wantRequired = pass == 0;
+            for (int i = 0; i < sourcePoints.Count; i++)
+            {
+                MineSpawnPoint point = sourcePoints[i];
+                if (point == null || point.IsRequired != wantRequired) continue;
 
-            candidates.Add(cell);
+                Vector3Int cell = map.WorldToCell(point.transform.position);
+                if (!map.IsStructurallyWalkable(cell)) continue;
+                if (reserved.Contains(cell)) continue;
+                if (avoidCells != null && avoidCells.Contains(cell)) continue;
+                if (!seen.Add(cell)) continue;
+
+                if (wantRequired) requiredCandidates.Add(cell);
+                else optionalCandidates.Add(cell);
+            }
         }
 
-        Shuffle(candidates);
+        Shuffle(requiredCandidates);
+        Shuffle(optionalCandidates);
 
-        int count = Mathf.Min(targetCount, candidates.Count);
-        for (int i = 0; i < count; i++)
+        int remaining = targetCount;
+        int reqCount = Mathf.Min(remaining, requiredCandidates.Count);
+        for (int i = 0; i < reqCount; i++)
         {
-            Vector3Int picked = candidates[i];
+            Vector3Int picked = requiredCandidates[i];
+            reserved.Add(picked);
+            output.Add(picked);
+        }
+        remaining -= reqCount;
+
+        int optCount = Mathf.Min(remaining, optionalCandidates.Count);
+        for (int i = 0; i < optCount; i++)
+        {
+            Vector3Int picked = optionalCandidates[i];
             reserved.Add(picked);
             output.Add(picked);
         }
@@ -297,28 +321,49 @@ public class MineMapGenerator : MonoBehaviour
         if (targetCount <= 0 || sourcePoints == null || sourcePoints.Count == 0) return;
 
         Vector3 entryWorld = map.GetCellCenterWorld(entryCell);
-        List<Vector3Int> candidates = new List<Vector3Int>();
+        List<Vector3Int> requiredCandidates = new List<Vector3Int>();
+        List<Vector3Int> optionalCandidates = new List<Vector3Int>();
         HashSet<Vector3Int> seen = new HashSet<Vector3Int>();
 
-        for (int i = 0; i < sourcePoints.Count; i++)
+        // Pass 0: ưu tiên các chốt quái canh hành lang (isRequired = true), Pass 1: điểm quái ngẫu nhiên
+        for (int pass = 0; pass < 2; pass++)
         {
-            Vector3Int cell = map.WorldToCell(sourcePoints[i].transform.position);
-            if (!map.IsStructurallyWalkable(cell)) continue;
-            if (reserved.Contains(cell)) continue;
-            if (!seen.Add(cell)) continue;
+            bool wantRequired = pass == 0;
+            for (int i = 0; i < sourcePoints.Count; i++)
+            {
+                MineSpawnPoint point = sourcePoints[i];
+                if (point == null || point.IsRequired != wantRequired) continue;
 
-            Vector3 world = map.GetCellCenterWorld(cell);
-            if (Vector2.Distance(entryWorld, world) <= safeZoneRadius) continue;
+                Vector3Int cell = map.WorldToCell(point.transform.position);
+                if (!map.IsStructurallyWalkable(cell)) continue;
+                if (reserved.Contains(cell)) continue;
+                if (!seen.Add(cell)) continue;
 
-            candidates.Add(cell);
+                Vector3 world = map.GetCellCenterWorld(cell);
+                if (Vector2.Distance(entryWorld, world) <= safeZoneRadius) continue;
+
+                if (wantRequired) requiredCandidates.Add(cell);
+                else optionalCandidates.Add(cell);
+            }
         }
 
-        Shuffle(candidates);
+        Shuffle(requiredCandidates);
+        Shuffle(optionalCandidates);
 
-        int count = Mathf.Min(targetCount, candidates.Count);
-        for (int i = 0; i < count; i++)
+        int remaining = targetCount;
+        int reqCount = Mathf.Min(remaining, requiredCandidates.Count);
+        for (int i = 0; i < reqCount; i++)
         {
-            Vector3Int picked = candidates[i];
+            Vector3Int picked = requiredCandidates[i];
+            reserved.Add(picked);
+            output.Add(picked);
+        }
+        remaining -= reqCount;
+
+        int optCount = Mathf.Min(remaining, optionalCandidates.Count);
+        for (int i = 0; i < optCount; i++)
+        {
+            Vector3Int picked = optionalCandidates[i];
             reserved.Add(picked);
             output.Add(picked);
         }

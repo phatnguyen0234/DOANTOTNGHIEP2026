@@ -298,7 +298,7 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
             return;
         }
 
-        if (dist <= enemyData.AttackRange && Time.time >= nextAttackTime)
+        if (dist <= enemyData.AttackRange && Time.time >= nextAttackTime && HasLineOfSightToPlayer(player))
         {
             StartAttack(toPlayer.normalized);
             return;
@@ -527,7 +527,39 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
         if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsKnockedOut) return false;
 
         distance = Vector2.Distance(transform.position, player.transform.position);
-        return distance <= enemyData.DetectRange;
+        if (distance > enemyData.DetectRange) return false;
+
+        return HasLineOfSightToPlayer(player);
+    }
+
+    // Kiểm tra xem có vách tường hang động nào chắn giữa quái và Player không.
+    // Không tính Rock làm vật cản tầm nhìn để quái canh chốt phía sau cụm đá vẫn phản ứng tự nhiên.
+    private bool HasLineOfSightToPlayer(PlayerMovement player)
+    {
+        if (player == null) return false;
+
+        int rockLayer = LayerMask.NameToLayer("Rock");
+        int wallMask = rockLayer >= 0 ? (obstacleMask.value & ~(1 << rockLayer)) : obstacleMask.value;
+        if (wallMask == 0) wallMask = 1 << 0;
+
+        Vector2 origin = transform.position;
+        Vector2 target = player.transform.position;
+        RaycastHit2D[] hits = Physics2D.LinecastAll(origin, target, wallMask);
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D col = hits[i].collider;
+            if (col == null || col.isTrigger) continue;
+            if (col.transform.IsChildOf(transform) || col.gameObject == gameObject) continue;
+            if (col.transform.IsChildOf(player.transform) || col.gameObject == player.gameObject) continue;
+            if (rockLayer >= 0 && col.gameObject.layer == rockLayer) continue;
+            if (col.GetComponentInParent<MineEnemy>() != null) continue;
+
+            // Bị vách tường chắn tầm nhìn
+            return false;
+        }
+
+        return true;
     }
 
     private bool TryDealAttackDamage(Vector2 strikeDir)
@@ -538,6 +570,7 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
 
         float dist = Vector2.Distance(transform.position, player.transform.position);
         if (dist > enemyData.AttackRange + 0.35f) return false;
+        if (!HasLineOfSightToPlayer(player)) return false;
 
         Vector2 knockDir = ((Vector2)player.transform.position - (Vector2)transform.position);
         if (knockDir.sqrMagnitude <= 0.0001f) knockDir = strikeDir;

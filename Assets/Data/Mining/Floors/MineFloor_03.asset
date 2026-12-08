@@ -15,9 +15,9 @@ MonoBehaviour:
   floorNumber: 3
   floorType: 0
   mapData: {fileID: 11400000, guid: c75a1d0178865d74b8e6803196f401eb, type: 2}
-  rockCountRange: {x: 8, y: 11}
-  oreCountRange: {x: 2, y: 4}
-  enemyCountRange: {x: 1, y: 2}
+  rockCountRange: {x: 14, y: 18}
+  oreCountRange: {x: 4, y: 6}
+  enemyCountRange: {x: 2, y: 3}
   rockPrefabs:
   - {fileID: 6957884947673948257, guid: 8be40a8530ebe61429f81e967539aa5a, type: 3}
   - {fileID: 147000752323043375, guid: 7c9509f58351856448e3eabf021966dd, type: 3}
@@ -33,8 +33,8 @@ MonoBehaviour:
   - {fileID: 1688462214975290310, guid: b377f2f07fbe5a247aa34d5ac4b503c0, type: 3}
   enemyDropTable: {fileID: 11400000, guid: 1af2e7bf526d04689618137f8412498a, type: 2}
   exitCondition: 1
-  exitChancePerRock: 0.2
-  guaranteedExitAfterRocksBroken: 6
+  exitChancePerRock: 0.18
+  guaranteedExitAfterRocksBroken: 8
   isElevatorCheckpoint: 0
   hasRewardChest: 0
   fixedRewards: []

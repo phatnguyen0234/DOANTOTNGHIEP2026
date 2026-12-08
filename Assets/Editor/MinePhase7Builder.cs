@@ -5,17 +5,24 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Công cụ Editor dựng trọn bộ nội dung Phase 7 – Content Expansion:
-// - Bảo toàn 100% MineMap_OpenChamber.prefab nếu bạn đã tùy biến Tilemap
-// - Sinh 5 Map Layout Prefab còn lại (tất cả >= 26x18 tiles để khớp CameraFollow nguyên bản):
-//   NarrowCorridor (30x20), BranchingPaths (32x22), OreChamber (30x22), MonsterDen (30x22), RewardChamber (26x18)
-// - Sinh đủ 6 MineMapData SO và 10 MineFloorData SO cân bằng vào MineFloorDatabase.asset
-// - Công cụ Stress Validation chạy 10 lượt ngẫu nhiên x 10 tầng = 100 lượt kiểm tra BFS & CameraBounds
+// Công cụ Editor dựng trọn bộ nội dung Phase 7 – Cave Map Expansion (6 Maps + 10 Floors):
+// - Dựng đầy đủ 6 Map Layout Prefab dạng hang động mở rộng (30x22 -> 48x34 tiles) với:
+//   + Hành lang hẹp 2–3 ô, nhiều nhánh rẽ & vòng lặp kết nối (loops)
+//   + Chốt chặn đá/quặng/quái giữa đường gắn cờ isRequired = true
+//   + Bảo toàn tông Floor Tile riêng (Cave_Floor_128x128_Tiles_16x16_*) của từng bản đồ
+// - Đồng bộ 6 MineMapData SO và 10 MineFloorData SO cân bằng vào MineFloorDatabase.asset
+// - Công cụ Stress Validation chạy 10 lượt ngẫu nhiên x 10 tầng = 100 lượt kiểm tra BFS, isRequired & CameraBounds
 public static class MinePhase7Builder
 {
     private const string FloorTileAssetPath = "Assets/Tiles/Mining/MineFloorTile.asset";
     private const string WallTileAssetPath = "Assets/Tiles/Mining/MineWallTile.asset";
     private const string MineDoorSheetPath = "Assets/3rdAssetImport/Farm RPG - Tiny Asset Pack - (All in One)/Objects/Exterior/Mine and Dungeon/Mine/Door Mine.png";
+
+    private const string CaveFloorTile47Path = "Assets/3rdAssetImport/Farm RPG - Tiny Asset Pack - (All in One)/Tileset/Cave_Floor_128x128_Tiles_16x16_47.asset";
+    private const string CaveFloorTile15Path = "Assets/3rdAssetImport/Farm RPG - Tiny Asset Pack - (All in One)/Tileset/Cave_Floor_128x128_Tiles_16x16_15.asset";
+    private const string CaveFloorTile61Path = "Assets/3rdAssetImport/Farm RPG - Tiny Asset Pack - (All in One)/Tileset/Cave_Floor_128x128_Tiles_16x16_61.asset";
+    private const string CaveFloorTile63Path = "Assets/3rdAssetImport/Farm RPG - Tiny Asset Pack - (All in One)/Tileset/Cave_Floor_128x128_Tiles_16x16_63.asset";
+    private const string CaveFloorTile31Path = "Assets/3rdAssetImport/Farm RPG - Tiny Asset Pack - (All in One)/Tileset/Cave_Floor_128x128_Tiles_16x16_31.asset";
 
     private const string MapsPrefabFolder = "Assets/Prefabs/Mining/Maps";
     private const string MapDataFolder = "Assets/Data/Mining/Maps";
@@ -43,22 +50,29 @@ public static class MinePhase7Builder
 
     private const int InteractableLayer = 8;
 
+    private struct SpawnCellSpec
+    {
+        public Vector3Int Cell;
+        public bool IsRequired;
+    }
+
     private struct MapBuildSpec
     {
         public string PrefabName;
         public string MapId;
         public string DisplayName;
         public MineMapLayoutType LayoutType;
+        public string CustomFloorTilePath;
         public int MinX, MaxX, MinY, MaxY;
         public float SafeZoneRadius;
         public int RecMinRocks, RecMaxRocks;
-        public Func<int, int, bool> IsWallCell;
+        public HashSet<Vector3Int> WallCells;
         public Vector3Int EntryCell;
         public Vector3Int ReturnDoorCell;
         public Vector3Int[] ExitCells;
-        public Vector3Int[] RockCells;
-        public Vector3Int[] OreCells;
-        public Vector3Int[] EnemyCells;
+        public SpawnCellSpec[] RockCells;
+        public SpawnCellSpec[] OreCells;
+        public SpawnCellSpec[] EnemyCells;
         public Vector3Int? RewardChestCell;
     }
 
@@ -69,34 +83,25 @@ public static class MinePhase7Builder
         EnsureFolder(MapDataFolder);
         EnsureFolder(FloorDataFolder);
 
-        Tile floorTile = AssetDatabase.LoadAssetAtPath<Tile>(FloorTileAssetPath);
-        Tile wallTile = AssetDatabase.LoadAssetAtPath<Tile>(WallTileAssetPath);
+        TileBase fallbackFloorTile = AssetDatabase.LoadAssetAtPath<TileBase>(FloorTileAssetPath);
+        TileBase wallTile = AssetDatabase.LoadAssetAtPath<TileBase>(WallTileAssetPath);
         Sprite doorSprite = LoadSpriteFromSheet(MineDoorSheetPath, "Door Mine_0", 0);
 
-        if (floorTile == null || wallTile == null)
+        if (fallbackFloorTile == null || wallTile == null)
         {
             Debug.LogError("[MinePhase7Builder] Chưa có MineFloorTile / MineWallTile. Hãy chạy 'Tools/Mining/Build Phase 1 Assets' trước!");
             return;
         }
 
-        // 1. Bảo toàn MineMap_OpenChamber.prefab đã có
-        MineMapInstance openChamberPrefab = AssetDatabase.LoadAssetAtPath<MineMapInstance>(MapsPrefabFolder + "/MineMap_OpenChamber.prefab");
-        if (openChamberPrefab == null)
-        {
-            Debug.LogWarning("[MinePhase7Builder] Chưa tìm thấy MineMap_OpenChamber.prefab. Đang chạy Phase 1 Builder trước...");
-            MinePhase1Builder.BuildPhase1Assets();
-            openChamberPrefab = AssetDatabase.LoadAssetAtPath<MineMapInstance>(MapsPrefabFolder + "/MineMap_OpenChamber.prefab");
-        }
-        MineMapData mapOpen = CreateOrUpdateMapData("MineMap_OpenChamber", "open_chamber", "Open Chamber", MineMapLayoutType.OpenChamber, openChamberPrefab, 2.5f, 6, 16);
+        // 1. Xây dựng lại cả 6 Map Layout Prefab hang động mở rộng & bảo toàn tông Floor Tile riêng
+        MineMapData mapOpen = BuildLayoutAndData(CreateOpenChamberSpec(), fallbackFloorTile, wallTile, doorSprite);
+        MineMapData mapCorridor = BuildLayoutAndData(CreateNarrowCorridorSpec(), fallbackFloorTile, wallTile, doorSprite);
+        MineMapData mapBranching = BuildLayoutAndData(CreateBranchingPathsSpec(), fallbackFloorTile, wallTile, doorSprite);
+        MineMapData mapOre = BuildLayoutAndData(CreateOreChamberSpec(), fallbackFloorTile, wallTile, doorSprite);
+        MineMapData mapMonster = BuildLayoutAndData(CreateMonsterDenSpec(), fallbackFloorTile, wallTile, doorSprite);
+        MineMapData mapReward = BuildLayoutAndData(CreateRewardChamberSpec(), fallbackFloorTile, wallTile, doorSprite);
 
-        // 2. Xây dựng 5 Map Layout Prefab còn lại (>= 26x18 tiles tương thích CameraFollow)
-        MineMapData mapCorridor = BuildLayoutAndData(CreateNarrowCorridorSpec(), floorTile, wallTile, doorSprite);
-        MineMapData mapBranching = BuildLayoutAndData(CreateBranchingPathsSpec(), floorTile, wallTile, doorSprite);
-        MineMapData mapOre = BuildLayoutAndData(CreateOreChamberSpec(), floorTile, wallTile, doorSprite);
-        MineMapData mapMonster = BuildLayoutAndData(CreateMonsterDenSpec(), floorTile, wallTile, doorSprite);
-        MineMapData mapReward = BuildLayoutAndData(CreateRewardChamberSpec(), floorTile, wallTile, doorSprite);
-
-        // 3. Tải tài nguyên Rock/Ore/DropTables & phần thưởng Tầng 10
+        // 2. Tải tài nguyên Rock/Ore/DropTables & phần thưởng Tầng 10
         Rock[] basicRocks = LoadBasicRockPrefabs();
         Rock copperOre = AssetDatabase.LoadAssetAtPath<GameObject>(CopperOrePrefabPath)?.GetComponent<Rock>();
         Rock ironOre = AssetDatabase.LoadAssetAtPath<GameObject>(IronOrePrefabPath)?.GetComponent<Rock>();
@@ -112,60 +117,60 @@ public static class MinePhase7Builder
 
         List<MineRewardEntry> floor10Rewards = BuildFloor10Rewards();
 
-        // 4. Tạo cấu hình cân bằng đủ 10 tầng
+        // 3. Tạo cấu hình cân bằng đủ 10 tầng tương ứng diện tích mở rộng & số chốt chặn isRequired
         List<MineFloorData> allFloors = new List<MineFloorData>
         {
-            ConfigureFloor(1, MineFloorType.Normal, mapOpen, new Vector2Int(8, 10), new Vector2Int(1, 2), Vector2Int.zero,
+            ConfigureFloor(1, MineFloorType.Normal, mapOpen, new Vector2Int(12, 16), new Vector2Int(2, 4), Vector2Int.zero,
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
-                MineExitConditionType.BreakRocksChance, 0.25f, 5, isElevator: true, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.20f, 7, isElevator: true, hasReward: false, null),
 
-            ConfigureFloor(2, MineFloorType.Normal, mapCorridor, new Vector2Int(8, 11), new Vector2Int(3, 5), Vector2Int.zero,
+            ConfigureFloor(2, MineFloorType.Normal, mapCorridor, new Vector2Int(16, 22), new Vector2Int(5, 8), Vector2Int.zero,
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
-                MineExitConditionType.BreakRocksChance, 0.22f, 6, isElevator: false, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.18f, 8, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(3, MineFloorType.Normal, mapOpen, new Vector2Int(8, 11), new Vector2Int(2, 4), new Vector2Int(1, 2),
+            ConfigureFloor(3, MineFloorType.Normal, mapOpen, new Vector2Int(14, 18), new Vector2Int(4, 6), new Vector2Int(2, 3),
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
-                MineExitConditionType.BreakRocksChance, 0.20f, 6, isElevator: false, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.18f, 8, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(4, MineFloorType.Normal, mapBranching, new Vector2Int(10, 13), new Vector2Int(4, 6), new Vector2Int(2, 3),
+            ConfigureFloor(4, MineFloorType.Normal, mapBranching, new Vector2Int(20, 26), new Vector2Int(6, 10), new Vector2Int(3, 5),
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
-                MineExitConditionType.BreakRocksChance, 0.18f, 7, isElevator: false, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.15f, 10, isElevator: false, hasReward: false, null),
 
             ConfigureFloor(5, MineFloorType.Safe, mapReward, Vector2Int.zero, Vector2Int.zero, Vector2Int.zero,
                 Array.Empty<Rock>(), null, 1, Array.Empty<Rock>(), null, 1, null,
                 MineExitConditionType.Immediate, 1f, 1, isElevator: true, hasReward: false, null),
 
-            ConfigureFloor(6, MineFloorType.Normal, mapOre, new Vector2Int(8, 11), new Vector2Int(6, 9), new Vector2Int(2, 3),
+            ConfigureFloor(6, MineFloorType.Normal, mapOre, new Vector2Int(16, 22), new Vector2Int(10, 14), new Vector2Int(3, 5),
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
-                MineExitConditionType.BreakRocksChance, 0.18f, 7, isElevator: false, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.15f, 10, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(7, MineFloorType.Normal, mapBranching, new Vector2Int(10, 14), new Vector2Int(5, 8), new Vector2Int(3, 4),
+            ConfigureFloor(7, MineFloorType.Normal, mapBranching, new Vector2Int(22, 28), new Vector2Int(8, 12), new Vector2Int(4, 6),
                 basicRocks, basicDrop, 1, copperAndIron, ironDrop != null ? ironDrop : copperDrop, 2, monsterDrop,
-                MineExitConditionType.BreakRocksChance, 0.16f, 8, isElevator: false, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.14f, 11, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(8, MineFloorType.ClearEnemies, mapMonster, new Vector2Int(5, 8), new Vector2Int(2, 4), new Vector2Int(4, 5),
+            ConfigureFloor(8, MineFloorType.ClearEnemies, mapMonster, new Vector2Int(12, 16), new Vector2Int(4, 6), new Vector2Int(5, 7),
                 basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
                 MineExitConditionType.ClearAllEnemies, 0f, 1, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(9, MineFloorType.Normal, mapOre, new Vector2Int(10, 14), new Vector2Int(7, 10), new Vector2Int(3, 5),
+            ConfigureFloor(9, MineFloorType.Normal, mapOre, new Vector2Int(18, 24), new Vector2Int(12, 16), new Vector2Int(5, 7),
                 basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
-                MineExitConditionType.BreakRocksChance, 0.15f, 8, isElevator: false, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.13f, 12, isElevator: false, hasReward: false, null),
 
             ConfigureFloor(10, MineFloorType.Reward, mapReward, Vector2Int.zero, Vector2Int.zero, Vector2Int.zero,
                 Array.Empty<Rock>(), null, 1, Array.Empty<Rock>(), null, 1, null,
                 MineExitConditionType.Immediate, 0f, 1, isElevator: false, hasReward: true, floor10Rewards)
         };
 
-        // 5. Cập nhật MineFloorDatabase.asset đầy đủ 10 tầng
+        // 4. Cập nhật MineFloorDatabase.asset đầy đủ 10 tầng
         SaveFloorDatabase(allFloors, new[] { 1, 5 });
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        // 6. Chạy Stress Validation 100 lượt
+        // 5. Chạy Stress Validation 100 lượt
         RunFull10FloorStressValidation();
 
-        Debug.Log("<color=green>[MinePhase7Builder]</color> Đã dựng xong 6 Map Layout & cấu hình đủ 10 tầng trong MineFloorDatabase!");
+        Debug.Log("<color=green>[MinePhase7Builder]</color> Đã dựng xong 6 Map Hang Động mở rộng & đồng bộ đủ 10 tầng trong MineFloorDatabase!");
     }
 
     [MenuItem("Tools/Mining/Run Full 10-Floor Stress Validation")]
@@ -182,6 +187,7 @@ public static class MinePhase7Builder
         int totalRuns = 0;
         int passRuns = 0;
         int failRuns = 0;
+        int warningRuns = 0;
 
         for (int f = 0; f < db.Floors.Count; f++)
         {
@@ -212,11 +218,14 @@ public static class MinePhase7Builder
                 }
 
                 int floorPass = 0;
+                int floorWarnings = 0;
+                int lastReachable = 0;
                 for (int r = 0; r < runsPerFloor; r++)
                 {
                     totalRuns++;
                     MineSpawnPlan plan = BuildRandomizedTestPlan(temp, floor.MapData, floor);
                     MineMapValidationResult result = MineMapValidator.Validate(temp, floor.MapData, floor, plan);
+                    lastReachable = result.ReachableCells.Count;
 
                     if (result.IsValid)
                     {
@@ -228,9 +237,19 @@ public static class MinePhase7Builder
                         failRuns++;
                         Debug.LogError($"[MineStressValidator] FAIL Tầng {floor.FloorNumber} ({floor.MapData.MapId}) lượt {r + 1}: {string.Join(" | ", result.Errors)}");
                     }
+
+                    if (result.Warnings.Count > 0)
+                    {
+                        floorWarnings++;
+                        warningRuns++;
+                        if (r == 0)
+                        {
+                            Debug.LogWarning($"[MineStressValidator] WARN Tầng {floor.FloorNumber} ({floor.MapData.MapId}): {string.Join(" | ", result.Warnings)}");
+                        }
+                    }
                 }
 
-                Debug.Log($"[MineStressValidator] Tầng {floor.FloorNumber:00} ({floor.MapData.MapId}, {floor.FloorType}): {floorPass}/{runsPerFloor} PASS.");
+                Debug.Log($"[MineStressValidator] Tầng {floor.FloorNumber:00} ({floor.MapData.MapId}, {floor.FloorType}): {floorPass}/{runsPerFloor} PASS, {floorWarnings} WARN | Walkable={lastReachable}, Points(R:{temp.RockPoints.Count}, O:{temp.OrePoints.Count}, E:{temp.EnemyPoints.Count}, X:{temp.ExitPoints.Count}).");
             }
             finally
             {
@@ -239,265 +258,423 @@ public static class MinePhase7Builder
         }
 
         string color = failRuns == 0 ? "green" : "red";
-        Debug.Log($"<color={color}>[MineStressValidator]</color> TỔNG KẾT: {passRuns}/{totalRuns} PASS, {failRuns} FAIL.");
+        Debug.Log($"<color={color}>[MineStressValidator]</color> TỔNG KẾT: {passRuns}/{totalRuns} PASS, {failRuns} FAIL, {warningRuns} WARN.");
     }
 
-    #region 5 New Map Layout Specs (>= 26x18)
+    #region 6 Expanded Cave Map Layout Specs (ASCII Grid)
+    // Ký hiệu ASCII:
+    //   '#' = Tường hang (WallTilemap + FloorTilemap)
+    //   '.' = Sàn hang đi được (FloorTilemap)
+    //   'E' = EntryPoint (isRequired = true)
+    //   'D' = MineReturnDoor
+    //   'X' = ExitCandidate
+    //   'R' = Chốt đá bắt buộc (Rock, isRequired = true)
+    //   'r' = Điểm đá ngẫu nhiên (Rock, isRequired = false)
+    //   'O' = Chốt quặng bắt buộc (Ore, isRequired = true)
+    //   'o' = Điểm quặng ngẫu nhiên (Ore, isRequired = false)
+    //   'M' = Quái canh chốt bắt buộc (Enemy, isRequired = true)
+    //   'm' = Điểm quái ngẫu nhiên (Enemy, isRequired = false)
+    //   'C' = RewardChestPoint (isRequired = true)
+
+    private static MapBuildSpec CreateOpenChamberSpec()
+    {
+        // 38x28: Khoang trung tâm chia trụ đá + 2 hành lang hông + đường nối ngang + 3 chốt đá/quặng kín lối
+        string[] rows =
+        {
+            "######################################",
+            "######################################",
+            "##################D###################",
+            "################..E..#################",
+            "##############.........###############",
+            "####......###....r....###......#######",
+            "###..o..r....r.......r....r..o..######",
+            "###..r...#####.......#####...r..######",
+            "#####..#######..###..#######..########",
+            "#####RR#######..###..#######RO########",
+            "###......####..r...r..####......######",
+            "####..r..###...r...r...###..r...######",
+            "####.....####..m...m..####......######",
+            "####..o..#####.......#####..o...######",
+            "####.....#######...#######......######",
+            "#####..r.#######RRR#######.r..########",
+            "###o.....#######...#######.....o..####",
+            "###..o...#####...M...#####...O....####",
+            "###..r...####.........####...r..r.####",
+            "####.....r...r.......r...r........####",
+            "#####..r.###....m.m....###..r...######",
+            "######.......r.......r.......r..######",
+            "#######..r....###.###....r..o...######",
+            "#######..X.......X.......X......######",
+            "########......r..M..r.......X...######",
+            "##########..o....r....o..#############",
+            "######################################",
+            "######################################"
+        };
+
+        return BuildSpecFromAscii(
+            prefabName: "MineMap_OpenChamber",
+            mapId: "open_chamber",
+            displayName: "Open Chamber",
+            layoutType: MineMapLayoutType.OpenChamber,
+            customFloorTilePath: CaveFloorTile47Path,
+            safeZoneRadius: 3.0f,
+            recMinRocks: 12,
+            recMaxRocks: 24,
+            rows: rows);
+    }
 
     private static MapBuildSpec CreateNarrowCorridorSpec()
     {
-        return new MapBuildSpec
+        // 44x30: Đường hầm chữ S hẹp 2–3 ô + 2 đường tắt dọc bị đá/quặng bịt kín + 3 hốc quặng thụt sâu
+        string[] rows =
         {
-            PrefabName = "MineMap_NarrowCorridor",
-            MapId = "narrow_corridor",
-            DisplayName = "Narrow Corridor",
-            LayoutType = MineMapLayoutType.NarrowCorridor,
-            MinX = -15, MaxX = 14, MinY = -10, MaxY = 9, // 30x20
-            SafeZoneRadius = 2.5f,
-            RecMinRocks = 8, RecMaxRocks = 18,
-            IsWallCell = (x, y) =>
-            {
-                // Hành lang chữ S rộng 4 tiles + 2 hốc quặng
-                bool topHall = y >= 4 && y <= 7 && x >= -12 && x <= 11;
-                bool rightBend = x >= 8 && x <= 11 && y >= -2 && y <= 7;
-                bool midHall = y >= -2 && y <= 1 && x >= -12 && x <= 11;
-                bool leftBend = x >= -12 && x <= -9 && y >= -7 && y <= 1;
-                bool botHall = y >= -7 && y <= -4 && x >= -12 && x <= 11;
-                bool alcoveTop = x >= -2 && x <= 2 && y >= 2 && y <= 4;
-                bool alcoveBot = x >= -2 && x <= 2 && y >= -4 && y <= -2;
-                return !(topHall || rightBend || midHall || leftBend || botHall || alcoveTop || alcoveBot);
-            },
-            EntryCell = new Vector3Int(-11, 6, 0),
-            ReturnDoorCell = new Vector3Int(-11, 7, 0),
-            ExitCells = new[]
-            {
-                new Vector3Int(10, -5, 0),
-                new Vector3Int(10, -6, 0),
-                new Vector3Int(5, -6, 0)
-            },
-            RockCells = new[]
-            {
-                new Vector3Int(-8, 6, 0), new Vector3Int(-5, 5, 0), new Vector3Int(-1, 6, 0),
-                new Vector3Int(3, 5, 0), new Vector3Int(6, 6, 0), new Vector3Int(9, 4, 0),
-                new Vector3Int(9, 2, 0), new Vector3Int(6, 0, 0), new Vector3Int(3, -1, 0),
-                new Vector3Int(-1, 0, 0), new Vector3Int(-4, -1, 0), new Vector3Int(-7, 0, 0),
-                new Vector3Int(-10, -2, 0), new Vector3Int(-10, -4, 0), new Vector3Int(-7, -5, 0),
-                new Vector3Int(-3, -6, 0), new Vector3Int(1, -5, 0), new Vector3Int(7, -6, 0)
-            },
-            OreCells = new[]
-            {
-                new Vector3Int(-2, 3, 0), new Vector3Int(0, 3, 0), new Vector3Int(2, 3, 0),
-                new Vector3Int(10, 5, 0),
-                new Vector3Int(-2, -3, 0), new Vector3Int(0, -3, 0), new Vector3Int(2, -3, 0),
-                new Vector3Int(8, -5, 0)
-            },
-            EnemyCells = new[]
-            {
-                new Vector3Int(4, 6, 0),
-                new Vector3Int(9, 0, 0),
-                new Vector3Int(-5, 0, 0),
-                new Vector3Int(-5, -6, 0),
-                new Vector3Int(4, -5, 0)
-            }
+            "############################################",
+            "############################################",
+            "#####D######################################",
+            "####.E..####################################",
+            "####....r.....r.....r......r..........######",
+            "####......r....r....r.....m.....r..o..######",
+            "###########..#############..#####..#########",
+            "###########RR#############RO#####RR#########",
+            "###########..###..o..#####..#####..#########",
+            "###########..###.o.O.#####..#####.....######",
+            "########.....###..R..#####..#####..r..######",
+            "#######..r..........r.............m...######",
+            "#######...r..m..r.......r....r....r...######",
+            "#######..################..#################",
+            "#######RR################RO#################",
+            "#######..################..#################",
+            "#######..###..o..###..r..##..###############",
+            "#######..###.r.O.###..m..##..###############",
+            "#######..###..R..###..r..##..#####...o..####",
+            "#######.....r.......r.....r........r..o.####",
+            "#######..r....m...r....M....r...r.......####",
+            "#########..r....######..######..###..#######",
+            "############..########RR######..###RO#######",
+            "######.o......########..######..###..#######",
+            "######...r..r.....r.........r......X....####",
+            "######..o.....M..r...r..m..r...r..o..X..####",
+            "########....X........r.......X..........####",
+            "############################################",
+            "############################################",
+            "############################################"
         };
+
+        return BuildSpecFromAscii(
+            prefabName: "MineMap_NarrowCorridor",
+            mapId: "narrow_corridor",
+            displayName: "Narrow Corridor",
+            layoutType: MineMapLayoutType.NarrowCorridor,
+            customFloorTilePath: CaveFloorTile47Path,
+            safeZoneRadius: 3.0f,
+            recMinRocks: 16,
+            recMaxRocks: 28,
+            rows: rows);
     }
 
     private static MapBuildSpec CreateBranchingPathsSpec()
     {
-        return new MapBuildSpec
+        // 48x34: Entry phía Nam -> 3 nhánh hang hẹp (Tây giàu quặng / Giữa phục kích / Đông đường vòng) + 2 hành lang ngang -> Sảnh Bắc
+        string[] rows =
         {
-            PrefabName = "MineMap_BranchingPaths",
-            MapId = "branching_paths",
-            DisplayName = "Branching Paths",
-            LayoutType = MineMapLayoutType.BranchingPaths,
-            MinX = -16, MaxX = 15, MinY = -11, MaxY = 10, // 32x22
-            SafeZoneRadius = 2.5f,
-            RecMinRocks = 10, RecMaxRocks = 22,
-            IsWallCell = (x, y) =>
-            {
-                bool border = x <= -14 || x >= 13 || y <= -9 || y >= 8;
-                bool centerDivider = x >= -3 && x <= 3 && y >= -3 && y <= 3;
-                bool leftPillar = (x == -9 && y == 0);
-                bool rightPillar = (x == 9 && y == 0);
-                return border || centerDivider || leftPillar || rightPillar;
-            },
-            EntryCell = new Vector3Int(0, -6, 0),
-            ReturnDoorCell = new Vector3Int(0, -8, 0),
-            ExitCells = new[]
-            {
-                new Vector3Int(0, 6, 0),
-                new Vector3Int(9, 6, 0),
-                new Vector3Int(-9, 6, 0),
-                new Vector3Int(10, 2, 0)
-            },
-            RockCells = new[]
-            {
-                // Nhánh trái (nhiều đá + quặng)
-                new Vector3Int(-12, -5, 0), new Vector3Int(-9, -6, 0), new Vector3Int(-6, -5, 0),
-                new Vector3Int(-11, -2, 0), new Vector3Int(-7, -2, 0), new Vector3Int(-5, -1, 0),
-                new Vector3Int(-11, 2, 0), new Vector3Int(-7, 2, 0), new Vector3Int(-5, 3, 0),
-                new Vector3Int(-11, 5, 0), new Vector3Int(-6, 5, 0),
-                // Nhánh phải (nhanh hơn hướng tới Exit)
-                new Vector3Int(6, -5, 0), new Vector3Int(9, -6, 0), new Vector3Int(11, -4, 0),
-                new Vector3Int(6, -2, 0), new Vector3Int(11, -1, 0), new Vector3Int(6, 2, 0),
-                new Vector3Int(11, 4, 0), new Vector3Int(6, 5, 0),
-                // Sảnh hội tụ phía trên
-                new Vector3Int(-3, 6, 0), new Vector3Int(3, 6, 0), new Vector3Int(0, 5, 0)
-            },
-            OreCells = new[]
-            {
-                new Vector3Int(-12, -1, 0), new Vector3Int(-12, 1, 0), new Vector3Int(-12, 3, 0),
-                new Vector3Int(-8, 3, 0), new Vector3Int(-8, -3, 0), new Vector3Int(-6, 1, 0),
-                new Vector3Int(-12, 6, 0),
-                new Vector3Int(11, -6, 0), new Vector3Int(11, 1, 0), new Vector3Int(11, 6, 0)
-            },
-            EnemyCells = new[]
-            {
-                new Vector3Int(-8, -1, 0),
-                new Vector3Int(-10, 4, 0),
-                new Vector3Int(-2, 5, 0),
-                new Vector3Int(2, 5, 0),
-                new Vector3Int(8, -1, 0),
-                new Vector3Int(8, 4, 0)
-            }
+            "################################################",
+            "################################################",
+            "##############..o......X......o..###############",
+            "##########..X....r...#####...r....X..###########",
+            "#######..r....m......#####......m....r..########",
+            "######..o..r....r......X......r....r..o..#######",
+            "######......######..r..X..r..######......#######",
+            "########..########....m......########..#########",
+            "########RR########..#####....########RO#########",
+            "###o....##..#####...##RR#.....#####..##....o.###",
+            "###..O..##..#####..###..###...#####..##..O...###",
+            "###..r......####...###..###....####......r...###",
+            "######..r...r...m..###..###..m...r...r...#######",
+            "######..#######....###..###....#######...#######",
+            "######..#######..r..........r..#######...#######",
+            "#####...#######.....r..m..r....#######....######",
+            "####..r.#######..#####..#####..#######.r..######",
+            "####..M.#######..#####RR#####..#######.M..######",
+            "####....#######..#####..#####..#######....######",
+            "####.r..###..o...####.r..####...o..###..r.######",
+            "####....###..O..r....r..r....r..o..###....######",
+            "#####..####..r...####....####..r...####...######",
+            "#####..##############.m..##############..#######",
+            "#####RR##############....##############RO#######",
+            "#####..###############r..################..#####",
+            "#####..r..############M..##############..r.#####",
+            "######....r..r...#####RR#####.....r..r.....#####",
+            "#######..o......r............r......o...########",
+            "##########..r......r......r......r..############",
+            "################............####################",
+            "#####################.E..#######################",
+            "#####################.D..#######################",
+            "################################################",
+            "################################################"
         };
+
+        return BuildSpecFromAscii(
+            prefabName: "MineMap_BranchingPaths",
+            mapId: "branching_paths",
+            displayName: "Branching Paths",
+            layoutType: MineMapLayoutType.BranchingPaths,
+            customFloorTilePath: CaveFloorTile15Path,
+            safeZoneRadius: 3.0f,
+            recMinRocks: 20,
+            recMaxRocks: 32,
+            rows: rows);
     }
 
     private static MapBuildSpec CreateOreChamberSpec()
     {
-        return new MapBuildSpec
+        // 46x32: Hệ thống hầm lò tỏa ra 6 hốc khoáng sản sâu + hành lang vòng ngoài nối các hốc, bị chặn bởi chốt đá/quặng & quái canh
+        string[] rows =
         {
-            PrefabName = "MineMap_OreChamber",
-            MapId = "ore_chamber",
-            DisplayName = "Ore Chamber",
-            LayoutType = MineMapLayoutType.OreChamber,
-            MinX = -15, MaxX = 14, MinY = -11, MaxY = 10, // 30x22
-            SafeZoneRadius = 2.5f,
-            RecMinRocks = 8, RecMaxRocks = 18,
-            IsWallCell = (x, y) =>
-            {
-                bool centerHall = x >= -8 && x <= 8 && y >= -6 && y <= 6;
-                bool nwAlcove = x >= -12 && x <= -7 && y >= 3 && y <= 7;
-                bool neAlcove = x >= 7 && x <= 11 && y >= 3 && y <= 7;
-                bool swAlcove = x >= -12 && x <= -7 && y >= -8 && y <= -3;
-                bool seAlcove = x >= 7 && x <= 11 && y >= -8 && y <= -3;
-                bool topEntryPocket = x >= -2 && x <= 2 && y >= 6 && y <= 7;
-                bool walkable = centerHall || nwAlcove || neAlcove || swAlcove || seAlcove || topEntryPocket;
-
-                bool pillar = (x == -5 && y == 2) || (x == 5 && y == 2) || (x == -5 && y == -3) || (x == 5 && y == -3);
-                return !walkable || pillar;
-            },
-            EntryCell = new Vector3Int(0, 6, 0),
-            ReturnDoorCell = new Vector3Int(0, 7, 0),
-            ExitCells = new[]
-            {
-                new Vector3Int(0, -5, 0),
-                new Vector3Int(-6, -1, 0),
-                new Vector3Int(6, -1, 0)
-            },
-            RockCells = new[]
-            {
-                new Vector3Int(-6, 5, 0), new Vector3Int(-3, 5, 0), new Vector3Int(3, 5, 0), new Vector3Int(6, 5, 0),
-                new Vector3Int(-7, 1, 0), new Vector3Int(-3, 2, 0), new Vector3Int(3, 2, 0), new Vector3Int(7, 1, 0),
-                new Vector3Int(-3, 0, 0), new Vector3Int(0, 0, 0), new Vector3Int(3, 0, 0),
-                new Vector3Int(-7, -2, 0), new Vector3Int(7, -2, 0),
-                new Vector3Int(-3, -4, 0), new Vector3Int(3, -4, 0),
-                new Vector3Int(-6, -5, 0), new Vector3Int(6, -5, 0), new Vector3Int(0, -3, 0)
-            },
-            OreCells = new[]
-            {
-                // Hốc Tây-Bắc
-                new Vector3Int(-11, 6, 0), new Vector3Int(-9, 6, 0), new Vector3Int(-11, 4, 0), new Vector3Int(-9, 4, 0),
-                // Hốc Đông-Bắc
-                new Vector3Int(9, 6, 0), new Vector3Int(10, 5, 0), new Vector3Int(9, 4, 0),
-                // Hốc Tây-Nam
-                new Vector3Int(-11, -4, 0), new Vector3Int(-11, -7, 0), new Vector3Int(-9, -7, 0), new Vector3Int(-8, -5, 0),
-                // Hốc Đông-Nam
-                new Vector3Int(9, -4, 0), new Vector3Int(10, -7, 0), new Vector3Int(8, -7, 0)
-            },
-            EnemyCells = new[]
-            {
-                new Vector3Int(-4, 0, 0),
-                new Vector3Int(4, 0, 0),
-                new Vector3Int(-2, -3, 0),
-                new Vector3Int(2, -3, 0),
-                new Vector3Int(-8, 5, 0),
-                new Vector3Int(8, -5, 0)
-            }
+            "##############################################",
+            "##############################################",
+            "######################D#######################",
+            "###################...E...####################",
+            "###..o.o..#########.......#########..o.o..####",
+            "###..o....#####..r....r....r..#####....o..####",
+            "###...r...RO...r...r.....r...r...OR...r...####",
+            "####..######..#######...#######..######..#####",
+            "####RR######..#######.r.#######..######RR#####",
+            "####..######..###..r.m.m.r..###..######..#####",
+            "####..######..###..#######..###..######..#####",
+            "####..######..###..#######..###..######..#####",
+            "###o..r...RR..###..M.###.M..###..RR...r..o.###",
+            "###..o.O..##..###..r.###.r..###..##..O.o...###",
+            "###..r....##..###..#######..###..##....r...###",
+            "####..######..###..###X###..###..######..#####",
+            "####..######..####.m.r.r.m.####..######..#####",
+            "####..######..#######...#######..######..#####",
+            "####RO######..#######RRR#######..######OR#####",
+            "####..######..####...###...####..######..#####",
+            "###o......####..r.....M.....r..####......o.###",
+            "###..o....r...r.m..r..r..r..m.r...r....o...###",
+            "###..o.r..####..####.....####..####..r.o...###",
+            "####......####..####.r.r.####..####......#####",
+            "#####..r..#####......X.X......#####..r..######",
+            "#######..o..r....m.........m....r..o..########",
+            "##########..r....r....X....r....r..###########",
+            "##############..o....r....o..#################",
+            "##############################################",
+            "##############################################",
+            "##############################################",
+            "##############################################"
         };
+
+        return BuildSpecFromAscii(
+            prefabName: "MineMap_OreChamber",
+            mapId: "ore_chamber",
+            displayName: "Ore Chamber",
+            layoutType: MineMapLayoutType.OreChamber,
+            customFloorTilePath: CaveFloorTile61Path,
+            safeZoneRadius: 3.0f,
+            recMinRocks: 16,
+            recMaxRocks: 28,
+            rows: rows);
     }
 
     private static MapBuildSpec CreateMonsterDenSpec()
     {
-        return new MapBuildSpec
+        // 46x32: Hang ổ quái 4 khoang (Tây / Giữa / Đông / Nam) nối bằng hầm 3 ô có chốt đá chặn cửa từng khoang
+        string[] rows =
         {
-            PrefabName = "MineMap_MonsterDen",
-            MapId = "monster_den",
-            DisplayName = "Monster Den",
-            LayoutType = MineMapLayoutType.MonsterDen,
-            MinX = -15, MaxX = 14, MinY = -11, MaxY = 10, // 30x22
-            SafeZoneRadius = 3.5f,
-            RecMinRocks = 5, RecMaxRocks = 12,
-            IsWallCell = (x, y) =>
-            {
-                bool border = x <= -13 || x >= 12 || y <= -9 || y >= 8;
-                bool pillar = (x == -8 && y == 3) || (x == 8 && y == 3) || (x == -8 && y == -4) || (x == 8 && y == -4);
-                return border || pillar;
-            },
-            EntryCell = new Vector3Int(0, 6, 0),
-            ReturnDoorCell = new Vector3Int(0, 7, 0),
-            ExitCells = new[]
-            {
-                new Vector3Int(0, -1, 0),
-                new Vector3Int(0, -6, 0)
-            },
-            RockCells = new[]
-            {
-                new Vector3Int(-10, 5, 0), new Vector3Int(-6, 5, 0), new Vector3Int(6, 5, 0), new Vector3Int(10, 5, 0),
-                new Vector3Int(-11, 0, 0), new Vector3Int(11, 0, 0),
-                new Vector3Int(-10, -6, 0), new Vector3Int(-5, -7, 0), new Vector3Int(5, -7, 0), new Vector3Int(10, -6, 0),
-                new Vector3Int(-5, 1, 0), new Vector3Int(5, 1, 0)
-            },
-            OreCells = new[]
-            {
-                new Vector3Int(-11, 3, 0), new Vector3Int(11, 3, 0),
-                new Vector3Int(-11, -3, 0), new Vector3Int(11, -3, 0),
-                new Vector3Int(-4, -5, 0), new Vector3Int(4, -5, 0)
-            },
-            EnemyCells = new[]
-            {
-                new Vector3Int(-6, -1, 0), new Vector3Int(-2, -1, 0), new Vector3Int(2, -1, 0), new Vector3Int(6, -1, 0),
-                new Vector3Int(-6, -5, 0), new Vector3Int(-2, -5, 0), new Vector3Int(2, -5, 0), new Vector3Int(6, -5, 0)
-            }
+            "##############################################",
+            "##############################################",
+            "######################D#######################",
+            "###################...E...####################",
+            "###############...............################",
+            "###########.....r...........r.....############",
+            "#####.....r..#######.....#######..r.....######",
+            "####...o.....#######..r..#######.....o..######",
+            "####..###############RRR################..####",
+            "####..###############...################..####",
+            "####RR##############.....###############RR####",
+            "###...r......###..###...###..###......r...####",
+            "###..o.m.....###..###.M.###..###.....m.o..####",
+            "###....M.....r........r........r.....M....####",
+            "###..r.......###......X......###.......r..####",
+            "###.......m..###..###...###..###..m.......####",
+            "####..r......###..###.M.###..###......r..#####",
+            "####..######..####...r.r...####..######..#####",
+            "####..######..######.....######..######..#####",
+            "####RO######..######..r..######..######OR#####",
+            "####..r..r..########..R..########..r..r..#####",
+            "#####........#######.....#######.........#####",
+            "######..m...r....m....r....m....r...m...######",
+            "#######..o......####.....####......o...#######",
+            "#########...r...####..M..####...r...##########",
+            "###########.....r...X...X...r.....############",
+            "#############..o....r...r....o..##############",
+            "##############################################",
+            "##############################################",
+            "##############################################",
+            "##############################################",
+            "##############################################"
         };
+
+        return BuildSpecFromAscii(
+            prefabName: "MineMap_MonsterDen",
+            mapId: "monster_den",
+            displayName: "Monster Den",
+            layoutType: MineMapLayoutType.MonsterDen,
+            customFloorTilePath: CaveFloorTile63Path,
+            safeZoneRadius: 4.0f,
+            recMinRocks: 12,
+            recMaxRocks: 20,
+            rows: rows);
     }
 
     private static MapBuildSpec CreateRewardChamberSpec()
     {
+        // 30x22: Hành lang đá hẹp 3 ô dẫn vào thánh địa hang động hình bát giác chứa Rương thưởng & Lối xuống
+        string[] rows =
+        {
+            "##############################",
+            "##############################",
+            "##############D###############",
+            "#############.E.##############",
+            "#############...##############",
+            "#############...##############",
+            "#############...##############",
+            "###########.......############",
+            "#########...........##########",
+            "#######...............########",
+            "######..##.........##..#######",
+            "######........C........#######",
+            "######..##.........##..#######",
+            "#######...............########",
+            "#########...........##########",
+            "###########...X...############",
+            "############.....#############",
+            "##############################",
+            "##############################",
+            "##############################",
+            "##############################",
+            "##############################"
+        };
+
+        return BuildSpecFromAscii(
+            prefabName: "MineMap_RewardChamber",
+            mapId: "reward_chamber",
+            displayName: "Reward Chamber",
+            layoutType: MineMapLayoutType.RewardChamber,
+            customFloorTilePath: CaveFloorTile31Path,
+            safeZoneRadius: 2.5f,
+            recMinRocks: 0,
+            recMaxRocks: 0,
+            rows: rows);
+    }
+
+    private static MapBuildSpec BuildSpecFromAscii(
+        string prefabName,
+        string mapId,
+        string displayName,
+        MineMapLayoutType layoutType,
+        string customFloorTilePath,
+        float safeZoneRadius,
+        int recMinRocks,
+        int recMaxRocks,
+        string[] rows)
+    {
+        int height = rows.Length;
+        int width = rows[0].Length;
+        int minX = -(width / 2);
+        int maxX = minX + width - 1;
+        int minY = -(height / 2);
+        int maxY = minY + height - 1;
+
+        HashSet<Vector3Int> walls = new HashSet<Vector3Int>();
+        Vector3Int entry = Vector3Int.zero;
+        Vector3Int returnDoor = Vector3Int.up;
+        List<Vector3Int> exits = new List<Vector3Int>();
+        List<SpawnCellSpec> rocks = new List<SpawnCellSpec>();
+        List<SpawnCellSpec> ores = new List<SpawnCellSpec>();
+        List<SpawnCellSpec> enemies = new List<SpawnCellSpec>();
+        Vector3Int? chest = null;
+
+        for (int rowIdx = 0; rowIdx < height; rowIdx++)
+        {
+            string line = rows[rowIdx];
+            if (line.Length != width)
+            {
+                Debug.LogError($"[MinePhase7Builder] Map '{prefabName}' hàng {rowIdx} sai độ dài ({line.Length} != {width}).");
+                continue;
+            }
+
+            // Hàng 0 tương ứng đỉnh trên (maxY), hàng cuối tương ứng đáy dưới (minY)
+            int y = maxY - rowIdx;
+            for (int colIdx = 0; colIdx < width; colIdx++)
+            {
+                int x = minX + colIdx;
+                Vector3Int cell = new Vector3Int(x, y, 0);
+                char ch = line[colIdx];
+
+                switch (ch)
+                {
+                    case '#':
+                        walls.Add(cell);
+                        break;
+                    case '.':
+                        break;
+                    case 'E':
+                        entry = cell;
+                        break;
+                    case 'D':
+                        returnDoor = cell;
+                        break;
+                    case 'X':
+                        exits.Add(cell);
+                        break;
+                    case 'R':
+                        rocks.Add(new SpawnCellSpec { Cell = cell, IsRequired = true });
+                        break;
+                    case 'r':
+                        rocks.Add(new SpawnCellSpec { Cell = cell, IsRequired = false });
+                        break;
+                    case 'O':
+                        ores.Add(new SpawnCellSpec { Cell = cell, IsRequired = true });
+                        break;
+                    case 'o':
+                        ores.Add(new SpawnCellSpec { Cell = cell, IsRequired = false });
+                        break;
+                    case 'M':
+                        enemies.Add(new SpawnCellSpec { Cell = cell, IsRequired = true });
+                        break;
+                    case 'm':
+                        enemies.Add(new SpawnCellSpec { Cell = cell, IsRequired = false });
+                        break;
+                    case 'C':
+                        chest = cell;
+                        break;
+                }
+            }
+        }
+
         return new MapBuildSpec
         {
-            PrefabName = "MineMap_RewardChamber",
-            MapId = "reward_chamber",
-            DisplayName = "Reward Chamber",
-            LayoutType = MineMapLayoutType.RewardChamber,
-            MinX = -13, MaxX = 12, MinY = -9, MaxY = 8, // 26x18 (đủ lớn cho CameraFollow, lòng phòng gọn ở tâm)
-            SafeZoneRadius = 2.5f,
-            RecMinRocks = 0, RecMaxRocks = 0,
-            IsWallCell = (x, y) =>
-            {
-                bool innerSanctuary = x >= -6 && x <= 5 && y >= -4 && y <= 4;
-                return !innerSanctuary;
-            },
-            EntryCell = new Vector3Int(0, 3, 0),
-            ReturnDoorCell = new Vector3Int(0, 4, 0),
-            ExitCells = new[]
-            {
-                new Vector3Int(0, -3, 0)
-            },
-            RockCells = Array.Empty<Vector3Int>(),
-            OreCells = Array.Empty<Vector3Int>(),
-            EnemyCells = Array.Empty<Vector3Int>(),
-            RewardChestCell = new Vector3Int(0, 0, 0)
+            PrefabName = prefabName,
+            MapId = mapId,
+            DisplayName = displayName,
+            LayoutType = layoutType,
+            CustomFloorTilePath = customFloorTilePath,
+            MinX = minX,
+            MaxX = maxX,
+            MinY = minY,
+            MaxY = maxY,
+            SafeZoneRadius = safeZoneRadius,
+            RecMinRocks = recMinRocks,
+            RecMaxRocks = recMaxRocks,
+            WallCells = walls,
+            EntryCell = entry,
+            ReturnDoorCell = returnDoor,
+            ExitCells = exits.ToArray(),
+            RockCells = rocks.ToArray(),
+            OreCells = ores.ToArray(),
+            EnemyCells = enemies.ToArray(),
+            RewardChestCell = chest
         };
     }
 
@@ -505,10 +682,20 @@ public static class MinePhase7Builder
 
     #region Helpers
 
-    private static MineMapData BuildLayoutAndData(MapBuildSpec spec, Tile floorTile, Tile wallTile, Sprite doorSprite)
+    private static MineMapData BuildLayoutAndData(MapBuildSpec spec, TileBase fallbackFloorTile, TileBase wallTile, Sprite doorSprite)
     {
         string prefabPath = $"{MapsPrefabFolder}/{spec.PrefabName}.prefab";
-        MineMapInstance prefab = BuildMapPrefab(spec, prefabPath, floorTile, wallTile, doorSprite);
+        TileBase walkableFloorTile = null;
+        if (!string.IsNullOrEmpty(spec.CustomFloorTilePath))
+        {
+            walkableFloorTile = AssetDatabase.LoadAssetAtPath<TileBase>(spec.CustomFloorTilePath);
+        }
+        if (walkableFloorTile == null)
+        {
+            walkableFloorTile = fallbackFloorTile;
+        }
+
+        MineMapInstance prefab = BuildMapPrefab(spec, prefabPath, walkableFloorTile, fallbackFloorTile, wallTile, doorSprite);
         return CreateOrUpdateMapData(
             spec.PrefabName,
             spec.MapId,
@@ -523,8 +710,9 @@ public static class MinePhase7Builder
     private static MineMapInstance BuildMapPrefab(
         MapBuildSpec spec,
         string prefabPath,
-        Tile floorTile,
-        Tile wallTile,
+        TileBase walkableFloorTile,
+        TileBase underWallFloorTile,
+        TileBase wallTile,
         Sprite doorSprite)
     {
         GameObject root = new GameObject(spec.PrefabName);
@@ -564,15 +752,16 @@ public static class MinePhase7Builder
                 for (int x = spec.MinX; x <= spec.MaxX; x++)
                 {
                     Vector3Int cell = new Vector3Int(x, y, 0);
-                    floorTilemap.SetTile(cell, floorTile);
-                    if (spec.IsWallCell(x, y))
+                    bool isWall = spec.WallCells != null && spec.WallCells.Contains(cell);
+                    floorTilemap.SetTile(cell, isWall ? underWallFloorTile : walkableFloorTile);
+                    if (isWall)
                     {
                         wallTilemap.SetTile(cell, wallTile);
                     }
                 }
             }
 
-            // CameraBounds
+            // CameraBounds khớp đúng kích thước Tilemap
             GameObject boundsGo = new GameObject("CameraBounds");
             boundsGo.transform.SetParent(root.transform, false);
 
@@ -607,7 +796,7 @@ public static class MinePhase7Builder
             spRoot.transform.SetParent(root.transform, false);
 
             CreateSpawnPoint(spRoot.transform, floorTilemap, "EntryPoint", spec.EntryCell, MineSpawnPointType.Entry, required: true, safeZonePreview: spec.SafeZoneRadius);
-            CreateSpawnGroup(spRoot.transform, floorTilemap, "ExitCandidates", spec.ExitCells, MineSpawnPointType.Exit);
+            CreateExitGroup(spRoot.transform, floorTilemap, "ExitCandidates", spec.ExitCells);
             CreateSpawnGroup(spRoot.transform, floorTilemap, "RockPoints", spec.RockCells, MineSpawnPointType.Rock);
             CreateSpawnGroup(spRoot.transform, floorTilemap, "OrePoints", spec.OreCells, MineSpawnPointType.Ore);
             CreateSpawnGroup(spRoot.transform, floorTilemap, "EnemyPoints", spec.EnemyCells, MineSpawnPointType.Enemy);
@@ -837,7 +1026,14 @@ public static class MinePhase7Builder
         plan.EntryCell = map.EntryPoint != null ? map.WorldToCell(map.EntryPoint.transform.position) : Vector3Int.zero;
         reserved.Add(plan.EntryCell);
 
-        HashSet<Vector3Int> entryBuffer = new HashSet<Vector3Int> { plan.EntryCell, plan.EntryCell + Vector3Int.down };
+        HashSet<Vector3Int> entryBuffer = new HashSet<Vector3Int>
+        {
+            plan.EntryCell,
+            plan.EntryCell + Vector3Int.down,
+            plan.EntryCell + Vector3Int.up,
+            plan.EntryCell + Vector3Int.left,
+            plan.EntryCell + Vector3Int.right
+        };
 
         if (map.ReturnDoor != null)
         {
@@ -885,27 +1081,42 @@ public static class MinePhase7Builder
         List<Vector3Int> output)
     {
         if (targetCount <= 0 || points == null) return;
-        List<Vector3Int> pool = new List<Vector3Int>();
+        List<Vector3Int> requiredPool = new List<Vector3Int>();
+        List<Vector3Int> optionalPool = new List<Vector3Int>();
         HashSet<Vector3Int> seen = new HashSet<Vector3Int>();
 
-        for (int i = 0; i < points.Count; i++)
+        for (int pass = 0; pass < 2; pass++)
         {
-            Vector3Int cell = map.WorldToCell(points[i].transform.position);
-            if (!map.IsStructurallyWalkable(cell) || reserved.Contains(cell) || avoid.Contains(cell) || !seen.Add(cell)) continue;
-            pool.Add(cell);
+            bool wantRequired = pass == 0;
+            for (int i = 0; i < points.Count; i++)
+            {
+                MineSpawnPoint point = points[i];
+                if (point == null || point.IsRequired != wantRequired) continue;
+
+                Vector3Int cell = map.WorldToCell(point.transform.position);
+                if (!map.IsStructurallyWalkable(cell) || reserved.Contains(cell) || avoid.Contains(cell) || !seen.Add(cell)) continue;
+                if (wantRequired) requiredPool.Add(cell);
+                else optionalPool.Add(cell);
+            }
         }
 
-        for (int i = pool.Count - 1; i > 0; i--)
-        {
-            int j = UnityEngine.Random.Range(0, i + 1);
-            (pool[i], pool[j]) = (pool[j], pool[i]);
-        }
+        ShuffleCells(requiredPool);
+        ShuffleCells(optionalPool);
 
-        int count = Mathf.Min(targetCount, pool.Count);
-        for (int i = 0; i < count; i++)
+        int remaining = targetCount;
+        int reqCount = Mathf.Min(remaining, requiredPool.Count);
+        for (int i = 0; i < reqCount; i++)
         {
-            reserved.Add(pool[i]);
-            output.Add(pool[i]);
+            reserved.Add(requiredPool[i]);
+            output.Add(requiredPool[i]);
+        }
+        remaining -= reqCount;
+
+        int optCount = Mathf.Min(remaining, optionalPool.Count);
+        for (int i = 0; i < optCount; i++)
+        {
+            reserved.Add(optionalPool[i]);
+            output.Add(optionalPool[i]);
         }
     }
 
@@ -920,28 +1131,53 @@ public static class MinePhase7Builder
     {
         if (targetCount <= 0 || points == null) return;
         Vector3 entryWorld = map.GetCellCenterWorld(entryCell);
-        List<Vector3Int> pool = new List<Vector3Int>();
+        List<Vector3Int> requiredPool = new List<Vector3Int>();
+        List<Vector3Int> optionalPool = new List<Vector3Int>();
         HashSet<Vector3Int> seen = new HashSet<Vector3Int>();
 
-        for (int i = 0; i < points.Count; i++)
+        for (int pass = 0; pass < 2; pass++)
         {
-            Vector3Int cell = map.WorldToCell(points[i].transform.position);
-            if (!map.IsStructurallyWalkable(cell) || reserved.Contains(cell) || !seen.Add(cell)) continue;
-            if (Vector2.Distance(entryWorld, map.GetCellCenterWorld(cell)) <= safeRadius) continue;
-            pool.Add(cell);
+            bool wantRequired = pass == 0;
+            for (int i = 0; i < points.Count; i++)
+            {
+                MineSpawnPoint point = points[i];
+                if (point == null || point.IsRequired != wantRequired) continue;
+
+                Vector3Int cell = map.WorldToCell(point.transform.position);
+                if (!map.IsStructurallyWalkable(cell) || reserved.Contains(cell) || !seen.Add(cell)) continue;
+                if (Vector2.Distance(entryWorld, map.GetCellCenterWorld(cell)) <= safeRadius) continue;
+
+                if (wantRequired) requiredPool.Add(cell);
+                else optionalPool.Add(cell);
+            }
         }
 
-        for (int i = pool.Count - 1; i > 0; i--)
+        ShuffleCells(requiredPool);
+        ShuffleCells(optionalPool);
+
+        int remaining = targetCount;
+        int reqCount = Mathf.Min(remaining, requiredPool.Count);
+        for (int i = 0; i < reqCount; i++)
+        {
+            reserved.Add(requiredPool[i]);
+            output.Add(requiredPool[i]);
+        }
+        remaining -= reqCount;
+
+        int optCount = Mathf.Min(remaining, optionalPool.Count);
+        for (int i = 0; i < optCount; i++)
+        {
+            reserved.Add(optionalPool[i]);
+            output.Add(optionalPool[i]);
+        }
+    }
+
+    private static void ShuffleCells(List<Vector3Int> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
         {
             int j = UnityEngine.Random.Range(0, i + 1);
-            (pool[i], pool[j]) = (pool[j], pool[i]);
-        }
-
-        int count = Mathf.Min(targetCount, pool.Count);
-        for (int i = 0; i < count; i++)
-        {
-            reserved.Add(pool[i]);
-            output.Add(pool[i]);
+            (list[i], list[j]) = (list[j], list[i]);
         }
     }
 
@@ -956,7 +1192,7 @@ public static class MinePhase7Builder
         }
     }
 
-    private static void CreateSpawnGroup(Transform parent, Tilemap floorTilemap, string groupName, Vector3Int[] cells, MineSpawnPointType type)
+    private static void CreateExitGroup(Transform parent, Tilemap floorTilemap, string groupName, Vector3Int[] cells)
     {
         if (cells == null || cells.Length == 0) return;
 
@@ -964,7 +1200,25 @@ public static class MinePhase7Builder
         groupGo.transform.SetParent(parent, false);
         for (int i = 0; i < cells.Length; i++)
         {
-            CreateSpawnPoint(groupGo.transform, floorTilemap, $"{type}_{i + 1:00}", cells[i], type);
+            CreateSpawnPoint(groupGo.transform, floorTilemap, $"Exit_{i + 1:00}", cells[i], MineSpawnPointType.Exit);
+        }
+    }
+
+    private static void CreateSpawnGroup(Transform parent, Tilemap floorTilemap, string groupName, SpawnCellSpec[] specs, MineSpawnPointType type)
+    {
+        if (specs == null || specs.Length == 0) return;
+
+        GameObject groupGo = new GameObject(groupName);
+        groupGo.transform.SetParent(parent, false);
+
+        int reqIdx = 0;
+        int optIdx = 0;
+        for (int i = 0; i < specs.Length; i++)
+        {
+            string objName = specs[i].IsRequired
+                ? $"{type}_Choke_{++reqIdx:00}"
+                : $"{type}_{++optIdx:00}";
+            CreateSpawnPoint(groupGo.transform, floorTilemap, objName, specs[i].Cell, type, required: specs[i].IsRequired);
         }
     }
 

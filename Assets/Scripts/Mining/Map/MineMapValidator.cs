@@ -189,6 +189,36 @@ public static class MineMapValidator
             result.Errors.Add($"RewardChestCell {plan.PlannedRewardChestCell.Value} không có đường đi từ EntryCell {plan.EntryCell}.");
         }
 
+        // Quy tắc 8: Kiểm tra kết nối tới các điểm Rock/Ore/Enemy (đặc biệt chống softlock trên tầng ClearEnemies)
+        if (result.ReachableCells.Count > 0)
+        {
+            for (int i = 0; i < plan.PlannedEnemyCells.Count; i++)
+            {
+                Vector3Int enemyCell = plan.PlannedEnemyCells[i];
+                if (!result.ReachableCells.Contains(enemyCell))
+                {
+                    string msg = $"EnemyCell {enemyCell} nằm trong khu vực bị tường cô lập (không có đường đi từ Entry).";
+                    if (floorData.FloorType == MineFloorType.ClearEnemies)
+                    {
+                        result.Errors.Add(msg);
+                    }
+                    else
+                    {
+                        result.Warnings.Add(msg);
+                    }
+                }
+            }
+
+            ValidateReachableSpawnGroup(map, map.RockPoints, "RockPoint", result.ReachableCells, result);
+            ValidateReachableSpawnGroup(map, map.OrePoints, "OrePoint", result.ReachableCells, result);
+            ValidateReachableSpawnGroup(map, map.EnemyPoints, "EnemyPoint", result.ReachableCells, result);
+        }
+
+        // Cảnh báo nếu số chốt bắt buộc (isRequired) vượt quá số lượng spawn tối đa của tầng
+        WarnIfRequiredExceedsMax(map.RockPoints, floorData.RockCountRange.y, "Rock", floorData.FloorNumber, result);
+        WarnIfRequiredExceedsMax(map.OrePoints, floorData.OreCountRange.y, "Ore", floorData.FloorNumber, result);
+        WarnIfRequiredExceedsMax(map.EnemyPoints, floorData.EnemyCountRange.y, "Enemy", floorData.FloorNumber, result);
+
         result.IsValid = result.Errors.Count == 0;
         return result;
     }
@@ -266,6 +296,50 @@ public static class MineMapValidator
             {
                 blockingCells.Add(cell);
             }
+        }
+    }
+
+    private static void ValidateReachableSpawnGroup(
+        MineMapInstance map,
+        IReadOnlyList<MineSpawnPoint> points,
+        string label,
+        HashSet<Vector3Int> reachableCells,
+        MineMapValidationResult result)
+    {
+        if (points == null) return;
+        for (int i = 0; i < points.Count; i++)
+        {
+            MineSpawnPoint point = points[i];
+            if (point == null) continue;
+            Vector3Int cell = map.WorldToCell(point.transform.position);
+            if (!map.IsStructurallyWalkable(cell))
+            {
+                result.Warnings.Add($"{label} '{point.name}' tại {cell} đang đè lên tường hoặc nằm ngoài sàn.");
+            }
+            else if (!reachableCells.Contains(cell))
+            {
+                result.Warnings.Add($"{label} '{point.name}' tại {cell} không có đường đi tới từ Entry.");
+            }
+        }
+    }
+
+    private static void WarnIfRequiredExceedsMax(
+        IReadOnlyList<MineSpawnPoint> points,
+        int floorMaxCount,
+        string label,
+        int floorNumber,
+        MineMapValidationResult result)
+    {
+        if (floorMaxCount <= 0 || points == null) return;
+        int requiredCount = 0;
+        for (int i = 0; i < points.Count; i++)
+        {
+            if (points[i] != null && points[i].IsRequired) requiredCount++;
+        }
+
+        if (requiredCount > floorMaxCount)
+        {
+            result.Warnings.Add($"Tầng {floorNumber} có {requiredCount} điểm {label} isRequired nhưng chỉ spawn tối đa {floorMaxCount}.");
         }
     }
 
