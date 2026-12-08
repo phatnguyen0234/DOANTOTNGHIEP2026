@@ -65,8 +65,16 @@ public class Rock : MonoBehaviour, IDropSource
         Hit(player, null, 1, 1);
     }
 
-    // Trả về true nếu nhát đập này làm vỡ đá/quặng
+    // Trả về true nếu nhát đập này làm vỡ đá/quặng (tương thích chữ ký cũ)
     public bool Hit(GameObject player, ItemData tool, int toolLevel = 1, int damage = 1)
+    {
+        float luck = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.Luck) : 0f;
+        float yieldBonus = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.MiningYieldBonus) : 0f;
+        return Hit(player, tool, toolLevel, damage, luck, yieldBonus);
+    }
+
+    // Overload đầy đủ nhận trực tiếp Luck và MiningYieldBonus đã resolve từ MiningStatResolver
+    public bool Hit(GameObject player, ItemData tool, int toolLevel, int damage, float luck, float yieldBonusChance)
     {
         if (isBroken) return false;
 
@@ -93,7 +101,8 @@ public class Rock : MonoBehaviour, IDropSource
             tool: tool,
             toolLevel: Mathf.Max(1, toolLevel),
             dropMultiplier: 1f,
-            luck: 0f
+            luck: luck,
+            yieldBonusChance: yieldBonusChance
         );
 
         DropSystem.TriggerDrop(this, context);

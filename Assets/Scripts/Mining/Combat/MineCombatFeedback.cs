@@ -30,6 +30,8 @@ public static class MineCombatFeedback
 
     private static void SpawnFloatingText(Vector3 worldPos, string content, Color color, float fontSize)
     {
+        if (!Application.isPlaying) return;
+
         GameObject go = new GameObject("MineCombatPopup");
         Vector3 jitter = new Vector3(Random.Range(-0.22f, 0.22f), 0.75f, 0f);
         go.transform.position = worldPos + jitter;

@@ -34,12 +34,11 @@ public static class DropGenerator
                 continue;
             }
 
-            // 1. Tính toán tỉ lệ rơi dựa trên dropChance và chỉ số Luck nếu được áp dụng
+            // 1. Tính toán tỉ lệ rơi dựa trên dropChance và chỉ số Luck (lưu dạng thập phân: 0.05 = +5%)
             float effectiveChance = entry.DropChance;
-            if (entry.AffectedByLuck && context.luck > 0f)
+            if (entry.AffectedByLuck && !Mathf.Approximately(context.luck, 0f))
             {
-                // Mỗi điểm Luck cộng thêm 5% cơ hội thành công
-                effectiveChance += context.luck * 0.05f;
+                effectiveChance += context.luck;
             }
             effectiveChance = Mathf.Clamp01(effectiveChance);
 
@@ -59,7 +58,13 @@ public static class DropGenerator
                 amount += (context.toolLevel - 1);
             }
 
-            // 4. Áp dụng hệ số nhân sản lượng (Drop Multiplier)
+            // 4. Áp dụng thưởng sản lượng (MiningYieldBonus / HarvestBonusChance) cho mục được phép
+            if (entry.AffectedByYieldBonus && context.yieldBonusChance > 0f && Random.value < context.yieldBonusChance)
+            {
+                amount += 1;
+            }
+
+            // 5. Áp dụng hệ số nhân sản lượng (Drop Multiplier)
             if (context.dropMultiplier > 0f && !Mathf.Approximately(context.dropMultiplier, 1f))
             {
                 amount = Mathf.RoundToInt(amount * context.dropMultiplier);

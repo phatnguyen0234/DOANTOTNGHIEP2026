@@ -10,6 +10,7 @@ public class MineActionController : MonoBehaviour
     [Header("Dependencies")]
     [SerializeField] private HotbarController hotbarController;
     [SerializeField] private PlayerCombatController combatController;
+    [SerializeField] private CharacterStats characterStats;
     [SerializeField] private Camera mainCamera;
 
     [Header("Mining Settings")]
@@ -21,6 +22,8 @@ public class MineActionController : MonoBehaviour
 
     [Tooltip("Bán kính hỗ trợ bắt trúng đá khi click hơi lệch mép collider.")]
     [SerializeField, Min(0.05f)] private float clickSnapRadius = 0.35f;
+
+    private float nextMineTime = 0f;
 
     private void Awake()
     {
@@ -97,6 +100,7 @@ public class MineActionController : MonoBehaviour
 
     private bool TryMineRockAtMouse(ItemData pickaxeItem)
     {
+        if (Time.time < nextMineTime) return false;
         if (mainCamera == null) mainCamera = Camera.main;
         if (mainCamera == null) return false;
 
@@ -109,18 +113,30 @@ public class MineActionController : MonoBehaviour
         Rock targetRock = FindRockAtPoint(mouseWorld);
         if (targetRock == null || targetRock.IsBroken) return false;
 
+        ResolvedMiningProfile profile = MiningStatResolver.Resolve(pickaxeItem, characterStats, maxMineRange);
+
         Vector3 playerPos = player.transform.position;
         float distance = Vector2.Distance(playerPos, targetRock.transform.position);
-        if (distance > maxMineRange) return false;
+        if (distance > profile.Range) return false;
 
         Vector2 direction = ((Vector2)(targetRock.transform.position - playerPos)).normalized;
         if (direction == Vector2.zero) direction = player.FacingDirection;
 
-        int toolLevel = ResolveToolLevel(pickaxeItem);
+        nextMineTime = Time.time + profile.Cooldown;
 
-        // UsingPickaxe sẽ chạy animation Pickaxe_*, spawn StoneEffect và trừ 4 Stamina ở OnCompletePickaxe()
-        player.UsingPickaxe(direction, targetRock.transform.position);
-        targetRock.Hit(player.gameObject, pickaxeItem, toolLevel, damage: 1);
+        player.UsingPickaxe(direction, targetRock.transform.position, profile.AnimationSpeed);
+        if (profile.StaminaCost > 0f && PlayerStamina.Instance != null)
+        {
+            PlayerStamina.Instance.ConsumeStamina(profile.StaminaCost);
+        }
+
+        targetRock.Hit(
+            player.gameObject,
+            pickaxeItem,
+            profile.ToolTier,
+            profile.MiningDamage,
+            profile.Luck,
+            profile.MiningYieldBonus);
         return true;
     }
 
@@ -214,30 +230,18 @@ public class MineActionController : MonoBehaviour
             }
         }
 
+        if (characterStats == null)
+        {
+            characterStats = CharacterStats.Instance;
+            if (characterStats == null && PlayerMovement.instance != null)
+            {
+                characterStats = PlayerMovement.instance.GetComponent<CharacterStats>();
+            }
+        }
+
         if (mainCamera == null)
         {
             mainCamera = Camera.main;
         }
-    }
-
-    // Suy luận cấp công cụ từ tên/ID ItemData sẵn có mà không cần thay đổi cấu trúc ItemData.cs
-    private static int ResolveToolLevel(ItemData tool)
-    {
-        if (tool == null) return 1;
-
-        string key = $"{tool.ItemID} {tool.ItemName}".ToLowerInvariant();
-        if (key.Contains("obsidian") || key.Contains("shadow") || key.Contains("crimson") || key.Contains("fairy") || key.Contains("frost") || key.Contains("platinum"))
-        {
-            return 4;
-        }
-        if (key.Contains("gold") || key.Contains("iron"))
-        {
-            return 3;
-        }
-        if (key.Contains("copper"))
-        {
-            return 2;
-        }
-        return 1;
     }
 }

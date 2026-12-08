@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 
 public class PlayerMovement : MonoBehaviour
 {
+    [SerializeField] private CharacterStats characterStats;
     [SerializeField] private float baseSpeed;
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private Animator anim;
@@ -39,7 +40,7 @@ public class PlayerMovement : MonoBehaviour
     public bool IsMovementLocked => movementLockCount > 0;
     public bool IsInKnockback => knockbackTimer > 0f;
     private float moveSpeed;
-    private float multipleIndex;
+    private float multipleIndex = 1f;
     public float MoveSpeed => moveSpeed;
 
     public void SetMovementLocked(bool locked)
@@ -120,19 +121,77 @@ public class PlayerMovement : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        moveSpeed = baseSpeed;
+        ResolveCharacterStats();
+        RefreshMoveSpeed();
     }
 
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
-        // PlayerStamina.onStateStaminaChanged += HandleStateChanged;
+        PlayerStamina.onStateStaminaChanged += HandleStateChanged;
+        ResolveCharacterStats();
+        SubscribeStats();
+        RefreshMoveSpeed();
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
-        // PlayerStamina.onStateStaminaChanged -= HandleStateChanged;
+        PlayerStamina.onStateStaminaChanged -= HandleStateChanged;
+        UnsubscribeStats();
+    }
+
+    public void BindCharacterStats(CharacterStats stats)
+    {
+        UnsubscribeStats();
+        characterStats = stats;
+        SubscribeStats();
+        RefreshMoveSpeed();
+    }
+
+    private void ResolveCharacterStats()
+    {
+        if (characterStats == null)
+        {
+            characterStats = GetComponent<CharacterStats>();
+        }
+        if (characterStats == null)
+        {
+            characterStats = CharacterStats.Instance;
+        }
+    }
+
+    private void SubscribeStats()
+    {
+        if (characterStats != null)
+        {
+            characterStats.OnStatChanged -= HandleStatChanged;
+            characterStats.OnStatChanged += HandleStatChanged;
+        }
+    }
+
+    private void UnsubscribeStats()
+    {
+        if (characterStats != null)
+        {
+            characterStats.OnStatChanged -= HandleStatChanged;
+        }
+    }
+
+    private void HandleStatChanged(StatType statType, float oldValue, float newValue)
+    {
+        if (statType == StatType.MoveSpeed)
+        {
+            RefreshMoveSpeed();
+        }
+    }
+
+    private void RefreshMoveSpeed()
+    {
+        float effectiveBase = characterStats != null
+            ? characterStats.GetValue(StatType.MoveSpeed)
+            : baseSpeed;
+        moveSpeed = Mathf.Max(0.5f, effectiveBase) * multipleIndex;
     }
 
     private void HandleStateChanged(PlayerStamina.state state)
@@ -142,7 +201,7 @@ public class PlayerMovement : MonoBehaviour
             multipleIndex = 0.5f;
         }
         else multipleIndex = 1f;
-        moveSpeed = baseSpeed * multipleIndex;
+        RefreshMoveSpeed();
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -279,7 +338,7 @@ public class PlayerMovement : MonoBehaviour
         // PlayerStamina.Instance.ConsumeStamina(4f);
     }
 
-    public void UsingPickaxe(Vector2 requestDirection, Vector3 rockPosition)
+    public void UsingPickaxe(Vector2 requestDirection, Vector3 rockPosition, float animSpeed = 1f)
     {
         if (isUsingPickaxe) return;
         lastDirection = requestDirection;
@@ -289,6 +348,10 @@ public class PlayerMovement : MonoBehaviour
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
         anim.SetFloat("Speed", 0);
+        if (HasAnimatorParameter("PickaxeSpeed", AnimatorControllerParameterType.Float))
+        {
+            anim.SetFloat("PickaxeSpeed", Mathf.Clamp(animSpeed, 0.5f, 2.5f));
+        }
         anim.SetTrigger("UsePickaxe");
     }
 

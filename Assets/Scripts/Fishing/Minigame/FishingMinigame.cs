@@ -64,9 +64,12 @@ public class FishingMinigame : MonoBehaviour
 
         gameObject.SetActive(true);
 
-        float barMultiplier = rod != null ? rod.BarSizeMultiplier : 1.0f;
-        float gainMult = rod != null ? rod.ProgressGainMultiplier : 1.0f;
-        float lossRed = rod != null ? rod.ProgressLossReduction : 1.0f;
+        float fishingPowerBonus = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.FishingPowerBonus) : 0f;
+        float fishingControl = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.FishingControl) : 0f;
+
+        float barMultiplier = (rod != null ? rod.BarSizeMultiplier : 1.0f) + fishingControl;
+        float gainMult = (rod != null ? rod.ProgressGainMultiplier : 1.0f) + fishingPowerBonus;
+        float lossRed = (rod != null ? rod.ProgressLossReduction : 1.0f) + fishingControl * 0.5f;
 
         if (barPhysics != null) barPhysics.Initialize(barMultiplier);
         if (fishMovement != null) fishMovement.Initialize(fish);

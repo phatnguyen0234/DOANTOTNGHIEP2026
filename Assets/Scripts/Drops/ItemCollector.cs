@@ -6,9 +6,10 @@ using UnityEngine;
 // Hỗ trợ xử lý thông minh khi túi đồ đầy: dừng hút, giữ lại phần dư trên mặt đất và phát sự kiện OnInventoryFull.
 public class ItemCollector : MonoBehaviour
 {
-    [Header("Inventory Reference")]
+    [Header("Inventory & Stats Reference")]
     [Tooltip("Tham chiếu tới Inventory của người chơi (tự động tìm kiếm nếu để trống).")]
     [SerializeField] private Inventory inventory;
+    [SerializeField] private CharacterStats characterStats;
 
     [Header("Range & Detection Settings")]
     [Tooltip("Bán kính hút vật phẩm từ xa về phía người chơi.")]
@@ -31,15 +32,73 @@ public class ItemCollector : MonoBehaviour
 
     private readonly Collider2D[] hitBuffer = new Collider2D[20];
     private float nextFullNotifyTime = 0f;
+    private float effectiveMagnetRadius;
+
+    public float EffectiveMagnetRadius => effectiveMagnetRadius > 0f ? effectiveMagnetRadius : magnetRadius;
 
     private void Awake()
     {
         ResolveInventory();
+        ResolveCharacterStats();
+        RefreshMagnetRadius();
+    }
+
+    private void OnEnable()
+    {
+        ResolveCharacterStats();
+        SubscribeStats();
+        RefreshMagnetRadius();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeStats();
     }
 
     private void Start()
     {
         ResolveInventory();
+        ResolveCharacterStats();
+        RefreshMagnetRadius();
+    }
+
+    private void ResolveCharacterStats()
+    {
+        if (characterStats == null) characterStats = GetComponent<CharacterStats>();
+        if (characterStats == null) characterStats = GetComponentInParent<CharacterStats>();
+        if (characterStats == null) characterStats = CharacterStats.Instance;
+    }
+
+    private void SubscribeStats()
+    {
+        if (characterStats != null)
+        {
+            characterStats.OnStatChanged -= HandleStatChanged;
+            characterStats.OnStatChanged += HandleStatChanged;
+        }
+    }
+
+    private void UnsubscribeStats()
+    {
+        if (characterStats != null)
+        {
+            characterStats.OnStatChanged -= HandleStatChanged;
+        }
+    }
+
+    private void HandleStatChanged(StatType statType, float oldValue, float newValue)
+    {
+        if (statType == StatType.PickupRadius)
+        {
+            RefreshMagnetRadius();
+        }
+    }
+
+    private void RefreshMagnetRadius()
+    {
+        effectiveMagnetRadius = characterStats != null
+            ? Mathf.Max(0.5f, characterStats.GetValue(StatType.PickupRadius))
+            : magnetRadius;
     }
 
     private void Update()
@@ -81,7 +140,7 @@ public class ItemCollector : MonoBehaviour
     // Quét các vật phẩm trong tầm Magnet và Pickup
     private void ScanAndAttractItems()
     {
-        int hitCount = Physics2D.OverlapCircleNonAlloc(transform.position, magnetRadius, hitBuffer, itemLayerMask);
+        int hitCount = Physics2D.OverlapCircleNonAlloc(transform.position, EffectiveMagnetRadius, hitBuffer, itemLayerMask);
 
         for (int i = 0; i < hitCount; i++)
         {
@@ -193,7 +252,7 @@ public class ItemCollector : MonoBehaviour
     {
         // Vùng Magnet (Xanh lục nhạt)
         Gizmos.color = new Color(0f, 1f, 1f, 0.4f);
-        Gizmos.DrawWireSphere(transform.position, magnetRadius);
+        Gizmos.DrawWireSphere(transform.position, Application.isPlaying ? EffectiveMagnetRadius : magnetRadius);
 
         // Vùng Pickup (Xanh lá)
         Gizmos.color = new Color(0f, 1f, 0f, 0.6f);

@@ -26,8 +26,27 @@ public class SaveManager : MonoBehaviour
 
     public void SaveGame()
     {
-      //  GameObject player = GameObject.FindWithTag("Player");
-        saveData.playerData = new PlayerData(PlayerMovement.instance.transform.position, PlayerMovement.instance.lastDirection, PlayerStamina.Instance.CurrentStamina, PlayerStamina.Instance.Max);
+        if (saveData == null)
+        {
+            saveData = new SaveData();
+        }
+
+        if (PlayerMovement.instance != null && PlayerStamina.Instance != null)
+        {
+            saveData.playerData = new PlayerData(
+                PlayerMovement.instance.transform.position,
+                PlayerMovement.instance.lastDirection,
+                PlayerStamina.Instance.CurrentStamina,
+                PlayerStamina.Instance.Max);
+        }
+
+        // Lưu hợp đồng chỉ số nhân vật (chỉ lưu dữ liệu gốc/trạng thái, không lưu Final Stats)
+        saveData.characterStatsData = CharacterStatsSaveHandler.CaptureData(
+            CharacterStats.Instance,
+            PlayerHealth.Instance,
+            PlayerStamina.Instance,
+            EquipmentSystem.Instance,
+            SkillProgressionSystem.Instance);
 
         if(Inventory.Instance != null)
         {
@@ -69,38 +88,66 @@ public class SaveManager : MonoBehaviour
         string json = File.ReadAllText(savepath);
         saveData = JsonUtility.FromJson<SaveData>(json);
 
-        // TODO [Mining Phase 5]: Tạm tắt cơ chế giữ phiên Mine khi quay về Main
-        // bool preserveMineSession = MineTransitionContext.IsReturningFromMine;
+        // Khi vừa rời Mine.unity quay về Main.unity, giữ nguyên trạng thái Player runtime (Inventory, Equipment, Stats, HP, Stamina)
+        bool preserveMineSession = MineTransitionContext.IsReturningFromMine;
 
         GameObject player = PlayerMovement.instance != null
             ? PlayerMovement.instance.gameObject
             : GameObject.FindWithTag("Player");
-        if (player != null)
-        {
-            player.transform.position = saveData.playerData.position;
-        }
-        if (PlayerMovement.instance != null)
-        {
-            PlayerMovement.instance.lastDirection = saveData.playerData.lastDirection;
-        }
-        // if (!preserveMineSession && PlayerStamina.Instance != null)
-        if (PlayerStamina.Instance != null)
-        {
-            PlayerStamina.Instance.LoadStamina(saveData.playerData.currentStamina, saveData.playerData.maxStamina);
-        }
 
-        // if (!preserveMineSession && Inventory.Instance != null && saveData.inventoryData != null)
-        if (Inventory.Instance != null && saveData.inventoryData != null)
+        if (!preserveMineSession)
         {
-            Inventory.Instance.ClearAll();
-            foreach(InventorySlotData slotData in saveData.inventoryData.slots)
+            if (player != null && saveData.playerData != null)
             {
-                ItemData itemData = ItemDatabase.Instance.GetItemById(slotData.itemId);
-                if (itemData != null)
+                player.transform.position = saveData.playerData.position;
+            }
+            if (PlayerMovement.instance != null && saveData.playerData != null)
+            {
+                PlayerMovement.instance.lastDirection = saveData.playerData.lastDirection;
+            }
+
+            CharacterStats stats = player != null ? player.GetComponent<CharacterStats>() : CharacterStats.Instance;
+            PlayerHealth health = player != null ? player.GetComponent<PlayerHealth>() : PlayerHealth.Instance;
+            PlayerStamina stamina = player != null ? player.GetComponent<PlayerStamina>() : PlayerStamina.Instance;
+            EquipmentSystem equipment = player != null ? player.GetComponent<EquipmentSystem>() : EquipmentSystem.Instance;
+            EquipmentStatProvider equipmentProvider = player != null ? player.GetComponent<EquipmentStatProvider>() : null;
+            SkillProgressionSystem skills = player != null ? player.GetComponent<SkillProgressionSystem>() : SkillProgressionSystem.Instance;
+            SkillStatProvider skillProvider = player != null ? player.GetComponent<SkillStatProvider>() : null;
+
+            if (stats != null || equipment != null || health != null)
+            {
+                CharacterStatsSaveHandler.RestoreData(
+                    saveData.characterStatsData,
+                    saveData.playerData,
+                    stats,
+                    health,
+                    stamina,
+                    equipment,
+                    equipmentProvider,
+                    skills,
+                    skillProvider);
+            }
+            else if (stamina != null && saveData.playerData != null)
+            {
+                stamina.LoadStamina(saveData.playerData.currentStamina, saveData.playerData.maxStamina);
+            }
+
+            if (Inventory.Instance != null && saveData.inventoryData != null)
+            {
+                Inventory.Instance.ClearAll();
+                foreach (InventorySlotData slotData in saveData.inventoryData.slots)
                 {
-                    Inventory.Instance.AddItemToSlot(slotData.slotIndex, itemData, slotData.amount);
+                    ItemData itemData = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItemById(slotData.itemId) : null;
+                    if (itemData != null)
+                    {
+                        Inventory.Instance.AddItemToSlot(slotData.slotIndex, itemData, slotData.amount);
+                    }
                 }
             }
+        }
+        else
+        {
+            MineTransitionContext.IsReturningFromMine = false;
         }
 
         if (TimeManager.Instance != null)

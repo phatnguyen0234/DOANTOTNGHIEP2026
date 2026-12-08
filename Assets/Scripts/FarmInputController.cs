@@ -562,6 +562,9 @@ public class FarmInputController : MonoBehaviour
             {
                     CropQuality harvestQuality = QualityCalculator.DetermineQuality(cell.fertilizer);
                     Debug.Log("CropQuality " + harvestQuality);
+                    float luck = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.Luck) : 0f;
+                    float harvestBonusChance = CharacterStats.Instance != null ? Mathf.Clamp01(CharacterStats.Instance.GetValue(StatType.HarvestBonusChance)) : 0f;
+
                     // 1. Ưu tiên kích hoạt rơi qua DropSystem nếu cây trồng có DropTable
                     if (crop.GetDropTable() != null)
                     {
@@ -571,7 +574,8 @@ public class FarmInputController : MonoBehaviour
                             tool: null,
                             toolLevel: 1,
                             dropMultiplier: 1f,
-                            luck: 0f
+                            luck: luck,
+                            yieldBonusChance: harvestBonusChance
                         );
                         DropSystem.TriggerDrop(crop, context);
                     }
@@ -579,6 +583,10 @@ public class FarmInputController : MonoBehaviour
                     else if (crop.CropData != null && crop.CropData.harvestItem != null)
                     {
                         int amount = Mathf.Max(1, crop.CropData.harvestAmount);
+                        if (harvestBonusChance > 0f && UnityEngine.Random.value < harvestBonusChance)
+                        {
+                            amount += 1;
+                        }
                         Vector3 harvestPos = crop.transform.position;
 
                         if (ItemDropSpawner.Instance != null)

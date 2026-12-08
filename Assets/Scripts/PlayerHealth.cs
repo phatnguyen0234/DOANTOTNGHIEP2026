@@ -8,6 +8,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 {
     public static PlayerHealth Instance { get; private set; }
 
+    [Header("Stats Dependency")]
+    [SerializeField] private CharacterStats characterStats;
+
     [Header("Health Settings")]
     [SerializeField, Min(1)] private int maxHp = 100;
     [SerializeField, Min(0.05f)] private float invincibilityDuration = 0.8f;
@@ -17,7 +20,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private Color hurtFlashColor = new Color(1f, 0.35f, 0.35f, 1f);
     [SerializeField, Min(0.03f)] private float blinkInterval = 0.08f;
 
-    public int MaxHp => maxHp;
+    public int MaxHp => characterStats != null
+        ? Mathf.Max(1, Mathf.FloorToInt(characterStats.GetValue(StatType.MaxHealth)))
+        : Mathf.Max(1, maxHp);
     public int CurrentHp => currentHp;
     public bool IsInvulnerable => isInvulnerable || externalInvulnerableCount > 0;
     public bool IsKnockedOut => isKnockedOut;
@@ -49,16 +54,92 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             return;
         }
 
-        currentHp = Mathf.Max(1, maxHp);
+        ResolveCharacterStats();
+        currentHp = Mathf.Max(1, MaxHp);
         CacheSpriteRenderer();
+    }
+
+    private void OnEnable()
+    {
+        ResolveCharacterStats();
+        SubscribeStats();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeStats();
     }
 
     private void OnDestroy()
     {
+        UnsubscribeStats();
         RestoreSpriteColor();
         if (Instance == this)
         {
             Instance = null;
+        }
+    }
+
+    public void BindCharacterStats(CharacterStats stats)
+    {
+        UnsubscribeStats();
+        characterStats = stats;
+        SubscribeStats();
+        SyncCurrentHpWithMax(emitEvent: true);
+    }
+
+    private void ResolveCharacterStats()
+    {
+        if (characterStats == null)
+        {
+            characterStats = GetComponent<CharacterStats>();
+        }
+        if (characterStats == null)
+        {
+            characterStats = CharacterStats.Instance;
+        }
+    }
+
+    private void SubscribeStats()
+    {
+        if (characterStats != null)
+        {
+            characterStats.OnStatChanged -= HandleStatChanged;
+            characterStats.OnStatChanged += HandleStatChanged;
+        }
+    }
+
+    private void UnsubscribeStats()
+    {
+        if (characterStats != null)
+        {
+            characterStats.OnStatChanged -= HandleStatChanged;
+        }
+    }
+
+    private void HandleStatChanged(StatType statType, float oldValue, float newValue)
+    {
+        if (statType != StatType.MaxHealth) return;
+        SyncCurrentHpWithMax(emitEvent: true);
+    }
+
+    // Tăng MaxHp giữ nguyên CurrentHp (tránh hồi máu miễn phí); giảm MaxHp clamp CurrentHp <= MaxHp.
+    // Tuyệt đối không tự hồi sinh khi đang Knockout (STAT-10, STAT-11, STAT-20).
+    private void SyncCurrentHpWithMax(bool emitEvent)
+    {
+        int effectiveMax = MaxHp;
+        if (isKnockedOut)
+        {
+            currentHp = 0;
+        }
+        else if (currentHp > effectiveMax)
+        {
+            currentHp = effectiveMax;
+        }
+
+        if (emitEvent)
+        {
+            OnHealthChanged?.Invoke(currentHp, effectiveMax);
         }
     }
 
@@ -81,23 +162,45 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             return false;
         }
 
-        currentHp = Mathf.Max(0, currentHp - info.Amount);
+        ResolveCharacterStats();
 
-        MineCombatFeedback.ShowDamagePopup(transform.position, info.Amount, isPlayerDamage: true);
+        // Áp dụng Defense theo đường cong giảm dần (giới hạn 75%, tối thiểu nhận 1 HP)
+        float defense = characterStats != null ? characterStats.GetValue(StatType.Defense) : 0f;
+        int finalDamage = StatCalculator.CalculateMitigatedDamage(info.Amount, defense);
 
-        if (movement != null && info.KnockbackForce > 0f && info.KnockbackDirection != Vector2.zero)
+        // Áp dụng Kháng đẩy lùi (giới hạn tối đa 90%)
+        float kbResist = characterStats != null
+            ? Mathf.Clamp(characterStats.GetValue(StatType.KnockbackResistance), 0f, 0.9f)
+            : 0f;
+        float finalKnockback = info.KnockbackForce * (1f - kbResist);
+
+        DamageInfo mitigatedInfo = new DamageInfo(
+            amount: finalDamage,
+            knockbackDirection: info.KnockbackDirection,
+            knockbackForce: finalKnockback,
+            attacker: info.Attacker,
+            sourceItem: info.SourceItem,
+            sourceName: info.SourceName,
+            isCritical: info.IsCritical
+        );
+
+        currentHp = Mathf.Max(0, currentHp - mitigatedInfo.Amount);
+
+        MineCombatFeedback.ShowDamagePopup(transform.position, mitigatedInfo.Amount, isPlayerDamage: true);
+
+        if (movement != null && mitigatedInfo.KnockbackForce > 0f && mitigatedInfo.KnockbackDirection != Vector2.zero)
         {
-            movement.ApplyKnockback(info.KnockbackDirection, info.KnockbackForce, 0.14f);
+            movement.ApplyKnockback(mitigatedInfo.KnockbackDirection, mitigatedInfo.KnockbackForce, 0.14f);
         }
 
-        OnDamaged?.Invoke(info);
-        OnHealthChanged?.Invoke(currentHp, maxHp);
+        OnDamaged?.Invoke(mitigatedInfo);
+        OnHealthChanged?.Invoke(currentHp, MaxHp);
 
         if (currentHp <= 0)
         {
-            TriggerKnockout(info);
+            TriggerKnockout(mitigatedInfo);
         }
-        else
+        else if (Application.isPlaying)
         {
             StartInvincibility();
         }
@@ -109,34 +212,65 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         if (amount <= 0 || isKnockedOut) return;
 
+        ResolveCharacterStats();
+        float healingMult = characterStats != null
+            ? Mathf.Max(0.25f, characterStats.GetValue(StatType.HealingMultiplier))
+            : 1f;
+        int scaledAmount = Mathf.Max(1, Mathf.RoundToInt(amount * healingMult));
+
+        int effectiveMax = MaxHp;
         int previous = currentHp;
-        currentHp = Mathf.Min(maxHp, currentHp + amount);
+        currentHp = Mathf.Min(effectiveMax, currentHp + scaledAmount);
         int actualHealed = currentHp - previous;
 
         if (actualHealed > 0)
         {
             MineCombatFeedback.ShowHealPopup(transform.position, actualHealed);
             OnHealed?.Invoke(actualHealed);
-            OnHealthChanged?.Invoke(currentHp, maxHp);
+            OnHealthChanged?.Invoke(currentHp, effectiveMax);
         }
+    }
+
+    public void RestoreHealth(int savedCurrentHp)
+    {
+        ResolveCharacterStats();
+        int effectiveMax = MaxHp;
+        StopInvincibility();
+        externalInvulnerableCount = 0;
+
+        if (savedCurrentHp <= 0)
+        {
+            currentHp = effectiveMax;
+            isKnockedOut = false;
+        }
+        else
+        {
+            currentHp = Mathf.Clamp(savedCurrentHp, 1, effectiveMax);
+            isKnockedOut = false;
+        }
+
+        OnHealthChanged?.Invoke(currentHp, effectiveMax);
     }
 
     public void ResetFullHealth()
     {
+        ResolveCharacterStats();
         StopInvincibility();
         isKnockedOut = false;
         externalInvulnerableCount = 0;
-        currentHp = Mathf.Max(1, maxHp);
-        OnHealthChanged?.Invoke(currentHp, maxHp);
+        currentHp = Mathf.Max(1, MaxHp);
+        OnHealthChanged?.Invoke(currentHp, MaxHp);
     }
 
     public void Revive(float hpRatio = 1f)
     {
+        ResolveCharacterStats();
+        int effectiveMax = MaxHp;
         StopInvincibility();
         isKnockedOut = false;
         externalInvulnerableCount = 0;
-        currentHp = Mathf.Clamp(Mathf.RoundToInt(maxHp * Mathf.Clamp01(hpRatio)), 1, Mathf.Max(1, maxHp));
-        OnHealthChanged?.Invoke(currentHp, maxHp);
+        currentHp = Mathf.Clamp(Mathf.RoundToInt(effectiveMax * Mathf.Clamp01(hpRatio)), 1, Mathf.Max(1, effectiveMax));
+        OnHealthChanged?.Invoke(currentHp, effectiveMax);
     }
 
     public void SetExternalInvulnerable(bool active)
@@ -153,7 +287,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void NotifyCurrentHealth()
     {
-        OnHealthChanged?.Invoke(currentHp, maxHp);
+        OnHealthChanged?.Invoke(currentHp, MaxHp);
     }
 
     private void TriggerKnockout(DamageInfo fatalHit)

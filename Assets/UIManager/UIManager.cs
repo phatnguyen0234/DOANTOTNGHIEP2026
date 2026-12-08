@@ -153,6 +153,22 @@ namespace BlitzyUI
                 ExecuteNextQueueItem();
             }
 
+            // Phím Tab: bật/tắt nhanh Inventory (kèm Tab/Panel Nhân vật & Trang bị phía trên túi đồ)
+            if (handleEscapeKey && Input.GetKeyDown(KeyCode.Tab))
+            {
+                if (!IsInputFieldFocused())
+                {
+                    if (!HasActiveScreens && _lastPopFrame != Time.frameCount)
+                    {
+                        QueuePush(ScreenIds.Inventory);
+                    }
+                    else if (GetScreen(ScreenIds.Inventory) != null && ActiveScreenCount == 1)
+                    {
+                        QueuePopTo(ScreenIds.Inventory, include: true);
+                    }
+                }
+            }
+
             // Centralized Escape handling (đóng UI đang mở, hoặc mở túi đồ khi không có UI nào đang mở)
             if (handleEscapeKey && Input.GetKeyDown(KeyCode.Escape))
             {
@@ -191,10 +207,7 @@ namespace BlitzyUI
                 else if (_lastPopFrame != Time.frameCount)
                 {
                     // Bỏ qua nếu người chơi đang focus trong ô InputField
-                    if (UnityEngine.EventSystems.EventSystem.current != null &&
-                        UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject != null &&
-                        (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<TMPro.TMP_InputField>() != null ||
-                         UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() != null))
+                    if (IsInputFieldFocused())
                     {
                         return;
                     }
@@ -202,6 +215,19 @@ namespace BlitzyUI
                     QueuePush(ScreenIds.Inventory);
                 }
             }
+        }
+
+        private static bool IsInputFieldFocused()
+        {
+            if (UnityEngine.EventSystems.EventSystem.current == null ||
+                UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == null)
+            {
+                return false;
+            }
+
+            GameObject selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            return selected.GetComponent<TMPro.TMP_InputField>() != null ||
+                   selected.GetComponent<UnityEngine.UI.InputField>() != null;
         }
 
         private void EnsureRootCanvas()

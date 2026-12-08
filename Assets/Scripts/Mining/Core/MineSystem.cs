@@ -76,6 +76,7 @@ public class MineSystem : MonoBehaviour
     private void Start()
     {
         ResolveDependencies();
+        EnsurePlayerCharacterStats();
         EnsurePlayerItemCollector();
         EnsurePlayerHealth();
 
@@ -463,23 +464,51 @@ public class MineSystem : MonoBehaviour
         return alive;
     }
 
+    private void EnsurePlayerCharacterStats()
+    {
+        PlayerMovement player = PlayerMovement.instance;
+        if (player == null) return;
+
+        CharacterStats stats = player.GetComponent<CharacterStats>();
+        if (stats == null)
+        {
+            stats = player.gameObject.AddComponent<CharacterStats>();
+        }
+        stats.EnsureInitialized();
+    }
+
     private void EnsurePlayerHealth()
     {
         PlayerMovement player = PlayerMovement.instance;
         if (player == null) return;
 
+        CharacterStats stats = player.GetComponent<CharacterStats>();
         PlayerHealth health = player.GetComponent<PlayerHealth>();
+        bool addedNow = false;
         if (health == null)
         {
             health = player.gameObject.AddComponent<PlayerHealth>();
+            addedNow = true;
+        }
+        if (stats != null)
+        {
+            health.BindCharacterStats(stats);
         }
 
         UnsubscribePlayerHealth();
         subscribedPlayerHealth = health;
         subscribedPlayerHealth.OnKnockedOut += HandlePlayerKnockedOut;
 
-        // Bắt đầu chuyến đi hầm mỏ với đầy máu
-        subscribedPlayerHealth.ResetFullHealth();
+        // Chỉ reset đầy máu nếu mới gắn PlayerHealth hoặc Player đang Knockout/HP <= 0;
+        // giữ nguyên HP và chỉ số hiện có khi đi vào hầm mỏ (STAT-12).
+        if (addedNow || subscribedPlayerHealth.IsKnockedOut || subscribedPlayerHealth.CurrentHp <= 0)
+        {
+            subscribedPlayerHealth.ResetFullHealth();
+        }
+        else
+        {
+            subscribedPlayerHealth.NotifyCurrentHealth();
+        }
     }
 
     private void UnsubscribePlayerHealth()

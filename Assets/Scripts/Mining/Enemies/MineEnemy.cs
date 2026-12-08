@@ -691,7 +691,14 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
 
     public DropContext GetDropContext()
     {
-        return new DropContext(gameObject, PlayerMovement.instance != null ? PlayerMovement.instance.gameObject : null, null, 1, 1f, 0f);
+        float luck = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.Luck) : 0f;
+        return new DropContext(
+            gameObject,
+            PlayerMovement.instance != null ? PlayerMovement.instance.gameObject : null,
+            null,
+            1,
+            1f,
+            luck);
     }
 
     #endregion

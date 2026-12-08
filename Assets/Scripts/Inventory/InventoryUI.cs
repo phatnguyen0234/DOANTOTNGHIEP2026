@@ -44,6 +44,10 @@ public class InventoryUI : BlitzyUI.Screen
     [Tooltip("Canvas gốc chứa giao diện (tự động tìm kiếm nếu để trống).")]
     [SerializeField] private Canvas rootCanvas;
 
+    [Header("Character Stats & Equipment Panel")]
+    [Tooltip("Panel Tab/Chỉ số & 6 ô Trang bị nằm phía trên BagContainer (tự tìm trong con nếu để trống).")]
+    [SerializeField] private CharacterInventoryPanel characterPanel;
+
     private readonly List<InventorySlotUI> slotUIList = new List<InventorySlotUI>();
     private bool isInitialized = false;
 
@@ -188,6 +192,7 @@ public class InventoryUI : BlitzyUI.Screen
     public override void OnFocus()
     {
         RefreshAllSlots();
+        RefreshCharacterPanel();
     }
 
     public override void OnFocusLost()
@@ -322,7 +327,21 @@ public class InventoryUI : BlitzyUI.Screen
         }
 
         RefreshAllSlots();
+        RefreshCharacterPanel();
         OnBagToggled?.Invoke(true);
+    }
+
+    private void RefreshCharacterPanel()
+    {
+        if (characterPanel == null)
+        {
+            characterPanel = GetComponentInChildren<CharacterInventoryPanel>(true);
+        }
+
+        if (characterPanel != null)
+        {
+            characterPanel.RefreshAll();
+        }
     }
 
     private void CloseBagInternal()

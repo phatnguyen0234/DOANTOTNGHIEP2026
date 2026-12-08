@@ -71,11 +71,15 @@ public class ShippingBin : MonoBehaviour, IInteractable
         int dailyTotal = 0;
         Debug.Log("--- END OF DAY SHIPPING SUMMARY ---");
 
+        float sellMultiplier = CharacterStats.Instance != null
+            ? Mathf.Max(0.5f, CharacterStats.Instance.GetValue(StatType.SellPriceMultiplier))
+            : 1f;
+
         foreach (var shipment in pendingShipments)
         {
             ItemData item = shipment.Key;
             int amount = shipment.Value;
-            int revenue = item.SellPrice * amount;
+            int revenue = Mathf.RoundToInt(item.SellPrice * amount * sellMultiplier);
 
             dailyTotal += revenue;
             Debug.Log($"- Sold {amount}x {item.ItemName}: +{revenue}G");

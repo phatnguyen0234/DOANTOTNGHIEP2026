@@ -41,6 +41,12 @@ public class ItemData : ScriptableObject
     [Tooltip("Dữ liệu chỉ số chiến đấu nếu item là vũ khí (Kiếm, Cung, Gậy phép...).")]
     [SerializeField] private WeaponData weaponData;
 
+    [Tooltip("Dữ liệu thông số khai thác nếu item là cuốc chim (Pickaxe).")]
+    [SerializeField] private MiningToolData miningToolData;
+
+    [Tooltip("Dữ liệu chỉ số trang bị nếu item là mũ, áo, giày, nhẫn hoặc phụ kiện.")]
+    [SerializeField] private EquipmentData equipmentData;
+
     [Tooltip("Tên Trigger Animator tùy chỉnh để chạy animation khi sử dụng (để trống sẽ dùng mặc định theo ToolType).")]
     [SerializeField] private string animationTrigger = "";
 
@@ -70,6 +76,8 @@ public class ItemData : ScriptableObject
     public FertilizerType FertilizerType => fertilizerType;
     public FishingRodData RodData => rodData;
     public WeaponData WeaponData => weaponData;
+    public MiningToolData MiningToolData => miningToolData;
+    public EquipmentData EquipmentData => equipmentData;
     public string AnimationTrigger => animationTrigger;
     public int MaxStack => maxStack;
     public int BuyPrice => buyPrice;
