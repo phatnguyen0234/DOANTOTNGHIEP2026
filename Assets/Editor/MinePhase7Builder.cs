@@ -28,6 +28,7 @@ public static class MinePhase7Builder
     private const string MapDataFolder = "Assets/Data/Mining/Maps";
     private const string FloorDataFolder = "Assets/Data/Mining/Floors";
     private const string FloorDatabasePath = "Assets/Data/Mining/MineFloorDatabase.asset";
+    private const string MineExitLadderOutPrefabPath = "Assets/Prefabs/Mining/Props/MineExitLadderOut.prefab";
 
     private const string CopperOrePrefabPath = "Assets/Prefabs/Mining/Rocks/MineOre_Copper.prefab";
     private const string IronOrePrefabPath = "Assets/Prefabs/Mining/Rocks/MineOre_Iron.prefab";
@@ -773,23 +774,12 @@ public static class MinePhase7Builder
             clampMax.SetParent(boundsGo.transform, false);
             clampMax.position = new Vector3(spec.MaxX + 1, spec.MaxY + 1, 0f);
 
-            // StaticProps -> MineReturnDoor
+            // StaticProps -> MineExitLadderOut (đáy Stairs_4 đặt đúng ô ReturnDoorCell)
             GameObject propsGo = new GameObject("StaticProps");
             propsGo.transform.SetParent(root.transform, false);
 
-            GameObject doorGo = new GameObject("MineReturnDoor");
-            doorGo.transform.SetParent(propsGo.transform, false);
-            doorGo.layer = InteractableLayer;
-            doorGo.transform.position = floorTilemap.GetCellCenterWorld(spec.ReturnDoorCell);
-
-            SpriteRenderer doorSr = doorGo.AddComponent<SpriteRenderer>();
-            doorSr.sprite = doorSprite;
-            doorSr.sortingOrder = 0;
-
-            BoxCollider2D doorCol = doorGo.AddComponent<BoxCollider2D>();
-            doorCol.size = new Vector2(1.2f, 1.2f);
-            doorCol.isTrigger = true;
-            MineReturnDoor returnDoor = doorGo.AddComponent<MineReturnDoor>();
+            Vector3 returnDoorWorldPos = floorTilemap.GetCellCenterWorld(spec.ReturnDoorCell);
+            MineReturnDoor returnDoor = CreateReturnDoorInstance(propsGo.transform, returnDoorWorldPos, doorSprite);
 
             // SpawnPoints
             GameObject spRoot = new GameObject("SpawnPoints");
@@ -815,6 +805,34 @@ public static class MinePhase7Builder
         {
             UnityEngine.Object.DestroyImmediate(root);
         }
+    }
+
+    private static MineReturnDoor CreateReturnDoorInstance(Transform parent, Vector3 worldPosition, Sprite fallbackDoorSprite)
+    {
+        GameObject exitLadderOutPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MineExitLadderOutPrefabPath);
+        if (exitLadderOutPrefab != null && exitLadderOutPrefab.GetComponent<MineReturnDoor>() != null)
+        {
+            GameObject ladderInstance = PrefabUtility.InstantiatePrefab(exitLadderOutPrefab, parent) as GameObject;
+            if (ladderInstance != null)
+            {
+                ladderInstance.transform.position = worldPosition;
+                return ladderInstance.GetComponent<MineReturnDoor>();
+            }
+        }
+
+        GameObject doorGo = new GameObject("MineReturnDoor");
+        doorGo.transform.SetParent(parent, false);
+        doorGo.layer = InteractableLayer;
+        doorGo.transform.position = worldPosition;
+
+        SpriteRenderer doorSr = doorGo.AddComponent<SpriteRenderer>();
+        doorSr.sprite = fallbackDoorSprite;
+        doorSr.sortingOrder = 0;
+
+        BoxCollider2D doorCol = doorGo.AddComponent<BoxCollider2D>();
+        doorCol.size = new Vector2(1.2f, 1.2f);
+        doorCol.isTrigger = true;
+        return doorGo.AddComponent<MineReturnDoor>();
     }
 
     private static MineMapData CreateOrUpdateMapData(
