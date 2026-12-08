@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,12 +23,122 @@ public static class CharacterStatsSetupBuilder
     {
         CreateCoreStatsAssets();
         CreateAndLinkMiningTools();
+        ConfigurePhase3MiningIntegration();
         CreateAndLinkEquipmentData();
         AttachComponentsToPlayerInOpenScene();
         BuildCharacterPanelInInventoryPrefab();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("<color=#80FF80>[CharacterStatsSetup] Đã hoàn tất toàn bộ cấu hình Character Stats System!</color>");
+    }
+
+    [MenuItem("Tools/Character Stats/2b. Configure Phase 3 (PickaxeSpeed Animator & Rock DropTables)")]
+    public static void ConfigurePhase3MiningIntegration()
+    {
+        ConfigurePickaxeSpeedAnimatorParameter();
+        ConfigureRockDropTableYieldFlags();
+        AssetDatabase.SaveAssets();
+    }
+
+    private static void ConfigurePickaxeSpeedAnimatorParameter()
+    {
+        const string controllerPath = "Assets/Animation/Player/Player.controller";
+        AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+        if (controller == null)
+        {
+            Debug.LogWarning($"[CharacterStatsSetup] Không tìm thấy AnimatorController tại {controllerPath}.");
+            return;
+        }
+
+        bool hasParam = false;
+        AnimatorControllerParameter[] parameters = controller.parameters;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (parameters[i].name == "PickaxeSpeed" && parameters[i].type == AnimatorControllerParameterType.Float)
+            {
+                hasParam = true;
+                break;
+            }
+        }
+
+        if (!hasParam)
+        {
+            controller.AddParameter(new AnimatorControllerParameter
+            {
+                name = "PickaxeSpeed",
+                type = AnimatorControllerParameterType.Float,
+                defaultFloat = 1f
+            });
+        }
+
+        int updatedStates = 0;
+        AnimatorControllerLayer[] layers = controller.layers;
+        for (int l = 0; l < layers.Length; l++)
+        {
+            AnimatorStateMachine sm = layers[l].stateMachine;
+            if (sm == null) continue;
+            ChildAnimatorState[] states = sm.states;
+            for (int s = 0; s < states.Length; s++)
+            {
+                AnimatorState state = states[s].state;
+                if (state != null && state.name.ToLowerInvariant().Contains("pickaxe"))
+                {
+                    state.speedParameterActive = true;
+                    state.speedParameter = "PickaxeSpeed";
+                    EditorUtility.SetDirty(state);
+                    updatedStates++;
+                }
+            }
+        }
+
+        EditorUtility.SetDirty(controller);
+        Debug.Log($"[CharacterStatsSetup] Đã cấu hình tham số Float 'PickaxeSpeed' (default 1) cho {updatedStates} state Pickaxe trong {controllerPath}.");
+    }
+
+    private static void ConfigureRockDropTableYieldFlags()
+    {
+        string[] guids = AssetDatabase.FindAssets("t:DropTable", new[] { "Assets/Data/DropTables/Rocks" });
+        int tablesUpdated = 0;
+        int entriesEnabled = 0;
+
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+            DropTable table = AssetDatabase.LoadAssetAtPath<DropTable>(path);
+            if (table == null) continue;
+
+            SerializedObject so = new SerializedObject(table);
+            SerializedProperty entriesProp = so.FindProperty("entries");
+            if (entriesProp == null || !entriesProp.isArray) continue;
+
+            bool changed = false;
+            for (int e = 0; e < entriesProp.arraySize; e++)
+            {
+                SerializedProperty entry = entriesProp.GetArrayElementAtIndex(e);
+                SerializedProperty dropChanceProp = entry.FindPropertyRelative("dropChance");
+                SerializedProperty affectedByLuckProp = entry.FindPropertyRelative("affectedByLuck");
+                SerializedProperty affectedByYieldProp = entry.FindPropertyRelative("affectedByYieldBonus");
+                if (dropChanceProp == null || affectedByLuckProp == null || affectedByYieldProp == null) continue;
+
+                // Chỉ bật MiningYieldBonus cho đá/quặng phổ thông (dropChance >= 0.7 và không phải mục hiếm chịu ảnh hưởng Luck)
+                bool shouldAllowYieldBonus = dropChanceProp.floatValue >= 0.7f && !affectedByLuckProp.boolValue;
+                if (affectedByYieldProp.boolValue != shouldAllowYieldBonus)
+                {
+                    affectedByYieldProp.boolValue = shouldAllowYieldBonus;
+                    changed = true;
+                }
+                if (shouldAllowYieldBonus) entriesEnabled++;
+            }
+
+            if (changed)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(table);
+                tablesUpdated++;
+            }
+        }
+
+        Debug.Log($"[CharacterStatsSetup] Đã cập nhật affectedByYieldBonus trên {tablesUpdated} bảng DropTable_Rock ({entriesEnabled} mục quặng/đá thường được hưởng MiningYieldBonus; đá quý giữ tắt).");
     }
 
     public static void RunFullSetupAndVerify()

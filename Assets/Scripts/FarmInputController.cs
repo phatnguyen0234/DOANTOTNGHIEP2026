@@ -683,8 +683,19 @@ public class FarmInputController : MonoBehaviour
 
                 Vector3 rockPos = rock.transform.position;
                 Vector3Int rockcell = groundTileMap.WorldToCell(rockPos);
-                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rockPos);
-                rock.Hit(player.gameObject);
+                ItemData pickaxeItem = hotbarController != null && hotbarController.SelectedSlot != null && !hotbarController.SelectedSlot.IsEmpty()
+                    ? hotbarController.SelectedSlot.ItemData
+                    : null;
+                ResolvedMiningProfile miningProfile = MiningStatResolver.Resolve(pickaxeItem, CharacterStats.Instance);
+
+                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rockPos, miningProfile.AnimationSpeed);
+                rock.Hit(
+                    player.gameObject,
+                    pickaxeItem,
+                    miningProfile.ToolTier,
+                    miningProfile.MiningDamage,
+                    miningProfile.Luck,
+                    miningProfile.MiningYieldBonus);
                 if (rock == null || rock.IsBroken)
                 {
                     SoilManager.Instance.OnHitRock(rockcell);

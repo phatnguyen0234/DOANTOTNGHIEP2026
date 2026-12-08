@@ -36,6 +36,7 @@ public class PlayerMovement : MonoBehaviour
     private float knockbackTimer = 0f;
     private float knockbackTotalDuration = 0.14f;
     private float swordSafetyTimer = 0f;
+    private float pickaxeSafetyTimer = 0f;
     public bool HasManualInput { get; private set; }
     public bool IsMovementLocked => movementLockCount > 0;
     public bool IsInKnockback => knockbackTimer > 0f;
@@ -73,6 +74,7 @@ public class PlayerMovement : MonoBehaviour
         isUsingWater = false;
         isUsingAxe = false;
         isUsingPickaxe = false;
+        pickaxeSafetyTimer = 0f;
         isUsingSickle = false;
         isUsingShovel = false;
         isUsingSword = false;
@@ -222,6 +224,15 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
+        if (isUsingPickaxe)
+        {
+            pickaxeSafetyTimer -= Time.deltaTime;
+            if (pickaxeSafetyTimer <= 0f)
+            {
+                isUsingPickaxe = false;
+            }
+        }
+
         bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
@@ -348,11 +359,13 @@ public class PlayerMovement : MonoBehaviour
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
         anim.SetFloat("Speed", 0);
+        float clampedSpeed = Mathf.Clamp(animSpeed, 0.5f, 2.5f);
         if (HasAnimatorParameter("PickaxeSpeed", AnimatorControllerParameterType.Float))
         {
-            anim.SetFloat("PickaxeSpeed", Mathf.Clamp(animSpeed, 0.5f, 2.5f));
+            anim.SetFloat("PickaxeSpeed", clampedSpeed);
         }
         anim.SetTrigger("UsePickaxe");
+        pickaxeSafetyTimer = Mathf.Clamp(0.65f / clampedSpeed, 0.20f, 1.10f);
     }
 
     public void TryUseSickle(Vector2 requestDirection)
@@ -382,6 +395,7 @@ public class PlayerMovement : MonoBehaviour
     public void OnCompletePickaxe()
     {
         isUsingPickaxe = false;
+        pickaxeSafetyTimer = 0f;
         // PlayerStamina.Instance.ConsumeStamina(4f);
     }
 

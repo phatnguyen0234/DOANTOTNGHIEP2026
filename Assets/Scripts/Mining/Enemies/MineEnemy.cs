@@ -490,14 +490,15 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
             rb.simulated = false;
         }
 
-        // Rơi vật phẩm ngay vị trí quái chết thông qua DropSystem
+        // Rơi vật phẩm ngay vị trí quái chết thông qua DropSystem (truyền Luck từ CharacterStats)
+        float luck = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.Luck) : 0f;
         DropContext dropCtx = new DropContext(
             source: gameObject,
             player: lastFatalHit.Attacker != null ? lastFatalHit.Attacker : (PlayerMovement.instance != null ? PlayerMovement.instance.gameObject : null),
             tool: lastFatalHit.SourceItem,
             toolLevel: 1,
             dropMultiplier: 1f,
-            luck: 0f
+            luck: luck
         );
         DropSystem.TriggerDrop(this, dropCtx);
 

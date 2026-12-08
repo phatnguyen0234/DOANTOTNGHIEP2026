@@ -27,6 +27,9 @@ public static class CharacterStatsVerificationRunner
         RunTest("STAT-11 MaxHealth Toggle No Free Heal", Test_STAT11_NoFreeHeal, ref passed, ref failed, report);
         RunTest("STAT-14 Weapon Swap CombatStatResolver", Test_STAT14_WeaponSwap, ref passed, ref failed, report);
         RunTest("STAT-15 Pickaxe Swap MiningStatResolver", Test_STAT15_PickaxeSwap, ref passed, ref failed, report);
+        RunTest("PHASE3 Combat Formulas (ATK, Speed, CritMult)", Test_PHASE3_CombatFormulas, ref passed, ref failed, report);
+        RunTest("PHASE3 Mining Formulas (Cooldown, Hits, Speed)", Test_PHASE3_MiningFormulas, ref passed, ref failed, report);
+        RunTest("PHASE3 DropGenerator Decimal Luck & YieldBonus Filter", Test_PHASE3_DropLuckAndYield, ref passed, ref failed, report);
         RunTest("STAT-16 High Defense Cap 75% & Min 1 Dmg", Test_STAT16_DefenseCap, ref passed, ref failed, report);
         RunTest("STAT-17 Crit Chance Clamp 50% & Non-Negative", Test_STAT17_CritClamp, ref passed, ref failed, report);
         RunTest("STAT-18 Save & Load No Double Counting", Test_STAT18_SaveLoadReconstruction, ref passed, ref failed, report);
@@ -298,6 +301,117 @@ public static class CharacterStatsVerificationRunner
             UnityEngine.Object.DestroyImmediate(go);
             UnityEngine.Object.DestroyImmediate(pickaxe);
             UnityEngine.Object.DestroyImmediate(toolData);
+        }
+    }
+
+    private static void Test_PHASE3_CombatFormulas()
+    {
+        GameObject go = new GameObject("V_P3_COMBAT");
+        ItemData swordItem = ScriptableObject.CreateInstance<ItemData>();
+        WeaponData weaponData = ScriptableObject.CreateInstance<WeaponData>();
+        try
+        {
+            SetPrivateField(weaponData, "weaponName", "Wooden Sword");
+            SetPrivateField(weaponData, "damage", 12);
+            SetPrivateField(weaponData, "attackCooldown", 0.40f);
+            SetPrivateField(weaponData, "critChance", 0.05f);
+            SetPrivateField(weaponData, "critMultiplier", 1.50f);
+            SetPrivateField(weaponData, "animationSpeed", 1.0f);
+            SetPrivateField(swordItem, "weaponData", weaponData);
+
+            CharacterStats stats = go.AddComponent<CharacterStats>();
+            stats.Initialize();
+            stats.AddModifier(new StatModifier(StatType.AttackBonus, StatModifierType.Flat, 8f, "Test.Atk"));
+            stats.AddModifier(new StatModifier(StatType.DamageMultiplier, StatModifierType.PercentAdd, 0.25f, "Test.Mult"));
+            stats.AddModifier(new StatModifier(StatType.AttackSpeed, StatModifierType.PercentAdd, 0.25f, "Test.Spd"));
+            stats.AddModifier(new StatModifier(StatType.CriticalChanceBonus, StatModifierType.Flat, 0.10f, "Test.Crit"));
+            stats.AddModifier(new StatModifier(StatType.CriticalDamageBonus, StatModifierType.Flat, 0.30f, "Test.CritDmg"));
+
+            ResolvedAttackProfile profile = CombatStatResolver.Resolve(swordItem, stats);
+
+            // (12 + 8) * 1.25 = 25
+            AssertEqual(25, profile.FinalDamage, 0.001f, "ATK formula");
+            // 0.40 / 1.25 = 0.32s
+            AssertEqual(0.32f, profile.Cooldown, 0.001f, "Cooldown formula");
+            // 1.0 * 1.25 = 1.25 anim speed
+            AssertEqual(1.25f, profile.AnimationSpeed, 0.001f, "AnimSpeed formula");
+            // 0.05 + 0.10 = 0.15 crit chance
+            AssertEqual(0.15f, profile.CritChance, 0.001f, "CritChance formula");
+            // 1.50 + 0.30 = 1.80 crit mult
+            AssertEqual(1.80f, profile.CritMultiplier, 0.001f, "CritMultiplier formula");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(swordItem);
+            UnityEngine.Object.DestroyImmediate(weaponData);
+        }
+    }
+
+    private static void Test_PHASE3_MiningFormulas()
+    {
+        GameObject go = new GameObject("V_P3_MINING");
+        ItemData pickaxe = ScriptableObject.CreateInstance<ItemData>();
+        MiningToolData toolData = ScriptableObject.CreateInstance<MiningToolData>();
+        try
+        {
+            toolData.Configure("Iron Pickaxe", pickaxe, 3, 3, 0.40f, 4f, 1.85f, 1f);
+            SetPrivateField(pickaxe, "miningToolData", toolData);
+
+            CharacterStats stats = go.AddComponent<CharacterStats>();
+            stats.Initialize();
+            stats.AddModifier(new StatModifier(StatType.MiningPowerBonus, StatModifierType.Flat, 1f, "Test.MP"));
+            stats.AddModifier(new StatModifier(StatType.MiningSpeed, StatModifierType.PercentAdd, 0.25f, "Test.MS"));
+            stats.AddModifier(new StatModifier(StatType.MiningYieldBonus, StatModifierType.Flat, 0.20f, "Test.MY"));
+            stats.AddModifier(new StatModifier(StatType.Luck, StatModifierType.Flat, 0.05f, "Test.Luck"));
+
+            ResolvedMiningProfile profile = MiningStatResolver.Resolve(pickaxe, stats);
+            AssertEqual(4, profile.MiningDamage, 0.001f, "MiningDamage = 3 + 1");
+            AssertEqual(3, profile.CalculateHitsRequired(9), 0.001f, "Ceil(9/4) = 3 hits");
+            AssertEqual(0.32f, profile.Cooldown, 0.001f, "0.40 / 1.25 = 0.32s");
+            AssertEqual(1.25f, profile.AnimationSpeed, 0.001f, "AnimSpeed 1.25x");
+            AssertEqual(0.20f, profile.MiningYieldBonus, 0.001f, "MiningYieldBonus");
+            AssertEqual(0.05f, profile.Luck, 0.001f, "Luck");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(pickaxe);
+            UnityEngine.Object.DestroyImmediate(toolData);
+        }
+    }
+
+    private static void Test_PHASE3_DropLuckAndYield()
+    {
+        DropTable table = ScriptableObject.CreateInstance<DropTable>();
+        ItemData commonOre = ScriptableObject.CreateInstance<ItemData>();
+        ItemData rareGem = ScriptableObject.CreateInstance<ItemData>();
+        try
+        {
+            // Mục 1: quặng thường (dropChance = 1, affectedByYieldBonus = true)
+            DropEntry oreEntry = new DropEntry(commonOre, 2, 2, 1f);
+            SetPrivateField(oreEntry, "affectedByYieldBonus", true);
+
+            // Mục 2: đá quý hiếm (dropChance = 0.50, affectedByLuck = true, affectedByYieldBonus = false)
+            DropEntry gemEntry = new DropEntry(rareGem, 1, 1, 0.50f);
+            SetPrivateField(gemEntry, "affectedByLuck", true);
+            SetPrivateField(gemEntry, "affectedByYieldBonus", false);
+
+            SetPrivateField(table, "entries", new List<DropEntry> { oreEntry, gemEntry });
+
+            // Với Luck = 0.50 (+50% thập phân -> 0.50 + 0.50 = 1.00 chắc chắn rơi) và yieldBonus = 1.0 (chắc chắn +1 quặng thường, không +1 đá quý)
+            DropContext ctx = new DropContext(null, null, null, 1, 1f, luck: 0.50f, yieldBonusChance: 1.0f);
+            List<ItemDropResult> drops = DropGenerator.Generate(table, ctx);
+
+            AssertEqual(2, drops.Count, 0.001f, "Both ore and luck-boosted gem must drop");
+            AssertEqual(3, drops[0].amount, 0.001f, "Common ore gets +1 yield bonus (2 -> 3)");
+            AssertEqual(1, drops[1].amount, 0.001f, "Rare gem must NOT get yield bonus (stays 1)");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(table);
+            UnityEngine.Object.DestroyImmediate(commonOre);
+            UnityEngine.Object.DestroyImmediate(rareGem);
         }
     }
 
