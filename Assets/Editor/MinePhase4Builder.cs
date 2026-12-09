@@ -7,13 +7,12 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Công cụ Editor dựng trọn bộ tài nguyên Phase 4 – Quái vật, Chiến đấu, PlayerHealth, ClearEnemies & Knockout:
+// Công cụ Editor dựng trọn bộ tài nguyên Phase 4 – Quái vật, Chiến đấu, PlayerHealth & Knockout:
 // - Đảm bảo Layer 9 = "Enemy" trong TagManager.asset
 // - Sinh 3 MineEnemyData SO (GreenSlime, PurpleSlime, SpearGoblin) tự cắt 4 hướng từ spritesheet có sẵn
 // - Sinh 3 Prefab quái vật tại Assets/Prefabs/Mining/Enemies/
 // - Sinh Prefab VFX vệt chém MineSlashEffect.prefab
-// - Tự gán enemyPrefabs cho các tầng MineFloor_03..09 (bao gồm Tầng 8 ClearEnemies)
-// - Cập nhật Scene Mine.unity với PlayerCombatController nối vào MineActionController
+// - Tự gán enemyPrefabs cho các tầng MineFloor_03..09// - Cập nhật Scene Mine.unity với PlayerCombatController nối vào MineActionController
 // - Chạy Stress Validation 100 lượt qua MinePhase7Builder
 public static class MinePhase4Builder
 {

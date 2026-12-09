@@ -10,17 +10,16 @@ public enum MineMapLayoutType
 
 public enum MineFloorType
 {
-    Normal,
-    Safe,
-    Reward,
-    ClearEnemies
+    Normal = 0,
+    Safe = 1
+    // 2 (Reward) và 3 (ClearEnemies) đã bị loại bỏ: không tái sử dụng các số này cho giá trị mới.
 }
 
 public enum MineExitConditionType
 {
-    Immediate,
-    BreakRocksChance,
-    ClearAllEnemies
+    Immediate = 0,
+    BreakRocksChance = 1
+    // 2 (ClearAllEnemies) đã bị loại bỏ: không tái sử dụng số này cho giá trị mới.
 }
 
 public enum MineSpawnPointType

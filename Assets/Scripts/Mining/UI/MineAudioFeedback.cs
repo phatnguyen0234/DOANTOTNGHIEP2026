@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Thành phần phản hồi âm thanh nhẹ (tùy chọn AudioClip) cho các sự kiện trong Mine.unity.
@@ -24,6 +25,8 @@ public class MineAudioFeedback : MonoBehaviour
     private MineExitController boundExitController;
     private PlayerCombatController boundCombatController;
     private PlayerHealth boundPlayerHealth;
+    private readonly List<Rock> boundFloorRocks = new List<Rock>();
+    private readonly List<MineEnemy> boundFloorEnemies = new List<MineEnemy>();
 
     private void Awake()
     {
@@ -69,13 +72,12 @@ public class MineAudioFeedback : MonoBehaviour
         {
             boundSystem.OnFloorLoaded -= HandleFloorLoaded;
             boundSystem.OnFloorLoaded += HandleFloorLoaded;
-            boundSystem.OnFloorRockBroken -= HandleRockBroken;
-            boundSystem.OnFloorRockBroken += HandleRockBroken;
-            boundSystem.OnFloorEnemyDied -= HandleEnemyDied;
-            boundSystem.OnFloorEnemyDied += HandleEnemyDied;
             boundSystem.OnPlayerKnockedOut -= HandlePlayerKnockedOut;
             boundSystem.OnPlayerKnockedOut += HandlePlayerKnockedOut;
             boundExitController = boundSystem.ExitController;
+
+            // Tầng đầu có thể đã được nạp trước khi component này Start -> gắn ngay vào tầng hiện tại
+            BindFloorObjects(boundSystem.CurrentMapResult);
         }
 
         if (boundExitController == null)
@@ -103,11 +105,11 @@ public class MineAudioFeedback : MonoBehaviour
 
     private void UnbindEvents()
     {
+        UnbindFloorObjects();
+
         if (boundSystem != null)
         {
             boundSystem.OnFloorLoaded -= HandleFloorLoaded;
-            boundSystem.OnFloorRockBroken -= HandleRockBroken;
-            boundSystem.OnFloorEnemyDied -= HandleEnemyDied;
             boundSystem.OnPlayerKnockedOut -= HandlePlayerKnockedOut;
             boundSystem = null;
         }
@@ -143,14 +145,70 @@ public class MineAudioFeedback : MonoBehaviour
         }
     }
 
+    // Đăng ký trực tiếp vào từng đá/quái của tầng hiện tại để phát SFX phá đá và quái chết.
+    private void BindFloorObjects(MineGeneratedMapResult mapResult)
+    {
+        UnbindFloorObjects();
+        if (mapResult == null) return;
+
+        if (mapResult.SpawnedRocks != null)
+        {
+            for (int i = 0; i < mapResult.SpawnedRocks.Count; i++)
+            {
+                Rock rock = mapResult.SpawnedRocks[i];
+                if (rock == null || rock.IsBroken) continue;
+                rock.OnRockBroken += HandleRockBroken;
+                boundFloorRocks.Add(rock);
+            }
+        }
+
+        if (mapResult.SpawnedEnemies != null)
+        {
+            for (int i = 0; i < mapResult.SpawnedEnemies.Count; i++)
+            {
+                MineEnemy enemy = mapResult.SpawnedEnemies[i];
+                if (enemy == null || enemy.IsDead) continue;
+                enemy.OnDied += HandleEnemyDied;
+                boundFloorEnemies.Add(enemy);
+            }
+        }
+    }
+
+    private void UnbindFloorObjects()
+    {
+        for (int i = 0; i < boundFloorRocks.Count; i++)
+        {
+            if (boundFloorRocks[i] != null)
+            {
+                boundFloorRocks[i].OnRockBroken -= HandleRockBroken;
+            }
+        }
+        boundFloorRocks.Clear();
+
+        for (int i = 0; i < boundFloorEnemies.Count; i++)
+        {
+            if (boundFloorEnemies[i] != null)
+            {
+                boundFloorEnemies[i].OnDied -= HandleEnemyDied;
+            }
+        }
+        boundFloorEnemies.Clear();
+    }
+
     private void HandleFloorLoaded(int floor, MineFloorData data)
     {
         TryBindPlayerHealth();
+        BindFloorObjects(boundSystem != null ? boundSystem.CurrentMapResult : null);
         PlayClip(floorLoadedClip);
     }
 
     private void HandleRockBroken(Rock rock)
     {
+        if (rock != null)
+        {
+            rock.OnRockBroken -= HandleRockBroken;
+            boundFloorRocks.Remove(rock);
+        }
         PlayClip(rockBreakClip);
     }
 
@@ -171,6 +229,11 @@ public class MineAudioFeedback : MonoBehaviour
 
     private void HandleEnemyDied(MineEnemy enemy, Vector3 pos)
     {
+        if (enemy != null)
+        {
+            enemy.OnDied -= HandleEnemyDied;
+            boundFloorEnemies.Remove(enemy);
+        }
         PlayClip(enemyDieClip);
     }
 

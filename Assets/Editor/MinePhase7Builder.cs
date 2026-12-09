@@ -37,10 +37,6 @@ public static class MinePhase7Builder
     private const string DropTableIronPath = "Assets/Data/DropTables/Rocks/DropTable_Rock_Iron.asset";
     private const string DropTableMonsterPath = "Assets/Data/DropTables/Foraging/DropTable_Monster_Common.asset";
 
-    private const string RewardCopperPickaxePath = "Assets/Data/InventoryItem/Tool/Copper Pickaxe.asset";
-    private const string RewardDiamondPath = "Assets/Data/InventoryItem/Resource/Diamond.asset";
-    private const string RewardCoalPath = "Assets/Data/InventoryItem/Resource/Coal.asset";
-
     private static readonly string[] ExistingRockPrefabPaths =
     {
         "Assets/Prefabs/Rock/Ground stones.prefab",
@@ -102,7 +98,7 @@ public static class MinePhase7Builder
         MineMapData mapMonster = BuildLayoutAndData(CreateMonsterDenSpec(), fallbackFloorTile, wallTile, doorSprite);
         MineMapData mapReward = BuildLayoutAndData(CreateRewardChamberSpec(), fallbackFloorTile, wallTile, doorSprite);
 
-        // 2. Tải tài nguyên Rock/Ore/DropTables & phần thưởng Tầng 10
+        // 2. Tải tài nguyên Rock/Ore/DropTables
         Rock[] basicRocks = LoadBasicRockPrefabs();
         Rock copperOre = AssetDatabase.LoadAssetAtPath<GameObject>(CopperOrePrefabPath)?.GetComponent<Rock>();
         Rock ironOre = AssetDatabase.LoadAssetAtPath<GameObject>(IronOrePrefabPath)?.GetComponent<Rock>();
@@ -115,8 +111,6 @@ public static class MinePhase7Builder
         Rock[] copperOnly = copperOre != null ? new[] { copperOre } : Array.Empty<Rock>();
         Rock[] ironOnly = ironOre != null ? new[] { ironOre } : copperOnly;
         Rock[] copperAndIron = (copperOre != null && ironOre != null) ? new[] { copperOre, ironOre } : copperOnly;
-
-        List<MineRewardEntry> floor10Rewards = BuildFloor10Rewards();
 
         // 3. Tạo cấu hình cân bằng đủ 10 tầng tương ứng diện tích mở rộng & số chốt chặn isRequired
         List<MineFloorData> allFloors = new List<MineFloorData>
@@ -149,17 +143,19 @@ public static class MinePhase7Builder
                 basicRocks, basicDrop, 1, copperAndIron, ironDrop != null ? ironDrop : copperDrop, 2, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.14f, 11, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(8, MineFloorType.ClearEnemies, mapMonster, new Vector2Int(12, 16), new Vector2Int(4, 6), new Vector2Int(5, 7),
+            // Tầng 8: hang quái (MonsterDen) nhưng vẫn mở lối xuống bằng cách phá đá như tầng thường
+            ConfigureFloor(8, MineFloorType.Normal, mapMonster, new Vector2Int(12, 16), new Vector2Int(4, 6), new Vector2Int(5, 7),
                 basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
-                MineExitConditionType.ClearAllEnemies, 0f, 1, isElevator: false, hasReward: false, null),
+                MineExitConditionType.BreakRocksChance, 0.13f, 12, isElevator: false, hasReward: false, null),
 
             ConfigureFloor(9, MineFloorType.Normal, mapOre, new Vector2Int(18, 24), new Vector2Int(12, 16), new Vector2Int(5, 7),
                 basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.13f, 12, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(10, MineFloorType.Reward, mapReward, Vector2Int.zero, Vector2Int.zero, Vector2Int.zero,
-                Array.Empty<Rock>(), null, 1, Array.Empty<Rock>(), null, 1, null,
-                MineExitConditionType.Immediate, 0f, 1, isElevator: false, hasReward: true, floor10Rewards)
+            // Tầng 10 (tầng cuối): tầng quặng thường, khó hơn tầng 9 một bậc; không sinh lối xuống vì không còn tầng kế tiếp
+            ConfigureFloor(10, MineFloorType.Normal, mapOre, new Vector2Int(20, 26), new Vector2Int(14, 18), new Vector2Int(6, 8),
+                basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
+                MineExitConditionType.BreakRocksChance, 0.12f, 13, isElevator: false, hasReward: false, null)
         };
 
         // 4. Cập nhật MineFloorDatabase.asset đầy đủ 10 tầng
@@ -974,21 +970,6 @@ public static class MinePhase7Builder
 
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(db);
-    }
-
-    private static List<MineRewardEntry> BuildFloor10Rewards()
-    {
-        List<MineRewardEntry> rewards = new List<MineRewardEntry>();
-
-        ItemData copperPickaxe = AssetDatabase.LoadAssetAtPath<ItemData>(RewardCopperPickaxePath);
-        ItemData diamond = AssetDatabase.LoadAssetAtPath<ItemData>(RewardDiamondPath);
-        ItemData coal = AssetDatabase.LoadAssetAtPath<ItemData>(RewardCoalPath);
-
-        if (copperPickaxe != null) rewards.Add(new MineRewardEntry { item = copperPickaxe, amount = 1 });
-        if (diamond != null) rewards.Add(new MineRewardEntry { item = diamond, amount = 1 });
-        if (coal != null) rewards.Add(new MineRewardEntry { item = coal, amount = 10 });
-
-        return rewards;
     }
 
     private static Rock[] LoadBasicRockPrefabs()

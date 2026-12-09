@@ -4,18 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Snapshot trạng thái tầng hiện tại gửi tới MineHUD để tránh coupling trực tiếp.
-public struct MineFloorStatus
-{
-    public int FloorNumber;
-    public int MaxFloorNumber;
-    public string MapDisplayName;
-    public MineFloorType FloorType;
-    public int RemainingRocks;
-    public int AliveEnemies;
-    public bool ExitSpawned;
-}
-
 // Điều phối trung tâm mỏng trong Scene Mine.unity.
 // Kết nối MineFloorDatabase, MineMapGenerator, MineExitController, CameraFollow (dùng chung từ Main) và PlayerMovement.
 public class MineSystem : MonoBehaviour
@@ -43,15 +31,11 @@ public class MineSystem : MonoBehaviour
     public bool IsKnockoutInProgress => isKnockoutInProgress;
 
     public event Action<int, MineFloorData> OnFloorLoaded;
-    public event Action<MineFloorStatus> OnFloorStatusChanged;
-    public event Action<Rock> OnFloorRockBroken;
-    public event Action<MineEnemy, Vector3> OnFloorEnemyDied;
     public event Action<string> OnPlayerKnockedOut;
     public event Action OnMineExited;
 
     private bool isTransitioning = false;
     private bool isKnockoutInProgress = false;
-    private float clearEnemiesWatchdogTimer = 0f;
     private readonly List<Rock> trackedFloorRocks = new List<Rock>();
     private readonly List<MineEnemy> trackedFloorEnemies = new List<MineEnemy>();
     private ItemCollector subscribedCollector;
@@ -84,25 +68,6 @@ public class MineSystem : MonoBehaviour
         int startFloor = Mathf.Max(1, MineTransitionContext.PendingStartFloor);
         Session.Reset(startFloor);
         LoadFloor(startFloor);
-    }
-
-    private void Update()
-    {
-        if (isTransitioning || isKnockoutInProgress) return;
-        if (CurrentFloorData == null || CurrentFloorData.ExitCondition != MineExitConditionType.ClearAllEnemies) return;
-        if (exitController == null || exitController.ExitSpawned) return;
-
-        clearEnemiesWatchdogTimer += Time.deltaTime;
-        if (clearEnemiesWatchdogTimer < 0.5f) return;
-        clearEnemiesWatchdogTimer = 0f;
-
-        int actualAlive = CountAliveTrackedEnemies();
-        if (actualAlive != Session.aliveEnemyCount)
-        {
-            Session.aliveEnemyCount = actualAlive;
-            exitController.SyncAliveEnemyCount(actualAlive);
-            EmitFloorStatusChanged();
-        }
     }
 
     private void OnDestroy()
@@ -185,8 +150,6 @@ public class MineSystem : MonoBehaviour
             Session.selectedMapId = floorData.MapData != null ? floorData.MapData.MapId : string.Empty;
             Session.ResetFloorState();
             Session.initialRockCount = generated.SpawnedRocks.Count;
-            Session.remainingRockCount = generated.SpawnedRocks.Count;
-            Session.aliveEnemyCount = generated.SpawnedEnemies.Count;
             SubscribeCurrentFloorRocks(generated.SpawnedRocks);
             SubscribeCurrentFloorEnemies(generated.SpawnedEnemies);
 
@@ -215,20 +178,12 @@ public class MineSystem : MonoBehaviour
             bool hasNextFloor = floorDatabase.HasFloor(floorNumber + 1);
             if (exitController != null)
             {
-                exitController.InitializeFloor(floorData, generated, hasNextFloor, initialEnemyCount: generated.SpawnedEnemies.Count);
+                exitController.InitializeFloor(floorData, generated, hasNextFloor);
             }
 
             OnFloorLoaded?.Invoke(floorNumber, floorData);
-            EmitFloorStatusChanged();
 
-            if (floorData.FloorType == MineFloorType.ClearEnemies && generated.SpawnedEnemies.Count > 0 && MineToastUI.Instance != null)
-            {
-                MineToastUI.Instance.ShowToast(
-                    $"Phòng Quái Vật! Tiêu diệt toàn bộ {generated.SpawnedEnemies.Count} quái để mở lối xuống!",
-                    MineToastType.Warn);
-            }
-
-            Debug.Log($"[MineSystem] Đã khởi tạo Tầng {floorNumber} (Map: {Session.selectedMapId}, Rocks: {Session.initialRockCount}, Enemies: {Session.aliveEnemyCount}, Fallback: {generated.UsedFallback}).");
+            Debug.Log($"[MineSystem] Đã khởi tạo Tầng {floorNumber} (Map: {Session.selectedMapId}, Rocks: {Session.initialRockCount}, Enemies: {generated.SpawnedEnemies.Count}, Fallback: {generated.UsedFallback}).");
             return true;
         }
         finally
@@ -278,7 +233,7 @@ public class MineSystem : MonoBehaviour
                 bool fadeFinished = false;
                 ScreenFader.Instance.FadeTransition(
                     midAction: () => LoadFloor(targetFloor),
-                    message: $"Tầng {targetFloor}",
+                    message: string.Empty,
                     customFadeDuration: floorFadeDuration,
                     holdDuration: floorHoldDuration,
                     onComplete: () => fadeFinished = true
@@ -379,15 +334,11 @@ public class MineSystem : MonoBehaviour
         }
 
         Session.rocksBrokenCount++;
-        Session.remainingRockCount = Mathf.Max(0, Session.remainingRockCount - 1);
 
         if (exitController != null)
         {
             exitController.NotifyRockBroken(brokenRock);
         }
-
-        OnFloorRockBroken?.Invoke(brokenRock);
-        EmitFloorStatusChanged();
     }
 
     private void SubscribeCurrentFloorEnemies(List<MineEnemy> enemies)
@@ -427,6 +378,7 @@ public class MineSystem : MonoBehaviour
         }
     }
 
+    // Chỉ gỡ quái đã chết khỏi danh sách theo dõi (dùng cho FreezeAllEnemies); quái không còn ảnh hưởng tới lối xuống.
     private void HandleEnemyDied(MineEnemy deadEnemy, Vector3 deathPos)
     {
         if (deadEnemy != null)
@@ -434,34 +386,6 @@ public class MineSystem : MonoBehaviour
             deadEnemy.OnDied -= HandleEnemyDied;
             trackedFloorEnemies.Remove(deadEnemy);
         }
-
-        int actualAlive = CountAliveTrackedEnemies();
-        Session.aliveEnemyCount = actualAlive;
-
-        if (exitController != null)
-        {
-            exitController.NotifyEnemyDied(deathPos);
-            exitController.SyncAliveEnemyCount(actualAlive, deathPos);
-        }
-
-        OnFloorEnemyDied?.Invoke(deadEnemy, deathPos);
-        EmitFloorStatusChanged();
-    }
-
-    private int CountAliveTrackedEnemies()
-    {
-        int alive = 0;
-        for (int i = trackedFloorEnemies.Count - 1; i >= 0; i--)
-        {
-            MineEnemy enemy = trackedFloorEnemies[i];
-            if (enemy == null || enemy.IsDead)
-            {
-                trackedFloorEnemies.RemoveAt(i);
-                continue;
-            }
-            alive++;
-        }
-        return alive;
     }
 
     private void EnsurePlayerCharacterStats()
@@ -614,27 +538,6 @@ public class MineSystem : MonoBehaviour
 
         isKnockoutInProgress = false;
         ExitMineToFarm();
-    }
-
-    public MineFloorStatus BuildCurrentFloorStatus()
-    {
-        return new MineFloorStatus
-        {
-            FloorNumber = Session != null ? Session.currentFloor : 1,
-            MaxFloorNumber = floorDatabase != null ? Mathf.Max(1, floorDatabase.MaxFloorNumber) : 10,
-            MapDisplayName = CurrentFloorData != null && CurrentFloorData.MapData != null
-                ? CurrentFloorData.MapData.DisplayName
-                : string.Empty,
-            FloorType = CurrentFloorData != null ? CurrentFloorData.FloorType : MineFloorType.Normal,
-            RemainingRocks = Session != null ? Session.remainingRockCount : 0,
-            AliveEnemies = exitController != null ? exitController.AliveEnemyCount : (Session != null ? Session.aliveEnemyCount : 0),
-            ExitSpawned = exitController != null ? exitController.ExitSpawned : (Session != null && Session.exitSpawned)
-        };
-    }
-
-    public void EmitFloorStatusChanged()
-    {
-        OnFloorStatusChanged?.Invoke(BuildCurrentFloorStatus());
     }
 
     private void EnsurePlayerItemCollector()

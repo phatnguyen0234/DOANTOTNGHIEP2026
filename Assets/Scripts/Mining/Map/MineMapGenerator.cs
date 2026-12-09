@@ -129,20 +129,6 @@ public class MineMapGenerator : MonoBehaviour
                 result.SpawnedRocks,
                 extraOutput: result.SpawnedOres);
 
-            // Đảm bảo tầng ClearEnemies luôn có ít nhất 1 vị trí spawn quái hợp lệ ngoài SafeZone
-            if (floorData.FloorType == MineFloorType.ClearEnemies &&
-                selectedPlan.PlannedEnemyCells.Count == 0 &&
-                floorData.EnemyPrefabs != null &&
-                floorData.EnemyPrefabs.Length > 0)
-            {
-                TryAddFallbackEnemyCells(
-                    currentMapInstance,
-                    mapData,
-                    selectedPlan,
-                    lastValidation,
-                    Mathf.Max(1, floorData.EnemyCountRange.x));
-            }
-
             // Sinh quái vật hầm mỏ theo cấu hình MineFloorData (Phase 4)
             SpawnEnemiesForCells(
                 currentMapInstance,
@@ -425,40 +411,6 @@ public class MineMapGenerator : MonoBehaviour
                 enemy.Configure(dropTableOverride, worldPos);
                 spawnedOutput?.Add(enemy);
             }
-        }
-    }
-
-    private static void TryAddFallbackEnemyCells(
-        MineMapInstance map,
-        MineMapData mapData,
-        MineSpawnPlan plan,
-        MineMapValidationResult validation,
-        int neededCount)
-    {
-        if (validation == null || validation.ReachableCells.Count == 0) return;
-
-        HashSet<Vector3Int> blocked = new HashSet<Vector3Int> { plan.EntryCell };
-        if (plan.ReturnDoorCell.HasValue) blocked.Add(plan.ReturnDoorCell.Value);
-        if (plan.PlannedRewardChestCell.HasValue) blocked.Add(plan.PlannedRewardChestCell.Value);
-        for (int i = 0; i < plan.PlannedRockCells.Count; i++) blocked.Add(plan.PlannedRockCells[i]);
-        for (int i = 0; i < plan.PlannedOreCells.Count; i++) blocked.Add(plan.PlannedOreCells[i]);
-
-        Vector3 entryWorld = map.GetCellCenterWorld(plan.EntryCell);
-        List<Vector3Int> candidates = new List<Vector3Int>();
-
-        foreach (Vector3Int cell in validation.ReachableCells)
-        {
-            if (blocked.Contains(cell)) continue;
-            if (!map.IsStructurallyWalkable(cell)) continue;
-            if (Vector2.Distance(entryWorld, map.GetCellCenterWorld(cell)) <= mapData.SafeZoneRadius) continue;
-            candidates.Add(cell);
-        }
-
-        Shuffle(candidates);
-        int count = Mathf.Min(neededCount, candidates.Count);
-        for (int i = 0; i < count; i++)
-        {
-            plan.PlannedEnemyCells.Add(candidates[i]);
         }
     }
 

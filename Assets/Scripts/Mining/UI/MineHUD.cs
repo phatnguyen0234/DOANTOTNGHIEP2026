@@ -2,38 +2,27 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD gọn nhẹ trong Scene Mine.unity (góc trên-trái).
-// Hiển thị số tầng, tên bản đồ, mục tiêu hiện tại và thanh HP (tự ẩn nếu chưa có PlayerHealth ở Phase 4).
-// Tự ẩn/hiện đồng bộ qua CanvasGroup khi BlitzyUI.UIManager mở Popup/Inventory.
+// HUD tối giản trong Scene Mine.unity (góc trên-trái): chỉ còn thanh HP của Player.
+// Thanh HP ẩn cho tới khi tìm thấy PlayerHealth; tự ẩn/hiện qua CanvasGroup khi BlitzyUI.UIManager mở Popup/Inventory.
 public class MineHUD : MonoBehaviour
 {
-    [Header("HUD Elements")]
+    [Header("HUD Root")]
     [SerializeField] private CanvasGroup hudCanvasGroup;
-    [SerializeField] private TMP_Text floorText;
-    [SerializeField] private TMP_Text mapNameText;
-    [SerializeField] private TMP_Text objectiveText;
 
-    [Header("Optional Health Bar (Phase 4)")]
+    [Header("Health Bar")]
     [SerializeField] private GameObject hpBarRoot;
     [SerializeField] private Image hpFillImage;
     [SerializeField] private TMP_Text hpText;
 
-    private MineSystem boundMineSystem;
     private PlayerHealth boundPlayerHealth;
 
     public void ConfigureReferences(
         CanvasGroup canvasGroup,
-        TMP_Text floor,
-        TMP_Text mapName,
-        TMP_Text objective,
-        GameObject healthRoot = null,
-        Image healthFill = null,
-        TMP_Text healthText = null)
+        GameObject healthRoot,
+        Image healthFill,
+        TMP_Text healthText)
     {
         hudCanvasGroup = canvasGroup;
-        floorText = floor;
-        mapNameText = mapName;
-        objectiveText = objective;
         hpBarRoot = healthRoot;
         hpFillImage = healthFill;
         hpText = healthText;
@@ -46,7 +35,7 @@ public class MineHUD : MonoBehaviour
             hudCanvasGroup = GetComponent<CanvasGroup>();
         }
 
-        // Mặc định ẩn thanh HP cho tới khi Phase 4 (PlayerHealth) gọi SetHealth
+        // Ẩn thanh HP cho tới khi bind được PlayerHealth và nhận giá trị đầu tiên
         if (hpBarRoot != null)
         {
             hpBarRoot.SetActive(false);
@@ -61,35 +50,25 @@ public class MineHUD : MonoBehaviour
             HandleAnyScreenActiveChanged(BlitzyUI.UIManager.Instance.HasActiveScreens);
         }
 
-        TryBindMineSystem();
         TryBindPlayerHealth();
     }
 
-    private void Start()
+    // PlayerHealth có thể được MineSystem gắn muộn hơn HUD -> thử bind lại cho tới khi thành công
+    private void Update()
     {
-        TryBindMineSystem();
-        TryBindPlayerHealth();
-        if (boundMineSystem != null && boundMineSystem.Session != null)
+        if (boundPlayerHealth == null)
         {
-            HandleFloorStatusChanged(boundMineSystem.BuildCurrentFloorStatus());
+            TryBindPlayerHealth();
         }
     }
 
     private void OnDisable()
     {
         BlitzyUI.UIManager.OnAnyScreenActiveChanged -= HandleAnyScreenActiveChanged;
-        UnbindMineSystem();
         UnbindPlayerHealth();
     }
 
-    private void OnDestroy()
-    {
-        BlitzyUI.UIManager.OnAnyScreenActiveChanged -= HandleAnyScreenActiveChanged;
-        UnbindMineSystem();
-        UnbindPlayerHealth();
-    }
-
-    // API mở cho Phase 4 (PlayerHealth.OnHealthChanged) cập nhật thanh máu
+    // Cập nhật thanh máu theo PlayerHealth.OnHealthChanged
     public void SetHealth(int currentHp, int maxHp)
     {
         if (hpBarRoot != null && !hpBarRoot.activeSelf)
@@ -106,33 +85,6 @@ public class MineHUD : MonoBehaviour
         if (hpText != null)
         {
             hpText.text = $"HP {Mathf.Max(0, currentHp)}/{Mathf.Max(1, maxHp)}";
-        }
-    }
-
-    private void TryBindMineSystem()
-    {
-        if (boundMineSystem != null) return;
-
-        boundMineSystem = MineSystem.Instance != null
-            ? MineSystem.Instance
-            : FindAnyObjectByType<MineSystem>();
-
-        if (boundMineSystem != null)
-        {
-            boundMineSystem.OnFloorStatusChanged -= HandleFloorStatusChanged;
-            boundMineSystem.OnFloorStatusChanged += HandleFloorStatusChanged;
-            boundMineSystem.OnFloorLoaded -= HandleFloorLoaded;
-            boundMineSystem.OnFloorLoaded += HandleFloorLoaded;
-        }
-    }
-
-    private void UnbindMineSystem()
-    {
-        if (boundMineSystem != null)
-        {
-            boundMineSystem.OnFloorStatusChanged -= HandleFloorStatusChanged;
-            boundMineSystem.OnFloorLoaded -= HandleFloorLoaded;
-            boundMineSystem = null;
         }
     }
 
@@ -158,50 +110,6 @@ public class MineHUD : MonoBehaviour
         {
             boundPlayerHealth.OnHealthChanged -= SetHealth;
             boundPlayerHealth = null;
-        }
-    }
-
-    private void HandleFloorLoaded(int floorNumber, MineFloorData floorData)
-    {
-        TryBindPlayerHealth();
-    }
-
-    private void HandleFloorStatusChanged(MineFloorStatus status)
-    {
-        if (floorText != null)
-        {
-            floorText.text = $"Tầng {status.FloorNumber} / {status.MaxFloorNumber}";
-        }
-
-        if (mapNameText != null)
-        {
-            mapNameText.text = string.IsNullOrEmpty(status.MapDisplayName)
-                ? "Hầm Mỏ"
-                : status.MapDisplayName;
-        }
-
-        if (objectiveText != null)
-        {
-            if (status.ExitSpawned)
-            {
-                objectiveText.text = "<color=#80FF80>Lối xuống đã mở!</color>";
-            }
-            else if (status.FloorType == MineFloorType.ClearEnemies)
-            {
-                objectiveText.text = $"<color=#FF9980>Tiêu diệt quái: còn {status.AliveEnemies}</color>";
-            }
-            else if (status.FloorType == MineFloorType.Reward)
-            {
-                objectiveText.text = "<color=#FFD54F>Tầng thưởng – Mở rương phần thưởng!</color>";
-            }
-            else if (status.FloorType == MineFloorType.Safe)
-            {
-                objectiveText.text = "<color=#80D8FF>Tầng an toàn – Mốc thang máy</color>";
-            }
-            else
-            {
-                objectiveText.text = $"Tìm lối xuống (Đá còn: {status.RemainingRocks})";
-            }
         }
     }
 

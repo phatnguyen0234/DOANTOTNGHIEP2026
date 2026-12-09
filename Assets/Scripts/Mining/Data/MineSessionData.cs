@@ -7,9 +7,7 @@ public class MineSessionData
     public int currentFloor;
     public string selectedMapId;
     public int initialRockCount;
-    public int remainingRockCount;
     public int rocksBrokenCount;
-    public int aliveEnemyCount;
     public bool exitUnlocked;
     public bool exitSpawned;
     public Vector3 exitWorldPosition;
@@ -25,9 +23,7 @@ public class MineSessionData
     public void ResetFloorState()
     {
         initialRockCount = 0;
-        remainingRockCount = 0;
         rocksBrokenCount = 0;
-        aliveEnemyCount = 0;
         exitUnlocked = false;
         exitSpawned = false;
         exitWorldPosition = Vector3.zero;

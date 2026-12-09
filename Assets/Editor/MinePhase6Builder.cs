@@ -27,6 +27,10 @@ public static class MinePhase6Builder
     private const string DeprecatedMineHotbarPrefabPath = "Assets/Prefabs/Mining/UI/MineHotbar.prefab";
     private const int UILayer = 5;
 
+    // MineHUD chỉ còn thanh HP: object con duy nhất được giữ lại và kích thước panel tương ứng
+    private const string HudHealthBarName = "HealthBar";
+    private static readonly Vector2 HudPanelSize = new Vector2(300f, 22f);
+
     private static readonly Color BackdropColor = new Color(0f, 0f, 0f, 0.58f);
     private static readonly Color PanelColor = new Color(0.14f, 0.13f, 0.18f, 0.96f);
     private static readonly Color PrimaryBtnColor = new Color(0.22f, 0.50f, 0.30f, 1f);
@@ -49,6 +53,110 @@ public static class MinePhase6Builder
         AssetDatabase.Refresh();
 
         Debug.Log("<color=green>[MinePhase6Builder]</color> Đã dựng xong toàn bộ UI Phase 6 (3 BlitzyUI Screens + MineHUD + MineToastUI + MineAudioFeedback + UIManager + HotBar dùng chung)!");
+    }
+
+    // Dọn MineHUD trong Mine.unity chỉ còn thanh HP mà không dựng lại toàn bộ Phase 6.
+    [MenuItem("Tools/Mining/Clean Up Mine HUD (Health Bar Only)")]
+    public static void CleanUpMineHudMenu()
+    {
+        if (!File.Exists(MineScenePath))
+        {
+            Debug.LogWarning($"[MinePhase6Builder] Không tìm thấy '{MineScenePath}'.");
+            return;
+        }
+
+        Scene previousActive = SceneManager.GetActiveScene();
+        bool alreadyOpen = previousActive.path == MineScenePath;
+        Scene mineScene = alreadyOpen
+            ? previousActive
+            : EditorSceneManager.OpenScene(MineScenePath, OpenSceneMode.Additive);
+
+        try
+        {
+            MineHUD hud = FindComponentInScene<MineHUD>(mineScene);
+            if (hud == null)
+            {
+                Debug.LogWarning("[MinePhase6Builder] Không tìm thấy MineHUD trong Mine.unity.");
+                return;
+            }
+
+            int changes = StripHudToHealthBarOnly(hud);
+            if (changes > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(mineScene);
+                EditorSceneManager.SaveScene(mineScene);
+            }
+            Debug.Log($"<color=green>[MinePhase6Builder]</color> Dọn MineHUD xong ({changes} thay đổi). HUD chỉ còn HealthBar.");
+        }
+        finally
+        {
+            if (!alreadyOpen)
+            {
+                EditorSceneManager.CloseScene(mineScene, removeScene: true);
+            }
+        }
+    }
+
+    // Giữ lại HealthBar, xóa mọi object con khác, nền Image và layout của MineHUD; idempotent (chạy lại không đổi gì thêm).
+    private static int StripHudToHealthBarOnly(MineHUD hud)
+    {
+        if (hud == null) return 0;
+
+        int changes = 0;
+        GameObject root = hud.gameObject;
+
+        for (int i = root.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform child = root.transform.GetChild(i);
+            if (child.name == HudHealthBarName) continue;
+            Object.DestroyImmediate(child.gameObject);
+            changes++;
+        }
+
+        // Gỡ layout để HealthBar tự phủ kín MineHUD, gỡ Image nền tối của panel cũ
+        changes += DestroyComponentIfExists<ContentSizeFitter>(root);
+        changes += DestroyComponentIfExists<VerticalLayoutGroup>(root);
+        changes += DestroyComponentIfExists<Image>(root);
+
+        RectTransform hudRect = root.GetComponent<RectTransform>();
+        if (hudRect != null && hudRect.sizeDelta != HudPanelSize)
+        {
+            hudRect.sizeDelta = HudPanelSize;
+            changes++;
+        }
+
+        Transform healthBar = root.transform.Find(HudHealthBarName);
+        if (healthBar != null)
+        {
+            changes += DestroyComponentIfExists<LayoutElement>(healthBar.gameObject);
+
+            RectTransform hpRect = healthBar.GetComponent<RectTransform>();
+            if (hpRect != null && (hpRect.anchorMin != Vector2.zero || hpRect.anchorMax != Vector2.one ||
+                                   hpRect.offsetMin != Vector2.zero || hpRect.offsetMax != Vector2.zero))
+            {
+                StretchFull(hpRect);
+                changes++;
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[MinePhase6Builder] MineHUD không có object 'HealthBar'. Hãy xóa MineHUDCanvas rồi chạy lại Phase 6 để dựng mới.");
+        }
+
+        if (changes > 0)
+        {
+            EditorUtility.SetDirty(root);
+        }
+
+        return changes;
+    }
+
+    private static int DestroyComponentIfExists<T>(GameObject go) where T : Component
+    {
+        T component = go.GetComponent<T>();
+        if (component == null) return 0;
+        Object.DestroyImmediate(component);
+        return 1;
     }
 
     [MenuItem("Tools/Mining/Setup Shared HotBar Prefab (Main -> Mine)")]
@@ -470,6 +578,10 @@ public static class MinePhase6Builder
             {
                 BuildMineHUDCanvas();
             }
+            else
+            {
+                StripHudToHealthBarOnly(existingHud);
+            }
 
             // 3. Cấu hình UIManager + MineUIRootCanvas + MineHotbar sạch (thay thế InventoryCanvas cũ)
             SetupMineUIManagerAndHotbarInScene(mineScene);
@@ -502,8 +614,8 @@ public static class MinePhase6Builder
         scaler.referenceResolution = new Vector2(1600f, 900f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        // --- Panel HUD góc trên-trái ---
-        GameObject hudRoot = new GameObject("MineHUD", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        // --- HUD góc trên-trái: chỉ chứa thanh HP ---
+        GameObject hudRoot = new GameObject("MineHUD", typeof(RectTransform), typeof(CanvasGroup));
         hudRoot.transform.SetParent(canvasGo.transform, false);
 
         RectTransform hudRect = hudRoot.GetComponent<RectTransform>();
@@ -511,31 +623,15 @@ public static class MinePhase6Builder
         hudRect.anchorMax = new Vector2(0f, 1f);
         hudRect.pivot = new Vector2(0f, 1f);
         hudRect.anchoredPosition = new Vector2(20f, -20f);
-        hudRect.sizeDelta = new Vector2(340f, 138f);
-
-        Image hudBg = hudRoot.GetComponent<Image>();
-        hudBg.color = new Color(0.08f, 0.09f, 0.14f, 0.80f);
-        hudBg.raycastTarget = false;
+        hudRect.sizeDelta = HudPanelSize;
 
         CanvasGroup hudCg = hudRoot.GetComponent<CanvasGroup>();
         hudCg.blocksRaycasts = false;
 
-        VerticalLayoutGroup hudLayout = hudRoot.AddComponent<VerticalLayoutGroup>();
-        hudLayout.padding = new RectOffset(16, 16, 12, 12);
-        hudLayout.spacing = 4f;
-        hudLayout.childControlWidth = true;
-        hudLayout.childControlHeight = false;
-        hudLayout.childForceExpandWidth = true;
-        hudLayout.childForceExpandHeight = false;
-
-        TMP_Text floorText = CreateLeftLabel(hudRoot.transform, "FloorText", "Tầng 1 / 10", 26f, new Color(1f, 0.88f, 0.50f), 32f);
-        TMP_Text mapNameText = CreateLeftLabel(hudRoot.transform, "MapNameText", "Open Chamber", 18f, new Color(0.85f, 0.88f, 0.95f), 24f);
-        TMP_Text objectiveText = CreateLeftLabel(hudRoot.transform, "ObjectiveText", "Tìm lối xuống...", 18f, Color.white, 24f);
-
-        // Thanh HP tùy chọn (ẩn mặc định cho tới khi Phase 4 kích hoạt)
-        GameObject hpRoot = new GameObject("HealthBar", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        // Thanh HP phủ kín MineHUD (ẩn mặc định cho tới khi MineHUD bind được PlayerHealth)
+        GameObject hpRoot = new GameObject(HudHealthBarName, typeof(RectTransform), typeof(Image));
         hpRoot.transform.SetParent(hudRoot.transform, false);
-        hpRoot.GetComponent<LayoutElement>().preferredHeight = 22f;
+        StretchFull(hpRoot.GetComponent<RectTransform>());
         Image hpBg = hpRoot.GetComponent<Image>();
         hpBg.color = new Color(0.22f, 0.08f, 0.08f, 0.9f);
         hpBg.raycastTarget = false;
@@ -562,7 +658,7 @@ public static class MinePhase6Builder
         hpRoot.SetActive(false);
 
         MineHUD mineHud = hudRoot.AddComponent<MineHUD>();
-        mineHud.ConfigureReferences(hudCg, floorText, mapNameText, objectiveText, hpRoot, hpFill, hpTxt);
+        mineHud.ConfigureReferences(hudCg, hpRoot, hpFill, hpTxt);
 
         // --- Banner Toast góc trên-giữa ---
         GameObject toastRoot = new GameObject("MineToastUI", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
@@ -639,13 +735,6 @@ public static class MinePhase6Builder
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = color;
         tmp.raycastTarget = false;
-        return tmp;
-    }
-
-    private static TMP_Text CreateLeftLabel(Transform parent, string name, string text, float fontSize, Color color, float height)
-    {
-        TMP_Text tmp = CreateLabel(parent, name, text, fontSize, color, height);
-        tmp.alignment = TextAlignmentOptions.MidlineLeft;
         return tmp;
     }
 

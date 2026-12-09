@@ -177,8 +177,7 @@ public static class MineMapValidator
             }
         }
 
-        bool requiresExit = floorData.FloorType != MineFloorType.Reward;
-        if (requiresExit && result.ValidExitCells.Count == 0)
+        if (result.ValidExitCells.Count == 0)
         {
             result.Errors.Add($"Tầng {floorData.FloorNumber} ({mapData.MapId}) không có Exit nào kết nối tới EntryCell {plan.EntryCell}.");
         }
@@ -189,7 +188,7 @@ public static class MineMapValidator
             result.Errors.Add($"RewardChestCell {plan.PlannedRewardChestCell.Value} không có đường đi từ EntryCell {plan.EntryCell}.");
         }
 
-        // Quy tắc 8: Kiểm tra kết nối tới các điểm Rock/Ore/Enemy (đặc biệt chống softlock trên tầng ClearEnemies)
+        // Quy tắc 8: Kiểm tra kết nối tới các điểm Rock/Ore/Enemy (quái bị cô lập chỉ là cảnh báo, không gây softlock)
         if (result.ReachableCells.Count > 0)
         {
             for (int i = 0; i < plan.PlannedEnemyCells.Count; i++)
@@ -197,15 +196,7 @@ public static class MineMapValidator
                 Vector3Int enemyCell = plan.PlannedEnemyCells[i];
                 if (!result.ReachableCells.Contains(enemyCell))
                 {
-                    string msg = $"EnemyCell {enemyCell} nằm trong khu vực bị tường cô lập (không có đường đi từ Entry).";
-                    if (floorData.FloorType == MineFloorType.ClearEnemies)
-                    {
-                        result.Errors.Add(msg);
-                    }
-                    else
-                    {
-                        result.Warnings.Add(msg);
-                    }
+                    result.Warnings.Add($"EnemyCell {enemyCell} nằm trong khu vực bị tường cô lập (không có đường đi từ Entry).");
                 }
             }
 

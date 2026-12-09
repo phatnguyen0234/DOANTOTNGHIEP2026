@@ -672,7 +672,6 @@ namespace BlitzyUI
                         canvas.overrideSorting = true;
                         if (screen.overrideManagedSorting)
                         {
-                        {
                             canvas.sortingOrder = screen.overrideSortValue;
                         }
                         else

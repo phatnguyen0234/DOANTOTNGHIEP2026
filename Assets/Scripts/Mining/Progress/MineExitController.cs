@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Quản lý trạng thái điều kiện mở lối xuống tầng tiếp theo và các cơ chế Anti-softlock.
-// Hỗ trợ Immediate (Safe), BreakRocksChance (Normal) và ClearAllEnemies (sẵn sàng cho Phase 4).
+// Hỗ trợ Immediate (Safe) và BreakRocksChance (Normal). Quái vật không ảnh hưởng tới việc mở lối xuống.
 public class MineExitController : MonoBehaviour
 {
     [Header("Prefab")]
     [Tooltip("Prefab cầu thang lối xuống (MineExitLadder.prefab).")]
     [SerializeField] private MineExitLadder exitLadderPrefab;
 
-    public int AliveEnemyCount { get; private set; }
     public int RemainingRockCount { get; private set; }
     public int RocksBrokenCount { get; private set; }
     public bool ExitUnlocked { get; private set; }
@@ -32,8 +31,7 @@ public class MineExitController : MonoBehaviour
     public void InitializeFloor(
         MineFloorData floorData,
         MineGeneratedMapResult mapResult,
-        bool hasNextFloorAvailable,
-        int initialEnemyCount = 0)
+        bool hasNextFloorAvailable)
     {
         CleanupFloor();
 
@@ -55,19 +53,17 @@ public class MineExitController : MonoBehaviour
 
         RemainingRockCount = liveRocks.Count;
         RocksBrokenCount = 0;
-        AliveEnemyCount = Mathf.Max(0, initialEnemyCount);
 
-        // Tầng cuối hoặc tầng Reward không sinh cầu thang đi tiếp
-        if (!hasNextFloor || currentFloorData == null || currentFloorData.FloorType == MineFloorType.Reward)
+        // Tầng cuối không sinh cầu thang đi tiếp
+        if (!hasNextFloor || currentFloorData == null)
         {
             return;
         }
 
-        // Mở lối xuống ngay lập tức với tầng Safe (Immediate) hoặc Anti-softlock khi 0 đá / 0 quái
+        // Mở lối xuống ngay lập tức với tầng Safe (Immediate) hoặc Anti-softlock khi tầng không có đá
         bool openImmediately =
             currentFloorData.ExitCondition == MineExitConditionType.Immediate ||
-            (currentFloorData.ExitCondition == MineExitConditionType.BreakRocksChance && RemainingRockCount <= 0) ||
-            (currentFloorData.ExitCondition == MineExitConditionType.ClearAllEnemies && AliveEnemyCount <= 0);
+            (currentFloorData.ExitCondition == MineExitConditionType.BreakRocksChance && RemainingRockCount <= 0);
 
         if (openImmediately)
         {
@@ -100,32 +96,6 @@ public class MineExitController : MonoBehaviour
         }
     }
 
-    // API sẵn sàng cho Phase 4 (Enemy Integration & ClearEnemies)
-    public void NotifyEnemyDied(Vector3 deathWorldPos)
-    {
-        AliveEnemyCount = Mathf.Max(0, AliveEnemyCount - 1);
-
-        if (ExitSpawned || !hasNextFloor || currentFloorData == null) return;
-        if (currentFloorData.ExitCondition != MineExitConditionType.ClearAllEnemies) return;
-
-        if (AliveEnemyCount <= 0)
-        {
-            UnlockAndSpawnExit(deathWorldPos);
-        }
-    }
-
-    // Anti-softlock phòng vệ cho Phase 4 nếu Enemy bị hủy bất thường mà bỏ sót sự kiện
-    public void SyncAliveEnemyCount(int actualAliveCount, Vector3? fallbackPos = null)
-    {
-        AliveEnemyCount = Mathf.Max(0, actualAliveCount);
-
-        if (ExitSpawned || !hasNextFloor || currentFloorData == null) return;
-        if (currentFloorData.ExitCondition == MineExitConditionType.ClearAllEnemies && AliveEnemyCount <= 0)
-        {
-            UnlockAndSpawnExit(fallbackPos);
-        }
-    }
-
     public void CleanupFloor()
     {
         if (CurrentExitLadder != null)
@@ -139,7 +109,6 @@ public class MineExitController : MonoBehaviour
         currentMapResult = null;
         hasNextFloor = false;
 
-        AliveEnemyCount = 0;
         RemainingRockCount = 0;
         RocksBrokenCount = 0;
         ExitUnlocked = false;
