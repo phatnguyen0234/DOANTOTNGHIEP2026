@@ -95,7 +95,18 @@ public class CraftingScreen : BlitzyUI.Screen
             gameObject.SetActive(true);
         }
 
-        // 1. Kết nối với hệ thống CraftingSystem
+        // 1. Khởi tạo lưới 3x3 và kết nối với hệ thống CraftingSystem
+        if (gridInventory != null)
+        {
+            gridInventory.SetAsPlayerInventory(false);
+        }
+
+        if (gridInventoryUI != null)
+        {
+            gridInventoryUI.Initialize();
+            gridInventoryUI.RefreshAllSlots();
+        }
+
         if (CraftingSystem.Instance != null && gridInventory != null && outputUI != null)
         {
             CraftingSystem.Instance.BindCraftingUI(gridInventory, outputUI);

@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Panel Nhân vật & 6 ô Trang bị tích hợp trực tiếp phía trên BagContainer bên trong InventoryScreen (mở bằng Esc/Tab).
+// Panel Nhân vật & 6 ô Trang bị nằm trong prefab độc lập CharacterScreen.prefab (được UIManager mở cùng InventoryScreen khi nhấn Esc/Tab).
 // Bao gồm 2 tab: "Trang bị" (6 ô EquipmentSlotUI + tóm tắt nhanh) và "Chỉ số" (đầy đủ chỉ số + Breakdown Tooltip).
 public class CharacterInventoryPanel : MonoBehaviour
 {

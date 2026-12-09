@@ -246,6 +246,15 @@ public class ChestUI : BlitzyUI.Screen
 
         if (slotPrefab == null) return;
 
+        // Xóa các slot mẫu thừa có sẵn trong slotContainer trước lần khởi tạo đầu tiên để tránh đẩy lệch lưới
+        if (chestSlotUIList.Count == 0 && slotContainer.childCount > 0)
+        {
+            for (int i = slotContainer.childCount - 1; i >= 0; i--)
+            {
+                Destroy(slotContainer.GetChild(i).gameObject);
+            }
+        }
+
         // Sinh thêm nếu thiếu slot
         while (chestSlotUIList.Count < capacity)
         {

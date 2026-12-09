@@ -37,7 +37,7 @@ public static class CharacterStatsVerificationRunner
         RunTest("STAT-18 Save & Load No Double Counting", Test_STAT18_SaveLoadReconstruction, ref passed, ref failed, report);
         RunTest("STAT-19 Legacy Save Migration", Test_STAT19_LegacySaveMigration, ref passed, ref failed, report);
         RunTest("STAT-13 Mine Return Flag Independence & Persistence", Test_STAT13_MineReturnFlagsAndPersistence, ref passed, ref failed, report);
-        RunTest("PHASE5 InventoryScreen CharacterPanel, 6 Slots & Breakdown", Test_PHASE5_CharacterInventoryPanelUI, ref passed, ref failed, report);
+        RunTest("PHASE5 Standalone CharacterScreen & Clean InventoryScreen", Test_PHASE5_CharacterInventoryPanelUI, ref passed, ref failed, report);
         RunTest("STAT-20 Knockout No Auto-Revive On MaxHp Change", Test_STAT20_KnockoutNoAutoRevive, ref passed, ref failed, report);
         RunTest("STAT-21 Reject NaN & Infinity Modifiers", Test_STAT21_RejectNaNInfinity, ref passed, ref failed, report);
         RunTest("STAT-22 Batch Update Consistent UI Snapshot", Test_STAT22_BatchConsistency, ref passed, ref failed, report);
@@ -741,17 +741,28 @@ public static class CharacterStatsVerificationRunner
 
     private static void Test_PHASE5_CharacterInventoryPanelUI()
     {
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/UI/Screens/InventoryScreen.prefab");
-        AssertTrue(prefab != null, "InventoryScreen.prefab must exist");
+        GameObject invPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/UI/Screens/InventoryScreen.prefab");
+        AssertTrue(invPrefab != null, "InventoryScreen.prefab must exist");
 
-        GameObject uiInstance = UnityEngine.Object.Instantiate(prefab);
+        GameObject charPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/UI/Screens/CharacterScreen.prefab");
+        AssertTrue(charPrefab != null, "CharacterScreen.prefab must exist");
+
+        GameObject invInstance = UnityEngine.Object.Instantiate(invPrefab);
+        GameObject charInstance = UnityEngine.Object.Instantiate(charPrefab);
         GameObject playerGo = new GameObject("V_P5_PLAYER");
         ItemData diamondRing = ScriptableObject.CreateInstance<ItemData>();
         EquipmentData diamondRingData = ScriptableObject.CreateInstance<EquipmentData>();
         try
         {
-            CharacterInventoryPanel panel = uiInstance.GetComponentInChildren<CharacterInventoryPanel>(true);
-            AssertTrue(panel != null, "InventoryScreen.prefab must contain CharacterInventoryPanel");
+            AssertTrue(invInstance.GetComponentInChildren<InventoryUI>(true) != null, "InventoryScreen.prefab must contain InventoryUI");
+            AssertTrue(invInstance.GetComponentInChildren<CharacterInventoryPanel>(true) == null, "InventoryScreen.prefab must NOT contain CharacterInventoryPanel (separated to CharacterScreen.prefab)");
+
+            CharacterScreen charScreen = charInstance.GetComponent<CharacterScreen>();
+            AssertTrue(charScreen != null, "CharacterScreen.prefab root must have CharacterScreen component");
+            AssertTrue(charInstance.GetComponent<UnityEngine.UI.Image>() == null, "CharacterScreen root must NOT have Image so clicks pass through to BagContainer");
+
+            CharacterInventoryPanel panel = charInstance.GetComponentInChildren<CharacterInventoryPanel>(true);
+            AssertTrue(panel != null, "CharacterScreen.prefab must contain CharacterInventoryPanel");
             AssertEqual(6, panel.EquipmentSlots.Count, 0.001f, "CharacterInventoryPanel must have exactly 6 EquipmentSlotUI");
 
             HashSet<EquipmentSlotType> slotSet = new HashSet<EquipmentSlotType>();
@@ -814,7 +825,8 @@ public static class CharacterStatsVerificationRunner
         }
         finally
         {
-            UnityEngine.Object.DestroyImmediate(uiInstance);
+            UnityEngine.Object.DestroyImmediate(invInstance);
+            UnityEngine.Object.DestroyImmediate(charInstance);
             UnityEngine.Object.DestroyImmediate(playerGo);
             UnityEngine.Object.DestroyImmediate(diamondRing);
             UnityEngine.Object.DestroyImmediate(diamondRingData);

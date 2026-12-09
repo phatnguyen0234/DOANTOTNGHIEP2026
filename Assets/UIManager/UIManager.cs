@@ -153,23 +153,28 @@ namespace BlitzyUI
                 ExecuteNextQueueItem();
             }
 
-            // Phím Tab: bật/tắt nhanh Inventory (kèm Tab/Panel Nhân vật & Trang bị phía trên túi đồ)
+            // Phím Tab: bật/tắt nhanh Inventory cùng CharacterScreen (6 ô Trang bị & Chỉ số)
             if (handleEscapeKey && Input.GetKeyDown(KeyCode.Tab))
             {
                 if (!IsInputFieldFocused())
                 {
                     if (!HasActiveScreens && _lastPopFrame != Time.frameCount)
                     {
-                        QueuePush(ScreenIds.Inventory);
+                        OpenInventoryWithCharacter();
                     }
-                    else if (GetScreen(ScreenIds.Inventory) != null && ActiveScreenCount == 1)
+                    else if ((GetScreen(ScreenIds.Inventory) != null && GetScreen(ScreenIds.Character) != null && ActiveScreenCount == 2) ||
+                             (GetScreen(ScreenIds.Inventory) != null && ActiveScreenCount == 1))
                     {
                         QueuePopTo(ScreenIds.Inventory, include: true);
+                    }
+                    else if (GetScreen(ScreenIds.Character) != null && ActiveScreenCount == 1)
+                    {
+                        QueuePopTo(ScreenIds.Character, include: true);
                     }
                 }
             }
 
-            // Centralized Escape handling (đóng UI đang mở, hoặc mở túi đồ khi không có UI nào đang mở)
+            // Centralized Escape handling (đóng UI đang mở, hoặc mở túi đồ + bảng nhân vật khi không có UI nào đang mở)
             if (handleEscapeKey && Input.GetKeyDown(KeyCode.Escape))
             {
                 if (HasActiveScreens)
@@ -199,6 +204,10 @@ namespace BlitzyUI
                             QueuePopTo(ScreenIds.DataBook, include: true);
                         }
                     }
+                    else if (GetScreen(ScreenIds.Inventory) != null && GetScreen(ScreenIds.Character) != null && ActiveScreenCount == 2)
+                    {
+                        QueuePopTo(ScreenIds.Inventory, include: true);
+                    }
                     else
                     {
                         QueuePop();
@@ -212,8 +221,23 @@ namespace BlitzyUI
                         return;
                     }
 
-                    QueuePush(ScreenIds.Inventory);
+                    OpenInventoryWithCharacter();
                 }
+            }
+        }
+
+        // Mở đồng thời Túi đồ (BagContainer) và Bảng Nhân vật (CharacterScreen) khi nhấn Tab/Esc.
+        // Đẩy Inventory trước, Character lên trên để QueuePopTo(Inventory, include: true) đóng sạch cả hai.
+        public void OpenInventoryWithCharacter()
+        {
+            if (GetScreen(ScreenIds.Inventory) == null)
+            {
+                QueuePush(ScreenIds.Inventory);
+            }
+
+            if (GetScreen(ScreenIds.Character) == null)
+            {
+                QueuePush(ScreenIds.Character);
             }
         }
 
@@ -485,8 +509,9 @@ namespace BlitzyUI
                                 || s.gameObject.name == queuedPush.id.ToString() 
                                 || s.gameObject.name == queuedPush.id.defaultPrefabName
                                 || (queuedPush.id == ScreenIds.Inventory && (s.gameObject.name == "BagInventory" || s.gameObject.name == "InventoryScreen" || (s is InventoryUI && s.gameObject.name.Contains("Bag") && !s.gameObject.name.Contains("Crafting"))))
-                                || (queuedPush.id == ScreenIds.Chest && (s.gameObject.name == "ChestUI" || s.gameObject.name == "ChestScreen"))
-                                || (queuedPush.id == ScreenIds.Crafting && (s.gameObject.name == "CraftingScreen" || s.gameObject.name == "CraftingTable_UI" || s.gameObject.name.Contains("Crafting")))
+                                || (queuedPush.id == ScreenIds.Character && (s is CharacterScreen || s.gameObject.name == "CharacterScreen" || s.gameObject.name == "CharacterPanel"))
+                                || (queuedPush.id == ScreenIds.Chest && s.gameObject.name == "ChestScreen")
+                                || (queuedPush.id == ScreenIds.Crafting && (s is CraftingScreen || s.gameObject.name == "CraftingScreen" || s.gameObject.name == "CraftingTable_UI"))
                                 || (queuedPush.id == ScreenIds.Shop && (s.gameObject.name == "ShopScreen" || s.gameObject.name == "ShopUI"))
                                 || (queuedPush.id == ScreenIds.Fishing && s.gameObject.name == "FishingScreen")
                                 || (queuedPush.id == ScreenIds.DataBook && (s is RecipeBookUI || s.gameObject.name == "DataBook" || s.gameObject.name == "DataBookScreen"));
@@ -646,6 +671,7 @@ namespace BlitzyUI
                     {
                         canvas.overrideSorting = true;
                         if (screen.overrideManagedSorting)
+                        {
                         {
                             canvas.sortingOrder = screen.overrideSortValue;
                         }

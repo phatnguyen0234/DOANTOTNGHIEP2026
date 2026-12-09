@@ -59,8 +59,8 @@ public class Inventory : MonoBehaviour
 
     private void Awake()
     {
-        // Tự động nhận diện nếu GameObject này có gắn component Chest hoặc container khác
-        if (TryGetComponent<Chest>(out _))
+        // Tự động nhận diện nếu GameObject này có gắn component Chest hoặc nằm trong CraftingScreen / container phụ
+        if (TryGetComponent<Chest>(out _) || GetComponentInParent<CraftingScreen>(true) != null)
         {
             isPlayerInventory = false;
         }

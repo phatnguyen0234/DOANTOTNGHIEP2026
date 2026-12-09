@@ -7,8 +7,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Công cụ Editor tự động khởi tạo toàn bộ Asset, liên kết Tool/Equipment, gắn Component lên Player
-// và dựng Tab/Panel Nhân vật + 6 ô Trang bị phía trên BagContainer trong InventoryScreen.prefab.
+// Công cụ Editor tự động khởi tạo toàn bộ Asset, liên kết Tool/Equipment, gắn Component lên Player,
+// gỡ bỏ CharacterTopPanel khỏi InventoryScreen.prefab và dựng prefab độc lập CharacterScreen.prefab.
 public static class CharacterStatsSetupBuilder
 {
     private const string StatsDataFolder = "Assets/Data/Character/Stats";
@@ -17,6 +17,7 @@ public static class CharacterStatsSetupBuilder
     private const string MiningToolsFolder = "Assets/Data/Mining/Tools";
     private const string EquipmentDataFolder = "Assets/Data/Character/Equipment";
     private const string InventoryPrefabPath = "Assets/Resources/Prefabs/UI/Screens/InventoryScreen.prefab";
+    private const string CharacterPrefabPath = "Assets/Resources/Prefabs/UI/Screens/CharacterScreen.prefab";
 
     [MenuItem("Tools/Character Stats/Run Full Setup (All Steps)")]
     public static void RunFullSetup()
@@ -26,7 +27,7 @@ public static class CharacterStatsSetupBuilder
         ConfigurePhase3MiningIntegration();
         CreateAndLinkEquipmentData();
         AttachComponentsToPlayerInOpenScene();
-        BuildCharacterPanelInInventoryPrefab();
+        BuildCharacterScreenPrefab();
         SyncMainSceneForPhase5();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -368,46 +369,97 @@ public static class CharacterStatsSetupBuilder
         Debug.Log($"[CharacterStatsSetup] Đã gắn và liên kết đầy đủ CharacterStats, PlayerHealth, EquipmentSystem (6 slot), SkillProgression lên '{playerObj.name}'.");
     }
 
-    [MenuItem("Tools/Character Stats/5. Build Character Panel In InventoryScreen Prefab")]
-    public static void BuildCharacterPanelInInventoryPrefab()
+    [MenuItem("Tools/Character Stats/5. Build Standalone CharacterScreen Prefab & Clean InventoryScreen")]
+    public static void BuildCharacterScreenPrefab()
     {
-        if (!File.Exists(InventoryPrefabPath))
+        float panelWidth = 760f;
+        float panelHeight = 236f;
+        float topY = 176f;
+
+        // 1. Làm sạch InventoryScreen.prefab (gỡ bỏ CharacterTopPanel nếu còn) và đọc kích thước BagContainer để căn thẳng hàng
+        if (File.Exists(InventoryPrefabPath))
         {
-            Debug.LogError($"[CharacterStatsSetup] Không tìm thấy prefab: {InventoryPrefabPath}");
-            return;
+            GameObject invRoot = PrefabUtility.LoadPrefabContents(InventoryPrefabPath);
+            try
+            {
+                Transform bagContainer = invRoot.transform.Find("BagContainer");
+                if (bagContainer != null && bagContainer is RectTransform bagRect)
+                {
+                    panelWidth = Mathf.Max(680f, bagRect.sizeDelta.x);
+                    topY = bagRect.anchoredPosition.y + (bagRect.sizeDelta.y * 0.5f) + (panelHeight * 0.5f) + 8f;
+                }
+
+                bool inventoryModified = false;
+                Transform existingPanel = invRoot.transform.Find("CharacterTopPanel");
+                if (existingPanel != null)
+                {
+                    Object.DestroyImmediate(existingPanel.gameObject);
+                    inventoryModified = true;
+                }
+
+                CharacterInventoryPanel[] strayPanels = invRoot.GetComponentsInChildren<CharacterInventoryPanel>(true);
+                for (int i = 0; i < strayPanels.Length; i++)
+                {
+                    if (strayPanels[i] != null)
+                    {
+                        Object.DestroyImmediate(strayPanels[i].gameObject);
+                        inventoryModified = true;
+                    }
+                }
+
+                if (inventoryModified)
+                {
+                    PrefabUtility.SaveAsPrefabAsset(invRoot, InventoryPrefabPath);
+                    Debug.Log($"[CharacterStatsSetup] Đã gỡ CharacterTopPanel khỏi {InventoryPrefabPath} (chỉ giữ lại BagContainer).");
+                }
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(invRoot);
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"[CharacterStatsSetup] Không tìm thấy {InventoryPrefabPath}, sẽ dùng tọa độ mặc định cho CharacterScreen.prefab.");
         }
 
-        GameObject root = PrefabUtility.LoadPrefabContents(InventoryPrefabPath);
+        // 2. Tạo prefab độc lập CharacterScreen.prefab trong Resources/Prefabs/UI/Screens
+        EnsureFolder("Assets/Resources/Prefabs/UI/Screens");
+
+        GameObject screenRoot = new GameObject(
+            "CharacterScreen",
+            typeof(RectTransform),
+            typeof(Canvas),
+            typeof(GraphicRaycaster),
+            typeof(CanvasGroup),
+            typeof(CharacterScreen));
+
         try
         {
-            InventoryUI invUI = root.GetComponent<InventoryUI>();
-            Transform bagContainer = root.transform.Find("BagContainer");
-            Transform parentForPanel = root.transform;
+            RectTransform rootRect = screenRoot.GetComponent<RectTransform>();
+            rootRect.anchorMin = Vector2.zero;
+            rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = Vector2.zero;
+            rootRect.offsetMax = Vector2.zero;
+            rootRect.pivot = new Vector2(0.5f, 0.5f);
 
-            // Xóa bản cũ nếu chạy lại để đảm bảo idempotent
-            Transform existing = parentForPanel.Find("CharacterTopPanel");
-            if (existing != null)
-            {
-                Object.DestroyImmediate(existing.gameObject);
-            }
+            Canvas rootCanvas = screenRoot.GetComponent<Canvas>();
+            rootCanvas.overrideSorting = true;
+            rootCanvas.sortingOrder = 1;
 
-            // Tạo Panel phía trên BagContainer
+            CanvasGroup rootGroup = screenRoot.GetComponent<CanvasGroup>();
+            rootGroup.alpha = 1f;
+            rootGroup.interactable = true;
+            rootGroup.blocksRaycasts = true;
+
+            // Tạo Panel phía trên vị trí BagContainer (không gắn Image lên screenRoot để không chặn click xuống túi đồ)
             GameObject panelObj = new GameObject("CharacterTopPanel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(CharacterInventoryPanel));
-            panelObj.transform.SetParent(parentForPanel, false);
+            panelObj.transform.SetParent(screenRoot.transform, false);
 
             RectTransform panelRect = panelObj.GetComponent<RectTransform>();
             panelRect.anchorMin = new Vector2(0.5f, 0.5f);
             panelRect.anchorMax = new Vector2(0.5f, 0.5f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
-
-            float panelWidth = 760f;
-            float panelHeight = 236f;
-            float topY = 176f;
-            if (bagContainer != null && bagContainer is RectTransform bagRect)
-            {
-                panelWidth = Mathf.Max(680f, bagRect.sizeDelta.x);
-                topY = bagRect.anchoredPosition.y + (bagRect.sizeDelta.y * 0.5f) + (panelHeight * 0.5f) + 8f;
-            }
             panelRect.sizeDelta = new Vector2(panelWidth, panelHeight);
             panelRect.anchoredPosition = new Vector2(0f, topY);
 
@@ -547,17 +599,37 @@ public static class CharacterStatsSetupBuilder
                 quickGridObj.transform,
                 detailContainerObj.transform);
 
-            if (invUI != null)
-            {
-                AssignSerializedReference(invUI, "characterPanel", panelComponent);
-            }
+            CharacterScreen characterScreen = screenRoot.GetComponent<CharacterScreen>();
+            characterScreen.keepCached = true;
+            characterScreen.ConfigureReferences(panelObj, panelComponent);
 
-            PrefabUtility.SaveAsPrefabAsset(root, InventoryPrefabPath);
-            Debug.Log($"[CharacterStatsSetup] Đã tích hợp CharacterTopPanel (Tab Trang bị 6 slot + Tab Chỉ số) lên phía trên BagContainer trong {InventoryPrefabPath}.");
+            SetLayerRecursively(screenRoot, LayerMask.NameToLayer("UI"));
+
+            PrefabUtility.SaveAsPrefabAsset(screenRoot, CharacterPrefabPath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log($"<color=#80FF80>[CharacterStatsSetup] Đã xuất prefab độc lập {CharacterPrefabPath} và tách sạch khỏi {InventoryPrefabPath}.</color>");
         }
         finally
         {
-            PrefabUtility.UnloadPrefabContents(root);
+            Object.DestroyImmediate(screenRoot);
+        }
+    }
+
+    public static void BuildCharacterScreenPrefabAndVerify()
+    {
+        BuildCharacterScreenPrefab();
+        CharacterStatsVerificationRunner.RunAllChecks();
+    }
+
+    private static void SetLayerRecursively(GameObject obj, int layer)
+    {
+        if (obj == null || layer < 0) return;
+        obj.layer = layer;
+        Transform t = obj.transform;
+        for (int i = 0; i < t.childCount; i++)
+        {
+            SetLayerRecursively(t.GetChild(i).gameObject, layer);
         }
     }
 
@@ -585,12 +657,24 @@ public static class CharacterStatsSetupBuilder
             InventoryUI ui = sceneInventoryUIs[i];
             if (ui == null) continue;
 
-            // Gỡ bỏ BagInventory cũ trong Main.unity (chưa có CharacterInventoryPanel) để UIManager luôn load thống nhất InventoryScreen.prefab
-            if (ui.GetComponentInChildren<CharacterInventoryPanel>(true) == null)
+            // Gỡ bỏ BagInventory tĩnh cũ trong Main.unity để UIManager luôn load thống nhất InventoryScreen.prefab
+            if (ui.gameObject.name == "BagInventory" || (ui.gameObject.name.Contains("Bag") && !ui.gameObject.name.Contains("Crafting")))
             {
                 Debug.Log($"[CharacterStatsSetup] Gỡ bỏ InventoryUI cũ '{ui.gameObject.name}' khỏi Main.unity để dùng thống nhất InventoryScreen.prefab.");
                 Object.DestroyImmediate(ui.gameObject);
                 removedLegacyBags++;
+            }
+        }
+
+        // Gỡ bỏ ChestUI tĩnh cũ trong Main.unity (bị lệch tọa độ x=11.78, rộng 720) để UIManager luôn load ChestScreen.prefab
+        ChestUI[] sceneChestUIs = Object.FindObjectsByType<ChestUI>(FindObjectsInactive.Include);
+        for (int i = 0; i < sceneChestUIs.Length; i++)
+        {
+            ChestUI chestUI = sceneChestUIs[i];
+            if (chestUI != null && chestUI.gameObject.name == "ChestUI")
+            {
+                Debug.Log($"[CharacterStatsSetup] Gỡ bỏ ChestUI tĩnh cũ '{chestUI.gameObject.name}' khỏi Main.unity để dùng thống nhất ChestScreen.prefab.");
+                Object.DestroyImmediate(chestUI.gameObject);
             }
         }
 

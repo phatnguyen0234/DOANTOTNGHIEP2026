@@ -353,7 +353,8 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
         }
     }
 
-    // Chỉ cho phép chuột phải mặc nhanh trang bị khi không có Rương / Cửa hàng / Chế tạo / Sách công thức đang mở
+    // Chỉ cho phép chuột phải mặc nhanh trang bị khi đang mở CharacterScreen (Tab/Esc)
+    // và không có Rương / Cửa hàng / Chế tạo / Sách công thức đang mở
     private static bool CanQuickEquipFromSlot()
     {
         if (ChestUI.Instance != null && ChestUI.Instance.IsOpen)
@@ -367,7 +368,8 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
             return true;
         }
 
-        return uiManager.GetScreen(BlitzyUI.ScreenIds.Chest) == null
+        return uiManager.GetScreen(BlitzyUI.ScreenIds.Character) != null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.Chest) == null
             && uiManager.GetScreen(BlitzyUI.ScreenIds.Shop) == null
             && uiManager.GetScreen(BlitzyUI.ScreenIds.Crafting) == null
             && uiManager.GetScreen(BlitzyUI.ScreenIds.DataBook) == null;
