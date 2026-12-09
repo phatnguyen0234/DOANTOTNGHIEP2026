@@ -55,6 +55,17 @@ public static class MinePhase6Builder
         Debug.Log("<color=green>[MinePhase6Builder]</color> Đã dựng xong toàn bộ UI Phase 6 (3 BlitzyUI Screens + MineHUD + MineToastUI + MineAudioFeedback + UIManager + HotBar dùng chung)!");
     }
 
+    // Chỉ dựng lại prefab MineElevatorScreen (lưới mốc tầng có cuộn cho 120 tầng) mà không chạm vào scene.
+    [MenuItem("Tools/Mining/Rebuild Mine Elevator Screen")]
+    public static void RebuildElevatorScreenMenu()
+    {
+        EnsureFolder(ScreensResourceFolder);
+        BuildElevatorScreenPrefab();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log($"<color=green>[MinePhase6Builder]</color> Đã dựng lại '{ElevatorScreenPath}'.");
+    }
+
     // Dọn MineHUD trong Mine.unity chỉ còn thanh HP mà không dựng lại toàn bộ Phase 6.
     [MenuItem("Tools/Mining/Clean Up Mine HUD (Health Bar Only)")]
     public static void CleanUpMineHudMenu()
@@ -433,7 +444,7 @@ public static class MinePhase6Builder
             layout.childForceExpandHeight = false;
 
             TMP_Text title = CreateLabel(panel, "TitleText", "HẦM MỎ – THE MINES", 32f, new Color(1f, 0.88f, 0.52f), 46f);
-            TMP_Text progress = CreateLabel(panel, "ProgressText", "Tầng sâu nhất đã đạt: 0 / 10", 22f, Color.white, 34f);
+            TMP_Text progress = CreateLabel(panel, "ProgressText", "Tầng sâu nhất đã đạt: 0", 22f, Color.white, 34f);
 
             Button enterBtn = CreateButton(panel, "EnterFloor1Button", "Vào Tầng 1", PrimaryBtnColor, 58f);
             Button elevatorBtn = CreateButton(panel, "OpenElevatorButton", "Thang Máy", SecondaryBtnColor, 58f);
@@ -457,7 +468,7 @@ public static class MinePhase6Builder
             MineElevatorScreen screen = root.AddComponent<MineElevatorScreen>();
             CreateBackdrop(root.transform, BackdropColor);
 
-            RectTransform panel = CreateCenteredPanel(root.transform, "Panel", new Vector2(560f, 460f), PanelColor);
+            RectTransform panel = CreateCenteredPanel(root.transform, "Panel", new Vector2(780f, 600f), PanelColor);
             VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(36, 36, 32, 32);
             layout.spacing = 16f;
@@ -470,21 +481,51 @@ public static class MinePhase6Builder
             TMP_Text title = CreateLabel(panel, "TitleText", "THANG MÁY HẦM MỎ", 30f, new Color(0.58f, 0.86f, 1f), 44f);
             TMP_Text subtitle = CreateLabel(panel, "SubtitleText", "Mốc cao nhất đã mở: Tầng 1", 20f, new Color(0.88f, 0.88f, 0.92f), 30f);
 
-            GameObject listGo = new GameObject("FloorListContainer", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(LayoutElement));
-            listGo.transform.SetParent(panel, false);
-            LayoutElement listLe = listGo.GetComponent<LayoutElement>();
-            listLe.preferredHeight = 220f;
-            listLe.flexibleHeight = 1f;
+            // Lưới mốc tầng có thanh cuộn: 120 tầng / mốc mỗi 5 tầng = 25 nút, 5 cột
+            GameObject scrollGo = new GameObject("FloorScrollView", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(LayoutElement));
+            scrollGo.transform.SetParent(panel, false);
+            scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.18f);
+            LayoutElement scrollLe = scrollGo.GetComponent<LayoutElement>();
+            scrollLe.preferredHeight = 340f;
+            scrollLe.flexibleHeight = 1f;
 
-            VerticalLayoutGroup listLayout = listGo.GetComponent<VerticalLayoutGroup>();
-            listLayout.spacing = 12f;
-            listLayout.childAlignment = TextAnchor.UpperCenter;
-            listLayout.childControlWidth = true;
-            listLayout.childControlHeight = false;
-            listLayout.childForceExpandWidth = true;
-            listLayout.childForceExpandHeight = false;
+            GameObject viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            viewportGo.transform.SetParent(scrollGo.transform, false);
+            RectTransform viewportRt = viewportGo.GetComponent<RectTransform>();
+            StretchFull(viewportRt);
 
-            Button templateBtn = CreateButton(listGo.transform, "FloorButtonTemplate", "Tầng 1 – Đi tới ngay", PrimaryBtnColor, 54f);
+            GameObject listGo = new GameObject("FloorListContainer", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
+            listGo.transform.SetParent(viewportGo.transform, false);
+            RectTransform listRt = listGo.GetComponent<RectTransform>();
+            listRt.anchorMin = new Vector2(0f, 1f);
+            listRt.anchorMax = new Vector2(1f, 1f);
+            listRt.pivot = new Vector2(0.5f, 1f);
+            listRt.anchoredPosition = Vector2.zero;
+            listRt.sizeDelta = Vector2.zero;
+
+            GridLayoutGroup grid = listGo.GetComponent<GridLayoutGroup>();
+            grid.padding = new RectOffset(10, 10, 10, 10);
+            grid.cellSize = new Vector2(128f, 60f);
+            grid.spacing = new Vector2(10f, 10f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 5;
+            grid.childAlignment = TextAnchor.UpperCenter;
+
+            ContentSizeFitter fitter = listGo.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            ScrollRect scroll = scrollGo.GetComponent<ScrollRect>();
+            scroll.viewport = viewportRt;
+            scroll.content = listRt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            Button templateBtn = CreateButton(listGo.transform, "FloorButtonTemplate", "Tầng 1", PrimaryBtnColor, 60f);
+            TMP_Text templateLabel = templateBtn.GetComponentInChildren<TMP_Text>();
+            if (templateLabel != null) templateLabel.fontSize = 20f;
             templateBtn.gameObject.SetActive(false);
 
             Button backBtn = CreateButton(panel, "BackButton", "Quay lại (ESC)", NeutralBtnColor, 48f);

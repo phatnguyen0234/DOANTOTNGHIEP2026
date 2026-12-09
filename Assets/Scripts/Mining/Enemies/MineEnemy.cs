@@ -32,7 +32,7 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
 
     public MineEnemyData Data => enemyData;
     public int CurrentHp => currentHp;
-    public int MaxHp => enemyData != null ? enemyData.MaxHp : 30;
+    public int MaxHp => Mathf.Max(1, Mathf.RoundToInt((enemyData != null ? enemyData.MaxHp : 30) * hpMultiplier));
     public bool IsDead => isDead;
     public Transform Transform => transform;
 
@@ -41,6 +41,10 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
     private bool isDead = false;
     private bool isFrozen = false;
     private bool hasConfigured = false;
+
+    // Hệ số độ khó theo tầng (MineFloorData), gán trước Configure để máu khởi đầu tính đúng
+    private float hpMultiplier = 1f;
+    private float damageMultiplier = 1f;
 
     private Vector3 spawnOrigin;
     private Vector2 patrolTarget;
@@ -121,6 +125,18 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
     public void SetData(MineEnemyData data)
     {
         enemyData = data;
+    }
+
+    // Áp hệ số độ khó của tầng; gọi trước Configure để currentHp khởi tạo theo MaxHp đã nhân.
+    public void SetDifficulty(float hpMul, float damageMul)
+    {
+        hpMultiplier = Mathf.Max(0.1f, hpMul);
+        damageMultiplier = Mathf.Max(0.1f, damageMul);
+    }
+
+    private int ScaleDamage(int baseDamage)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(baseDamage * damageMultiplier));
     }
 
     public void SetFrozen(bool frozen)
@@ -577,7 +593,7 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
         if (knockDir.sqrMagnitude <= 0.0001f) knockDir = strikeDir;
 
         DamageInfo dmg = new DamageInfo(
-            amount: enemyData.AttackDamage,
+            amount: ScaleDamage(enemyData.AttackDamage),
             knockbackDirection: knockDir.normalized,
             knockbackForce: enemyData.KnockbackForceToPlayer,
             attacker: gameObject,
@@ -605,7 +621,7 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
         if (knockDir.sqrMagnitude <= 0.0001f) knockDir = Vector2.down;
 
         DamageInfo dmg = new DamageInfo(
-            amount: enemyData.ContactDamage,
+            amount: ScaleDamage(enemyData.ContactDamage),
             knockbackDirection: knockDir.normalized,
             knockbackForce: enemyData.KnockbackForceToPlayer * 0.85f,
             attacker: gameObject,

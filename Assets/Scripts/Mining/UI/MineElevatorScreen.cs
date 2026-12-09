@@ -124,25 +124,40 @@ public class MineElevatorScreen : BlitzyUI.Screen
             btn.name = $"FloorBtn_{floorNumber}";
             btn.interactable = isUnlocked;
 
+            // Nhãn ngắn cho lưới nhiều cột; màu nút theo khu vực của tầng
             TMP_Text label = btn.GetComponentInChildren<TMP_Text>();
             if (label != null)
             {
                 label.text = isUnlocked
-                    ? $"Tầng {floorNumber} – Đi tới ngay"
-                    : $"Tầng {floorNumber} (Chưa mở khóa)";
+                    ? $"Tầng {floorNumber}"
+                    : $"Tầng {floorNumber}\n<size=70%>Khóa</size>";
             }
 
             Image bg = btn.GetComponent<Image>();
             if (bg != null)
             {
                 bg.color = isUnlocked
-                    ? new Color(0.24f, 0.48f, 0.30f, 1f)
+                    ? GetZoneColor(floorNumber)
                     : new Color(0.28f, 0.28f, 0.30f, 0.85f);
             }
 
             int capturedFloor = floorNumber;
             btn.onClick.AddListener(() => HandleSelectFloor(capturedFloor));
             spawnedButtons.Add(btn);
+        }
+    }
+
+    // Màu nút theo khu vực: Earth nâu đất, Ice xanh băng, Lava đỏ dung nham.
+    private Color GetZoneColor(int floorNumber)
+    {
+        MineFloorData floor = currentDatabase != null ? currentDatabase.GetFloorData(floorNumber) : null;
+        MineZone zone = floor != null ? floor.Zone : MineZone.Earth;
+
+        switch (zone)
+        {
+            case MineZone.Ice: return new Color(0.24f, 0.46f, 0.66f, 1f);
+            case MineZone.Lava: return new Color(0.66f, 0.26f, 0.18f, 1f);
+            default: return new Color(0.46f, 0.34f, 0.20f, 1f);
         }
     }
 

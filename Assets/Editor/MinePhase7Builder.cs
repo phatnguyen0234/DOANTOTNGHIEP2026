@@ -168,19 +168,27 @@ public static class MinePhase7Builder
         RunFull10FloorStressValidation();
 
         Debug.Log("<color=green>[MinePhase7Builder]</color> Đã dựng xong 6 Map Hang Động mở rộng & đồng bộ đủ 10 tầng trong MineFloorDatabase!");
+        Debug.Log("[MinePhase7Builder] MineFloorDatabase vừa bị đặt lại về 10 tầng. Chạy 'Tools/Mining/Build Phase 8 Zones (120 Floors)' để sinh lại tầng 11–120.");
     }
 
-    [MenuItem("Tools/Mining/Run Full 10-Floor Stress Validation")]
+    [MenuItem("Tools/Mining/Run Full Stress Validation (All Floors)")]
     public static void RunFull10FloorStressValidation()
+    {
+        RunStressValidation(1, int.MaxValue, 10);
+    }
+
+    // Chạy runsPerFloor lượt kiểm tra ngẫu nhiên (BFS, isRequired, CameraBounds) cho các tầng trong [fromFloor, toFloor].
+    // Trả về số lượt FAIL để builder khác (Phase 8) có thể tổng kết.
+    public static int RunStressValidation(int fromFloor, int toFloor, int runsPerFloor)
     {
         MineFloorDatabase db = AssetDatabase.LoadAssetAtPath<MineFloorDatabase>(FloorDatabasePath);
         if (db == null)
         {
             Debug.LogError($"[MineStressValidator] Không tìm thấy '{FloorDatabasePath}'.");
-            return;
+            return -1;
         }
 
-        const int runsPerFloor = 10;
+        runsPerFloor = Mathf.Max(1, runsPerFloor);
         int totalRuns = 0;
         int passRuns = 0;
         int failRuns = 0;
@@ -189,6 +197,8 @@ public static class MinePhase7Builder
         for (int f = 0; f < db.Floors.Count; f++)
         {
             MineFloorData floor = db.Floors[f];
+            if (floor != null && (floor.FloorNumber < fromFloor || floor.FloorNumber > toFloor)) continue;
+
             if (floor == null || floor.MapData == null || floor.MapData.MapPrefab == null)
             {
                 Debug.LogError($"[MineStressValidator] Tầng index {f} bị thiếu cấu hình!");
@@ -246,7 +256,7 @@ public static class MinePhase7Builder
                     }
                 }
 
-                Debug.Log($"[MineStressValidator] Tầng {floor.FloorNumber:00} ({floor.MapData.MapId}, {floor.FloorType}): {floorPass}/{runsPerFloor} PASS, {floorWarnings} WARN | Walkable={lastReachable}, Points(R:{temp.RockPoints.Count}, O:{temp.OrePoints.Count}, E:{temp.EnemyPoints.Count}, X:{temp.ExitPoints.Count}).");
+                Debug.Log($"[MineStressValidator] Tầng {floor.FloorNumber:000} ({floor.Zone}, {floor.MapData.MapId}, {floor.FloorType}): {floorPass}/{runsPerFloor} PASS, {floorWarnings} WARN | Walkable={lastReachable}, Points(R:{temp.RockPoints.Count}, O:{temp.OrePoints.Count}, E:{temp.EnemyPoints.Count}, X:{temp.ExitPoints.Count}).");
             }
             finally
             {
@@ -256,6 +266,7 @@ public static class MinePhase7Builder
 
         string color = failRuns == 0 ? "green" : "red";
         Debug.Log($"<color={color}>[MineStressValidator]</color> TỔNG KẾT: {passRuns}/{totalRuns} PASS, {failRuns} FAIL, {warningRuns} WARN.");
+        return failRuns;
     }
 
     #region 6 Expanded Cave Map Layout Specs (ASCII Grid)
@@ -1008,7 +1019,9 @@ public static class MinePhase7Builder
                 if (purple != null) list.Add(purple);
                 if (goblin != null) list.Add(goblin);
                 break;
+            // Tầng 10 không còn là tầng cuối (Phase 8 nối tiếp 11–120) nên cũng cần đủ quái
             case 8:
+            case 10:
                 if (green != null) list.Add(green);
                 if (purple != null) list.Add(purple);
                 if (goblin != null) list.Add(goblin);

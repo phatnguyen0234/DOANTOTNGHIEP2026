@@ -9,13 +9,13 @@ public struct MineRewardEntry
     [Min(1)] public int amount;
 }
 
-// ScriptableObject cấu hình chi tiết cho từng tầng hầm mỏ (Tầng 1..10).
+// ScriptableObject cấu hình chi tiết cho từng tầng hầm mỏ.
 // Tách biệt hoàn toàn khỏi MineMapData để cùng một Map Layout có thể tái sử dụng cho nhiều tầng.
 [CreateAssetMenu(fileName = "MineFloor_01", menuName = "Mining/Mine Floor Data")]
 public class MineFloorData : ScriptableObject
 {
     [Header("Floor Identity")]
-    [Tooltip("Số thứ tự tầng (1..10).")]
+    [Tooltip("Số thứ tự tầng (bắt đầu từ 1).")]
     [SerializeField, Min(1)] private int floorNumber = 1;
 
     [Tooltip("Loại tầng quyết định nhịp gameplay.")]
@@ -23,6 +23,12 @@ public class MineFloorData : ScriptableObject
 
     [Tooltip("Mẫu bản đồ (MineMapData) sử dụng cho tầng này.")]
     [SerializeField] private MineMapData mapData;
+
+    [Tooltip("Khu vực của tầng (quyết định giao diện, nhóm quái/quặng). Asset cũ thiếu field này mặc định là Earth.")]
+    [SerializeField] private MineZone zone = MineZone.Earth;
+
+    [Tooltip("Giao diện khu vực áp lên bản đồ lúc runtime (null = giữ nguyên hình layout).")]
+    [SerializeField] private MineZoneTheme theme;
 
     [Header("Spawn Counts (Min - Max)")]
     [Tooltip("Khoảng số lượng đá thường sinh ra trên tầng.")]
@@ -46,6 +52,13 @@ public class MineFloorData : ScriptableObject
     [SerializeField] private GameObject[] enemyPrefabs;
     [SerializeField] private DropTable enemyDropTable;
 
+    [Header("Enemy Difficulty Scaling (Phase 8)")]
+    [Tooltip("Hệ số nhân máu quái trên tầng này (1 = giữ nguyên MineEnemyData).")]
+    [SerializeField, Min(0.1f)] private float enemyHpMultiplier = 1f;
+
+    [Tooltip("Hệ số nhân sát thương quái trên tầng này (1 = giữ nguyên MineEnemyData).")]
+    [SerializeField, Min(0.1f)] private float enemyDamageMultiplier = 1f;
+
     [Header("Exit & Anti-Softlock (Phase 3)")]
     [SerializeField] private MineExitConditionType exitCondition = MineExitConditionType.BreakRocksChance;
     [SerializeField, Range(0f, 1f)] private float exitChancePerRock = 0.2f;
@@ -63,6 +76,8 @@ public class MineFloorData : ScriptableObject
     public int FloorNumber => floorNumber;
     public MineFloorType FloorType => floorType;
     public MineMapData MapData => mapData;
+    public MineZone Zone => zone;
+    public MineZoneTheme Theme => theme;
 
     public Vector2Int RockCountRange => rockCountRange;
     public Vector2Int OreCountRange => oreCountRange;
@@ -78,6 +93,8 @@ public class MineFloorData : ScriptableObject
 
     public GameObject[] EnemyPrefabs => enemyPrefabs;
     public DropTable EnemyDropTable => enemyDropTable;
+    public float EnemyHpMultiplier => enemyHpMultiplier;
+    public float EnemyDamageMultiplier => enemyDamageMultiplier;
 
     public MineExitConditionType ExitCondition => exitCondition;
     public float ExitChancePerRock => exitChancePerRock;
@@ -102,6 +119,8 @@ public class MineFloorData : ScriptableObject
 
         if (rockDurability < 1) rockDurability = 1;
         if (oreDurability < 1) oreDurability = 1;
+        enemyHpMultiplier = Mathf.Max(0.1f, enemyHpMultiplier);
+        enemyDamageMultiplier = Mathf.Max(0.1f, enemyDamageMultiplier);
         if (guaranteedExitAfterRocksBroken < 1) guaranteedExitAfterRocksBroken = 1;
     }
 }

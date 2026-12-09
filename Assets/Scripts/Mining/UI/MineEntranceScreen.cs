@@ -86,9 +86,7 @@ public class MineEntranceScreen : BlitzyUI.Screen
     private void RefreshUI()
     {
         int deepest = MineTransitionContext.GetDeepestFloorReached();
-        int maxFloor = currentDatabase != null && currentDatabase.MaxFloorNumber > 0
-            ? currentDatabase.MaxFloorNumber
-            : 10;
+        int maxFloor = currentDatabase != null ? currentDatabase.MaxFloorNumber : 0;
 
         if (titleText != null)
         {
@@ -97,7 +95,10 @@ public class MineEntranceScreen : BlitzyUI.Screen
 
         if (progressText != null)
         {
-            progressText.text = $"Tầng sâu nhất đã đạt: {deepest} / {maxFloor}";
+            // Không có database thì chỉ hiện tầng sâu nhất, tránh ghi cứng tổng số tầng
+            progressText.text = maxFloor > 0
+                ? $"Tầng sâu nhất đã đạt: {deepest} / {maxFloor}"
+                : $"Tầng sâu nhất đã đạt: {deepest}";
         }
 
         if (openElevatorButton != null)

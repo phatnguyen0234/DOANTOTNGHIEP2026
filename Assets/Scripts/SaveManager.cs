@@ -90,6 +90,9 @@ public class SaveManager : MonoBehaviour
 
         if (RanchManager.Instance != null) saveData.ranchData = RanchManager.Instance.CaptureData();
 
+        // Tiến độ hầm mỏ (tầng sâu nhất, mốc thang máy) sống trong dịch vụ tĩnh nên luôn capture được
+        saveData.mineProgressData = MineProgressService.CaptureData();
+
         string json = JsonUtility.ToJson(saveData, true);
         File.WriteAllText(savepath, json);
     }
@@ -205,6 +208,9 @@ public class SaveManager : MonoBehaviour
         {
             RanchManager.Instance.RestoreData(saveData.ranchData);
         }
+
+        // Gộp theo Max nên an toàn cả khi vừa rời hầm mỏ (preserveMineSession) và save cũ thiếu khối này
+        MineProgressService.RestoreData(saveData.mineProgressData);
     }
 
     [ContextMenu("Open json")]

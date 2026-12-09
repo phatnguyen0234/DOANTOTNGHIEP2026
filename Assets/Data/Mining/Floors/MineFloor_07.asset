@@ -15,6 +15,8 @@ MonoBehaviour:
   floorNumber: 7
   floorType: 0
   mapData: {fileID: 11400000, guid: 82d0cf28de3d821448835ea8f98e1853, type: 2}
+  zone: 0
+  theme: {fileID: 11400000, guid: 3bf37e0070e7e254f8618e5195672a2d, type: 2}
   rockCountRange: {x: 22, y: 28}
   oreCountRange: {x: 8, y: 12}
   enemyCountRange: {x: 4, y: 6}
@@ -34,6 +36,8 @@ MonoBehaviour:
   - {fileID: 6156520779152223556, guid: 3bcf8a3bb1be5794db97e295b72eb95e, type: 3}
   - {fileID: 8423758849235492426, guid: 399453dba593eec428989a6ba3399179, type: 3}
   enemyDropTable: {fileID: 11400000, guid: 1af2e7bf526d04689618137f8412498a, type: 2}
+  enemyHpMultiplier: 1
+  enemyDamageMultiplier: 1
   exitCondition: 1
   exitChancePerRock: 0.14
   guaranteedExitAfterRocksBroken: 11

@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: MineFloor_08
   m_EditorClassIdentifier: Assembly-CSharp::MineFloorData
   floorNumber: 8
-  floorType: 3
+  floorType: 0
   mapData: {fileID: 11400000, guid: 37646e75b4430a146bd6802330dc6793, type: 2}
+  zone: 0
+  theme: {fileID: 11400000, guid: 3bf37e0070e7e254f8618e5195672a2d, type: 2}
   rockCountRange: {x: 12, y: 16}
   oreCountRange: {x: 4, y: 6}
   enemyCountRange: {x: 5, y: 7}
@@ -34,9 +36,11 @@ MonoBehaviour:
   - {fileID: 6156520779152223556, guid: 3bcf8a3bb1be5794db97e295b72eb95e, type: 3}
   - {fileID: 8423758849235492426, guid: 399453dba593eec428989a6ba3399179, type: 3}
   enemyDropTable: {fileID: 11400000, guid: 1af2e7bf526d04689618137f8412498a, type: 2}
-  exitCondition: 2
-  exitChancePerRock: 0
-  guaranteedExitAfterRocksBroken: 1
+  enemyHpMultiplier: 1
+  enemyDamageMultiplier: 1
+  exitCondition: 1
+  exitChancePerRock: 0.13
+  guaranteedExitAfterRocksBroken: 12
   isElevatorCheckpoint: 0
   hasRewardChest: 0
   fixedRewards: []

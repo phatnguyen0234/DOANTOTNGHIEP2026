@@ -181,6 +181,10 @@ public class MineSystem : MonoBehaviour
                 exitController.InitializeFloor(floorData, generated, hasNextFloor);
             }
 
+            // Ghi nhận tiến độ lâu dài: mốc thang máy mở khi tầng là checkpoint hoặc nằm trong danh sách mốc của database
+            bool isElevatorCheckpoint = floorData.IsElevatorCheckpoint || IsElevatorMilestone(floorNumber);
+            MineProgressService.RegisterFloorReached(floorNumber, isElevatorCheckpoint);
+
             OnFloorLoaded?.Invoke(floorNumber, floorData);
 
             Debug.Log($"[MineSystem] Đã khởi tạo Tầng {floorNumber} (Map: {Session.selectedMapId}, Rocks: {Session.initialRockCount}, Enemies: {generated.SpawnedEnemies.Count}, Fallback: {generated.UsedFallback}).");
@@ -193,6 +197,19 @@ public class MineSystem : MonoBehaviour
                 player.SetMovementLocked(false);
             }
         }
+    }
+
+    // Kiểm tra tầng có nằm trong danh sách mốc thang máy của MineFloorDatabase không.
+    private bool IsElevatorMilestone(int floorNumber)
+    {
+        if (floorDatabase == null || floorDatabase.ElevatorMilestones == null) return false;
+
+        IReadOnlyList<int> milestones = floorDatabase.ElevatorMilestones;
+        for (int i = 0; i < milestones.Count; i++)
+        {
+            if (milestones[i] == floorNumber) return true;
+        }
+        return false;
     }
 
     public bool CanTransitionToNextFloor()

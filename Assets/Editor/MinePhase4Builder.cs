@@ -173,7 +173,8 @@ public static class MinePhase4Builder
         }
     }
 
-    private static MineEnemyData CreateOrUpdateEnemyData(
+    // internal: MineEnemyRosterBuilder (P4) dùng lại để dựng roster quái theo khu vực
+    internal static MineEnemyData CreateOrUpdateEnemyData(
         string assetPath,
         string enemyId,
         string displayName,
@@ -250,7 +251,7 @@ public static class MinePhase4Builder
         return data;
     }
 
-    private static GameObject BuildEnemyPrefab(
+    internal static GameObject BuildEnemyPrefab(
         string prefabName,
         string assetPath,
         MineEnemyData data,

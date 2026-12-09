@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "MineFloorDatabase", menuName = "Mining/Mine Floor Database")]
 public class MineFloorDatabase : ScriptableObject
 {
-    [Tooltip("Danh sách cấu hình các tầng hầm mỏ (Tầng 1..10).")]
+    [Tooltip("Danh sách cấu hình các tầng hầm mỏ; tổng số tầng = MaxFloorNumber.")]
     [SerializeField] private List<MineFloorData> floors = new List<MineFloorData>();
 
     [Tooltip("Các mốc tầng thang máy hỗ trợ trong hầm mỏ.")]

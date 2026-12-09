@@ -10,4 +10,5 @@ public class SaveData
     public GameTimeData gameTimeData;
     public FarmData farmData;
     public RanchData ranchData;
+    public MineProgressSaveData mineProgressData;
 }

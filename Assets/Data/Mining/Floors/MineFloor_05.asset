@@ -15,6 +15,8 @@ MonoBehaviour:
   floorNumber: 5
   floorType: 1
   mapData: {fileID: 11400000, guid: 512fa352a58973646ac7b6b9a4e38206, type: 2}
+  zone: 0
+  theme: {fileID: 11400000, guid: 3bf37e0070e7e254f8618e5195672a2d, type: 2}
   rockCountRange: {x: 0, y: 0}
   oreCountRange: {x: 0, y: 0}
   enemyCountRange: {x: 0, y: 0}
@@ -26,6 +28,8 @@ MonoBehaviour:
   oreDurability: 1
   enemyPrefabs: []
   enemyDropTable: {fileID: 0}
+  enemyHpMultiplier: 1
+  enemyDamageMultiplier: 1
   exitCondition: 0
   exitChancePerRock: 1
   guaranteedExitAfterRocksBroken: 1

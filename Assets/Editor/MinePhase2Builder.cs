@@ -45,7 +45,8 @@ public static class MinePhase2Builder
         DropTable ironTable = AssetDatabase.LoadAssetAtPath<DropTable>(DropTableIronPath);
 
         Sprite copperSprite = LoadSpriteFromSheet(OreSheetPath, "stone with minerals_0", 0);
-        Sprite ironSprite = LoadSpriteFromSheet(OreSheetPath, "stone with minerals_2", 2);
+        // Cột 3 (bạc) cho quặng Sắt; cột 2 (vàng) dành cho MineOre_Gold của MineOreContentBuilder (P3)
+        Sprite ironSprite = LoadSpriteFromSheet(OreSheetPath, "stone with minerals_3", 3);
 
         // 1. Tạo Prefab quặng Đồng & Sắt trên Layer 7 (Rock)
         Rock copperOrePrefab = BuildOrePrefab("MineOre_Copper", CopperOrePrefabPath, copperSprite, copperTable, durability: 2);

@@ -61,6 +61,9 @@ public class MineMapGenerator : MonoBehaviour
         currentMapInstance.name = $"{mapData.MapPrefab.name}_Floor{floorData.FloorNumber}";
         currentMapInstance.CollectSpawnPoints();
 
+        // Giao diện khu vực (Earth/Ice/Lava): chỉ đổi hình/màu, không đổi ô đi được hay collider
+        MineZoneThemeApplier.Apply(currentMapInstance, floorData.Theme, floorData.FloorNumber);
+
         result.MapInstance = currentMapInstance;
 
         MineSpawnPlan selectedPlan = null;
@@ -118,7 +121,8 @@ public class MineMapGenerator : MonoBehaviour
                 floorData.RockDropTable,
                 floorData.RockDurability,
                 result.SpawnedRocks,
-                extraOutput: null);
+                extraOutput: null,
+                usePrefabDurabilityAsMinimum: false);
 
             SpawnRocksForCells(
                 currentMapInstance,
@@ -127,7 +131,8 @@ public class MineMapGenerator : MonoBehaviour
                 floorData.OreDropTable,
                 floorData.OreDurability,
                 result.SpawnedRocks,
-                extraOutput: result.SpawnedOres);
+                extraOutput: result.SpawnedOres,
+                usePrefabDurabilityAsMinimum: true);
 
             // Sinh quái vật hầm mỏ theo cấu hình MineFloorData (Phase 4)
             SpawnEnemiesForCells(
@@ -135,6 +140,8 @@ public class MineMapGenerator : MonoBehaviour
                 selectedPlan.PlannedEnemyCells,
                 floorData.EnemyPrefabs,
                 floorData.EnemyDropTable,
+                floorData.EnemyHpMultiplier,
+                floorData.EnemyDamageMultiplier,
                 result.SpawnedEnemies);
         }
 
@@ -362,7 +369,8 @@ public class MineMapGenerator : MonoBehaviour
         DropTable dropTableOverride,
         int durability,
         List<Rock> spawnedOutput,
-        List<Rock> extraOutput)
+        List<Rock> extraOutput,
+        bool usePrefabDurabilityAsMinimum)
     {
         if (prefabs == null || prefabs.Length == 0 || cells == null || cells.Count == 0) return;
 
@@ -373,7 +381,9 @@ public class MineMapGenerator : MonoBehaviour
 
             Vector3 worldPos = map.GetCellCenterWorld(cells[i]);
             Rock instance = Instantiate(prefab, worldPos, Quaternion.identity, map.transform);
-            instance.Configure(dropTableOverride, durability);
+            // Quặng: độ bền của prefab là mức tối thiểu (quặng quý cứng hơn quặng thường trên cùng tầng)
+            int finalDurability = usePrefabDurabilityAsMinimum ? Mathf.Max(durability, prefab.MaxHits) : durability;
+            instance.Configure(dropTableOverride, finalDurability);
 
             spawnedOutput?.Add(instance);
             extraOutput?.Add(instance);
@@ -385,6 +395,8 @@ public class MineMapGenerator : MonoBehaviour
         List<Vector3Int> cells,
         GameObject[] prefabs,
         DropTable dropTableOverride,
+        float hpMultiplier,
+        float damageMultiplier,
         List<MineEnemy> spawnedOutput)
     {
         if (prefabs == null || prefabs.Length == 0 || cells == null || cells.Count == 0) return;
@@ -408,6 +420,7 @@ public class MineMapGenerator : MonoBehaviour
 
             if (instanceGo.TryGetComponent<MineEnemy>(out MineEnemy enemy))
             {
+                enemy.SetDifficulty(hpMultiplier, damageMultiplier);
                 enemy.Configure(dropTableOverride, worldPos);
                 spawnedOutput?.Add(enemy);
             }
