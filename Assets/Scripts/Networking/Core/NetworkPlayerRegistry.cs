@@ -38,34 +38,60 @@ public class NetworkPlayerRegistry : NetworkBehaviour
         }
         Instance = this;
 
+        _clientToSlot.Clear();
+        Array.Clear(_slotToNetworkObjectId, 0, _slotToNetworkObjectId.Length);
         for (int i = 0; i < _slotToClientId.Length; i++)
         {
             _slotToClientId[i] = NoUserClientId;
         }
+        _localClientSlotCache = -1;
 
         if (IsServer)
         {
-            NetworkSessionService.OnLocalClientConnected += HandleLocalClientConnected;
-            NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
+            NetworkManager networkManager = NetworkManager.Singleton;
+            if (networkManager == null)
+            {
+                Debug.LogError("[PlayerRegistry] NetworkManager is unavailable on server spawn.");
+                return;
+            }
+
+            networkManager.OnClientConnectedCallback += HandleClientConnected;
+            networkManager.OnClientDisconnectCallback += HandleClientDisconnected;
+
+            // Reserve slot 0 for the host before backfilling any other connected clients.
+            if (networkManager.ConnectedClients.ContainsKey(NetworkManager.ServerClientId))
+            {
+                HandleClientConnected(NetworkManager.ServerClientId);
+            }
+
+            // The registry can spawn after the host has already started or clients have connected.
+            foreach (ulong clientId in networkManager.ConnectedClientsIds)
+            {
+                if (clientId != NetworkManager.ServerClientId)
+                {
+                    HandleClientConnected(clientId);
+                }
+            }
         }
     }
 
     public override void OnNetworkDespawn()
     {
-        if (IsServer)
+        NetworkManager networkManager = NetworkManager.Singleton;
+        if (IsServer && networkManager != null)
         {
-            NetworkSessionService.OnLocalClientConnected -= HandleLocalClientConnected;
-            NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
+            networkManager.OnClientConnectedCallback -= HandleClientConnected;
+            networkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
         }
 
         if (Instance == this) Instance = null;
     }
 
-    private void HandleLocalClientConnected(ulong clientId)
+    private void HandleClientConnected(ulong clientId)
     {
         if (!IsServer) return;
 
-        // Host gets slot 0, others get next available
+        // Repeated callbacks should retry a missing spawn without assigning a second slot.
         int assignedSlot = AssignSlot(clientId);
         if (assignedSlot >= 0)
         {
@@ -89,6 +115,11 @@ public class NetworkPlayerRegistry : NetworkBehaviour
     /// </summary>
     private int AssignSlot(ulong clientId)
     {
+        if (_clientToSlot.TryGetValue(clientId, out int existingSlot))
+        {
+            return existingSlot;
+        }
+
         // Find first free slot
         for (int i = 0; i < MaxPlayers; i++)
         {
@@ -123,18 +154,47 @@ public class NetworkPlayerRegistry : NetworkBehaviour
     /// </summary>
     private void SpawnPlayerAvatar(ulong clientId, int slot)
     {
-        if (slot < 0 || slot >= MaxPlayers) return;
+        NetworkManager networkManager = NetworkManager.Singleton;
+        if (!IsServer || networkManager == null || slot < 0 || slot >= MaxPlayers) return;
 
-        var avatarPrefab = NetworkManager.Singleton.NetworkConfig.PlayerPrefab;
+        ulong trackedObjectId = (ulong)_slotToNetworkObjectId[slot];
+        if (trackedObjectId != 0 &&
+            networkManager.SpawnManager.SpawnedObjects.ContainsKey(trackedObjectId))
+        {
+            return;
+        }
+
+        if (!networkManager.ConnectedClients.TryGetValue(clientId, out NetworkClient client))
+        {
+            Debug.LogWarning($"[PlayerRegistry] Cannot spawn avatar; client {clientId} is not connected.");
+            return;
+        }
+
+        // Adopt an existing NGO player object instead of attempting a duplicate spawn.
+        if (client.PlayerObject != null && client.PlayerObject.IsSpawned)
+        {
+            PlayerNetworkAvatar existingAvatar = client.PlayerObject.GetComponent<PlayerNetworkAvatar>();
+            if (existingAvatar == null)
+            {
+                Debug.LogError($"[PlayerRegistry] Existing player object for client {clientId} has no PlayerNetworkAvatar.");
+                return;
+            }
+
+            RegisterPlayerAvatar(clientId, slot, existingAvatar);
+            return;
+        }
+
+        var avatarPrefab = networkManager.NetworkConfig.PlayerPrefab;
         if (avatarPrefab == null)
         {
             Debug.LogError("[PlayerRegistry] No Player Prefab assigned in NetworkManager!");
             return;
         }
 
-        Vector3 spawnPos = (slot < spawnPoints.Length && spawnPoints[slot] != null)
+        Vector3 spawnPos = (spawnPoints != null && slot < spawnPoints.Length && spawnPoints[slot] != null)
             ? spawnPoints[slot].position
             : Vector3.zero;
+        spawnPos.z = 0f;
 
         var avatarObj = Instantiate(avatarPrefab, spawnPos, Quaternion.identity);
         var avatarNetworkObj = avatarObj.GetComponent<NetworkObject>();
@@ -149,9 +209,22 @@ public class NetworkPlayerRegistry : NetworkBehaviour
         // Spawn with ownership assigned to the client
         avatarNetworkObj.SpawnAsPlayerObject(clientId, true);
 
-        _slotToNetworkObjectId[slot] = (int)avatarNetworkObj.NetworkObjectId;
+        RegisterPlayerAvatar(clientId, slot, avatarObj.GetComponent<PlayerNetworkAvatar>());
 
         Debug.Log($"[PlayerRegistry] Spawned avatar for client {clientId} at slot {slot} (NetworkObjectId: {avatarNetworkObj.NetworkObjectId})");
+    }
+
+    private void RegisterPlayerAvatar(ulong clientId, int slot, PlayerNetworkAvatar avatar)
+    {
+        if (avatar == null)
+        {
+            Debug.LogError($"[PlayerRegistry] Spawned player object for client {clientId} has no PlayerNetworkAvatar.");
+            return;
+        }
+
+        _slotToNetworkObjectId[slot] = (int)avatar.NetworkObjectId;
+        avatar.AssignSlotServerRpc(slot);
+        NotifySlotAssignmentClientRpc(clientId, slot);
     }
 
     // ==================== PUBLIC QUERY API (Server) ====================

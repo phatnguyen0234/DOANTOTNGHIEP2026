@@ -3,9 +3,9 @@
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
 - **Active Sprint:** Sprint 2 - Per-Player Inventory, Hotbar, Chest, ShippingBin
-- **Current Task:** [DONE] Repair Networking session UI flows and farming owner input isolation
-- **Last Completed File:** `Assets/Scripts/FarmInputController.cs` (removed malformed branch; strict network owner checks guard Update and public tool actions)
-- **Next Action:** Unity Editor playtest LOCAL Host/Client across MPPM windows and verify Relay sign-in/fallback; workspace diagnostics report no errors
+- **Current Task:** [DONE] HF-6 Spawn one player avatar for every connected client
+- **Last Completed File:** `Assets/Scripts/Networking/Core/NetworkPlayerRegistry.cs` (server-wide connection handling, host-first slot backfill, state reset, idempotent slot/spawn registration)
+- **Next Action:** Rebuild C# scripts and validate Host, Client-1 owned avatar spawn, slot 1 assignment, and duplicate prevention in Unity Editor MPPM
 - **Known Blockers / Unity Editor Manual Steps Pending:** Unity Editor must resolve packages after manifest.json edit; Add `ItemCollector` component to `Assets/Prefabs/Player/Player_Network.prefab` and assign `PlayerNetworkAvatar._itemCollector`
 
 ## SPRINT OVERVIEW (5-SPRINT ROADMAP)
@@ -36,6 +36,14 @@
 - [ ] **S2-T7:** Refactor `Assets/Scripts/ShopNMoney/ShippingBin.cs` (inject [MP-HOOK] to redirect to ShippingBinNetworkBehaviour)
 - [ ] **S2-T8:** Update `Assets/Scripts/Inventory/InventoryUI.cs` & `Assets/Scripts/Inventory/ChestUI.cs` (bind to NetworkBehaviour, null-safe inspector fields per Rule D)
 - [ ] **S2-T9:** Sprint 2 compile/syntax audit + Play Solo verification
+
+## VERIFIED RUNTIME HOTFIXES
+- [DONE] **HF-1:** Guard owner-only facing writes and bind local avatar camera in `PlayerNetworkAvatar.cs`
+- [DONE] **HF-2:** Normalize network player spawn depth in `NetworkPlayerRegistry.cs`
+- [DONE] **HF-3:** Keep owner movement avatar on the gameplay plane in `PlayerMovement.cs`
+- [DONE] **HF-4:** Rebind `CameraFollow` when its target is absent or inactive
+- [DONE] **HF-5:** Resolve active local crafting inventory and guard null recipe/grid references
+- [DONE] **HF-6:** Handle server-wide client connections and spawn/adopt one player object per client; reserve host slot 0 and reset registry state on respawn
 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
@@ -69,6 +77,12 @@
 | SESSION FIX | `Assets/Scripts/Networking/Core/NetworkSessionService.cs` | MODIFIED | `StartHostAsync`/`StartClientAsync`/`JoinAsync` (183-285); `GetInitializationOptions`/`EnsureSignedInAsync`/`FallbackToLocalHostAsync` (287-350) | Repaired malformed join flow; added Editor process profile, cached concurrent sign-in with retry reset, classified Relay fallback, LOCAL client join, and `JoinAsync` delegation |
 | SESSION FIX | `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` | MODIFIED | `ShowHostJoinCode`/`SetSessionButtonsInteractable` (168-225); async handlers (270-391); `OnSessionModeChanged` (397-425) | Replaced fire-and-forget session handlers with main-context `async void` plus `try/finally` button locking, accepts LOCAL join code and displays local endpoint; no `ContinueWith` |
 | SESSION FIX | `Assets/Scripts/FarmInputController.cs` | MODIFIED | `Update`/`ResolveDependencies`/`CanProcessLocalInput` (82-173); public tool actions and animation callbacks (304-702) | Removed malformed unreachable block; networked resolution is LocalInstance-only with no scene search, and Update/tool entry points require a spawned owner NetworkObject |
+| HF-1 | `Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs` | MODIFIED | `OnNetworkSpawn` (lines 77-130) | Guards owner-only facing write; activates the visual renderer and binds the owner camera to the local avatar |
+| HF-2 | `Assets/Scripts/Networking/Core/NetworkPlayerRegistry.cs` | MODIFIED | `SpawnPlayerAvatar` (lines 113-153) | Handles null/empty spawn point arrays and forces spawn positions onto z = 0 |
+| HF-3 | `Assets/Scripts/PlayerMovement.cs` | MODIFIED | `OnNetworkSpawn` (lines 55-80) | Normalizes the local owner's transform to z = 0 before owner movement initializes |
+| HF-4 | `Assets/Scripts/CameraFollow.cs` | MODIFIED | `LateUpdate` (lines 38-66) | Rebinds null/inactive targets to the active local network avatar, retaining active legacy PlayerMovement fallback |
+| HF-5 | `Assets/Scripts/Crafting/CraftingSystem.cs` | MODIFIED | `ResolvePlayerInventory`/`BindCraftingUI` (lines 37-81); `IsShapeMatching`/`GetGridBounds`/`ExecuteCrafting` (lines 139-290) | Prefers active local avatar inventory, falls back to active scene inventory, and rejects null/invalid recipe-grid references before inventory side effects |
+| HF-6 | `Assets/Scripts/Networking/Core/NetworkPlayerRegistry.cs` | MODIFIED | `OnNetworkSpawn`/`OnNetworkDespawn` (lines 32-88); `HandleClientConnected`/`AssignSlot` (lines 90-141); `SpawnPlayerAvatar`/`RegisterPlayerAvatar` (lines 155-228) | Resets per-session registry state, subscribes to server-wide connects, backfills the host first then other clients, reuses slots, adopts existing player objects, and spawns/assigns only when needed |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 

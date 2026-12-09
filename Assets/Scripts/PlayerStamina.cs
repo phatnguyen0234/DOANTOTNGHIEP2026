@@ -24,9 +24,9 @@ public class PlayerStamina : NetworkBehaviour
 
     // NetworkVariables (synced to all clients)
     private NetworkVariable<float> _currentStamina = new NetworkVariable<float>(
-        270f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        270f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private NetworkVariable<StaminaState> _staminaState = new NetworkVariable<StaminaState>(
-        StaminaState.Normal, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        StaminaState.Normal, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     // Events for UI (owner only fires locally, but all clients can subscribe)
     public static event Action<float, float> onStaminaChanged;      // current, max (legacy name)
@@ -61,11 +61,15 @@ public class PlayerStamina : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (IsOwner)
+        if (IsServer)
         {
-            // Initialize owner values
+            // NetworkVariables are server-authoritative; clients receive the initialized values.
             _currentStamina.Value = maxStamina;
             _staminaState.Value = StaminaState.Normal;
+        }
+
+        if (IsOwner)
+        {
             Instance = this;
         }
 
@@ -104,20 +108,14 @@ public class PlayerStamina : NetworkBehaviour
     public void ConsumeStamina(float amount)
     {
         if (!IsOwner) return;
+        if (amount <= 0f) return;
         if (_staminaState.Value == StaminaState.PassOut) return;
 
         // Check if player is sleeping (via PlayerMovement bridge)
         var localMovement = PlayerNetworkAvatar.GetLocalPlayerMovement();
         if (localMovement != null && localMovement.isSleeping) return;
 
-        // Local prediction
-        float newStamina = _currentStamina.Value - amount;
-        _currentStamina.Value = newStamina;
-
-        // Update state locally
-        UpdateStateFromStamina(newStamina);
-
-        // ServerRpc for authoritative validation
+        // ServerRpc performs the authoritative mutation for both remote clients and host.
         ConsumeStaminaServerRpc(amount);
     }
 
@@ -148,9 +146,6 @@ public class PlayerStamina : NetworkBehaviour
             ? maxStamina * 0.5f
             : maxStamina;
 
-        _currentStamina.Value = newStamina;
-        _staminaState.Value = StaminaState.Normal;
-
         ResetStaminaServerRpc(newStamina);
     }
 
@@ -162,9 +157,6 @@ public class PlayerStamina : NetworkBehaviour
         if (!IsOwner) return;
 
         maxStamina = max;
-        _currentStamina.Value = current;
-        UpdateStateFromStamina(current);
-
         LoadStaminaServerRpc(current, max);
     }
 
@@ -173,6 +165,8 @@ public class PlayerStamina : NetworkBehaviour
     [ServerRpc(RequireOwnership = true)]
     private void ConsumeStaminaServerRpc(float amount, ServerRpcParams rpcParams = default)
     {
+        if (amount <= 0f) return;
+
         // Server authoritative validation
         float validatedStamina = _currentStamina.Value - amount;
         _currentStamina.Value = Mathf.Max(validatedStamina, passOutThreshold - 10f); // Clamp to prevent underflow
@@ -182,6 +176,8 @@ public class PlayerStamina : NetworkBehaviour
     [ServerRpc(RequireOwnership = true)]
     private void ResetStaminaServerRpc(float newStamina, ServerRpcParams rpcParams = default)
     {
+        if (newStamina < 0f) return;
+
         _currentStamina.Value = newStamina;
         _staminaState.Value = StaminaState.Normal;
     }
@@ -189,9 +185,11 @@ public class PlayerStamina : NetworkBehaviour
     [ServerRpc(RequireOwnership = true)]
     private void LoadStaminaServerRpc(float current, float max, ServerRpcParams rpcParams = default)
     {
+        if (max <= 0f) return;
+
         maxStamina = max;
-        _currentStamina.Value = current;
-        UpdateStateFromStamina(current);
+        _currentStamina.Value = Mathf.Clamp(current, passOutThreshold - 10f, maxStamina);
+        UpdateStateFromStamina(_currentStamina.Value);
     }
 
     // ==================== LEGACY BRIDGE ====================

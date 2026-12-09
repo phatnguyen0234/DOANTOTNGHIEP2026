@@ -150,6 +150,28 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
     }
 
     /// <summary>
+    /// Requests the server to sell all deposited shipments.
+    /// </summary>
+    public void RequestProcessEndOfDayShipments()
+    {
+        if (!IsSpawned) return;
+
+        if (IsServer)
+        {
+            ProcessEndOfDayShipments();
+            return;
+        }
+
+        ProcessEndOfDayShipmentsServerRpc();
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void ProcessEndOfDayShipmentsServerRpc(ServerRpcParams rpcParams = default)
+    {
+        ProcessEndOfDayShipments();
+    }
+
+    /// <summary>
     /// Server-side money award (executed only on the server, no RPC needed).
     /// Directly updates the client's PlayerMoney NetworkVariable.
     /// </summary>

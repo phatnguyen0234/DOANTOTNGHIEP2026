@@ -43,14 +43,20 @@ public class CameraFollow : MonoBehaviour
     private void LateUpdate()
     {
         // [MP-HOOK] Lazily bind to local player once spawned
-        if (_target == null)
+        if (_target == null || !_target.gameObject.activeInHierarchy)
         {
-            if (PlayerMovement.Instance != null)
+            PlayerNetworkAvatar localAvatar = PlayerNetworkAvatar.LocalInstance;
+            if (localAvatar != null && localAvatar.gameObject.activeInHierarchy)
+            {
+                _target = localAvatar.transform;
+            }
+            else if (PlayerMovement.Instance != null && PlayerMovement.Instance.gameObject.activeInHierarchy)
             {
                 _target = PlayerMovement.Instance.transform;
             }
             else
             {
+                _target = null;
                 return;
             }
         }

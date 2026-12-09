@@ -69,6 +69,11 @@ public class PlayerMovement : NetworkBehaviour
         if (IsOwner)
         {
             Instance = this;
+            // [MP-HOOK] Keep owner-authoritative movement on the 2D gameplay plane.
+            Vector3 spawnPosition = transform.position;
+            spawnPosition.z = 0f;
+            transform.position = spawnPosition;
+
             // [MP-HOOK] Resolve FarmInputController immediately for already-loaded scene
             _controller = GetComponentInChildren<FarmInputController>(true);
             if (_controller == null)

@@ -105,6 +105,20 @@ public class ShippingBin : MonoBehaviour, IInteractable
     {
         if (Input.GetKeyDown(KeyCode.P))
         {
+            bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+            if (isNetworked)
+            {
+                if (_networkBridge != null && _networkBridge.IsSpawned)
+                {
+                    _networkBridge.RequestProcessEndOfDayShipments();
+                }
+                else
+                {
+                    Debug.LogError("[ShippingBin] Cannot sell shipments because the network bridge is not spawned.");
+                }
+                return;
+            }
+
             PlayerMoney money = FindFirstObjectByType<PlayerMoney>();
             if (money != null) ProcessEndOfDayShipping(money);
         }
@@ -115,12 +129,10 @@ public class ShippingBin : MonoBehaviour, IInteractable
         // [MP-HOOK] In multiplayer, only the server processes end-of-day shipping for ALL clients
         if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening)
         {
-            if (_networkBridge != null && _networkBridge.IsSpawned && _networkBridge.IsServer)
+            if (_networkBridge != null && _networkBridge.IsSpawned)
             {
-                _networkBridge.ProcessEndOfDayShipments();
-                return;
+                _networkBridge.RequestProcessEndOfDayShipments();
             }
-            // On clients, do nothing - server handles it
             return;
         }
 

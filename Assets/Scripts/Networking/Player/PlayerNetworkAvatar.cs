@@ -85,10 +85,21 @@ public class PlayerNetworkAvatar : NetworkBehaviour
             _inventoryNetworkBridge = GetComponent<InventoryNetworkBridge>();
         }
 
+        if (_spriteRenderer == null)
+        {
+            _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+        }
+        if (_spriteRenderer != null)
+        {
+            _spriteRenderer.gameObject.SetActive(true);
+            _spriteRenderer.enabled = true;
+        }
+
         if (IsOwner)
         {
             SetupOwnerComponents();
             LocalInstance = this;
+            _cameraFollow?.Initialize(transform);
             _playerName.Value = $"Player{_slotIndex.Value + 1}";
 
             // [MP-HOOK] Apply saved state once local Player_Network avatar and Inventory are ready in Host/Solo mode.
@@ -103,7 +114,7 @@ public class PlayerNetworkAvatar : NetworkBehaviour
         }
 
         // Sync initial facing direction from PlayerMovement if available
-        if (_playerMovement != null)
+        if (IsOwner && _playerMovement != null)
         {
             _facingDirection.Value = _playerMovement.FacingDirection;
         }

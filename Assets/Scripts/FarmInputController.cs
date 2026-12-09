@@ -658,6 +658,8 @@ public class FarmInputController : MonoBehaviour
         {
             if(SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
             {
+                if (rock == null) return;
+
                 playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rock.transform.position);
                 rock.Hit();
                 Vector3Int rockcell = groundTileMap.WorldToCell(rock.transform.position);

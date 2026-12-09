@@ -57,6 +57,16 @@ public class ItemCollector : MonoBehaviour
 
     private void ResolveInventory()
     {
+        // [MP-HOOK] Prefer the owner-bound InventoryNetworkBridge whenever a session is active.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            Inventory localInventory = PlayerNetworkAvatar.GetLocalPlayerInventory();
+            inventory = localInventory != null && localInventory.isActiveAndEnabled && localInventory.IsPlayerInventory
+                ? localInventory
+                : null;
+            return;
+        }
+
         if (inventory == null)
         {
             inventory = GetComponent<Inventory>();
@@ -117,14 +127,20 @@ public class ItemCollector : MonoBehaviour
         }
 
         // Singleplayer / offline fallback
-        if (inventory == null)
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        if (isNetworked)
         {
             ResolveInventory();
-            if (inventory == null)
-            {
-                Debug.LogWarning("[ItemCollector] Không tìm thấy Inventory để thêm vật phẩm!", this);
-                return;
-            }
+        }
+        else if (inventory == null)
+        {
+            ResolveInventory();
+        }
+
+        if (inventory == null)
+        {
+            Debug.LogWarning("[ItemCollector] No active local player Inventory is available for pickup.", this);
+            return;
         }
 
         // Gọi AddItem: trả về số lượng còn dư không thể chứa hết trong kho
