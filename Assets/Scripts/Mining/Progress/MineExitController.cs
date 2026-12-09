@@ -10,6 +10,7 @@ public class MineExitController : MonoBehaviour
     [Tooltip("Prefab cầu thang lối xuống (MineExitLadder.prefab).")]
     [SerializeField] private MineExitLadder exitLadderPrefab;
 
+    public MineExitLadder ExitLadderPrefab => exitLadderPrefab;
     public int RemainingRockCount { get; private set; }
     public int RocksBrokenCount { get; private set; }
     public bool ExitUnlocked { get; private set; }

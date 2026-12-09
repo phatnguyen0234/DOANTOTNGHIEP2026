@@ -84,7 +84,9 @@ public class HealthUI : MonoBehaviour
 
         if (text != null)
         {
-            text.text = $"{Mathf.Max(0, current)}/{Mathf.Max(1, max)}";
+            // Hiển thị dạng %; làm tròn lên để còn chút máu không bị hiện 0% (0% chỉ khi đã hết máu)
+            int percent = current > 0 ? Mathf.Clamp(Mathf.CeilToInt(targetFillAmount * 100f), 1, 100) : 0;
+            text.text = $"{percent}%";
         }
     }
 }

@@ -154,7 +154,7 @@ public static class PlayerHudBarsBuilder
 
         if (label != null)
         {
-            label.text = "100/100";
+            label.text = "100%";
             label.gameObject.name = HealthTextName;
         }
 
