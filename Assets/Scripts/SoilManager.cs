@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using System.IO;
+using Unity.Netcode;
 using Unity.VisualScripting;
 
 public class SoilManager : MonoBehaviour
@@ -190,6 +191,10 @@ public class SoilManager : MonoBehaviour
 
     public void HandleNewDay()
     {
+        // [MP-HOOK] Only the Server runs daily crop growth and soil updates in multiplayer.
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        if (isNetworked && !NetworkManager.Singleton.IsServer) return;
+
         foreach(FarmCell cell in currentFarmData.cells)
         {
             if(cell.state == FarmCellState.Tilled && string.IsNullOrEmpty(cell.cropId))
@@ -265,6 +270,12 @@ public class SoilManager : MonoBehaviour
                     cell.wateredToday = false;
                 }
             }
+        }
+
+        // [MP-HOOK] Replicate updated daily soil/crop state to all clients.
+        if (isNetworked && NetworkManager.Singleton.IsServer)
+        {
+            SoilManagerNetworkBridge.Instance?.SyncAllFromSoilManager();
         }
     }
 
@@ -404,6 +415,97 @@ public class SoilManager : MonoBehaviour
             }
         }
         return null;
+    }
+
+    // [MP-HOOK] Server-side helper to instantiate and plant a CropTile cleanly.
+    public bool SpawnAndPlantCrop(Vector3Int pos, CropData cropData)
+    {
+        if (cropData == null || cropTilePrefab == null || groundTileMap == null) return false;
+        if (!IsTilled(pos)) return false;
+
+        Vector3 worldCenter = groundTileMap.GetCellCenterWorld(pos);
+        worldCenter.z = 0f;
+        CropTile cropTile = Instantiate(cropTilePrefab, worldCenter, Quaternion.identity, transform);
+        cropTile.Init(cropData);
+        PlantCrop(pos, cropData, cropTile);
+        return true;
+    }
+
+    // [MP-HOOK] Client-side helper to apply replicated NetworkSoilTileData to local SoilManager & Tilemaps.
+    public void ApplyNetworkTileState(NetworkSoilTileData netData)
+    {
+        if (currentFarmData == null || groundTileMap == null) return;
+
+        Vector3Int pos = netData.Position;
+        FarmCell cell = currentFarmData.GetCell(pos);
+        if (cell == null)
+        {
+            cell = currentFarmData.SetCell(pos);
+        }
+
+        cell.state = netData.State;
+        cell.wateredToday = netData.wateredToday;
+        cell.growthDays = netData.growthDays;
+        cell.daysToMature = netData.daysToMature;
+        cell.cropId = netData.cropId.IsEmpty ? null : netData.cropId.ToString();
+        cell.isWithered = netData.isWithered;
+        cell.fertilizer = netData.Fertilizer;
+        cell.originTileName = netData.originTileName.IsEmpty ? null : netData.originTileName.ToString();
+
+        if (cell.state == FarmCellState.Empty)
+        {
+            TileBase originTile = !string.IsNullOrEmpty(cell.originTileName) ? GetTile(cell.originTileName) : null;
+            if (originTile != null && seasonTileSet != null && TimeManager.Instance != null)
+            {
+                originTile = seasonTileSet.GetSeasonTile(originTile, TimeManager.Instance.currentSeason);
+            }
+            if (originTile != null)
+            {
+                groundTileMap.SetTile(pos, originTile);
+            }
+            if (fertilizerTileMap != null)
+            {
+                fertilizerTileMap.SetTile(pos, null);
+            }
+        }
+        else
+        {
+            groundTileMap.SetTile(pos, cell.wateredToday ? soilWetTile : soilTile);
+            if (fertilizerTileMap != null)
+            {
+                fertilizerTileMap.SetTile(pos, GetFertilizeTile(cell.fertilizer));
+            }
+        }
+
+        if (string.IsNullOrEmpty(cell.cropId))
+        {
+            if (farmCells.TryGetValue(pos, out CropTile existingCrop) && existingCrop != null)
+            {
+                Destroy(existingCrop.gameObject);
+            }
+            farmCells.Remove(pos);
+        }
+        else
+        {
+            CropData cropData = GetCropData(cell.cropId);
+            if (cropData != null)
+            {
+                if (!farmCells.TryGetValue(pos, out CropTile cropTile) || cropTile == null)
+                {
+                    if (cropTilePrefab != null)
+                    {
+                        Vector3 worldCenter = groundTileMap.GetCellCenterWorld(pos);
+                        worldCenter.z = 0f;
+                        cropTile = Instantiate(cropTilePrefab, worldCenter, Quaternion.identity, transform);
+                        farmCells[pos] = cropTile;
+                    }
+                }
+                if (cropTile != null)
+                {
+                    cropTile.Init(cropData, cell.growthDays, cell.isWithered);
+                }
+            }
+        }
     }
 
 // #if UNITY_EDITOR

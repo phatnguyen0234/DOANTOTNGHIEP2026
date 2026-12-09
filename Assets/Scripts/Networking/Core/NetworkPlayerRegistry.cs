@@ -23,11 +23,17 @@ public class NetworkPlayerRegistry : NetworkBehaviour
     // Server state: slot index -> clientId (for quick reverse lookup)
     private readonly ulong[] _slotToClientId = new ulong[MaxPlayers];
 
+    // Replicated active player count readable by Host and all remote Clients
+    private readonly NetworkVariable<int> _activePlayerCount = new NetworkVariable<int>(
+        0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
     // Events
     public static event Action<ulong, int> OnPlayerAssignedSlot;      // clientId, slotIndex
     public static event Action<ulong> OnPlayerUnregistered;           // clientId
+    public static event Action<int> OnPlayerCountChanged;             // activePlayerCount
 
     public static NetworkPlayerRegistry Instance { get; private set; }
+    public int ActivePlayerCount => _activePlayerCount.Value;
 
     public override void OnNetworkSpawn()
     {
@@ -45,6 +51,8 @@ public class NetworkPlayerRegistry : NetworkBehaviour
             _slotToClientId[i] = NoUserClientId;
         }
         _localClientSlotCache = -1;
+
+        _activePlayerCount.OnValueChanged += HandleActivePlayerCountChanged;
 
         if (IsServer)
         {
@@ -72,11 +80,19 @@ public class NetworkPlayerRegistry : NetworkBehaviour
                     HandleClientConnected(clientId);
                 }
             }
+
+            UpdateServerPlayerCount();
+        }
+        else
+        {
+            OnPlayerCountChanged?.Invoke(_activePlayerCount.Value);
         }
     }
 
     public override void OnNetworkDespawn()
     {
+        _activePlayerCount.OnValueChanged -= HandleActivePlayerCountChanged;
+
         NetworkManager networkManager = NetworkManager.Singleton;
         if (IsServer && networkManager != null)
         {
@@ -84,6 +100,7 @@ public class NetworkPlayerRegistry : NetworkBehaviour
             networkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
         }
 
+        OnPlayerCountChanged?.Invoke(0);
         if (Instance == this) Instance = null;
     }
 
@@ -128,6 +145,7 @@ public class NetworkPlayerRegistry : NetworkBehaviour
                 _slotToClientId[i] = clientId;
                 _clientToSlot[clientId] = i;
                 _slotToNetworkObjectId[i] = 0;
+                UpdateServerPlayerCount();
                 OnPlayerAssignedSlot?.Invoke(clientId, i);
                 Debug.Log($"[PlayerRegistry] Client {clientId} assigned to slot {i}");
                 return i;
@@ -145,8 +163,20 @@ public class NetworkPlayerRegistry : NetworkBehaviour
         _clientToSlot.Remove(clientId);
         _slotToNetworkObjectId[slot] = 0;
 
+        UpdateServerPlayerCount();
         OnPlayerUnregistered?.Invoke(clientId);
         Debug.Log($"[PlayerRegistry] Client {clientId} freed slot {slot}");
+    }
+
+    private void UpdateServerPlayerCount()
+    {
+        if (!IsServer || !IsSpawned) return;
+        _activePlayerCount.Value = _clientToSlot.Count;
+    }
+
+    private void HandleActivePlayerCountChanged(int previousValue, int newValue)
+    {
+        OnPlayerCountChanged?.Invoke(newValue);
     }
 
     /// <summary>

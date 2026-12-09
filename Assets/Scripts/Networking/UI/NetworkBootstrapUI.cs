@@ -132,6 +132,7 @@ public class NetworkBootstrapUI : MonoBehaviour
         NetworkSessionService.OnJoinCodeGenerated += OnJoinCodeGenerated;
         NetworkSessionService.OnLocalClientConnected += OnLocalClientConnected;
         NetworkSessionService.OnLocalClientDisconnected += OnLocalClientDisconnected;
+        NetworkPlayerRegistry.OnPlayerCountChanged += OnPlayerCountChanged;
     }
 
     private void UnsubscribeEvents()
@@ -140,6 +141,7 @@ public class NetworkBootstrapUI : MonoBehaviour
         NetworkSessionService.OnJoinCodeGenerated -= OnJoinCodeGenerated;
         NetworkSessionService.OnLocalClientConnected -= OnLocalClientConnected;
         NetworkSessionService.OnLocalClientDisconnected -= OnLocalClientDisconnected;
+        NetworkPlayerRegistry.OnPlayerCountChanged -= OnPlayerCountChanged;
     }
 
     // ==================== UI State Management ====================
@@ -152,6 +154,7 @@ public class NetworkBootstrapUI : MonoBehaviour
         SetJoinCodeDisplayActive(false);
         SetLoadingActive(false);
         if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(true);
+        UpdatePlayerCountHud(0);
         ClearStatus();
     }
 
@@ -191,6 +194,35 @@ public class NetworkBootstrapUI : MonoBehaviour
         SetLoadingActive(false);
         if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(false);
         if (joinCodeText != null) joinCodeText.text = "MODE: SOLO";
+        UpdatePlayerCountHud(1);
+    }
+
+    private void ShowClientSessionHud()
+    {
+        SetJoinInputActive(false);
+        SetLoadingActive(false);
+        SetJoinCodeDisplayActive(true);
+
+        string code = _sessionService != null ? _sessionService.CurrentJoinCode : null;
+        if (string.Equals(code, "LOCAL", StringComparison.OrdinalIgnoreCase))
+        {
+            if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(false);
+            if (joinCodeText != null) joinCodeText.text = "LOCAL (127.0.0.1:7777)";
+        }
+        else
+        {
+            bool hasCode = !string.IsNullOrEmpty(code);
+            if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(hasCode);
+            if (joinCodeText != null) joinCodeText.text = hasCode ? $"JOIN CODE: {code}" : "CONNECTED";
+        }
+    }
+
+    private void UpdatePlayerCountHud(int count)
+    {
+        if (playerCountText == null) return;
+
+        int clamped = Mathf.Clamp(count, 0, NetworkPlayerRegistry.MaxPlayers);
+        playerCountText.text = $"Players: {clamped}/{NetworkPlayerRegistry.MaxPlayers}";
     }
 
     private void ShowLoading(string message)
@@ -436,6 +468,34 @@ public class NetworkBootstrapUI : MonoBehaviour
         Debug.Log($"[NetworkBootstrapUI] Local client connected: {clientId}");
         SetPanelActive(false);
         ClearStatus();
+
+        if (_sessionService != null)
+        {
+            if (_sessionService.CurrentMode == NetworkSessionService.SessionMode.Solo)
+            {
+                ShowSoloSessionHud();
+                return;
+            }
+            if (_sessionService.CurrentMode == NetworkSessionService.SessionMode.Client)
+            {
+                ShowClientSessionHud();
+            }
+        }
+
+        if (NetworkPlayerRegistry.Instance != null && NetworkPlayerRegistry.Instance.IsSpawned)
+        {
+            UpdatePlayerCountHud(NetworkPlayerRegistry.Instance.ActivePlayerCount);
+        }
+    }
+
+    private void OnPlayerCountChanged(int count)
+    {
+        if (_sessionService != null && _sessionService.CurrentMode == NetworkSessionService.SessionMode.Solo)
+        {
+            UpdatePlayerCountHud(1);
+            return;
+        }
+        UpdatePlayerCountHud(count);
     }
 
     private void OnLocalClientDisconnected(ulong clientId)

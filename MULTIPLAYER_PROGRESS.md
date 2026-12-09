@@ -2,16 +2,16 @@
 **Target:** Unity 6000.5.4f1 | Windows 64-bit | 4-Player Co-op Listen Server (NGO 2.x + Unity Services Relay)
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
-- **Active Sprint:** Sprint 2 - Per-Player Inventory, Hotbar, Chest, ShippingBin
-- **Current Task:** [DONE] HF-6 Spawn one player avatar for every connected client
-- **Last Completed File:** `Assets/Scripts/Networking/Core/NetworkPlayerRegistry.cs` (server-wide connection handling, host-first slot backfill, state reset, idempotent slot/spawn registration)
-- **Next Action:** Rebuild C# scripts and validate Host, Client-1 owned avatar spawn, slot 1 assignment, and duplicate prevention in Unity Editor MPPM
-- **Known Blockers / Unity Editor Manual Steps Pending:** Unity Editor must resolve packages after manifest.json edit; Add `ItemCollector` component to `Assets/Prefabs/Player/Player_Network.prefab` and assign `PlayerNetworkAvatar._itemCollector`
+- **Active Sprint:** Sprint 3 - Server-Authoritative Farming & Shared World State
+- **Current Task:** [DONE] Sprint 3 MPPM Runtime Verified (Farming, Drops, Trees/Rocks & Player Count HUD)
+- **Last Completed File:** `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` (replicated `Players: X/4` HUD sync via `NetworkPlayerRegistry.ActivePlayerCount`)
+- **Next Action:** Begin Sprint 4 (`TimeManager` Sleep Vote, `ShopNPC` Seed Sync, `CraftingTable`, `RanchManager`, `FishingController`).
+- **Known Blockers / Unity Editor Manual Steps Pending:** Attach `SoilManagerNetworkBridge` and `WorldResourceNetworkBridge` to `NetworkSystems` in `Main.unity`; assign `WorldItem_Network.prefab` to `ItemDropSpawner.worldItemPrefab` and register in `NetworkManager.NetworkPrefabs`.
 
 ## SPRINT OVERVIEW (5-SPRINT ROADMAP)
 - [DONE] **Sprint 1:** Packages, Core Session (Solo / Relay Host / Join Code), Player Movement, Camera, Stamina, Money, InteractController, Minimap
-- [DOING] **Sprint 2:** Per-Player Inventory, Hotbar, Chest (with Anti-Race Lock), ShippingBin
-- [TODO] **Sprint 3:** Server-Authoritative Farming (SoilManager, CropTile, Tree, Rock, ItemDropSpawner, WorldItem)
+- [DONE] **Sprint 2:** Per-Player Inventory, Hotbar, Chest (with Anti-Race Lock), ShippingBin
+- [DONE] **Sprint 3:** Server-Authoritative Farming (SoilManager, CropTile, Tree, Rock, ItemDropSpawner, WorldItem)
 - [TODO] **Sprint 4:** TimeManager (Sleep Vote), ShopNPC (Seed Sync), CraftingTable, RanchManager, FishingController
 - [TODO] **Sprint 5:** Multi-Area Interior Transitions (No Scene Reload), Host-Client Multi-Player SaveManager, Final Cleanup
 
@@ -44,6 +44,9 @@
 - [DONE] **HF-4:** Rebind `CameraFollow` when its target is absent or inactive
 - [DONE] **HF-5:** Resolve active local crafting inventory and guard null recipe/grid references
 - [DONE] **HF-6:** Handle server-wide client connections and spawn/adopt one player object per client; reserve host slot 0 and reset registry state on respawn
+- [DONE] **HF-7:** Add unspawned-bridge `Debug.LogWarning` diagnostics, `NetworkListEvent.EventType.Full`/removal handling, and non-silent multiplayer gating in `FarmInputController`, `SoilManagerNetworkBridge`, and `WorldResourceNetworkBridge`
+- [DONE] **HF-8:** Sync `NetworkBootstrapUI` `Players: X/4` HUD via `NetworkPlayerRegistry` `NetworkVariable<int>` (`ActivePlayerCount`) across Host, Clients, and Play Solo
+- [DONE] **HF-9:** Activate `joinCodeDisplayPanel` (`ShowClientSessionHud`) on `Client-1`..`Client-3` in `OnLocalClientConnected` for both Relay Join Code and Local IP sessions
 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
@@ -83,6 +86,17 @@
 | HF-4 | `Assets/Scripts/CameraFollow.cs` | MODIFIED | `LateUpdate` (lines 38-66) | Rebinds null/inactive targets to the active local network avatar, retaining active legacy PlayerMovement fallback |
 | HF-5 | `Assets/Scripts/Crafting/CraftingSystem.cs` | MODIFIED | `ResolvePlayerInventory`/`BindCraftingUI` (lines 37-81); `IsShapeMatching`/`GetGridBounds`/`ExecuteCrafting` (lines 139-290) | Prefers active local avatar inventory, falls back to active scene inventory, and rejects null/invalid recipe-grid references before inventory side effects |
 | HF-6 | `Assets/Scripts/Networking/Core/NetworkPlayerRegistry.cs` | MODIFIED | `OnNetworkSpawn`/`OnNetworkDespawn` (lines 32-88); `HandleClientConnected`/`AssignSlot` (lines 90-141); `SpawnPlayerAvatar`/`RegisterPlayerAvatar` (lines 155-228) | Resets per-session registry state, subscribes to server-wide connects, backfills the host first then other clients, reuses slots, adopts existing player objects, and spawns/assigns only when needed |
+| S3-T1a | `Assets/Scripts/Networking/World/SoilManagerNetworkBridge.cs` | NEW | Full file (lines 1-342) | `NetworkSoilTileData` + `NetworkList` replication & `ServerRpc` handlers for till, water, plant, harvest, fertilizer, clear crop/soil, and late-join hydration |
+| S3-T1b | `Assets/Scripts/SoilManager.cs` | MODIFIED | `HandleNewDay` (lines 192-278); `SpawnAndPlantCrop` & `ApplyNetworkTileState` (lines 415-509) | Server-authoritative `HandleNewDay` + daily `NetworkList` sync; server crop spawn helper and client tile/crop state application |
+| S3-T1c | `Assets/Scripts/FarmInputController.cs` | MODIFIED | `OnCompleteSickle` (394-404); `Seed` (476-508); `TryHarvestAtMouse` (569-578); `Fertilizer` (639-646); `OnWaterAnimationComplete`/`OnHoeAnimationComplete`/`OnShovelAnimationComplete` (688-735); helpers (748-770) | Minimal `[MP-HOOK]` routing for all farming tools and `Axe`/`Pickaxe` to server bridges while preserving Play Solo |
+| S3-T2a | `Assets/Scripts/Drops/ItemDropSpawner.cs` | MODIFIED | `ResolvePrefab` (33-53); `SpawnDrop`/`TrySpawnNetworked` (69-128) | Prefers `WorldItem_Network` prefab; blocks client-side local drop spawning; normalizes `z = 0f` and passes `landingPos` before `NetworkObject.Spawn(true)` |
+| S3-T2b | `Assets/Scripts/Networking/World/WorldItemNetworkBehaviour.cs` | MODIFIED | `_landingPosition`/`_hasLandingPosition` (22-26); `RequestPickupServerRpc` (146-152); `DespawnOnServer` (175-189); `ApplyNetworkDataToLocal`/`InitializeServerData` (206-232) | Fixed pre-spawn `IsServer` guard in `InitializeServerData`, fixed client-side `NetworkObject.Despawn` bug, and replicated toss `landingPos` |
+| S3-T2c | `Assets/Scripts/Drops/WorldItem.cs` | MODIFIED | `TryMergeWithNearby` (232-238) | Skips local ground merge when `WorldItemNetworkBehaviour.IsSpawned` to prevent client `Destroy` on networked pickups |
+| S3-T3a | `Assets/Scripts/Networking/World/WorldResourceNetworkBridge.cs` | NEW | Full file (lines 1-294) | `NetworkTreeNodeData` & `NetworkRockNodeData` `NetworkList` + `ServerRpc`/`ClientRpc` sync for shared Tree & Rock destruction and late-join hydration |
+| S3-T3b | `Assets/Scripts/Tree.cs` & `Assets/Scripts/Rock.cs` | MODIFIED | `Tree.Hit`/`PlayHitFeedback` (39-70); `Rock.Hit` (24-28) | Server-only damage/drop guard + shared `PlayHitFeedback()` for client tree shake & leaf particles |
+| HF-7 | `FarmInputController.cs`, `SoilManagerNetworkBridge.cs`, `WorldResourceNetworkBridge.cs` | MODIFIED | `TryUseNetworkSoilBridge`/`TryUseNetworkResourceBridge` (748-785); `Request*` guards & `OnListChanged` (`Full`/`Remove`/`RemoveAt`) | Prevented silent local-only fallback when bridges are missing/unspawned in `Main.unity`; added explicit `Debug.LogWarning` diagnostics and `EventType.Full`/`Remove`/`RemoveAt` replication handling |
+| HF-8 | `NetworkPlayerRegistry.cs`, `NetworkBootstrapUI.cs` | MODIFIED | `NetworkPlayerRegistry` (`_activePlayerCount`, `OnPlayerCountChanged`, `UpdateServerPlayerCount`); `NetworkBootstrapUI` (`UpdatePlayerCountHud`, `OnPlayerCountChanged`) | Replicated authoritative player count (`Players: X/4`) to Host and all remote Clients on join/leave, preserving `Players: 1/4` in Play Solo |
+| HF-9 | `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` | MODIFIED | `ShowClientSessionHud` (lines 197-215); `OnLocalClientConnected` (lines 466-486) | Activated `joinCodeDisplayPanel` on remote Clients upon connection for both Relay Join Code (`JOIN CODE: ...`, Copy button visible) and Local IP (`LOCAL (127.0.0.1:7777)`), fixing missing top-left HUD on `Client-1` |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 

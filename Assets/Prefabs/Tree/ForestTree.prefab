@@ -14,7 +14,8 @@ GameObject:
   - component: {fileID: 3981687445292407810}
   - component: {fileID: 1904874460712141210}
   - component: {fileID: 570707652463093719}
-  m_Layer: 0
+  - component: {fileID: -3377688034479871271}
+  m_Layer: 6
   m_Name: ForestTree
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -224,3 +225,20 @@ MonoBehaviour:
   - {fileID: 122658613021007611, guid: 4004285e9eea4ea4e86a4101f61cb00c, type: 3}
   winter:
   - {fileID: 8041207151843567810, guid: 4004285e9eea4ea4e86a4101f61cb00c, type: 3}
+--- !u!114 &-3377688034479871271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7634860949032754350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f35949cb8b10d7246a2852a17eea96b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Tree
+  dropTable: {fileID: 11400000, guid: 3d5e7f9a1b2c4d6e8a0b2c4d6e8f0a2b, type: 2}
+  maxHits: 3
+  leafParticles: {fileID: 0}
+  treeId: ForestTree
+  currentHits: 0
