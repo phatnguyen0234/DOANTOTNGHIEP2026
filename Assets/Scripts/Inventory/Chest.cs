@@ -34,6 +34,8 @@ public class Chest : MonoBehaviour, IInteractable
 
     private GameObject currentInteractor;
     private bool isOpen = false;
+    // [MP-HOOK] Cached network bridge for multiplayer anti-race lock and slot sync
+    private ChestNetworkBehaviour _networkBehaviour;
 
     #region Properties
 
@@ -49,6 +51,8 @@ public class Chest : MonoBehaviour, IInteractable
     private void Awake()
     {
         ResolveReferences();
+        // [MP-HOOK] Resolve optional ChestNetworkBehaviour without altering singleplayer setup
+        _networkBehaviour = GetComponent<ChestNetworkBehaviour>();
 
         if (string.IsNullOrWhiteSpace(chestId))
         {
@@ -115,6 +119,13 @@ public class Chest : MonoBehaviour, IInteractable
     {
         if (!CanInteract(interactor)) return;
 
+        // [MP-HOOK] Redirect open flow through server anti-race lock when networked
+        if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening && _networkBehaviour != null && _networkBehaviour.IsSpawned)
+        {
+            _networkBehaviour.RequestOpen(interactor);
+            return;
+        }
+
         currentInteractor = interactor;
         isOpen = true;
 
@@ -144,6 +155,12 @@ public class Chest : MonoBehaviour, IInteractable
         isOpen = false;
         currentInteractor = null;
         UpdateVisual(false);
+
+        // [MP-HOOK] Release server anti-race lock when chest UI closes in multiplayer
+        if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening && _networkBehaviour != null && _networkBehaviour.IsSpawned)
+        {
+            _networkBehaviour.NotifyClosed();
+        }
     }
 
     private void UpdateVisual(bool open)
@@ -158,5 +175,30 @@ public class Chest : MonoBehaviour, IInteractable
         {
             spriteRenderer.sprite = closedSprite;
         }
+    }
+
+    // [MP-HOOK] Opens the chest UI after server approves the anti-race lock
+    public void OpenChestFromNetwork(GameObject interactor)
+    {
+        currentInteractor = interactor;
+        isOpen = true;
+        UpdateVisual(true);
+
+        if (BlitzyUI.UIManager.Instance != null)
+        {
+            var data = new BlitzyUI.Screen.Data();
+            data.Add("chest", this);
+            BlitzyUI.UIManager.Instance.QueuePush(BlitzyUI.ScreenIds.Chest, data);
+        }
+        else if (ChestUI.Instance != null)
+        {
+            ChestUI.Instance.OpenChest(this);
+        }
+    }
+
+    // [MP-HOOK] Updates chest lid visual from replicated NetworkVariable state
+    public void ApplyNetworkVisual(bool open)
+    {
+        UpdateVisual(open);
     }
 }

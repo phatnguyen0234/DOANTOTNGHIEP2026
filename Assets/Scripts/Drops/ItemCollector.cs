@@ -1,4 +1,6 @@
 using UnityEngine;
+// [MP-HOOK] Netcode ownership check for local item collection
+using Unity.Netcode;
 
 // Thành phần gắn trên Player chịu trách nhiệm hút (Magnet) và thu gom (Collect) vật phẩm vào Inventory.
 // Phân tách 2 vùng bán kính: Magnet Radius (hút từ xa) và Pickup Radius (thu nhặt khi tới gần).
@@ -37,11 +39,34 @@ public class ItemCollector : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Only local owner (or offline singleplayer) scans and attracts items
+        if (!CanCollectLocally()) return;
         ScanAndAttractItems();
+    }
+
+    // [MP-HOOK] Guards against remote avatars triggering local Inventory.AddItem
+    private bool CanCollectLocally()
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            return true;
+        }
+        var avatar = GetComponentInParent<PlayerNetworkAvatar>();
+        return avatar != null && avatar.IsOwner;
     }
 
     private void ResolveInventory()
     {
+        // [MP-HOOK] Prefer the owner-bound InventoryNetworkBridge whenever a session is active.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            Inventory localInventory = PlayerNetworkAvatar.GetLocalPlayerInventory();
+            inventory = localInventory != null && localInventory.isActiveAndEnabled && localInventory.IsPlayerInventory
+                ? localInventory
+                : null;
+            return;
+        }
+
         if (inventory == null)
         {
             inventory = GetComponent<Inventory>();
@@ -54,7 +79,7 @@ public class ItemCollector : MonoBehaviour
 
         if (inventory == null)
         {
-            inventory = FindAnyObjectByType<Inventory>();
+            inventory = FindFirstObjectByType<Inventory>(FindObjectsInactive.Include);
         }
     }
 
@@ -89,16 +114,33 @@ public class ItemCollector : MonoBehaviour
     // Xử lý logic nhặt vật phẩm vào Inventory
     public void Collect(WorldItem worldItem)
     {
+        // [MP-HOOK] Prevent remote player avatars from collecting into local Inventory
+        if (!CanCollectLocally()) return;
         if (worldItem == null || !worldItem.CanPickup) return;
+
+        // [MP-HOOK] If networked, delegate to WorldItemNetworkBehaviour for server-authoritative pickup
+        var netBehaviour = worldItem.GetComponent<WorldItemNetworkBehaviour>();
+        if (netBehaviour != null && netBehaviour.IsSpawned)
+        {
+            netBehaviour.RequestPickup();
+            return;
+        }
+
+        // Singleplayer / offline fallback
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        if (isNetworked)
+        {
+            ResolveInventory();
+        }
+        else if (inventory == null)
+        {
+            ResolveInventory();
+        }
 
         if (inventory == null)
         {
-            ResolveInventory();
-            if (inventory == null)
-            {
-                Debug.LogWarning("[ItemCollector] Không tìm thấy Inventory để thêm vật phẩm!", this);
-                return;
-            }
+            Debug.LogWarning("[ItemCollector] No active local player Inventory is available for pickup.", this);
+            return;
         }
 
         // Gọi AddItem: trả về số lượng còn dư không thể chứa hết trong kho
@@ -120,6 +162,8 @@ public class ItemCollector : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        // [MP-HOOK] OnTriggerEnter2D fires even when MonoBehaviour is disabled; enforce ownership check
+        if (!CanCollectLocally()) return;
         if (other.TryGetComponent<WorldItem>(out WorldItem worldItem))
         {
             if (worldItem.CanPickup)

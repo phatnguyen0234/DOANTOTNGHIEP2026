@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.Android;
 using System;
+using Unity.Netcode;
 
 public class FarmInputController : MonoBehaviour
 {
@@ -50,13 +51,6 @@ public class FarmInputController : MonoBehaviour
     {
         ResolveDependencies();
         UpdateCurrentTool();
-
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null)
-        {
-            player = playerObj.transform;
-            playerMovement = playerObj.GetComponent<PlayerMovement>();
-        }
     }
 
     private void OnEnable()
@@ -87,6 +81,18 @@ public class FarmInputController : MonoBehaviour
 
     private void Update()
     {
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy ||
+            (isNetworked && playerMovement != PlayerNetworkAvatar.LocalInstance?.PlayerMovement) ||
+            player == null || !player.gameObject.activeInHierarchy || player != playerMovement.transform ||
+            mainCamera == null)
+        {
+            ResolveDependencies();
+        }
+        if (!CanProcessLocalInput()) return;
+        if (player == null || !player.gameObject.activeInHierarchy || mainCamera == null) return;
+
         SelectTool();
 
         bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
@@ -113,20 +119,57 @@ public class FarmInputController : MonoBehaviour
 
     private void ResolveDependencies()
     {
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+
         if (inventory == null)
         {
-            inventory = FindAnyObjectByType<Inventory>();
+            inventory = FindFirstObjectByType<Inventory>(FindObjectsInactive.Include);
         }
 
         if (hotbarController == null)
         {
-            hotbarController = FindAnyObjectByType<HotbarController>();
+            hotbarController = FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
         }
 
         if (mainCamera == null)
         {
             mainCamera = Camera.main;
         }
+
+        if (isNetworked)
+        {
+            playerMovement = PlayerNetworkAvatar.LocalInstance?.PlayerMovement;
+            player = playerMovement != null ? playerMovement.transform : null;
+            return;
+        }
+
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
+        {
+            playerMovement = FindFirstObjectByType<PlayerMovement>(FindObjectsInactive.Include);
+        }
+
+        player = playerMovement != null ? playerMovement.transform : null;
+    }
+
+    private bool CanProcessLocalInput()
+    {
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
+        {
+            ResolveDependencies();
+        }
+
+        if (!isNetworked)
+        {
+            return playerMovement != null && playerMovement.gameObject.activeInHierarchy;
+        }
+
+        NetworkObject avatarNetObj = playerMovement != null
+            ? playerMovement.GetComponentInParent<NetworkObject>()
+            : null;
+        return avatarNetObj != null && avatarNetObj.IsSpawned && avatarNetObj.IsOwner;
     }
 
     private void HandleSelectedSlotChanged(int slotIndex)
@@ -149,7 +192,7 @@ public class FarmInputController : MonoBehaviour
     {
         if (hotbarController == null)
         {
-            hotbarController = FindAnyObjectByType<HotbarController>();
+            hotbarController = FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
         }
 
         InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
@@ -260,6 +303,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Use()
     {
+        if (!CanProcessLocalInput()) return;
         if (!Input.GetMouseButtonDown(0))
         {
             //Debug.Log("CLick chuột trái không được nhấn");
@@ -349,6 +393,7 @@ public class FarmInputController : MonoBehaviour
 
     public void OnCompleteSickle()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.ClearCropTile(targetCellSickle);
     }
     public bool CanPlant(Vector3Int cell)
@@ -401,6 +446,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Seed()
     {
+        if (!CanProcessLocalInput()) return;
         InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
         if (activeSlot == null || activeSlot.IsEmpty() || activeSlot.ItemData == null)
         {
@@ -465,6 +511,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Water()
     {
+        if (!CanProcessLocalInput()) return;
         if (isWatering) return;
         Vector3 posWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         posWorld.z = 0f;
@@ -493,6 +540,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Harvest()
     {
+        if (!CanProcessLocalInput()) return;
         TryHarvestAtMouse();
     }
 
@@ -579,6 +627,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Axe()
     {
+        if (!CanProcessLocalInput()) return;
         Vector3 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mousePos.z = 0;
         Vector3Int mouseCell = groundTileMap.WorldToCell(mousePos);
@@ -599,6 +648,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Pickaxe()
     {
+        if (!CanProcessLocalInput()) return;
         Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
@@ -608,6 +658,8 @@ public class FarmInputController : MonoBehaviour
         {
             if(SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
             {
+                if (rock == null) return;
+
                 playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rock.transform.position);
                 rock.Hit();
                 Vector3Int rockcell = groundTileMap.WorldToCell(rock.transform.position);
@@ -618,12 +670,14 @@ public class FarmInputController : MonoBehaviour
 
     public void OnWaterAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.WaterSoil(targetCellWater);
         isWatering = false;
     }
 
     public void OnHoeAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.Tilled(targetCellHoe);
     }
 
@@ -646,6 +700,7 @@ public class FarmInputController : MonoBehaviour
 
     internal void OnShovelAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.ClearSoil(targetCellShovel);
     }
 

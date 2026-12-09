@@ -49,7 +49,12 @@ public class ShopManager : MonoBehaviour
     private void ResolveDependencies()
     {
         if (playerInventory == null) playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
-        if (playerMoney == null) playerMoney = FindAnyObjectByType<PlayerMoney>(FindObjectsInactive.Include);
+        // [MP-HOOK] Rebind if playerMoney is null, points to inactive legacy Player, or belongs to a remote player
+        bool isNetListening = Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening;
+        if (playerMoney == null || !playerMoney.gameObject.activeInHierarchy || (isNetListening && !playerMoney.IsOwner))
+        {
+            playerMoney = PlayerMoney.Instance ?? (isNetListening ? null : FindFirstObjectByType<PlayerMoney>());
+        }
     }
 
     private void Start()

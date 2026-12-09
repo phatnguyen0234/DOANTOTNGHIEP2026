@@ -1,0 +1,338 @@
+using System;
+using Unity.Collections;
+using Unity.Netcode;
+using Unity.Netcode.Components;
+using UnityEngine;
+
+/// <summary>
+/// Root NetworkBehaviour for each player avatar.
+/// Handles Owner vs Remote component toggling, facing direction sync, and bridges legacy singleton access.
+/// Attach to the Player prefab assigned in NetworkManager.NetworkConfig.PlayerPrefab.
+/// </summary>
+[RequireComponent(typeof(NetworkObject))]
+[RequireComponent(typeof(NetworkTransform))]
+public class PlayerNetworkAvatar : NetworkBehaviour
+{
+    [Header("Component References (Owner-only active)")]
+    [Tooltip("PlayerMovement - enabled only for owner (local input authority).")]
+    [SerializeField] private PlayerMovement _playerMovement;
+    [Tooltip("PlayerStamina - enabled for all, but only owner consumes stamina.")]
+    [SerializeField] private PlayerStamina _playerStamina;
+    [Tooltip("FarmInputController - enabled only for owner.")]
+    [SerializeField] private FarmInputController _farmInputController;
+    [Tooltip("HotbarController - enabled only for owner.")]
+    [SerializeField] private HotbarController _hotbarController;
+    [Tooltip("InteractController - enabled only for owner.")]
+    [SerializeField] private InteractController _interactController;
+    [Tooltip("ItemCollector - enabled only for owner.")]
+    [SerializeField] private ItemCollector _itemCollector;
+    [Tooltip("CameraFollow - enabled only for owner.")]
+    [SerializeField] private CameraFollow _cameraFollow;
+    [Tooltip("AudioListener - enabled only for owner.")]
+    [SerializeField] private AudioListener _audioListener;
+
+    [Header("Networking (Sprint 2)")]
+    [Tooltip("InventoryNetworkBridge - handles per-player inventory sync.")]
+    [SerializeField] private InventoryNetworkBridge _inventoryNetworkBridge;
+
+    [Header("Visuals (Always active)")]
+    [Tooltip("SpriteRenderer/Animator for visual representation.")]
+    [SerializeField] private SpriteRenderer _spriteRenderer;
+    [SerializeField] private Animator _animator;
+
+    [Header("Sync Settings")]
+    [Tooltip("How often to sync facing direction (seconds). 0 = every frame.")]
+    [SerializeField, Min(0f)] private float facingSyncInterval = 0.05f;
+
+    // NetworkVariables
+    private NetworkVariable<FixedString64Bytes> _playerName = new NetworkVariable<FixedString64Bytes>(
+        "", NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    private NetworkVariable<int> _slotIndex = new NetworkVariable<int>(
+        -1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private NetworkVariable<Vector2> _facingDirection = new NetworkVariable<Vector2>(
+        Vector2.down, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+    // Legacy singleton bridge (for backward compatibility with existing code)
+    public static PlayerNetworkAvatar LocalInstance { get; private set; }
+
+    // Cached components
+    private NetworkTransform _networkTransform;
+    private float _facingSyncTimer;
+
+    public int SlotIndex => _slotIndex.Value;
+    public Vector2 FacingDirection => _facingDirection.Value;
+    public FixedString64Bytes PlayerName => _playerName.Value;
+    public PlayerMovement PlayerMovement => _playerMovement;
+    public PlayerStamina PlayerStamina => _playerStamina;
+    public FarmInputController FarmInputController => _farmInputController;
+    public HotbarController HotbarController => _hotbarController
+    ;
+    public InteractController InteractController => _interactController;
+    public ItemCollector ItemCollector => _itemCollector;
+    public CameraFollow CameraFollow => _cameraFollow;
+    public SpriteRenderer SpriteRenderer => _spriteRenderer;
+    public Animator Animator => _animator;
+    public InventoryNetworkBridge InventoryNetworkBridge => _inventoryNetworkBridge;
+
+    public override void OnNetworkSpawn()
+    {
+        _networkTransform = GetComponent<NetworkTransform>();
+        ConfigureNetworkTransform();
+
+        // Initialize InventoryNetworkBridge reference if not set in Inspector
+        if (_inventoryNetworkBridge == null)
+        {
+            _inventoryNetworkBridge = GetComponent<InventoryNetworkBridge>();
+        }
+
+        if (_spriteRenderer == null)
+        {
+            _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+        }
+        if (_spriteRenderer != null)
+        {
+            _spriteRenderer.gameObject.SetActive(true);
+            _spriteRenderer.enabled = true;
+        }
+
+        if (IsOwner)
+        {
+            SetupOwnerComponents();
+            LocalInstance = this;
+            _cameraFollow?.Initialize(transform);
+            _playerName.Value = $"Player{_slotIndex.Value + 1}";
+
+            // [MP-HOOK] Apply saved state once local Player_Network avatar and Inventory are ready in Host/Solo mode.
+            if (IsServer && SaveManager.Instance != null)
+            {
+                SaveManager.Instance.LoadGame();
+            }
+        }
+        else
+        {
+            SetupRemoteComponents();
+        }
+
+        // Sync initial facing direction from PlayerMovement if available
+        if (IsOwner && _playerMovement != null)
+        {
+            _facingDirection.Value = _playerMovement.FacingDirection;
+        }
+
+        // [MP-HOOK] Ensure Animator starts in Idle on spawn (PlayerMovement drives owner Animator)
+        if (_animator != null)
+        {
+            _animator.SetFloat("Speed", 0f);
+        }
+
+        _facingDirection.OnValueChanged += OnFacingDirectionChanged;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        _facingDirection.OnValueChanged -= OnFacingDirectionChanged;
+
+        if (IsOwner && LocalInstance == this)
+        {
+            LocalInstance = null;
+        }
+    }
+
+    private void ConfigureNetworkTransform()
+    {
+        if (_networkTransform == null) return;
+
+        // Owner-authoritative movement for smooth 60 FPS local feel
+        // Configured via Inspector on NetworkTransform component
+        // Authority = OwnerAuthoritative, Interpolate = true, Position sync only
+    }
+
+    private void SetupOwnerComponents()
+    {
+        // Enable owner-only components
+        SetComponentEnabled(_playerMovement, true);
+        SetComponentEnabled(_farmInputController, true);
+        SetComponentEnabled(_hotbarController, true);
+        SetComponentEnabled(_interactController, true);
+        SetComponentEnabled(_itemCollector, true);
+        SetComponentEnabled(_cameraFollow, true);
+        SetComponentEnabled(_audioListener, true);
+
+        // Stamina is enabled for all but only owner consumes
+        SetComponentEnabled(_playerStamina, true);
+
+        // NetworkTransform handles position sync
+        if (_networkTransform != null) _networkTransform.enabled = true;
+
+        Debug.Log($"[PlayerNetworkAvatar] Owner setup complete for client {OwnerClientId}");
+    }
+
+    private void SetupRemoteComponents()
+    {
+        // Disable input/control components on remote avatars
+        SetComponentEnabled(_playerMovement, false);
+        SetComponentEnabled(_farmInputController, false);
+        SetComponentEnabled(_hotbarController, false);
+        SetComponentEnabled(_interactController, false);
+        SetComponentEnabled(_itemCollector, false);
+        SetComponentEnabled(_cameraFollow, false);
+        SetComponentEnabled(_audioListener, false);
+
+        // Stamina enabled for visual sync (UI can read NetworkVariable)
+        SetComponentEnabled(_playerStamina, true);
+
+        // NetworkTransform interpolates remote position
+        if (_networkTransform != null) _networkTransform.enabled = true;
+
+        Debug.Log($"[PlayerNetworkAvatar] Remote setup for client {OwnerClientId}");
+    }
+
+    private void SetComponentEnabled(Behaviour component, bool enabled)
+    {
+        if (component != null)
+        {
+            component.enabled = enabled;
+        }
+    }
+
+    private void Update()
+    {
+        if (!IsOwner) return;
+
+        // Sync facing direction at interval
+        if (facingSyncInterval > 0f)
+        {
+            _facingSyncTimer += Time.deltaTime;
+            if (_facingSyncTimer >= facingSyncInterval)
+            {
+                _facingSyncTimer = 0f;
+                if (_playerMovement != null)
+                {
+                    _facingDirection.Value = _playerMovement.FacingDirection;
+                }
+            }
+        }
+        else
+        {
+            // Every frame sync
+            if (_playerMovement != null)
+            {
+                _facingDirection.Value = _playerMovement.FacingDirection;
+            }
+        }
+
+        // [MP-HOOK] Owner Animator (MoveX/MoveY/Speed) is driven directly by PlayerMovement.
+        // Calling UpdateAnimator() here overwrote Speed with MoveSpeed (max speed) every frame.
+    }
+
+    private void LateUpdate()
+    {
+        // Remote avatars: update animator from synced facing direction
+        if (!IsOwner)
+        {
+            UpdateAnimatorFromSyncedDirection();
+        }
+    }
+
+    private void UpdateAnimator()
+    {
+        if (_animator == null || _playerMovement == null) return;
+
+        Vector2 faceDir = _playerMovement.FacingDirection;
+        _animator.SetFloat("MoveX", faceDir.x);
+        _animator.SetFloat("MoveY", faceDir.y);
+        _animator.SetFloat("Speed", _playerMovement.MoveSpeed > 0.1f ? 1f : 0f);
+    }
+
+    private void UpdateAnimatorFromSyncedDirection()
+    {
+        if (_animator == null) return;
+
+        Vector2 faceDir = _facingDirection.Value;
+        _animator.SetFloat("MoveX", faceDir.x);
+        _animator.SetFloat("MoveY", faceDir.y);
+        // Speed is 0 for remote (we don't sync velocity, just position via NetworkTransform)
+        _animator.SetFloat("Speed", 0f);
+    }
+
+    private void OnFacingDirectionChanged(Vector2 previous, Vector2 current)
+    {
+        // This fires on all clients when owner changes facing
+        if (!IsOwner && _animator != null)
+        {
+            _animator.SetFloat("MoveX", current.x);
+            _animator.SetFloat("MoveY", current.y);
+        }
+    }
+
+    // ==================== SERVER RPCS (Called by Owner) ====================
+
+    /// <summary>
+    /// ServerRpc to set the player's display name.
+    /// </summary>
+    [ServerRpc(RequireOwnership = true)]
+    public void SetPlayerNameServerRpc(string name, ServerRpcParams rpcParams = default)
+    {
+        if (name.Length > 64) name = name.Substring(0, 64);
+        _playerName.Value = name;
+    }
+
+    /// <summary>
+    /// ServerRpc to assign slot index (called by NetworkPlayerRegistry on spawn).
+    /// </summary>
+    [ServerRpc(RequireOwnership = false)]
+    public void AssignSlotServerRpc(int slot, ServerRpcParams rpcParams = default)
+    {
+        if (slot >= 0 && slot < 4)
+        {
+            _slotIndex.Value = slot;
+        }
+    }
+
+    // ==================== CLIENT RPCS (Called by Server) ====================
+
+    /// <summary>
+    /// ClientRpc to notify a specific client of their assigned slot.
+    /// </summary>
+    [ClientRpc]
+    public void NotifySlotAssignedClientRpc(int slot, ClientRpcParams clientRpcParams = default)
+    {
+        if (IsOwner)
+        {
+            Debug.Log($"[PlayerNetworkAvatar] Slot assigned: {slot}");
+        }
+    }
+
+    // ==================== PUBLIC API FOR LEGACY CODE BRIDGE ====================
+
+    /// <summary>
+    /// Bridge for legacy code that uses PlayerMovement.instance
+    /// Returns the LOCAL player's PlayerMovement, or null if not connected.
+    /// </summary>
+    public static PlayerMovement GetLocalPlayerMovement()
+    {
+        return LocalInstance?._playerMovement;
+    }
+
+    /// <summary>
+    /// Bridge for legacy code that uses PlayerStamina.Instance
+    /// Returns the LOCAL player's PlayerStamina, or null if not connected.
+    /// </summary>
+    public static PlayerStamina GetLocalPlayerStamina()
+    {
+        return LocalInstance?._playerStamina;
+    }
+
+    /// <summary>
+    /// Bridge for legacy code that uses Inventory.Instance
+    /// Returns the LOCAL player's Inventory (via InventoryNetworkBridge - Sprint 2).
+    /// </summary>
+    public static Inventory GetLocalPlayerInventory()
+    {
+        if (LocalInstance != null && LocalInstance._inventoryNetworkBridge != null)
+        {
+            return LocalInstance._inventoryNetworkBridge.LocalInventory;
+        }
+        return null;
+    }
+}

@@ -11,6 +11,8 @@ public class StaminaUI : MonoBehaviour
     [SerializeField] private float slide = 5f;
     [SerializeField] private Gradient gradient;
     private float targetFillAmount;
+    // [MP-HOOK] Track lazy binding when local PlayerStamina spawns after boot
+    private bool _isBound;
 
     private void OnEnable()
     {
@@ -24,15 +26,28 @@ public class StaminaUI : MonoBehaviour
 
     private void Start()
     {
+        TryBindStamina();
+    }
+
+    private void Update()
+    {
+        if (!_isBound)
+        {
+            TryBindStamina();
+        }
+        energyImage.fillAmount = Mathf.MoveTowards(energyImage.fillAmount, targetFillAmount, slide * Time.deltaTime);
+        energyImage.color = gradient.Evaluate(energyImage.fillAmount);
+    }
+
+    // [MP-HOOK] Safe lazy binding for when local PlayerStamina spawns after Scene boot
+    private void TryBindStamina()
+    {
+        if (PlayerStamina.Instance == null) return;
         float current = PlayerStamina.Instance.CurrentStamina;
         float max = PlayerStamina.Instance.Max;
         HandleStaminaChange(current, max);
         energyImage.fillAmount = Mathf.Clamp01(current / max);
-    }
-    private void Update()
-    {
-        energyImage.fillAmount = Mathf.MoveTowards(energyImage.fillAmount, targetFillAmount, slide * Time.deltaTime);
-        energyImage.color = gradient.Evaluate(energyImage.fillAmount);
+        _isBound = true;
     }
 
     private void HandleStaminaChange(float current, float max)

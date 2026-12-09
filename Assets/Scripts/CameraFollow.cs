@@ -1,35 +1,81 @@
 using UnityEngine;
 
+/// <summary>
+/// Follows a target player with clamping to world boundaries. Each player has their own camera.
+/// </summary>
 public class CameraFollow : MonoBehaviour
 {
-    private Transform target;
-    public Transform clampMin, clampMax;
+    [Header("Target & Clamping")]
+    [SerializeField] private Transform clampMin;
+    [SerializeField] private Transform clampMax;
+    private Transform _target;
+    private Camera _cam;
+    private float _halfWidth, _halfHeight;
 
-    private Camera cam;
-    private float halfWidth, halfHeight;
-
-    void Start()
+    private void Awake()
     {
-        //target = FindAnyObjectByType<PlayerController>().transform;
-        target = PlayerMovement.instance.transform;
-
-        clampMin.SetParent(null);
-        clampMax.SetParent(null);
-
-        cam = GetComponent<Camera>();
-        halfHeight = cam.orthographicSize;
-        halfWidth = cam.orthographicSize * cam.aspect;
+        _cam = GetComponent<Camera>();
+        UpdateCameraSize();
     }
 
-    void Update()
+    // [MP-HOOK] Unparent clamp bounds if they are children of the camera
+    private void Start()
     {
-        transform.position = new Vector3(target.position.x, target.position.y, transform.position.z);
+        if (clampMin != null && clampMin.parent == transform) clampMin.SetParent(null);
+        if (clampMax != null && clampMax.parent == transform) clampMax.SetParent(null);
+    }
 
-        Vector3 clampedPosition = transform.position;
+    public void Initialize(Transform target)
+    {
+        _target = target;
+        UpdateCameraSize();
+    }
 
-        clampedPosition.x = Mathf.Clamp(clampedPosition.x, clampMin.position.x + halfWidth, clampMax.position.x - halfWidth);
-        clampedPosition.y = Mathf.Clamp(clampedPosition.y, clampMin.position.y + halfHeight, clampMax.position.y - halfHeight);
+    private void UpdateCameraSize()
+    {
+        if (_cam != null)
+        {
+            _halfHeight = _cam.orthographicSize;
+            _halfWidth = _halfHeight * _cam.aspect;
+        }
+    }
 
-        transform.position = clampedPosition;
+    private void LateUpdate()
+    {
+        // [MP-HOOK] Lazily bind to local player once spawned
+        if (_target == null || !_target.gameObject.activeInHierarchy)
+        {
+            PlayerNetworkAvatar localAvatar = PlayerNetworkAvatar.LocalInstance;
+            if (localAvatar != null && localAvatar.gameObject.activeInHierarchy)
+            {
+                _target = localAvatar.transform;
+            }
+            else if (PlayerMovement.Instance != null && PlayerMovement.Instance.gameObject.activeInHierarchy)
+            {
+                _target = PlayerMovement.Instance.transform;
+            }
+            else
+            {
+                _target = null;
+                return;
+            }
+        }
+
+        Vector3 targetPos = _target.position;
+        float clampedX = (clampMin != null && clampMax != null)
+            ? Mathf.Clamp(targetPos.x, clampMin.position.x + _halfWidth, clampMax.position.x - _halfWidth)
+            : targetPos.x;
+        float clampedY = (clampMin != null && clampMax != null)
+            ? Mathf.Clamp(targetPos.y, clampMin.position.y + _halfHeight, clampMax.position.y - _halfHeight)
+            : targetPos.y;
+        Vector3 newPos = new Vector3(clampedX, clampedY, transform.position.z);
+
+        transform.position = newPos;
+    }
+
+    // Called when window resizes to update clamping dimensions
+    private void OnRectTransformDimensionsChange()
+    {
+        UpdateCameraSize();
     }
 }

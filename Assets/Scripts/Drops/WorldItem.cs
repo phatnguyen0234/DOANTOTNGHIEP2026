@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Unity.Netcode;
 
 // Đại diện cho vật phẩm nằm trong thế giới game (WorldItem).
 // Quản lý hiển thị hình ảnh, hiệu ứng nảy/văng khi rơi, delay cho phép nhặt,
@@ -30,6 +31,9 @@ public class WorldItem : MonoBehaviour
 
     [Tooltip("Khoảng cách tối đa để tự động gộp các vật phẩm cùng loại trên mặt đất.")]
     [SerializeField] private float mergeRadius = 0.5f;
+
+    // [MP-HOOK] Cached network behaviour for multiplayer pickup sync
+    private WorldItemNetworkBehaviour _networkBehaviour;
 
     private ItemData item;
     private int amount;
@@ -67,6 +71,9 @@ public class WorldItem : MonoBehaviour
         {
             itemCollider.isTrigger = true;
         }
+
+        // [MP-HOOK] Resolve optional WorldItemNetworkBehaviour without altering singleplayer setup
+        _networkBehaviour = GetComponent<WorldItemNetworkBehaviour>();
     }
 
     private void Update()
@@ -171,6 +178,13 @@ public class WorldItem : MonoBehaviour
     // Đánh dấu đã được nhặt thành công (ngăn các tương tác thừa)
     public void MarkAsCollected()
     {
+        // [MP-HOOK] Networked instances delegate collection to the server; do not destroy or mark locally here.
+        if (_networkBehaviour != null && _networkBehaviour.IsSpawned)
+        {
+            _networkBehaviour.RequestPickup();
+            return;
+        }
+
         isCollected = true;
         canPickup = false;
     }

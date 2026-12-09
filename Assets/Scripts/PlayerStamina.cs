@@ -1,80 +1,205 @@
 using System;
+using Unity.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
-public class PlayerStamina : MonoBehaviour
+/// <summary>
+/// Per-player stamina system with NetworkVariable sync.
+/// Owner consumes stamina locally (ServerRpc for validation), all clients receive sync via NetworkVariable.
+/// Legacy singleton bridge maintained for backward compatibility.
+/// </summary>
+public class PlayerStamina : NetworkBehaviour
 {
-    public enum state
+    public enum StaminaState
     {
-        normal,
-        exhausted,
-        passout
+        Normal,
+        Exhausted,
+        PassOut
     }
 
-    [SerializeField] private float max = 270f;
-    private float currentStamina;
-    private state statePlayer;
-    public static PlayerStamina Instance;
-    public static event Action<float, float> onStaminaChanged;
-    public static event Action<state> onStateStaminaChanged;
+    [Header("Stamina Settings")]
+    [SerializeField] private float maxStamina = 270f;
+    [SerializeField] private float passOutThreshold = -15f;
+    [SerializeField] private float exhaustedThreshold = 0f;
 
-    public float Max => max;
-    public float CurrentStamina => currentStamina;
-    public state StatePlayer => statePlayer;
+    // NetworkVariables (synced to all clients)
+    private NetworkVariable<float> _currentStamina = new NetworkVariable<float>(
+        270f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private NetworkVariable<StaminaState> _staminaState = new NetworkVariable<StaminaState>(
+        StaminaState.Normal, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-    private void Awake()
+    // Events for UI (owner only fires locally, but all clients can subscribe)
+    public static event Action<float, float> onStaminaChanged;      // current, max (legacy name)
+    public static event Action<StaminaState> onStateStaminaChanged; // legacy name
+    public static event Action<float, float> OnStaminaChanged;      // current, max (new name)
+    public static event Action<StaminaState> OnStaminaStateChanged; // new name
+
+    // Properties
+    public float MaxStamina => maxStamina;
+    public float CurrentStamina => _currentStamina.Value;
+
+    // Legacy property aliases for backward compatibility
+    public float Max => maxStamina;           // Legacy alias for MaxStamina (SaveManager, StaminaUI)
+    public float Current => _currentStamina.Value; // Legacy alias for CurrentStamina
+
+    public StaminaState State => _staminaState.Value;
+    public bool IsExhausted => _staminaState.Value == StaminaState.Exhausted;
+    public bool IsPassedOut => _staminaState.Value == StaminaState.PassOut;
+
+    // Legacy singleton bridge (non-destructive, per-player)
+    private static PlayerStamina _instance;
+    public static PlayerStamina Instance
     {
-        Instance = this;
-        currentStamina = max;
-        statePlayer = state.normal;
+        get
+        {
+            if (_instance != null) return _instance;
+            // [MP-HOOK] Fallback for singleplayer/Play Solo mode without active NetworkBehaviour
+            return FindFirstObjectByType<PlayerStamina>();
+        }
+        private set => _instance = value;
     }
 
-    public void LoadStamina(float current, float max)
+    public override void OnNetworkSpawn()
     {
-        this.max = max;
-        currentStamina = current;
-        onStaminaChanged?.Invoke(currentStamina, max);
+        if (IsServer)
+        {
+            // NetworkVariables are server-authoritative; clients receive the initialized values.
+            _currentStamina.Value = maxStamina;
+            _staminaState.Value = StaminaState.Normal;
+        }
+
+        if (IsOwner)
+        {
+            Instance = this;
+        }
+
+        // Subscribe to NetworkVariable changes
+        _currentStamina.OnValueChanged += OnCurrentStaminaChanged;
+        _staminaState.OnValueChanged += OnStaminaStateChangedInternal;
     }
 
+    public override void OnNetworkDespawn()
+    {
+        _currentStamina.OnValueChanged -= OnCurrentStaminaChanged;
+        _staminaState.OnValueChanged -= OnStaminaStateChangedInternal;
+
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+    
+    private void OnCurrentStaminaChanged(float previous, float current)
+    {
+        OnStaminaChanged?.Invoke(current, maxStamina);
+        onStaminaChanged?.Invoke(current, maxStamina); // Legacy
+    }
+
+    private void OnStaminaStateChangedInternal(StaminaState previous, StaminaState current)
+    {
+        OnStaminaStateChanged?.Invoke(current);
+        onStateStaminaChanged?.Invoke(current); // Legacy
+    }
+
+    /// <summary>
+    /// Called by owner to consume stamina. Runs locally immediately, ServerRpc validates.
+    /// </summary>
     public void ConsumeStamina(float amount)
     {
-        //  Debug.Log(amount);
-        if (statePlayer == state.passout || (PlayerMovement.instance != null && PlayerMovement.instance.isSleeping))
+        if (!IsOwner) return;
+        if (amount <= 0f) return;
+        if (_staminaState.Value == StaminaState.PassOut) return;
+
+        // Check if player is sleeping (via PlayerMovement bridge)
+        var localMovement = PlayerNetworkAvatar.GetLocalPlayerMovement();
+        if (localMovement != null && localMovement.isSleeping) return;
+
+        // ServerRpc performs the authoritative mutation for both remote clients and host.
+        ConsumeStaminaServerRpc(amount);
+    }
+
+    private void UpdateStateFromStamina(float stamina)
+    {
+        if (stamina <= passOutThreshold)
         {
-            return;
+            _staminaState.Value = StaminaState.PassOut;
         }
-        currentStamina -= amount;
-        onStaminaChanged?.Invoke(currentStamina, max);
-        if(currentStamina <= -15f)
+        else if (stamina <= exhaustedThreshold)
         {
-            statePlayer = state.passout;
-            if (ScreenFader.Instance != null)
-            {
-                ScreenFader.Instance.TriggerPassOutSleep();
-            }
+            _staminaState.Value = StaminaState.Exhausted;
         }
-        else if(currentStamina <= 0f)
+        else
         {
-            statePlayer = state.exhausted;
-            onStateStaminaChanged?.Invoke(statePlayer);
+            _staminaState.Value = StaminaState.Normal;
         }
     }
 
+    /// <summary>
+    /// Called when player passes out or sleeps - reset stamina to full or half.
+    /// </summary>
     public void ResetStamina()
     {
-        if (statePlayer == state.passout) currentStamina = max * 0.5f;
-        else currentStamina = max;
-        Debug.Log(statePlayer);
-        Debug.Log(currentStamina);
-        onStaminaChanged?.Invoke(currentStamina, max);
-        statePlayer = state.normal;
-        onStateStaminaChanged?.Invoke(statePlayer);
-      //  onStaminaChanged?.Invoke(currentStamina, max);
+        if (!IsOwner) return;
+
+        float newStamina = (_staminaState.Value == StaminaState.PassOut)
+            ? maxStamina * 0.5f
+            : maxStamina;
+
+        ResetStaminaServerRpc(newStamina);
     }
 
-    //public void TriggerPassoutState()
-    //{
-    //    statePlayer = state.passout;
-    //    onStateStaminaChanged?.Invoke(statePlayer);
-    //    ScreenFader.Instance.TriggerPassOutSleep();
-    //}
+    /// <summary>
+    /// Load stamina from save data (owner only).
+    /// </summary>
+    public void LoadStamina(float current, float max)
+    {
+        if (!IsOwner) return;
+
+        maxStamina = max;
+        LoadStaminaServerRpc(current, max);
+    }
+
+    // ==================== SERVER RPCS ====================
+
+    [ServerRpc(RequireOwnership = true)]
+    private void ConsumeStaminaServerRpc(float amount, ServerRpcParams rpcParams = default)
+    {
+        if (amount <= 0f) return;
+
+        // Server authoritative validation
+        float validatedStamina = _currentStamina.Value - amount;
+        _currentStamina.Value = Mathf.Max(validatedStamina, passOutThreshold - 10f); // Clamp to prevent underflow
+        UpdateStateFromStamina(_currentStamina.Value);
+    }
+
+    [ServerRpc(RequireOwnership = true)]
+    private void ResetStaminaServerRpc(float newStamina, ServerRpcParams rpcParams = default)
+    {
+        if (newStamina < 0f) return;
+
+        _currentStamina.Value = newStamina;
+        _staminaState.Value = StaminaState.Normal;
+    }
+
+    [ServerRpc(RequireOwnership = true)]
+    private void LoadStaminaServerRpc(float current, float max, ServerRpcParams rpcParams = default)
+    {
+        if (max <= 0f) return;
+
+        maxStamina = max;
+        _currentStamina.Value = Mathf.Clamp(current, passOutThreshold - 10f, maxStamina);
+        UpdateStateFromStamina(_currentStamina.Value);
+    }
+
+    // ==================== LEGACY BRIDGE ====================
+
+    /// <summary>
+    /// Legacy bridge for code using PlayerStamina.Instance
+    /// Returns the LOCAL player's stamina component.
+    /// </summary>
+    public static PlayerStamina GetLocalPlayerStamina()
+    {
+        return Instance;
+    }
 }
