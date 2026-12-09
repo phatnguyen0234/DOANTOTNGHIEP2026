@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Netcode;
 
 // Quản lý việc khởi tạo và phân tán các vật phẩm rơi (WorldItem) trong game.
 // Đảm bảo không đối tượng nào (Tree, Crop, Rock...) phải tự Instantiate vật phẩm trực tiếp.
@@ -8,7 +9,7 @@ public class ItemDropSpawner : MonoBehaviour
     public static ItemDropSpawner Instance { get; private set; }
 
     [Header("Prefab & Spawning Settings")]
-    [Tooltip("Prefab chuẩn đại diện cho WorldItem trên mặt đất.")]
+    [Tooltip("Prefab chuẩn đại diện cho WorldItem trên mặt đất (must have NetworkObject + WorldItemNetworkBehaviour for multiplayer).")]
     [SerializeField] private WorldItem worldItemPrefab;
 
     [Tooltip("Bán kính phân tán ngẫu nhiên mặc định xung quanh điểm rơi.")]
@@ -72,9 +73,46 @@ public class ItemDropSpawner : MonoBehaviour
         Vector3 landingPos = origin + new Vector3(randomOffset.x, randomOffset.y, 0f);
 
         WorldItem worldItemInstance = CreateWorldItemInstance(origin);
+        if (worldItemInstance == null) return null;
         worldItemInstance.Initialize(item, amount, landingPos, quality);
 
+        // [MP-HOOK] Spawn as networked object if in multiplayer session
+        TrySpawnNetworked(worldItemInstance, item, amount, quality);
+
         return worldItemInstance;
+    }
+
+    /// <summary>
+    /// Attempts to spawn the WorldItem as a networked object if NetworkManager is listening.
+    /// Falls back gracefully if the prefab doesn't have NetworkObject or if not in multiplayer.
+    /// </summary>
+    private void TrySpawnNetworked(WorldItem worldItem, ItemData item, int amount, CropQuality quality)
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            return; // Offline/singleplayer - no network spawn needed
+        }
+
+        if (worldItem == null) return;
+
+        var networkObject = worldItem.GetComponent<NetworkObject>();
+        if (networkObject == null)
+        {
+            Debug.LogWarning("[ItemDropSpawner] WorldItem prefab missing NetworkObject - cannot spawn networked. Falling back to local-only.");
+            return;
+        }
+
+        // Only server can spawn
+        if (!NetworkManager.Singleton.IsServer) return;
+
+        // Initialize network data before spawning
+        var netBehaviour = worldItem.GetComponent<WorldItemNetworkBehaviour>();
+        if (netBehaviour != null)
+        {
+            netBehaviour.InitializeServerData(item, amount, quality);
+        }
+
+        networkObject.Spawn(true); // true = destroy with scene
     }
 
 
@@ -114,18 +152,7 @@ public class ItemDropSpawner : MonoBehaviour
             return Instantiate(worldItemPrefab, spawnPosition, Quaternion.identity);
         }
 
-        // Fallback: Tự động khởi tạo GameObject nếu chưa gán prefab trong Inspector
-        GameObject fallbackObj = new GameObject("WorldItem_RuntimeInstance");
-        fallbackObj.transform.position = spawnPosition;
-
-        SpriteRenderer sr = fallbackObj.AddComponent<SpriteRenderer>();
-        sr.sortingOrder = 10; // Đảm bảo nổi trên Tilemap Ground
-
-        CircleCollider2D col = fallbackObj.AddComponent<CircleCollider2D>();
-        col.radius = 0.25f;
-        col.isTrigger = true;
-
-        WorldItem worldItem = fallbackObj.AddComponent<WorldItem>();
-        return worldItem;
+        Debug.LogError("[ItemDropSpawner] WorldItem prefab is not assigned; cannot spawn a drop.");
+        return null;
     }
 }

@@ -29,6 +29,7 @@ public class CraftingScreen : BlitzyUI.Screen
     public static CraftingScreen Instance { get; private set; }
 
     public Inventory GridInventory => gridInventory;
+    public InventoryUI GridInventoryUI => gridInventoryUI;
     public bool IsOpen => craftingPanel != null ? craftingPanel.activeSelf : gameObject.activeSelf;
 
     #region Unity Lifecycle
@@ -156,8 +157,52 @@ public class CraftingScreen : BlitzyUI.Screen
     private void ResolveReferences()
     {
         if (craftingPanel == null) craftingPanel = gameObject;
-        if (gridInventory == null) gridInventory = GetComponentInChildren<Inventory>(true);
-        if (gridInventoryUI == null) gridInventoryUI = GetComponentInChildren<InventoryUI>(true);
+        if (gridInventory == null)
+        {
+            gridInventory = GetComponentInChildren<Inventory>(true);
+            if (gridInventory == null)
+            {
+                gridInventory = gameObject.AddComponent<Inventory>();
+                gridInventory.SetAsPlayerInventory(false);
+            }
+            else if (gridInventory == Inventory.Instance)
+            {
+                Debug.LogError("[CraftingScreen] GridInventory accidentally bound to player Inventory.Instance! Replacing with new Inventory.");
+                GameObject gridGO = new GameObject("CraftingGridInventory");
+                gridInventory = gridGO.AddComponent<Inventory>();
+                gridInventory.SetAsPlayerInventory(false);
+            }
+        }
+        else if (gridInventory == Inventory.Instance)
+        {
+            Debug.LogError("[CraftingScreen] GridInventory accidentally bound to player Inventory.Instance! Replacing with new Inventory.");
+            GameObject gridGO = new GameObject("CraftingGridInventory");
+            gridInventory = gridGO.AddComponent<Inventory>();
+            gridInventory.SetAsPlayerInventory(false);
+        }
+        else
+        {
+            gridInventory.SetAsPlayerInventory(false);
+        }
+
+        if (gridInventoryUI == null)
+        {
+            gridInventoryUI = GetComponentInChildren<InventoryUI>(true);
+            if (gridInventoryUI == null)
+            {
+                // Create new InventoryUI if not found
+                GameObject uiGO = new GameObject("CraftingGridUI");
+                gridInventoryUI = uiGO.AddComponent<InventoryUI>();
+            }
+        }
+
+        if (gridInventoryUI != null)
+        {
+            // Bind to dedicated 9-slot crafting grid BEFORE panel activation so OnEnable never falls back to Inventory.Instance
+            gridInventoryUI.IsPlayerBagUI = false;
+            gridInventoryUI.BindInventory(gridInventory);
+        }
+
         if (outputUI == null) outputUI = GetComponentInChildren<CraftingOutputUI>(true);
     }
 

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.Android;
 using System;
+using Unity.Netcode;
 
 public class FarmInputController : MonoBehaviour
 {
@@ -50,17 +51,6 @@ public class FarmInputController : MonoBehaviour
     {
         ResolveDependencies();
         UpdateCurrentTool();
-
-        // [MP-HOOK] Only fallback to tag lookup if no active local PlayerMovement is bound yet
-        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
-        {
-            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null)
-            {
-                player = playerObj.transform;
-                playerMovement = playerObj.GetComponent<PlayerMovement>();
-            }
-        }
     }
 
     private void OnEnable()
@@ -91,14 +81,17 @@ public class FarmInputController : MonoBehaviour
 
     private void Update()
     {
-        // [MP-HOOK] Lazily bind or rebind local player (handles inactive legacy Player serialized in scene)
-        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || !playerMovement.IsOwner ||
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy ||
+            (isNetworked && playerMovement != PlayerNetworkAvatar.LocalInstance?.PlayerMovement) ||
             player == null || !player.gameObject.activeInHierarchy || player != playerMovement.transform ||
             mainCamera == null)
         {
             ResolveDependencies();
-            if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || player == null || !player.gameObject.activeInHierarchy) return;
         }
+        if (!CanProcessLocalInput()) return;
+        if (player == null || !player.gameObject.activeInHierarchy || mainCamera == null) return;
 
         SelectTool();
 
@@ -126,14 +119,17 @@ public class FarmInputController : MonoBehaviour
 
     private void ResolveDependencies()
     {
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+
         if (inventory == null)
         {
-            inventory = FindAnyObjectByType<Inventory>();
+            inventory = FindFirstObjectByType<Inventory>(FindObjectsInactive.Include);
         }
 
         if (hotbarController == null)
         {
-            hotbarController = FindAnyObjectByType<HotbarController>();
+            hotbarController = FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
         }
 
         if (mainCamera == null)
@@ -141,20 +137,39 @@ public class FarmInputController : MonoBehaviour
             mainCamera = Camera.main;
         }
 
-        // [MP-HOOK] Prefer active local owner PlayerMovement (rebind if null or pointing to inactive legacy Player)
-        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || !playerMovement.IsOwner)
+        if (isNetworked)
         {
-            playerMovement = GetComponentInParent<PlayerMovement>();
-            if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy || !playerMovement.IsOwner)
-            {
-                playerMovement = PlayerMovement.Instance;
-            }
+            playerMovement = PlayerNetworkAvatar.LocalInstance?.PlayerMovement;
+            player = playerMovement != null ? playerMovement.transform : null;
+            return;
         }
 
-        if (playerMovement != null && (player == null || !player.gameObject.activeInHierarchy || player != playerMovement.transform))
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
         {
-            player = playerMovement.transform;
+            playerMovement = FindFirstObjectByType<PlayerMovement>(FindObjectsInactive.Include);
         }
+
+        player = playerMovement != null ? playerMovement.transform : null;
+    }
+
+    private bool CanProcessLocalInput()
+    {
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
+        {
+            ResolveDependencies();
+        }
+
+        if (!isNetworked)
+        {
+            return playerMovement != null && playerMovement.gameObject.activeInHierarchy;
+        }
+
+        NetworkObject avatarNetObj = playerMovement != null
+            ? playerMovement.GetComponentInParent<NetworkObject>()
+            : null;
+        return avatarNetObj != null && avatarNetObj.IsSpawned && avatarNetObj.IsOwner;
     }
 
     private void HandleSelectedSlotChanged(int slotIndex)
@@ -177,7 +192,7 @@ public class FarmInputController : MonoBehaviour
     {
         if (hotbarController == null)
         {
-            hotbarController = FindAnyObjectByType<HotbarController>();
+            hotbarController = FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
         }
 
         InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
@@ -288,6 +303,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Use()
     {
+        if (!CanProcessLocalInput()) return;
         if (!Input.GetMouseButtonDown(0))
         {
             //Debug.Log("CLick chuột trái không được nhấn");
@@ -377,6 +393,7 @@ public class FarmInputController : MonoBehaviour
 
     public void OnCompleteSickle()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.ClearCropTile(targetCellSickle);
     }
     public bool CanPlant(Vector3Int cell)
@@ -429,6 +446,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Seed()
     {
+        if (!CanProcessLocalInput()) return;
         InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
         if (activeSlot == null || activeSlot.IsEmpty() || activeSlot.ItemData == null)
         {
@@ -493,6 +511,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Water()
     {
+        if (!CanProcessLocalInput()) return;
         if (isWatering) return;
         Vector3 posWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         posWorld.z = 0f;
@@ -521,6 +540,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Harvest()
     {
+        if (!CanProcessLocalInput()) return;
         TryHarvestAtMouse();
     }
 
@@ -607,6 +627,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Axe()
     {
+        if (!CanProcessLocalInput()) return;
         Vector3 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mousePos.z = 0;
         Vector3Int mouseCell = groundTileMap.WorldToCell(mousePos);
@@ -627,6 +648,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Pickaxe()
     {
+        if (!CanProcessLocalInput()) return;
         Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
@@ -646,12 +668,14 @@ public class FarmInputController : MonoBehaviour
 
     public void OnWaterAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.WaterSoil(targetCellWater);
         isWatering = false;
     }
 
     public void OnHoeAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.Tilled(targetCellHoe);
     }
 
@@ -674,6 +698,7 @@ public class FarmInputController : MonoBehaviour
 
     internal void OnShovelAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
         SoilManager.Instance.ClearSoil(targetCellShovel);
     }
 

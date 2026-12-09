@@ -43,6 +43,30 @@ public class HotbarController : MonoBehaviour
     // Sự kiện phát ra khi chỉ số slot được chọn thay đổi.
     public event Action<int> OnSelectedSlotChanged;
 
+    // [MP-HOOK] S2-T1: Non-destructive bridge for InventoryNetworkBridge to bind without singleton dependency.
+    /// <summary>
+    /// Allows InventoryNetworkBridge to explicitly set the Inventory reference (per-player).
+    /// Called during network spawn on the owner's avatar.
+    /// </summary>
+    public void SetInventoryReference(Inventory playerInventory)
+    {
+        inventory = playerInventory;
+        if (inventory != null)
+        {
+            int effectiveSize = GetEffectiveHotbarSize();
+            if (effectiveSize > 0 && (SelectedSlotIndex < 0 || SelectedSlotIndex >= effectiveSize))
+            {
+                SelectSlot(0);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns true if this HotbarController is active and bound to a valid inventory.
+    /// Used by InventoryNetworkBridge to verify binding before subscribing to events.
+    /// </summary>
+    public bool IsBoundAndActive => inventory != null && isActiveAndEnabled;
+
     private void Start()
     {
         if (inventory == null)
@@ -62,6 +86,11 @@ public class HotbarController : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Lazy-bind to active player Inventory if Start() ran before Inventory.Instance was ready.
+        if (inventory == null && Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
+        {
+            inventory = Inventory.Instance;
+        }
         HandleKeyboardInput();
     }
 

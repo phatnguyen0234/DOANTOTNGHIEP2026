@@ -10,6 +10,7 @@ using UnityEngine;
 public class NetworkPlayerRegistry : NetworkBehaviour
 {
     public const int MaxPlayers = 4;
+    private const ulong NoUserClientId = ulong.MaxValue;
 
     [Header("Spawn Points")]
     [Tooltip("Fixed spawn positions for player slots 0, 1, 2, 3 (Host, Client1, Client2, Client3).")]
@@ -36,6 +37,11 @@ public class NetworkPlayerRegistry : NetworkBehaviour
             return;
         }
         Instance = this;
+
+        for (int i = 0; i < _slotToClientId.Length; i++)
+        {
+            _slotToClientId[i] = NoUserClientId;
+        }
 
         if (IsServer)
         {
@@ -86,7 +92,7 @@ public class NetworkPlayerRegistry : NetworkBehaviour
         // Find first free slot
         for (int i = 0; i < MaxPlayers; i++)
         {
-            if (_slotToClientId[i] == 0)
+            if (_slotToClientId[i] == NoUserClientId)
             {
                 _slotToClientId[i] = clientId;
                 _clientToSlot[clientId] = i;
@@ -104,7 +110,7 @@ public class NetworkPlayerRegistry : NetworkBehaviour
         if (slot < 0 || slot >= MaxPlayers) return;
         if (_slotToClientId[slot] != clientId) return;
 
-        _slotToClientId[slot] = 0;
+        _slotToClientId[slot] = NoUserClientId;
         _clientToSlot.Remove(clientId);
         _slotToNetworkObjectId[slot] = 0;
 
@@ -160,7 +166,7 @@ public class NetworkPlayerRegistry : NetworkBehaviour
     public ulong GetClientAtSlot(int slot)
     {
         if (slot < 0 || slot >= MaxPlayers) return 0;
-        return _slotToClientId[slot];
+        return _slotToClientId[slot] == NoUserClientId ? 0 : _slotToClientId[slot];
     }
 
     /// <summary>Get the NetworkObjectId of the avatar at a slot, or 0 if none.</summary>
@@ -195,7 +201,7 @@ public class NetworkPlayerRegistry : NetworkBehaviour
     /// <summary>Check if a slot is occupied.</summary>
     public bool IsSlotOccupied(int slot)
     {
-        return slot >= 0 && slot < MaxPlayers && _slotToClientId[slot] != 0;
+        return slot >= 0 && slot < MaxPlayers && _slotToClientId[slot] != NoUserClientId;
     }
 
     // ==================== CLIENT QUERY API (All) ====================

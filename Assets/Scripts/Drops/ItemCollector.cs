@@ -69,7 +69,7 @@ public class ItemCollector : MonoBehaviour
 
         if (inventory == null)
         {
-            inventory = FindAnyObjectByType<Inventory>();
+            inventory = FindFirstObjectByType<Inventory>(FindObjectsInactive.Include);
         }
     }
 
@@ -108,6 +108,15 @@ public class ItemCollector : MonoBehaviour
         if (!CanCollectLocally()) return;
         if (worldItem == null || !worldItem.CanPickup) return;
 
+        // [MP-HOOK] If networked, delegate to WorldItemNetworkBehaviour for server-authoritative pickup
+        var netBehaviour = worldItem.GetComponent<WorldItemNetworkBehaviour>();
+        if (netBehaviour != null && netBehaviour.IsSpawned)
+        {
+            netBehaviour.RequestPickup();
+            return;
+        }
+
+        // Singleplayer / offline fallback
         if (inventory == null)
         {
             ResolveInventory();

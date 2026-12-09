@@ -50,6 +50,23 @@ public class Inventory : MonoBehaviour
 
     public static Inventory Instance { get; private set; }
 
+    // [MP-HOOK] S2-T1: Non-destructive bridge for InventoryNetworkBehaviour to access local inventory
+    // without relying on singleton Instance (which may be null or point to wrong player in MP).
+    /// <summary>
+    /// Returns this Inventory component if it is the player inventory and active.
+    /// Used by InventoryNetworkBehaviour to bind to the correct per-player inventory.
+    /// </summary>
+    public Inventory GetPlayerInventoryIfLocal()
+    {
+        return (isPlayerInventory && isActiveAndEnabled) ? this : null;
+    }
+
+    // [MP-HOOK] Notify UI and network listeners after batch slot updates (e.g. network sync).
+    public void NotifyInventoryChanged()
+    {
+        OnInventoryChanged?.Invoke();
+    }
+
     public void SetAsPlayerInventory(bool value)
     {
         isPlayerInventory = value;

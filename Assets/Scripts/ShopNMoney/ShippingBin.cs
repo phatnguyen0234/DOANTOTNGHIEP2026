@@ -1,9 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Netcode;
 
 public class ShippingBin : MonoBehaviour, IInteractable
 {
     private Dictionary<ItemData, int> pendingShipments = new Dictionary<ItemData, int>();
+
+    // [MP-HOOK] Cached network bridge for multiplayer shared shipping bin sync
+    private ShippingBinNetworkBridge _networkBridge;
 
     public string InteractionPrompt => "Ship Item";
 
@@ -12,15 +16,47 @@ public class ShippingBin : MonoBehaviour, IInteractable
         return true;
     }
 
+    private void Awake()
+    {
+        // [MP-HOOK] Resolve optional ShippingBinNetworkBridge without altering singleplayer setup
+        _networkBridge = GetComponent<ShippingBinNetworkBridge>();
+    }
+
     public void Interact(GameObject interactor)
     {
-        // 1. Safely gather references using the Singleton for the main inventory
-        Inventory playerInv = Inventory.Instance;
-        HotbarController hotbar = FindFirstObjectByType<HotbarController>();
+        // [MP-HOOK] Prefer systems attached to the interactor, then resolve the local scene systems.
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+        PlayerNetworkAvatar localAvatar = isNetworked ? PlayerNetworkAvatar.LocalInstance : null;
+        Inventory playerInv = interactor != null ? interactor.GetComponent<Inventory>() : null;
+        if (playerInv == null && isNetworked)
+        {
+            playerInv = PlayerNetworkAvatar.GetLocalPlayerInventory();
+        }
+        if (playerInv == null)
+        {
+            playerInv = Inventory.Instance;
+        }
+
+        HotbarController hotbar = interactor != null ? interactor.GetComponent<HotbarController>() : null;
+        if (hotbar == null && localAvatar != null)
+        {
+            hotbar = localAvatar.HotbarController;
+        }
+        if (hotbar == null)
+        {
+            hotbar = FindFirstObjectByType<HotbarController>();
+        }
 
         if (playerInv == null || hotbar == null)
         {
             Debug.LogError("Missing core systems (Inventory or Hotbar).");
+            return;
+        }
+
+        if (isNetworked && (_networkBridge == null || !_networkBridge.IsSpawned))
+        {
+            Debug.LogError("[ShippingBin] Network session is active, but ShippingBinNetworkBridge is not spawned.");
             return;
         }
 
@@ -36,12 +72,22 @@ public class ShippingBin : MonoBehaviour, IInteractable
                 // Try to remove 1 item from the player's main inventory
                 if (playerInv.TryRemoveItem(heldItem, 1))
                 {
-                    if (pendingShipments.ContainsKey(heldItem))
-                        pendingShipments[heldItem] += 1;
+                    // [MP-HOOK] Redirect deposit through server when networked
+                    if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening && _networkBridge != null && _networkBridge.IsSpawned)
+                    {
+                        _networkBridge.RequestDepositItem(heldItem.ItemID, 1);
+                        Debug.Log($"Tossed 1x {heldItem.ItemName} into the Shipping Bin.");
+                    }
                     else
-                        pendingShipments.Add(heldItem, 1);
+                    {
+                        // Singleplayer / offline fallback
+                        if (pendingShipments.ContainsKey(heldItem))
+                            pendingShipments[heldItem] += 1;
+                        else
+                            pendingShipments.Add(heldItem, 1);
 
-                    Debug.Log($"Tossed 1x {heldItem.ItemName} into the Shipping Bin.");
+                        Debug.Log($"Tossed 1x {heldItem.ItemName} into the Shipping Bin.");
+                    }
                 }
             }
             else
@@ -66,6 +112,19 @@ public class ShippingBin : MonoBehaviour, IInteractable
 
     public void ProcessEndOfDayShipping(PlayerMoney playerMoney)
     {
+        // [MP-HOOK] In multiplayer, only the server processes end-of-day shipping for ALL clients
+        if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening)
+        {
+            if (_networkBridge != null && _networkBridge.IsSpawned && _networkBridge.IsServer)
+            {
+                _networkBridge.ProcessEndOfDayShipments();
+                return;
+            }
+            // On clients, do nothing - server handles it
+            return;
+        }
+
+        // Singleplayer / offline fallback
         if (pendingShipments.Count == 0) return;
 
         int dailyTotal = 0;

@@ -15,7 +15,7 @@ public class PlayerMoney : NetworkBehaviour
 
     // NetworkVariable (synced to all clients)
     private NetworkVariable<int> _currentMoney = new NetworkVariable<int>(
-        500, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        500, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     // Events for UI
     public static event Action<int> OnMoneyChanged;
@@ -42,9 +42,13 @@ public class PlayerMoney : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (IsOwner)
+        if (IsServer)
         {
             _currentMoney.Value = startingMoney;
+        }
+
+        if (IsOwner)
+        {
             Instance = this;
         }
 
@@ -71,7 +75,10 @@ public class PlayerMoney : NetworkBehaviour
     private void OnMoneyChangedInternal(int previous, int current)
     {
         // [MP-HOOK] Only broadcast UI updates for the local owner (or offline singleplayer)
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !IsOwner) return;
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !IsOwner)
+        {
+            return;
+        }
         OnMoneyChanged?.Invoke(current);
     }
 
@@ -80,9 +87,15 @@ public class PlayerMoney : NetworkBehaviour
     /// </summary>
     public void AddMoney(int amount)
     {
-        if (!IsOwner || amount <= 0) return;
+        if (amount <= 0) return;
 
-        _currentMoney.Value += amount;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            _currentMoney.Value += amount;
+            return;
+        }
+
+        if (!IsOwner) return;
         AddMoneyServerRpc(amount);
     }
 
@@ -91,19 +104,20 @@ public class PlayerMoney : NetworkBehaviour
     /// </summary>
     public bool TrySpendMoney(int amount)
     {
-        if (!IsOwner || amount <= 0) return false;
+        if (amount <= 0) return false;
 
-        if (_currentMoney.Value < amount)
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
         {
-            return false;
+            if (_currentMoney.Value < amount) return false;
+            _currentMoney.Value -= amount;
+            return true;
         }
 
-        // Local prediction
-        _currentMoney.Value -= amount;
+        if (!IsOwner) return false;
 
-        // ServerRpc for authoritative validation
+        bool hasEnough = _currentMoney.Value >= amount;
         TrySpendMoneyServerRpc(amount);
-        return true;
+        return hasEnough;
     }
 
     /// <summary>
@@ -111,9 +125,13 @@ public class PlayerMoney : NetworkBehaviour
     /// </summary>
     public void LoadMoney(int amount)
     {
-        if (!IsOwner) return;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            _currentMoney.Value = amount;
+            return;
+        }
 
-        _currentMoney.Value = amount;
+        if (!IsOwner) return;
         LoadMoneyServerRpc(amount);
     }
 
@@ -140,6 +158,15 @@ public class PlayerMoney : NetworkBehaviour
     private void LoadMoneyServerRpc(int amount, ServerRpcParams rpcParams = default)
     {
         _currentMoney.Value = amount;
+    }
+
+    /// <summary>
+    /// Adds money directly when invoked by a server-authoritative system.
+    /// </summary>
+    public void AddMoneyOnServer(int amount)
+    {
+        if (!IsServer || amount <= 0) return;
+        _currentMoney.Value += amount;
     }
 
     // ==================== LEGACY BRIDGE ====================

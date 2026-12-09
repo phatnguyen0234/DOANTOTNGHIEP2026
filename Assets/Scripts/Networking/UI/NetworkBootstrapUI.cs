@@ -1,4 +1,5 @@
 using System.Collections;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -171,8 +172,16 @@ public class NetworkBootstrapUI : MonoBehaviour
         SetJoinCodeDisplayActive(true);
         SetLoadingActive(false);
         if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(true);
-        if (joinCodeText != null) joinCodeText.text = $"JOIN CODE: {joinCode}";
-        SetStatus($"Hosting! Share this code with friends:\n{joinCode}", Color.green);
+        if (joinCode == "LOCAL")
+        {
+            if (joinCodeText != null) joinCodeText.text = "LOCAL (127.0.0.1:7777)";
+            SetStatus("Hosting locally. Join with LOCAL from another MPPM instance.", Color.green);
+        }
+        else
+        {
+            if (joinCodeText != null) joinCodeText.text = $"JOIN CODE: {joinCode}";
+            SetStatus($"Hosting! Share this code with friends:\n{joinCode}", Color.green);
+        }
     }
 
     private void ShowSoloSessionHud()
@@ -203,6 +212,17 @@ public class NetworkBootstrapUI : MonoBehaviour
         if (playSoloButton != null) playSoloButton.gameObject.SetActive(playSolo);
         if (hostCoopButton != null) hostCoopButton.gameObject.SetActive(hostCoop);
         if (joinCoopButton != null) joinCoopButton.gameObject.SetActive(joinCoop);
+    }
+
+    private void SetSessionButtonsInteractable(bool interactable)
+    {
+        if (playSoloButton != null) playSoloButton.interactable = interactable;
+        if (hostCoopButton != null) hostCoopButton.interactable = interactable;
+        if (joinCoopButton != null) joinCoopButton.interactable = interactable;
+        if (confirmJoinButton != null) confirmJoinButton.interactable = interactable;
+        if (backFromJoinInputButton != null) backFromJoinInputButton.interactable = interactable;
+        if (copyCodeButton != null) copyCodeButton.interactable = interactable;
+        if (disconnectButton != null) disconnectButton.interactable = interactable;
     }
 
     private void SetJoinInputActive(bool active)
@@ -247,18 +267,54 @@ public class NetworkBootstrapUI : MonoBehaviour
 
     // ==================== Button Handlers ====================
 
-    private void OnPlaySoloClicked()
+    private async void OnPlaySoloClicked()
     {
         if (playSoloButton == null) return;
+        SetSessionButtonsInteractable(false);
         ShowLoading("Starting Solo session...");
-        _ = StartSoloAsync();
+        try
+        {
+            if (!await _sessionService.StartSoloAsync())
+            {
+                ShowMainMenu();
+                SetStatus("Failed to start Solo session", Color.red);
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[NetworkBootstrapUI] Failed to start Solo session: {e.Message}");
+            ShowMainMenu();
+            SetStatus("Failed to start Solo session", Color.red);
+        }
+        finally
+        {
+            SetSessionButtonsInteractable(true);
+        }
     }
 
-    private void OnHostCoopClicked()
+    private async void OnHostCoopClicked()
     {
         if (hostCoopButton == null) return;
+        SetSessionButtonsInteractable(false);
         ShowLoading("Creating Relay allocation...");
-        _ = StartHostAsync();
+        try
+        {
+            if (!await _sessionService.StartHostAsync())
+            {
+                ShowMainMenu();
+                SetStatus("Failed to start Host (check internet)", Color.red);
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[NetworkBootstrapUI] Failed to start Host: {e.Message}");
+            ShowMainMenu();
+            SetStatus("Failed to start Host (check internet)", Color.red);
+        }
+        finally
+        {
+            SetSessionButtonsInteractable(true);
+        }
     }
 
     private void OnJoinCoopClicked()
@@ -267,19 +323,38 @@ public class NetworkBootstrapUI : MonoBehaviour
         ShowJoinCodeInput();
     }
 
-    private void OnConfirmJoinClicked()
+    private async void OnConfirmJoinClicked()
     {
         if (confirmJoinButton == null || joinCodeInput == null) return;
 
         string code = joinCodeInput.text?.Trim().ToUpperInvariant() ?? "";
-        if (string.IsNullOrEmpty(code) || code.Length != 6)
+        bool isLocal = code == "LOCAL";
+        if (!isLocal && (string.IsNullOrEmpty(code) || code.Length != 6))
         {
-            SetStatus("Enter a valid 6-character Join Code", Color.red);
+            SetStatus("Enter LOCAL or a valid 6-character Join Code", Color.red);
             return;
         }
 
+        SetSessionButtonsInteractable(false);
         ShowLoading($"Joining session {code}...");
-        _ = JoinAsync(code);
+        try
+        {
+            if (!await _sessionService.StartClientAsync(code))
+            {
+                ShowJoinCodeInput();
+                SetStatus("Failed to join (invalid code or host offline)", Color.red);
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[NetworkBootstrapUI] Failed to join session: {e.Message}");
+            ShowJoinCodeInput();
+            SetStatus("Failed to join (invalid code or host offline)", Color.red);
+        }
+        finally
+        {
+            SetSessionButtonsInteractable(true);
+        }
     }
 
     private void OnBackFromJoinInputClicked()
@@ -298,45 +373,23 @@ public class NetworkBootstrapUI : MonoBehaviour
         }
     }
 
-    private void OnDisconnectClicked()
+    private async void OnDisconnectClicked()
     {
         if (disconnectButton == null || _sessionService == null) return;
-        _ = ShutdownAsync();
-    }
-
-    private async System.Threading.Tasks.Task StartSoloAsync()
-    {
-        bool success = await _sessionService.StartSoloAsync();
-        if (!success)
+        SetSessionButtonsInteractable(false);
+        try
         {
-            ShowMainMenu();
-            SetStatus("Failed to start Solo session", Color.red);
+            await _sessionService.ShutdownAsync();
         }
-    }
-
-    private async System.Threading.Tasks.Task StartHostAsync()
-    {
-        bool success = await _sessionService.StartHostAsync();
-        if (!success)
+        catch (Exception e)
         {
-            ShowMainMenu();
-            SetStatus("Failed to start Host (check internet)", Color.red);
+            Debug.LogError($"[NetworkBootstrapUI] Failed to disconnect session: {e.Message}");
+            SetStatus("Failed to disconnect session", Color.red);
         }
-    }
-
-    private async System.Threading.Tasks.Task JoinAsync(string code)
-    {
-        bool success = await _sessionService.JoinAsync(code);
-        if (!success)
+        finally
         {
-            ShowJoinCodeInput();
-            SetStatus("Failed to join (invalid code or host offline)", Color.red);
+            SetSessionButtonsInteractable(true);
         }
-    }
-
-    private async System.Threading.Tasks.Task ShutdownAsync()
-    {
-        await _sessionService.ShutdownAsync();
     }
 
     // ==================== Event Handlers ====================
@@ -352,7 +405,19 @@ public class NetworkBootstrapUI : MonoBehaviour
             case NetworkSessionService.SessionMode.Host:
                 break;
             case NetworkSessionService.SessionMode.Client:
-                ShowLoading("Connecting to host...");
+                if (_sessionService.CurrentJoinCode == "LOCAL")
+                {
+                    SetJoinInputActive(false);
+                    SetJoinCodeDisplayActive(true);
+                    SetLoadingActive(false);
+                    if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(false);
+                    if (joinCodeText != null) joinCodeText.text = "LOCAL (127.0.0.1:7777)";
+                    SetStatus("Connecting to local host...", Color.yellow);
+                }
+                else
+                {
+                    ShowLoading("Connecting to host...");
+                }
                 break;
             case NetworkSessionService.SessionMode.Offline:
                 ShowMainMenu();

@@ -68,6 +68,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3661449229273873683}
+    - targetCorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -1398561384995275288}
   m_SourcePrefab: {fileID: 100100000, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
 --- !u!95 &1816733052417122762 stripped
 Animator:
@@ -189,6 +192,7 @@ MonoBehaviour:
   _itemCollector: {fileID: 3661449229273873683}
   _cameraFollow: {fileID: 0}
   _audioListener: {fileID: 0}
+  _inventoryNetworkBridge: {fileID: -1398561384995275288}
   _spriteRenderer: {fileID: 8258405162245571306}
   _animator: {fileID: 1816733052417122762}
   facingSyncInterval: 0.05
@@ -212,6 +216,23 @@ MonoBehaviour:
     m_Bits: 4294967295
   pickupSound: {fileID: 0}
   audioSource: {fileID: 0}
+--- !u!114 &-1398561384995275288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8577577525859800247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4437bb80b5d9aaa46b5bfa73eb2df3d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryNetworkBridge
+  ShowTopMostFoldoutHeaderGroup: 1
+  _capacity: 20
+  _hotbarSize: 10
+  _localInventory: {fileID: 0}
+  _hotbarController: {fileID: 0}
 --- !u!114 &8750468119902315649 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9114222705998827167, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}

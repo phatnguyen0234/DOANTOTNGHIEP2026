@@ -31,6 +31,10 @@ public class PlayerNetworkAvatar : NetworkBehaviour
     [Tooltip("AudioListener - enabled only for owner.")]
     [SerializeField] private AudioListener _audioListener;
 
+    [Header("Networking (Sprint 2)")]
+    [Tooltip("InventoryNetworkBridge - handles per-player inventory sync.")]
+    [SerializeField] private InventoryNetworkBridge _inventoryNetworkBridge;
+
     [Header("Visuals (Always active)")]
     [Tooltip("SpriteRenderer/Animator for visual representation.")]
     [SerializeField] private SpriteRenderer _spriteRenderer;
@@ -68,17 +72,30 @@ public class PlayerNetworkAvatar : NetworkBehaviour
     public CameraFollow CameraFollow => _cameraFollow;
     public SpriteRenderer SpriteRenderer => _spriteRenderer;
     public Animator Animator => _animator;
+    public InventoryNetworkBridge InventoryNetworkBridge => _inventoryNetworkBridge;
 
     public override void OnNetworkSpawn()
     {
         _networkTransform = GetComponent<NetworkTransform>();
         ConfigureNetworkTransform();
 
+        // Initialize InventoryNetworkBridge reference if not set in Inspector
+        if (_inventoryNetworkBridge == null)
+        {
+            _inventoryNetworkBridge = GetComponent<InventoryNetworkBridge>();
+        }
+
         if (IsOwner)
         {
             SetupOwnerComponents();
             LocalInstance = this;
             _playerName.Value = $"Player{_slotIndex.Value + 1}";
+
+            // [MP-HOOK] Apply saved state once local Player_Network avatar and Inventory are ready in Host/Solo mode.
+            if (IsServer && SaveManager.Instance != null)
+            {
+                SaveManager.Instance.LoadGame();
+            }
         }
         else
         {
@@ -297,16 +314,14 @@ public class PlayerNetworkAvatar : NetworkBehaviour
 
     /// <summary>
     /// Bridge for legacy code that uses Inventory.Instance
-    /// Returns the LOCAL player's Inventory (via InventoryNetworkBehaviour - Sprint 2).
+    /// Returns the LOCAL player's Inventory (via InventoryNetworkBridge - Sprint 2).
     /// </summary>
     public static Inventory GetLocalPlayerInventory()
     {
-        // [MP-HOOK] Sprint 2: InventoryNetworkBehaviour not yet implemented
-        // if (LocalInstance != null)
-        // {
-        //     var invNet = LocalInstance.GetComponent<InventoryNetworkBehaviour>();
-        //     return invNet?.Inventory;
-        // }
+        if (LocalInstance != null && LocalInstance._inventoryNetworkBridge != null)
+        {
+            return LocalInstance._inventoryNetworkBridge.LocalInventory;
+        }
         return null;
     }
 }
