@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 // Đại diện cho đá/tảng đá trong game có thể đập vỡ bằng Cuốc chim (Pickaxe).
@@ -22,6 +23,8 @@ public class Rock : MonoBehaviour, IDropSource
 
     public void Hit(GameObject player = null)
     {
+        // [MP-HOOK] In multiplayer, only the Server processes authoritative rock damage & drops.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer) return;
         if (isBroken) return;
         isBroken = true;
 

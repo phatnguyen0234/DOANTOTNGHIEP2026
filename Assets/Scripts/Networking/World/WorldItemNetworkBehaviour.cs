@@ -19,6 +19,12 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
     private readonly NetworkVariable<NetworkInventorySlotData> _itemData = new NetworkVariable<NetworkInventorySlotData>(
         new NetworkInventorySlotData(), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+    private readonly NetworkVariable<Vector2> _landingPosition = new NetworkVariable<Vector2>(
+        Vector2.zero, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<bool> _hasLandingPosition = new NetworkVariable<bool>(
+        false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
     /// <summary>
     /// Server-side flag to prevent duplicate pickups.
     /// </summary>
@@ -140,8 +146,8 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
                 if (added)
                 {
                     Debug.Log($"[WorldItemNetworkBehaviour] Client {senderClientId} picked up {_itemData.Value.itemId} x{_itemData.Value.count}");
-                    // Notify all clients to despawn
-                    DespawnPickupClientRpc();
+                    // Server despawns the NetworkObject so all clients remove it cleanly.
+                    DespawnOnServer();
                 }
                 else
                 {
@@ -166,17 +172,16 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
         }
     }
 
-    [ClientRpc]
-    private void DespawnPickupClientRpc(ClientRpcParams clientRpcParams = default)
+    private void DespawnOnServer()
     {
-        // All clients despawn the object
+        if (!IsServer) return;
+
         if (NetworkObject != null && NetworkObject.IsSpawned)
         {
             NetworkObject.Despawn(true);
         }
         else if (_worldItem != null)
         {
-            // Fallback for non-networked instances
             _worldItem.MarkAsCollected();
             Destroy(_worldItem.gameObject);
         }
@@ -203,17 +208,25 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
         ItemData itemData = ItemDatabase.Instance?.GetItemById(_itemData.Value.itemId.ToString());
         if (itemData != null)
         {
-            _worldItem.Initialize(itemData, _itemData.Value.count, null, (CropQuality)_itemData.Value.quality);
+            Vector3? landingPos = _hasLandingPosition.Value
+                ? new Vector3(_landingPosition.Value.x, _landingPosition.Value.y, 0f)
+                : (Vector3?)null;
+            _worldItem.Initialize(itemData, _itemData.Value.count, landingPos, (CropQuality)_itemData.Value.quality);
         }
     }
 
     /// <summary>
-    /// Server-side initialization for network-spawned items.
+    /// Server-side initialization for network-spawned items (called before NetworkObject.Spawn).
     /// </summary>
-    public void InitializeServerData(ItemData itemData, int amount, CropQuality quality)
+    public void InitializeServerData(ItemData itemData, int amount, CropQuality quality, Vector3? landingPos = null)
     {
-        if (!IsServer) return;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) return;
 
         _itemData.Value = new NetworkInventorySlotData(itemData?.ItemID ?? "", amount, (int)quality);
+        _hasLandingPosition.Value = landingPos.HasValue;
+        if (landingPos.HasValue)
+        {
+            _landingPosition.Value = new Vector2(landingPos.Value.x, landingPos.Value.y);
+        }
     }
 }

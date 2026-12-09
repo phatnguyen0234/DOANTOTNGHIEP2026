@@ -35,6 +35,15 @@ public class ItemDropSpawner : MonoBehaviour
         if (worldItemPrefab == null)
         {
 #if UNITY_EDITOR
+            // [MP-HOOK] Prefer WorldItem_Network prefab when available for multiplayer drop spawning.
+            string[] netGuids = UnityEditor.AssetDatabase.FindAssets("WorldItem_Network t:Prefab");
+            if (netGuids.Length > 0)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(netGuids[0]);
+                worldItemPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<WorldItem>(path);
+                if (worldItemPrefab != null) return;
+            }
+
             string[] guids = UnityEditor.AssetDatabase.FindAssets("WorldItem t:Prefab");
             if (guids.Length > 0)
             {
@@ -64,20 +73,27 @@ public class ItemDropSpawner : MonoBehaviour
         if (item == null || amount <= 0)
             return null;
 
+        // [MP-HOOK] In multiplayer, only the Server may spawn drops.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer)
+        {
+            return null;
+        }
+
         if (spreadRadius < 0f)
         {
             spreadRadius = defaultSpreadRadius;
         }
 
+        Vector3 spawnOrigin = new Vector3(origin.x, origin.y, 0f);
         Vector2 randomOffset = Random.insideUnitCircle * spreadRadius;
-        Vector3 landingPos = origin + new Vector3(randomOffset.x, randomOffset.y, 0f);
+        Vector3 landingPos = spawnOrigin + new Vector3(randomOffset.x, randomOffset.y, 0f);
 
-        WorldItem worldItemInstance = CreateWorldItemInstance(origin);
+        WorldItem worldItemInstance = CreateWorldItemInstance(spawnOrigin);
         if (worldItemInstance == null) return null;
         worldItemInstance.Initialize(item, amount, landingPos, quality);
 
         // [MP-HOOK] Spawn as networked object if in multiplayer session
-        TrySpawnNetworked(worldItemInstance, item, amount, quality);
+        TrySpawnNetworked(worldItemInstance, item, amount, quality, landingPos);
 
         return worldItemInstance;
     }
@@ -86,7 +102,7 @@ public class ItemDropSpawner : MonoBehaviour
     /// Attempts to spawn the WorldItem as a networked object if NetworkManager is listening.
     /// Falls back gracefully if the prefab doesn't have NetworkObject or if not in multiplayer.
     /// </summary>
-    private void TrySpawnNetworked(WorldItem worldItem, ItemData item, int amount, CropQuality quality)
+    private void TrySpawnNetworked(WorldItem worldItem, ItemData item, int amount, CropQuality quality, Vector3 landingPos)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
         {
@@ -109,7 +125,7 @@ public class ItemDropSpawner : MonoBehaviour
         var netBehaviour = worldItem.GetComponent<WorldItemNetworkBehaviour>();
         if (netBehaviour != null)
         {
-            netBehaviour.InitializeServerData(item, amount, quality);
+            netBehaviour.InitializeServerData(item, amount, quality, landingPos);
         }
 
         networkObject.Spawn(true); // true = destroy with scene

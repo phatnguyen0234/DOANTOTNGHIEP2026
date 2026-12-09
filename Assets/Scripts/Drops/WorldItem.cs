@@ -232,6 +232,9 @@ public class WorldItem : MonoBehaviour
     // Quét các WorldItem lân cận trên mặt đất và tiến hành gộp
     private void TryMergeWithNearby()
     {
+        // [MP-HOOK] Skip local ground merge for networked pickups (server-authoritative NetworkObject lifecycle).
+        if (_networkBehaviour != null && _networkBehaviour.IsSpawned) return;
+
         if (!CanPickup || item == null) return;
 
         Collider2D[] colliders = Physics2D.OverlapCircleAll(transform.position, mergeRadius);

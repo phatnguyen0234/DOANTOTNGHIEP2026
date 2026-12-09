@@ -394,6 +394,12 @@ public class FarmInputController : MonoBehaviour
     public void OnCompleteSickle()
     {
         if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route sickle crop clearing to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestClearCropTile(targetCellSickle);
+            return;
+        }
         SoilManager.Instance.ClearCropTile(targetCellSickle);
     }
     public bool CanPlant(Vector3Int cell)
@@ -472,24 +478,33 @@ public class FarmInputController : MonoBehaviour
                 return;
             }
 
-            Vector3 mouseCenter = groundTileMap.GetCellCenterWorld(mouCell);
-            GameObject crop = Instantiate(cropPrefab, mouseCenter, Quaternion.identity);
-
-            CropTile tile = crop.GetComponent<CropTile>();
-            if (tile != null)
+            // [MP-HOOK] Route crop planting to server in multiplayer; skip local instantiation.
+            if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
             {
-                tile.Init(toPlant);
+                if (bridge == null) return;
+                bridge.RequestPlant(mouCell, toPlant.id);
             }
             else
             {
-                SpriteRenderer sr = crop.GetComponent<SpriteRenderer>();
-                if (sr != null && toPlant.stageSprites != null && toPlant.stageSprites.Length > 0)
-                {
-                    sr.sprite = toPlant.stageSprites[0];
-                }
-            }
+                Vector3 mouseCenter = groundTileMap.GetCellCenterWorld(mouCell);
+                GameObject crop = Instantiate(cropPrefab, mouseCenter, Quaternion.identity);
 
-            SoilManager.Instance.PlantCrop(mouCell, toPlant, tile);
+                CropTile tile = crop.GetComponent<CropTile>();
+                if (tile != null)
+                {
+                    tile.Init(toPlant);
+                }
+                else
+                {
+                    SpriteRenderer sr = crop.GetComponent<SpriteRenderer>();
+                    if (sr != null && toPlant.stageSprites != null && toPlant.stageSprites.Length > 0)
+                    {
+                        sr.sprite = toPlant.stageSprites[0];
+                    }
+                }
+
+                SoilManager.Instance.PlantCrop(mouCell, toPlant, tile);
+            }
             // Trừ 1 hạt giống từ ô Hotbar đang chọn
             if (inventory != null && hotbarController != null)
             {
@@ -558,6 +573,13 @@ public class FarmInputController : MonoBehaviour
         FarmCell cell = SoilManager.Instance.currentFarmData.GetCell(mouseCell);
         if (cell != null && cell.state == FarmCellState.ReadyToHarvest)
         {
+            // [MP-HOOK] Route crop harvest and drop spawning to server in multiplayer.
+            if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+            {
+                bridge?.RequestHarvest(mouseCell);
+                return bridge != null;
+            }
+
             if (SoilManager.Instance.farmCells.TryGetValue(mouseCell, out CropTile crop) && crop != null)
             {
                     CropQuality harvestQuality = QualityCalculator.DetermineQuality(cell.fertilizer);
@@ -622,6 +644,12 @@ public class FarmInputController : MonoBehaviour
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = mouseCell - playerCell;
         if (!CheckDistance(distance)) return;
+        // [MP-HOOK] Route fertilizer application to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestApplyFertilizer(mouseCell, fertilizer);
+            return;
+        }
         SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer);
     }
 
@@ -640,8 +668,14 @@ public class FarmInputController : MonoBehaviour
                 playerMovement.UsingAxe((Vector2)(mousePos - player.transform.position), hit.transform.position);
                 Tree tree = hit.GetComponent<Tree>();
                 if(tree == null) return;
-                tree.Hit();
                 Vector3Int treecell = groundTileMap.WorldToCell(tree.transform.position);
+                // [MP-HOOK] Route tree chopping to server in multiplayer.
+                if (TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge))
+                {
+                    bridge?.RequestHitTree(treecell);
+                    return;
+                }
+                tree.Hit();
                 SoilManager.Instance.OnHit(treecell, tree);
         }
     }
@@ -661,8 +695,14 @@ public class FarmInputController : MonoBehaviour
                 if (rock == null) return;
 
                 playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rock.transform.position);
-                rock.Hit();
                 Vector3Int rockcell = groundTileMap.WorldToCell(rock.transform.position);
+                // [MP-HOOK] Route rock mining to server in multiplayer.
+                if (TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge))
+                {
+                    bridge?.RequestHitRock(rockcell);
+                    return;
+                }
+                rock.Hit();
                 SoilManager.Instance.OnHitRock(rockcell);
             }
         }
@@ -671,6 +711,13 @@ public class FarmInputController : MonoBehaviour
     public void OnWaterAnimationComplete()
     {
         if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route watering to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestWater(targetCellWater);
+            isWatering = false;
+            return;
+        }
         SoilManager.Instance.WaterSoil(targetCellWater);
         isWatering = false;
     }
@@ -678,6 +725,12 @@ public class FarmInputController : MonoBehaviour
     public void OnHoeAnimationComplete()
     {
         if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route tilling to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestTill(targetCellHoe);
+            return;
+        }
         SoilManager.Instance.Tilled(targetCellHoe);
     }
 
@@ -701,7 +754,55 @@ public class FarmInputController : MonoBehaviour
     internal void OnShovelAnimationComplete()
     {
         if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route soil clearing to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestClearSoil(targetCellShovel);
+            return;
+        }
         SoilManager.Instance.ClearSoil(targetCellShovel);
+    }
+
+    // [MP-HOOK] Returns true when multiplayer is active; resolves SoilManagerNetworkBridge or logs a clear warning if missing/unspawned.
+    private static bool TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge)
+    {
+        bridge = null;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            return false;
+        }
+
+        bridge = SoilManagerNetworkBridge.Instance != null
+            ? SoilManagerNetworkBridge.Instance
+            : FindFirstObjectByType<SoilManagerNetworkBridge>();
+
+        if (bridge == null || !bridge.IsSpawned)
+        {
+            Debug.LogWarning("[FarmInputController] Multiplayer is active, but SoilManagerNetworkBridge is missing or not spawned! Attach SoilManagerNetworkBridge to NetworkSystems (with NetworkObject) in Main.unity.");
+            bridge = null;
+        }
+        return true;
+    }
+
+    // [MP-HOOK] Returns true when multiplayer is active; resolves WorldResourceNetworkBridge or logs a clear warning if missing/unspawned.
+    private static bool TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge)
+    {
+        bridge = null;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            return false;
+        }
+
+        bridge = WorldResourceNetworkBridge.Instance != null
+            ? WorldResourceNetworkBridge.Instance
+            : FindFirstObjectByType<WorldResourceNetworkBridge>();
+
+        if (bridge == null || !bridge.IsSpawned)
+        {
+            Debug.LogWarning("[FarmInputController] Multiplayer is active, but WorldResourceNetworkBridge is missing or not spawned! Attach WorldResourceNetworkBridge to NetworkSystems (with NetworkObject) in Main.unity.");
+            bridge = null;
+        }
+        return true;
     }
 
     #endregion
