@@ -341,13 +341,30 @@ public class FishingController : MonoBehaviour
                 if (biteIndicatorUI != null) biteIndicatorUI.Hide();
                 break;
 
+            // Khi màn hình Fishing (UIManager) còn mở, việc về Idle do NotifyFishingScreenClosed đảm nhận
+            // để khớp đúng lúc FishingResultUI đóng; chỉ dùng hẹn giờ khi không có màn hình (vd. phao rơi ngoài nước).
             case FishingState.Failed:
-                StartCoroutine(DelayedResetToIdle(1.5f));
+                if (!IsFishingScreenOpen()) StartCoroutine(DelayedResetToIdle(1.5f));
                 break;
 
             case FishingState.Success:
-                StartCoroutine(DelayedResetToIdle(2.0f));
+                if (!IsFishingScreenOpen()) StartCoroutine(DelayedResetToIdle(2.0f));
                 break;
+        }
+    }
+
+    private static bool IsFishingScreenOpen()
+    {
+        return BlitzyUI.UIManager.Instance != null &&
+               BlitzyUI.UIManager.Instance.GetScreen(BlitzyUI.ScreenIds.Fishing) != null;
+    }
+
+    // FishingScreen gọi khi màn hình đóng sau khi đã có kết quả: đưa controller về Idle để mở khóa di chuyển
+    public void NotifyFishingScreenClosed()
+    {
+        if (CurrentState == FishingState.Success || CurrentState == FishingState.Failed)
+        {
+            StateMachine.ResetToIdle();
         }
     }
 
@@ -450,6 +467,7 @@ public class FishingController : MonoBehaviour
                 ItemData rewardItem = targetFish != null ? targetFish.RewardItemData : fallbackFishItem;
                 int exp = targetFish != null ? targetFish.ExpReward : 25;
                 FishingResult fallbackResult = new FishingResult(targetFish, true, true, exp, rewardItem, 1);
+                StateMachine.ChangeState(FishingState.Reeling);
                 HandleMinigameFinished(fallbackResult);
             }
         }
@@ -515,8 +533,12 @@ public class FishingController : MonoBehaviour
         BeginMinigameAfterDelay(1.0f);
     }
 
+    // Controller nghe kết quả từ 2 nguồn (minigame.OnMinigameFinished và FishingScreen.OnAnyFishingFinished),
+    // có thể cùng trỏ một minigame -> chỉ xử lý khi đang Reeling để không trao thưởng 2 lần.
     private void HandleMinigameFinished(FishingResult result)
     {
+        if (result == null || CurrentState != FishingState.Reeling) return;
+
         if (castingController != null) castingController.RetrieveBobber();
 
         if (result.IsSuccess)
