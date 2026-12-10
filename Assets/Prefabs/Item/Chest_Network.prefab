@@ -62,6 +62,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5712125525124827650, guid: 97a4e5a8598ed764fb1a5528196ec2fc, type: 3}
       insertIndex: -1
       addedObject: {fileID: -6845482131765387386}
+    - targetCorrespondingSourceObject: {fileID: 5712125525124827650, guid: 97a4e5a8598ed764fb1a5528196ec2fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8839077519886641053}
   m_SourcePrefab: {fileID: 100100000, guid: 97a4e5a8598ed764fb1a5528196ec2fc, type: 3}
 --- !u!1 &3135901842189153937 stripped
 GameObject:
@@ -109,6 +112,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestNetworkBehaviour
   ShowTopMostFoldoutHeaderGroup: 1
   _chest: {fileID: 3202662560403025892}
+--- !u!114 &8839077519886641053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3135901842189153937}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 275e2cdd815b29244a0573ab098ec2dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaceableStructure
+  structureType: 2
+  sourceItemId: chest
+  maxInteractDistance: 2.5
 --- !u!114 &3202662560403025892 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5238629041756394359, guid: 97a4e5a8598ed764fb1a5528196ec2fc, type: 3}

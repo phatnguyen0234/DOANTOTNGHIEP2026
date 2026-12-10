@@ -2,11 +2,11 @@
 **Target:** Unity 6000.5.4f1 | Windows 64-bit | 4-Player Co-op Listen Server (NGO 2.x + Unity Services Relay)
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
-- **Active Sprint:** Sprint 3 - Server-Authoritative Farming & Shared World State
-- **Current Task:** [DONE] Sprint 3 MPPM Runtime Verified (Farming, Drops, Trees/Rocks & Player Count HUD)
-- **Last Completed File:** `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` (replicated `Players: X/4` HUD sync via `NetworkPlayerRegistry.ActivePlayerCount`)
-- **Next Action:** Begin Sprint 4 (`TimeManager` Sleep Vote, `ShopNPC` Seed Sync, `CraftingTable`, `RanchManager`, `FishingController`).
-- **Known Blockers / Unity Editor Manual Steps Pending:** Attach `SoilManagerNetworkBridge` and `WorldResourceNetworkBridge` to `NetworkSystems` in `Main.unity`; assign `WorldItem_Network.prefab` to `ItemDropSpawner.worldItemPrefab` and register in `NetworkManager.NetworkPrefabs`.
+- **Active Sprint:** Sprint 4 - World Systems & Social Sync
+- **Current Task:** [DONE] Fix ShopNPC double item grant across Host, Remote Client, and Play Solo
+- **Last Completed File:** `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs`
+- **Next Action:** Verify diagnostics and whitespace, then report the concise File:Line diff summary.
+- **Known Blockers / Unity Editor Manual Steps Pending:** Attach `PlaceableNetworkBridge`, `TimeManagerNetworkBridge`, and `ShopNetworkBridge` to `WorldNetworkBridges` in `Main.unity`; create `Bed_Network.prefab` & `CraftingTable_Network.prefab` and register in `GameNetworkPrefabs.asset`; configure `ItemData.placeableType` for Bed, Chest, and CraftingTable items.
 
 ## SPRINT OVERVIEW (5-SPRINT ROADMAP)
 - [DONE] **Sprint 1:** Packages, Core Session (Solo / Relay Host / Join Code), Player Movement, Camera, Stamina, Money, InteractController, Minimap
@@ -97,6 +97,13 @@
 | HF-7 | `FarmInputController.cs`, `SoilManagerNetworkBridge.cs`, `WorldResourceNetworkBridge.cs` | MODIFIED | `TryUseNetworkSoilBridge`/`TryUseNetworkResourceBridge` (748-785); `Request*` guards & `OnListChanged` (`Full`/`Remove`/`RemoveAt`) | Prevented silent local-only fallback when bridges are missing/unspawned in `Main.unity`; added explicit `Debug.LogWarning` diagnostics and `EventType.Full`/`Remove`/`RemoveAt` replication handling |
 | HF-8 | `NetworkPlayerRegistry.cs`, `NetworkBootstrapUI.cs` | MODIFIED | `NetworkPlayerRegistry` (`_activePlayerCount`, `OnPlayerCountChanged`, `UpdateServerPlayerCount`); `NetworkBootstrapUI` (`UpdatePlayerCountHud`, `OnPlayerCountChanged`) | Replicated authoritative player count (`Players: X/4`) to Host and all remote Clients on join/leave, preserving `Players: 1/4` in Play Solo |
 | HF-9 | `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` | MODIFIED | `ShowClientSessionHud` (lines 197-215); `OnLocalClientConnected` (lines 466-486) | Activated `joinCodeDisplayPanel` on remote Clients upon connection for both Relay Join Code (`JOIN CODE: ...`, Copy button visible) and Local IP (`LOCAL (127.0.0.1:7777)`), fixing missing top-left HUD on `Client-1` |
+| S4-W1a | `Assets/Scripts/Networking/World/PlaceableStructure.cs` | NEW | Full file (lines 1-147) | `PlaceableStructureType` enum & `IInteractable` component routing Chest, CraftingTable, and Bed Sleep Vote |
+| S4-W1b | `Assets/Scripts/Networking/World/PlaceableNetworkBridge.cs` | NEW | Full file (lines 1-391) | `NetworkPlacedStructureData` `NetworkList` + `ServerRpc` placement/Pickaxe removal on unified `FarmInputController`/`SoilManager` grid |
+| S4-W1c | `Assets/Scripts/Items/ItemData.cs`, `InventoryNetworkBridge.cs`, `SoilManager.cs`, `SoilManagerNetworkBridge.cs`, `FarmInputController.cs`, `InteractController.cs` | MODIFIED | `ItemData` (44-87); `InventoryNetworkBridge.TryConsumeItemServer` (583-618); `SoilManager.Tilled` (75-79); `SoilManagerNetworkBridge.TillServerRpc` (240-244); `FarmInputController` (40, 105-114, 443-457, 707-717, 755-815); `InteractController` (1-72) | Added `PlaceableStructureType` on `ItemData`, server item consumption, mutual soil/structure overlap guards, Right-Click placement, Pickaxe removal, and `E`/Right-Click interaction routing |
+| S4-T1 | `Assets/Scripts/Networking/World/TimeManagerNetworkBridge.cs`, `TimeManager.cs`, `Bed.cs` | NEW + MODIFIED | `TimeManagerNetworkBridge` (1-225); `TimeManager` (114-127, 265-285); `Bed` (48-77) | Server-authoritative clock/day/season sync, `ReadyCount/ActivePlayerCount` Sleep Vote with disconnect re-evaluation, and 02:00 AM auto-pass-out |
+| S4-T2 | `Assets/Scripts/Networking/World/ShopNetworkBridge.cs`, `ShopNPC.cs` | NEW + MODIFIED | `ShopNetworkBridge` (1-151); `ShopNPC` (48-85, 195-204, 250-272, 495-525) | `NetworkShopRotationData` `NetworkList` replicating `ShopNPC` daily seed/season rotation to all Clients and owner-gated NPC trigger |
+| S4-HF1 | `ShopManager.cs`, `ShopNPC.cs`, `PlaceableNetworkBridge.cs`, `FarmInputController.cs`, `ShippingBin.cs` | MODIFIED | `ShopManager` (49-65, 275-296); `ShopNPC` (350-375); `PlaceableNetworkBridge` (272-304, 470-485); `FarmInputController` (855-875); `ShippingBin` (19-33, 60-68, 108-150) | Fixed Client shop purchase replication via `InventoryNetworkBridge`, added `PlaceableNetworkBridge` placement diagnostics & active `Tilemap` resolution, and restored `ShippingBin` `P`-key quick sale bridge lookup |
+| S4-HF2 | `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs` | MODIFIED | `TryAddItemLocally` (lines 629-635) | Removed the explicit `RequestAddItemServerRpc` after local mutation because `OnLocalInventoryChanged` already pushes the full inventory, preventing shop purchases from granting two items |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 

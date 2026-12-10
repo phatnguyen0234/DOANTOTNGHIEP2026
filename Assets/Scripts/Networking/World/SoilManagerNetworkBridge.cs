@@ -238,6 +238,8 @@ public class SoilManagerNetworkBridge : NetworkBehaviour
         if (_soilManager == null || _soilManager.currentFarmData == null) return;
 
         Vector3Int pos = new Vector3Int(x, y, 0);
+        // [MP-HOOK] Prevent tilling soil underneath a placed structure.
+        if (PlaceableNetworkBridge.IsStructureAtCell(pos)) return;
         FarmCell existing = _soilManager.currentFarmData.GetCell(pos);
         if (existing != null && existing.state != FarmCellState.Empty) return;
 

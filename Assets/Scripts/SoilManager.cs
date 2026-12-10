@@ -74,6 +74,9 @@ public class SoilManager : MonoBehaviour
 
     public void Tilled(Vector3Int pos)
     {
+        // [MP-HOOK] Prevent tilling soil underneath a placed structure.
+        if (PlaceableNetworkBridge.IsStructureAtCell(pos)) return;
+
         FarmCell cell = currentFarmData.GetCell(pos);
         TileBase tile = groundTileMap.GetTile(pos);
         if(cell == null)

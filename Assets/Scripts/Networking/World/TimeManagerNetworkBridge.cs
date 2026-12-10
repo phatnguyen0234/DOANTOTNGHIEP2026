@@ -1,0 +1,288 @@
+using System;
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Server-authoritative network bridge for TimeManager (S4-T1).
+/// Syncs in-game clock/day/season to all clients and coordinates multi-player Sleep Votes
+/// (ReadyCount / ActivePlayerCount) plus 02:00 AM auto-pass-out.
+/// </summary>
+public class TimeManagerNetworkBridge : NetworkBehaviour
+{
+    public static TimeManagerNetworkBridge Instance { get; private set; }
+
+    [Header("Sleep & Sync Settings")]
+    [Tooltip("Hour after midnight (02:00 AM = 2.0) when all players auto-pass-out to the next morning.")]
+    [SerializeField] private float _autoPassOutHour = 2f;
+
+    [Tooltip("Interval in seconds between server clock NetworkVariable sync updates.")]
+    [SerializeField, Min(0.05f)] private float _clockSyncInterval = 0.1f;
+
+    private readonly NetworkVariable<float> _syncedHour = new NetworkVariable<float>(
+        6f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<int> _syncedTotalDays = new NetworkVariable<int>(
+        0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<int> _sleepVoteReadyCount = new NetworkVariable<int>(
+        0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<int> _sleepVoteRequiredCount = new NetworkVariable<int>(
+        1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    private readonly HashSet<ulong> _votedClientIds = new();
+    private float _clockSyncTimer;
+    private bool _isAdvancingSleep;
+
+    /// <summary>
+    /// Fired on Server and Clients whenever the sleep vote counts change: (readyCount, requiredCount).
+    /// </summary>
+    public static event Action<int, int> OnSleepVoteChanged;
+
+    public int SleepVoteReadyCount => _sleepVoteReadyCount.Value;
+    public int SleepVoteRequiredCount => _sleepVoteRequiredCount.Value;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        _syncedHour.OnValueChanged += HandleSyncedHourChanged;
+        _syncedTotalDays.OnValueChanged += HandleSyncedTotalDaysChanged;
+        _sleepVoteReadyCount.OnValueChanged += HandleSleepVoteCountChanged;
+        _sleepVoteRequiredCount.OnValueChanged += HandleSleepVoteCountChanged;
+
+        if (IsServer)
+        {
+            TimeManager tm = TimeManager.Instance;
+            if (tm != null)
+            {
+                _syncedHour.Value = tm.currentHour;
+                _syncedTotalDays.Value = tm.totalDaysElapsed;
+            }
+
+            _votedClientIds.Clear();
+            _sleepVoteReadyCount.Value = 0;
+            _sleepVoteRequiredCount.Value = GetActivePlayerCount();
+
+            NetworkPlayerRegistry.OnPlayerCountChanged += HandlePlayerCountChanged;
+            if (NetworkManager != null)
+            {
+                NetworkManager.OnClientDisconnectCallback += HandleClientDisconnected;
+            }
+        }
+        else
+        {
+            TimeManager tm = TimeManager.Instance;
+            if (tm != null)
+            {
+                tm.ApplyNetworkTime(_syncedTotalDays.Value, _syncedHour.Value, invokeNewDayEvent: false);
+            }
+        }
+
+        OnSleepVoteChanged?.Invoke(_sleepVoteReadyCount.Value, _sleepVoteRequiredCount.Value);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        _syncedHour.OnValueChanged -= HandleSyncedHourChanged;
+        _syncedTotalDays.OnValueChanged -= HandleSyncedTotalDaysChanged;
+        _sleepVoteReadyCount.OnValueChanged -= HandleSleepVoteCountChanged;
+        _sleepVoteRequiredCount.OnValueChanged -= HandleSleepVoteCountChanged;
+
+        if (IsServer)
+        {
+            NetworkPlayerRegistry.OnPlayerCountChanged -= HandlePlayerCountChanged;
+            if (NetworkManager != null)
+            {
+                NetworkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
+            }
+        }
+
+        _votedClientIds.Clear();
+        _isAdvancingSleep = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+    private void Update()
+    {
+        if (!IsSpawned || !IsServer) return;
+
+        TimeManager tm = TimeManager.Instance;
+        if (tm == null) return;
+
+        _clockSyncTimer += Time.unscaledDeltaTime;
+        if (_clockSyncTimer >= _clockSyncInterval)
+        {
+            _clockSyncTimer = 0f;
+            if (Mathf.Abs(_syncedHour.Value - tm.currentHour) > 0.001f)
+            {
+                _syncedHour.Value = tm.currentHour;
+            }
+            if (_syncedTotalDays.Value != tm.totalDaysElapsed)
+            {
+                _syncedTotalDays.Value = tm.totalDaysElapsed;
+            }
+        }
+
+        // Auto-pass-out at 02:00 AM (after midnight, before wake-up hour)
+        if (!_isAdvancingSleep && tm.currentHour >= _autoPassOutHour && tm.currentHour < tm.wakeUpHour)
+        {
+            Debug.Log("[TimeManagerNetworkBridge] 02:00 AM reached — triggering server auto-pass-out to next morning.");
+            ExecuteServerSleepToMorning();
+        }
+    }
+
+    /// <summary>
+    /// Client/Solo entry point when interacting with a Bed or sleep trigger.
+    /// In Play Solo, advances to morning immediately; in Multiplayer, submits a Sleep Vote to the Server.
+    /// </summary>
+    public void RequestSleepVote()
+    {
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        if (!isNetworked)
+        {
+            TimeManager.GoToSleep();
+            return;
+        }
+
+        if (!IsSpawned)
+        {
+            Debug.LogWarning("[TimeManagerNetworkBridge] Cannot submit sleep vote: bridge is not spawned.");
+            return;
+        }
+
+        SubmitSleepVoteServerRpc();
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void SubmitSleepVoteServerRpc(ServerRpcParams rpcParams = default)
+    {
+        if (!IsServer || _isAdvancingSleep) return;
+
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+        if (_votedClientIds.Add(senderClientId))
+        {
+            Debug.Log($"[TimeManagerNetworkBridge] Client {senderClientId} voted to sleep.");
+        }
+
+        EvaluateSleepVoteOnServer();
+    }
+
+    private void HandlePlayerCountChanged(int activePlayerCount)
+    {
+        if (!IsServer || !IsSpawned) return;
+        EvaluateSleepVoteOnServer();
+    }
+
+    private void HandleClientDisconnected(ulong clientId)
+    {
+        if (!IsServer || !IsSpawned) return;
+        _votedClientIds.Remove(clientId);
+        EvaluateSleepVoteOnServer();
+    }
+
+    private void EvaluateSleepVoteOnServer()
+    {
+        int required = GetActivePlayerCount();
+        _sleepVoteRequiredCount.Value = required;
+        _sleepVoteReadyCount.Value = _votedClientIds.Count;
+
+        if (_votedClientIds.Count > 0 && _votedClientIds.Count >= required)
+        {
+            ExecuteServerSleepToMorning();
+        }
+    }
+
+    private void ExecuteServerSleepToMorning()
+    {
+        if (!IsServer || _isAdvancingSleep) return;
+
+        _isAdvancingSleep = true;
+        try
+        {
+            TimeManager.GoToSleep();
+
+            _votedClientIds.Clear();
+            _sleepVoteRequiredCount.Value = GetActivePlayerCount();
+            _sleepVoteReadyCount.Value = 0;
+
+            TimeManager tm = TimeManager.Instance;
+            if (tm != null)
+            {
+                _syncedTotalDays.Value = tm.totalDaysElapsed;
+                _syncedHour.Value = tm.currentHour;
+            }
+
+            NotifySleepCompletedClientRpc();
+        }
+        finally
+        {
+            _isAdvancingSleep = false;
+        }
+    }
+
+    [ClientRpc]
+    private void NotifySleepCompletedClientRpc()
+    {
+        if (PlayerStamina.Instance != null)
+        {
+            PlayerStamina.Instance.ResetStamina();
+        }
+    }
+
+    private void HandleSyncedHourChanged(float previous, float current)
+    {
+        if (IsServer) return;
+        TimeManager tm = TimeManager.Instance;
+        if (tm != null)
+        {
+            tm.ApplyNetworkTime(_syncedTotalDays.Value, current, invokeNewDayEvent: false);
+        }
+    }
+
+    private void HandleSyncedTotalDaysChanged(int previous, int current)
+    {
+        if (IsServer) return;
+        TimeManager tm = TimeManager.Instance;
+        if (tm != null)
+        {
+            tm.ApplyNetworkTime(current, _syncedHour.Value, invokeNewDayEvent: current > previous);
+        }
+    }
+
+    private void HandleSleepVoteCountChanged(int previous, int current)
+    {
+        OnSleepVoteChanged?.Invoke(_sleepVoteReadyCount.Value, _sleepVoteRequiredCount.Value);
+    }
+
+    private int GetActivePlayerCount()
+    {
+        if (NetworkPlayerRegistry.Instance != null && NetworkPlayerRegistry.Instance.ActivePlayerCount > 0)
+        {
+            return NetworkPlayerRegistry.Instance.ActivePlayerCount;
+        }
+
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClientsIds.Count > 0)
+        {
+            return NetworkManager.Singleton.ConnectedClientsIds.Count;
+        }
+
+        return 1;
+    }
+}

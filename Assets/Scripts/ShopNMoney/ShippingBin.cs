@@ -18,8 +18,15 @@ public class ShippingBin : MonoBehaviour, IInteractable
 
     private void Awake()
     {
-        // [MP-HOOK] Resolve optional ShippingBinNetworkBridge without altering singleplayer setup
-        _networkBridge = GetComponent<ShippingBinNetworkBridge>();
+        ResolveNetworkBridge();
+    }
+
+    private void ResolveNetworkBridge()
+    {
+        if (_networkBridge == null)
+        {
+            _networkBridge = GetComponent<ShippingBinNetworkBridge>() ?? FindFirstObjectByType<ShippingBinNetworkBridge>();
+        }
     }
 
     public void Interact(GameObject interactor)
@@ -54,10 +61,14 @@ public class ShippingBin : MonoBehaviour, IInteractable
             return;
         }
 
-        if (isNetworked && (_networkBridge == null || !_networkBridge.IsSpawned))
+        if (isNetworked)
         {
-            Debug.LogError("[ShippingBin] Network session is active, but ShippingBinNetworkBridge is not spawned.");
-            return;
+            ResolveNetworkBridge();
+            if (_networkBridge == null || !_networkBridge.IsSpawned)
+            {
+                Debug.LogError("[ShippingBin] Network session is active, but ShippingBinNetworkBridge is not spawned.");
+                return;
+            }
         }
 
         InventorySlot activeSlot = hotbar.SelectedSlot;
@@ -108,6 +119,7 @@ public class ShippingBin : MonoBehaviour, IInteractable
             bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
             if (isNetworked)
             {
+                ResolveNetworkBridge();
                 if (_networkBridge != null && _networkBridge.IsSpawned)
                 {
                     _networkBridge.RequestProcessEndOfDayShipments();
@@ -119,7 +131,7 @@ public class ShippingBin : MonoBehaviour, IInteractable
                 return;
             }
 
-            PlayerMoney money = FindFirstObjectByType<PlayerMoney>();
+            PlayerMoney money = PlayerMoney.Instance != null ? PlayerMoney.Instance : FindFirstObjectByType<PlayerMoney>();
             if (money != null) ProcessEndOfDayShipping(money);
         }
     }
@@ -129,6 +141,7 @@ public class ShippingBin : MonoBehaviour, IInteractable
         // [MP-HOOK] In multiplayer, only the server processes end-of-day shipping for ALL clients
         if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening)
         {
+            ResolveNetworkBridge();
             if (_networkBridge != null && _networkBridge.IsSpawned)
             {
                 _networkBridge.RequestProcessEndOfDayShipments();
