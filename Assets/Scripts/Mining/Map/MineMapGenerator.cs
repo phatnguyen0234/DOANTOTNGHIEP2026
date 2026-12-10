@@ -14,6 +14,7 @@ public class MineGeneratedMapResult
     public readonly List<Rock> SpawnedRocks = new List<Rock>();
     public readonly List<Rock> SpawnedOres = new List<Rock>();
     public readonly List<MineEnemy> SpawnedEnemies = new List<MineEnemy>();
+    public MineRewardChest RewardChest;
 }
 
 // Chịu trách nhiệm Instantiate Mine Map Prefab, snap SpawnPoint vào Grid,
@@ -27,6 +28,12 @@ public class MineMapGenerator : MonoBehaviour
     [Header("Validation & Retry")]
     [Tooltip("Số lần thử lập kế hoạch spawn tối đa trước khi dùng Fallback an toàn.")]
     [SerializeField, Min(1)] private int maxValidationRetries = 5;
+
+    [Header("Reward Chest")]
+    [Tooltip("Prefab rương thưởng. Để trống sẽ nạp từ Resources/" + RewardChestResourcePath + " (tạo bằng Tools → Mining → Build Reward Chest Prefab).")]
+    [SerializeField] private MineRewardChest rewardChestPrefab;
+
+    public const string RewardChestResourcePath = "Prefabs/Mining/MineRewardChest";
 
     private MineMapInstance currentMapInstance;
 
@@ -143,6 +150,12 @@ public class MineMapGenerator : MonoBehaviour
                 floorData.EnemyHpMultiplier,
                 floorData.EnemyDamageMultiplier,
                 result.SpawnedEnemies);
+
+            // Sinh rương thưởng tại ô đã giữ chỗ trong kế hoạch (đã được Validator kiểm tra đi tới được)
+            if (floorData.HasRewardChest && selectedPlan.PlannedRewardChestCell.HasValue)
+            {
+                result.RewardChest = SpawnRewardChest(currentMapInstance, selectedPlan.PlannedRewardChestCell.Value, floorData);
+            }
         }
 
         result.Success = true;
@@ -425,6 +438,26 @@ public class MineMapGenerator : MonoBehaviour
                 spawnedOutput?.Add(enemy);
             }
         }
+    }
+
+    // Sinh rương thưởng làm con của map (tự hủy cùng map khi đổi tầng)
+    private MineRewardChest SpawnRewardChest(MineMapInstance map, Vector3Int cell, MineFloorData floorData)
+    {
+        if (rewardChestPrefab == null)
+        {
+            rewardChestPrefab = Resources.Load<MineRewardChest>(RewardChestResourcePath);
+        }
+
+        if (rewardChestPrefab == null)
+        {
+            Debug.LogWarning($"[MineMapGenerator] Tầng {floorData.FloorNumber} có rương thưởng nhưng chưa có prefab (Resources/{RewardChestResourcePath}). Hãy chạy Tools → Mining → Build Reward Chest Prefab.");
+            return null;
+        }
+
+        Vector3 worldPos = map.GetCellCenterWorld(cell);
+        MineRewardChest chest = Instantiate(rewardChestPrefab, worldPos, Quaternion.identity, map.transform);
+        chest.Initialize(floorData.FloorNumber, floorData.FixedRewards);
+        return chest;
     }
 
     private static void Shuffle<T>(List<T> list)
