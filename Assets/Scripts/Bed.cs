@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -47,6 +48,14 @@ public class Bed : MonoBehaviour
 
         if (Input.GetKeyDown(yesKey))
         {
+            // [MP-HOOK] Route sleep confirmation through TimeManagerNetworkBridge Sleep Vote in multiplayer.
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening &&
+                TimeManagerNetworkBridge.Instance != null && TimeManagerNetworkBridge.Instance.IsSpawned)
+            {
+                SetAsking(false);
+                TimeManagerNetworkBridge.Instance.RequestSleepVote();
+                return;
+            }
             StartCoroutine(SleepRoutine());
         }
         else if (Input.GetKeyDown(noKey))
@@ -57,11 +66,21 @@ public class Bed : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            NetworkObject netObj = collision.GetComponentInParent<NetworkObject>();
+            if (netObj == null || !netObj.IsOwner) return;
+        }
         if (state == State.Idle && collision.CompareTag("Player")) SetAsking(true);
     }
 
     private void OnTriggerExit2D(Collider2D collision)
     {
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            NetworkObject netObj = collision.GetComponentInParent<NetworkObject>();
+            if (netObj == null || !netObj.IsOwner) return;
+        }
         if (state == State.Asking && collision.CompareTag("Player")) SetAsking(false);
     }
 

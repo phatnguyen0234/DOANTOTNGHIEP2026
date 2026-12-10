@@ -41,6 +41,13 @@ public class ItemData : ScriptableObject
     [Tooltip("Tên Trigger Animator tùy chỉnh để chạy animation khi sử dụng (để trống sẽ dùng mặc định theo ToolType).")]
     [SerializeField] private string animationTrigger = "";
 
+    [Header("Placeable Structure Settings")]
+    [Tooltip("Structure category when this item is placed in the world (None for regular items).")]
+    [SerializeField] private PlaceableStructureType placeableType = PlaceableStructureType.None;
+
+    [Tooltip("Optional local/fallback prefab used in Play Solo if PlaceableNetworkBridge is not in scene.")]
+    [SerializeField] private GameObject placeablePrefab;
+
     [Header("Stack & Economy")]
     [Tooltip("Số lượng tối đa có thể xếp chồng trong một ô (Tối thiểu là 1).")]
     [SerializeField, Min(1)] private int maxStack = 99;
@@ -79,6 +86,9 @@ public class ItemData : ScriptableObject
     public bool IsEquipment => itemType == ItemType.Equipment;
 
     public bool IsFertilizer => itemType == ItemType.Fertilizer || toolType == ToolType.FertilizerBag;
+    public PlaceableStructureType PlaceableType => placeableType;
+    public GameObject PlaceablePrefab => placeablePrefab;
+    public bool IsPlaceable => placeableType != PlaceableStructureType.None;
 
     #endregion
 

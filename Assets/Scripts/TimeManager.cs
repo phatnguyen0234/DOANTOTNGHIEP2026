@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -111,13 +112,19 @@ public class TimeManager : MonoBehaviour
             SleepUntilMorning();
         }
 
-        // TODO [Multiplayer]: Wrap time progression inside `if (IsServer)` and sync `currentHour` & `totalDaysElapsed`
-        currentHour += Time.deltaTime * timeSpeed;
-
-        if (currentHour >= 24f)
+        // [MP-HOOK] Clients receive authoritative clock & day updates from TimeManagerNetworkBridge.
+        bool isClientInMultiplayer = NetworkManager.Singleton != null &&
+                                     NetworkManager.Singleton.IsListening &&
+                                     !NetworkManager.Singleton.IsServer;
+        if (!isClientInMultiplayer)
         {
-            currentHour -= 24f;
-            AdvanceToNextDay();
+            currentHour += Time.deltaTime * timeSpeed;
+
+            if (currentHour >= 24f)
+            {
+                currentHour -= 24f;
+                AdvanceToNextDay();
+            }
         }
 
         UpdateClockUI();
@@ -260,6 +267,28 @@ public class TimeManager : MonoBehaviour
         {
             SaveManager.Instance.SaveGame();
         }
+    }
+
+    // [MP-HOOK] Applies server-replicated time and day on remote clients.
+    public void ApplyNetworkTime(int syncedTotalDays, float syncedHour, bool invokeNewDayEvent)
+    {
+        bool dayChanged = syncedTotalDays != totalDaysElapsed;
+        totalDaysElapsed = syncedTotalDays;
+        currentHour = syncedHour;
+
+        if (dayChanged)
+        {
+            RecalculateCalendarFromTotalDays(notifyChanges: true);
+            UpdateDateUI();
+            if (invokeNewDayEvent)
+            {
+                onNewDay?.Invoke();
+                CheckAndTriggerHoliday();
+            }
+        }
+
+        UpdateClockUI();
+        UpdateLighting();
     }
 
     private void UpdateDateUI()

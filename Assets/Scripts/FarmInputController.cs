@@ -37,6 +37,7 @@ public class FarmInputController : MonoBehaviour
 
 
     public FarmTool CurrentTool { get; private set; } = FarmTool.None;
+    public Tilemap GroundTileMap => groundTileMap;
     private bool isFertilizeMode = false;
     private FertilizerType fertilizer = FertilizerType.None;
 
@@ -101,6 +102,16 @@ public class FarmInputController : MonoBehaviour
         if (CurrentTool == FarmTool.Seed && !isPointerOverUI && !isBagOpen)
         {
             HighLight();
+        }
+        // [MP-HOOK] Highlight and handle Right-Click placement when holding a placeable structure item.
+        if (IsHoldingPlaceableItem() && !isPointerOverUI && !isBagOpen)
+        {
+            HighlightPlaceable();
+            if (Input.GetMouseButtonDown(1))
+            {
+                TryPlaceStructureAtMouse();
+                return;
+            }
         }
         if (CurrentTool == FarmTool.fishingRod || (FishingController.Instance != null && FishingController.Instance.IsFishing))
         {
@@ -441,12 +452,18 @@ public class FarmInputController : MonoBehaviour
         if (CheckDistance(distance))
         {
             targetCellHoe = posCell;
-            playerMovement.TryUseHoe(disWorld);
+            if (!PlaceableNetworkBridge.IsStructureAtCell(targetCellHoe))
+            {
+                playerMovement.TryUseHoe(disWorld);
+            }
         }
         else
         {
             targetCellHoe = playerCell + Offset(playerMovement.FacingDirection); 
-            playerMovement.TryUseHoe(playerMovement.FacingDirection);
+            if (!PlaceableNetworkBridge.IsStructureAtCell(targetCellHoe))
+            {
+                playerMovement.TryUseHoe(playerMovement.FacingDirection);
+            }
         }
     }
 
@@ -705,6 +722,16 @@ public class FarmInputController : MonoBehaviour
                 rock.Hit();
                 SoilManager.Instance.OnHitRock(rockcell);
             }
+            // [MP-HOOK] Allow Pickaxe to remove placed structures back into item drops.
+            else if (PlaceableNetworkBridge.IsStructureAtCell(mouseCell))
+            {
+                Vector3 cellCenter = groundTileMap.GetCellCenterWorld(mouseCell);
+                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), cellCenter);
+                PlaceableNetworkBridge bridge = PlaceableNetworkBridge.Instance != null
+                    ? PlaceableNetworkBridge.Instance
+                    : FindFirstObjectByType<PlaceableNetworkBridge>();
+                bridge?.RequestRemoveStructure(mouseCell);
+            }
         }
     }
 
@@ -803,6 +830,79 @@ public class FarmInputController : MonoBehaviour
             bridge = null;
         }
         return true;
+    }
+
+    // [MP-HOOK] Checks whether the active hotbar slot holds a placeable structure item.
+    public bool IsHoldingPlaceableItem()
+    {
+        InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
+        return activeSlot != null && !activeSlot.IsEmpty() && activeSlot.ItemData != null && activeSlot.ItemData.IsPlaceable;
+    }
+
+    private void HighlightPlaceable()
+    {
+        if (highlightTileMap == null || groundTileMap == null || mainCamera == null || player == null) return;
+        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
+        Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
+        Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
+        bool valid = CheckDistance(mouseCell - playerCell) && PlaceableNetworkBridge.CanPlaceAtCell(mouseCell);
+
+        highlightTileMap.ClearAllTiles();
+        highlightTileMap.SetTile(mouseCell, valid ? greenTile : redTile);
+    }
+
+    private void TryPlaceStructureAtMouse()
+    {
+        InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
+        if (activeSlot == null || activeSlot.IsEmpty() || activeSlot.ItemData == null || !activeSlot.ItemData.IsPlaceable) return;
+
+        if (groundTileMap == null || mainCamera == null || player == null) return;
+
+        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
+        Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
+        Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
+        if (!CheckDistance(mouseCell - playerCell))
+        {
+            Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: out of reach from {playerCell}.");
+            return;
+        }
+        if (!PlaceableNetworkBridge.CanPlaceAtCell(mouseCell))
+        {
+            Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: cell is occupied.");
+            return;
+        }
+
+        PlaceableNetworkBridge bridge = PlaceableNetworkBridge.Instance != null
+            ? PlaceableNetworkBridge.Instance
+            : FindFirstObjectByType<PlaceableNetworkBridge>();
+
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        if (isNetworked)
+        {
+            if (bridge == null || !bridge.IsSpawned)
+            {
+                Debug.LogWarning("[FarmInputController] Multiplayer is active, but PlaceableNetworkBridge is missing or not spawned! Attach PlaceableNetworkBridge to WorldNetworkBridges in Main.unity.");
+                return;
+            }
+            bridge.RequestPlaceStructure(mouseCell, activeSlot.ItemData, groundTileMap);
+            return;
+        }
+
+        if (bridge != null && bridge.RequestPlaceStructure(mouseCell, activeSlot.ItemData, groundTileMap))
+        {
+            if (inventory != null && hotbarController != null)
+            {
+                inventory.RemoveItemFromSlot(hotbarController.SelectedSlotIndex, 1);
+            }
+            else
+            {
+                activeSlot.RemoveAmount(1);
+            }
+            UpdateCurrentTool();
+            if (highlightTileMap != null) highlightTileMap.ClearAllTiles();
+        }
     }
 
     #endregion

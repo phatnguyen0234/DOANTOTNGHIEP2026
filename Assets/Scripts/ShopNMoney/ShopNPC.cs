@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 public class ShopNPC : MonoBehaviour
@@ -46,6 +47,9 @@ public class ShopNPC : MonoBehaviour
     private bool isSubscribedToInventoryEvent;
 
     public string NpcName => string.IsNullOrEmpty(npcName) ? gameObject.name : npcName;
+    public int CurrentRotationSeed => currentRotationSeed;
+    public Season CurrentSeason => currentSeason;
+    public int DaysSinceLastRefresh => daysSinceLastRefresh;
 
     private void OnEnable()
     {
@@ -61,8 +65,25 @@ public class ShopNPC : MonoBehaviour
             ? TimeManager.Instance.currentSeason
             : Season.Spring;
 
-        // Note: In Multiplayer, wrap this in: if (IsServer) { ... }
-        InitializeAllBuckets(initialSeason);
+        // [MP-HOOK] Only the Server generates initial daily rotation in multiplayer; Clients wait for ShopNetworkBridge sync.
+        bool isClientInMultiplayer = NetworkManager.Singleton != null &&
+                                     NetworkManager.Singleton.IsListening &&
+                                     !NetworkManager.Singleton.IsServer;
+        if (isClientInMultiplayer)
+        {
+            currentSeason = initialSeason;
+            BuildPermanentStock();
+            BuildSeasonalStock(currentSeason);
+            if (ShopNetworkBridge.Instance != null &&
+                ShopNetworkBridge.Instance.TryGetShopRotation(NpcName, out int syncedSeed, out Season syncedSeason, out int syncedDays))
+            {
+                ApplyNetworkRotation(syncedSeed, syncedSeason, syncedDays);
+            }
+        }
+        else
+        {
+            InitializeAllBuckets(initialSeason);
+        }
         SyncObtainedMaterialsFromInventory();
     }
 
@@ -186,6 +207,13 @@ public class ShopNPC : MonoBehaviour
     /// </summary>
     private void HandleNewDay()
     {
+        // [MP-HOOK] Only the Server rolls new daily shop rotations in multiplayer.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer)
+        {
+            activeHolidayIds.Clear();
+            return;
+        }
+
         activeHolidayIds.Clear();
         daysSinceLastRefresh++;
 
@@ -248,6 +276,25 @@ public class ShopNPC : MonoBehaviour
         currentRotationSeed = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
 
         ApplyRotationFromSeed(currentRotationSeed, currentSeason);
+
+        // [MP-HOOK] Replicate the newly generated rotation seed & season to all Clients.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && NetworkManager.Singleton.IsServer)
+        {
+            ShopNetworkBridge.Instance?.PublishShopRotation(NpcName, currentRotationSeed, currentSeason, daysSinceLastRefresh);
+        }
+    }
+
+    // [MP-HOOK] Applies a server-replicated daily rotation seed on Clients.
+    public void ApplyNetworkRotation(int seed, Season season, int syncedDaysSinceLastRefresh)
+    {
+        currentRotationSeed = seed;
+        daysSinceLastRefresh = syncedDaysSinceLastRefresh;
+        if (currentSeason != season)
+        {
+            currentSeason = season;
+            BuildSeasonalStock(season);
+        }
+        ApplyRotationFromSeed(seed, season);
     }
 
     /// <summary>
@@ -347,7 +394,7 @@ public class ShopNPC : MonoBehaviour
         if (obtainedMaterialIds.Contains(key))
             return true;
 
-        Inventory playerInv = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        Inventory playerInv = PlayerNetworkAvatar.GetLocalPlayerInventory() ?? Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         if (playerInv != null && playerInv.HasItem(requiredMaterial, 1))
         {
             obtainedMaterialIds.Add(key);
@@ -363,7 +410,7 @@ public class ShopNPC : MonoBehaviour
     /// </summary>
     public void SyncObtainedMaterialsFromInventory()
     {
-        Inventory playerInv = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        Inventory playerInv = PlayerNetworkAvatar.GetLocalPlayerInventory() ?? Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         if (playerInv == null)
             return;
 
@@ -475,7 +522,12 @@ public class ShopNPC : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // TODO [Multiplayer]: Check LocalPlayer ownership (e.g., if (!pc.IsLocalPlayer) return;)
+        // [MP-HOOK] Only trigger shop prompt for the local owning player in multiplayer.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            NetworkObject netObj = collision.GetComponentInParent<NetworkObject>();
+            if (netObj == null || !netObj.IsOwner) return;
+        }
         if (!collision.CompareTag("Player"))
             return;
 
@@ -486,7 +538,12 @@ public class ShopNPC : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        // TODO [Multiplayer]: Check LocalPlayer ownership
+        // [MP-HOOK] Only close shop UI for the local owning player in multiplayer.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            NetworkObject netObj = collision.GetComponentInParent<NetworkObject>();
+            if (netObj == null || !netObj.IsOwner) return;
+        }
         if (!collision.CompareTag("Player"))
             return;
 

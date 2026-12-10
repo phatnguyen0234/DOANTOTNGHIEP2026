@@ -580,6 +580,44 @@ public class InventoryNetworkBridge : NetworkBehaviour
         return remaining == 0;
     }
 
+    /// <summary>
+    /// Consumes the requested item amount from this player's authoritative network inventory on the server.
+    /// </summary>
+    public bool TryConsumeItemServer(FixedString64Bytes itemId, int amount)
+    {
+        if (!IsServer || itemId.IsEmpty || amount <= 0 || _slots.Count != _capacity) return false;
+
+        int totalAvailable = 0;
+        for (int i = 0; i < _capacity; i++)
+        {
+            NetworkInventorySlotData slot = _slots[i];
+            if (!slot.IsEmpty && slot.itemId == itemId)
+            {
+                totalAvailable += slot.count;
+                if (totalAvailable >= amount) break;
+            }
+        }
+
+        if (totalAvailable < amount) return false;
+
+        int remaining = amount;
+        for (int i = 0; i < _capacity && remaining > 0; i++)
+        {
+            NetworkInventorySlotData slot = _slots[i];
+            if (!slot.IsEmpty && slot.itemId == itemId)
+            {
+                int canRemove = Math.Min(slot.count, remaining);
+                int newCount = slot.count - canRemove;
+                _slots[i] = newCount <= 0
+                    ? new NetworkInventorySlotData()
+                    : new NetworkInventorySlotData(slot.itemId, newCount, slot.quality);
+                remaining -= canRemove;
+            }
+        }
+
+        return remaining == 0;
+    }
+
     public bool HasItemLocally(FixedString64Bytes itemId, int amount)
     {
         if (!IsOwner || _localInventory == null) return false;
@@ -593,12 +631,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
         if (!IsOwner || _localInventory == null) return false;
         if (item == null || amount <= 0) return false;
 
-        bool result = _localInventory.TryAddItem(item, amount);
-        if (result)
-        {
-            RequestAddItemServerRpc(item.ItemID, amount);
-        }
-        return result;
+        return _localInventory.TryAddItem(item, amount);
     }
 
     public bool TryRemoveItemLocally(ItemData item, int amount)
