@@ -629,7 +629,11 @@ public class FarmInputController : MonoBehaviour
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = mouseCell - playerCell;
         if (!CheckDistance(distance)) return;
-        SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer);
+        // Chỉ trừ 1 phân bón ở ô hotbar đang chọn khi bón thành công (ô đất đã cuốc và chưa có phân)
+        if (SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer) && hotbarController != null)
+        {
+            hotbarController.ConsumeSelected(1);
+        }
     }
 
     public void Axe()
