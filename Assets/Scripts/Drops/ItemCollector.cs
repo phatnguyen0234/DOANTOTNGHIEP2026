@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Thành phần gắn trên Player chịu trách nhiệm hút (Magnet) và thu gom (Collect) vật phẩm vào Inventory.
@@ -30,7 +31,8 @@ public class ItemCollector : MonoBehaviour
 
     public event Action<ItemData, int> OnInventoryFull;
 
-    private readonly Collider2D[] hitBuffer = new Collider2D[20];
+    // Danh sách tự giãn: mảng cố định cũ (20) bị tràn ở khu nhiều collider (đá, cây, quái...) làm bỏ sót vật phẩm rơi
+    private readonly List<Collider2D> hitBuffer = new List<Collider2D>(64);
     private float nextFullNotifyTime = 0f;
     private float effectiveMagnetRadius;
 
@@ -140,7 +142,10 @@ public class ItemCollector : MonoBehaviour
     // Quét các vật phẩm trong tầm Magnet và Pickup
     private void ScanAndAttractItems()
     {
-        int hitCount = Physics2D.OverlapCircleNonAlloc(transform.position, EffectiveMagnetRadius, hitBuffer, itemLayerMask);
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(itemLayerMask);
+        filter.useTriggers = Physics2D.queriesHitTriggers;
+        int hitCount = Physics2D.OverlapCircle(transform.position, EffectiveMagnetRadius, filter, hitBuffer);
 
         for (int i = 0; i < hitCount; i++)
         {

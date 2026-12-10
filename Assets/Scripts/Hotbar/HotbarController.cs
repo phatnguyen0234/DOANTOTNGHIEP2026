@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-// Quản lý trạng thái lựa chọn ô Hotbar và xử lý input bàn phím (phím 1 đến 0).
+// Quản lý trạng thái lựa chọn ô Hotbar và xử lý input (phím 1 đến 0, cuộn chuột).
 // Cung cấp dữ liệu ô đang chọn (SelectedSlot) từ Inventory cho các hệ thống Gameplay khác sử dụng.
 public class HotbarController : MonoBehaviour
 {
@@ -41,6 +42,15 @@ public class HotbarController : MonoBehaviour
         }
     }
 
+    // Trừ vật phẩm ngay tại ô hotbar đang chọn (không trừ nhầm ô khác cùng loại như TryRemoveItem).
+    // Trả về số lượng thực tế đã trừ.
+    public int ConsumeSelected(int amount = 1)
+    {
+        ResolveInventory();
+        if (inventory == null || amount <= 0) return 0;
+        return inventory.RemoveItemFromSlot(SelectedSlotIndex, amount);
+    }
+
     // Sự kiện phát ra khi chỉ số slot được chọn thay đổi.
     public event Action<int> OnSelectedSlotChanged;
 
@@ -77,7 +87,35 @@ public class HotbarController : MonoBehaviour
 
     private void Update()
     {
+        // Đang mở màn hình UI khác (túi đồ, rương, shop, câu cá...) thì hotbar bị ẩn -> không nhận phím số/cuộn chuột
+        if (IsInputBlockedByUI()) return;
+
         HandleKeyboardInput();
+        HandleScrollInput();
+    }
+
+    private bool IsInputBlockedByUI()
+    {
+        if (BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.HasActiveScreens) return true;
+        if (Inventory.Instance != null && Inventory.Instance.IsBagOpen) return true;
+        return false;
+    }
+
+    // Cuộn chuột để đổi ô: cuộn xuống -> ô kế tiếp, cuộn lên -> ô trước, quay vòng ở hai đầu
+    private void HandleScrollInput()
+    {
+        float scroll = Input.mouseScrollDelta.y;
+        if (Mathf.Approximately(scroll, 0f)) return;
+
+        // Chuột đang nằm trên UI (vd. danh sách cuộn) thì nhường cho UI
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+        int effectiveSize = GetEffectiveHotbarSize();
+        if (effectiveSize <= 0) return;
+
+        int step = scroll < 0f ? 1 : -1;
+        int next = ((SelectedSlotIndex + step) % effectiveSize + effectiveSize) % effectiveSize;
+        SelectSlot(next);
     }
 
     // Duyệt qua danh sách phím số để chuyển đổi slot

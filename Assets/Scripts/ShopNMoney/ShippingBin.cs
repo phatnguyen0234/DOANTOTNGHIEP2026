@@ -33,8 +33,8 @@ public class ShippingBin : MonoBehaviour, IInteractable
 
             if (heldItem.CanSell)
             {
-                // Try to remove 1 item from the player's main inventory
-                if (playerInv.TryRemoveItem(heldItem, 1))
+                // Trừ 1 vật phẩm ngay tại ô hotbar đang cầm (không trừ nhầm ô khác cùng loại)
+                if (hotbar.ConsumeSelected(1) == 1)
                 {
                     if (pendingShipments.ContainsKey(heldItem))
                         pendingShipments[heldItem] += 1;
