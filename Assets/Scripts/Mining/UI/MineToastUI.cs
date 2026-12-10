@@ -13,6 +13,8 @@ public enum MineToastType
 
 // Banner thông báo nổi xếp hàng (Queue) trong Scene Mine.unity.
 // Đảm bảo nhiều thông báo liên tiếp (vào tầng mới, lối xuống mở, túi đầy, mở thang máy) không đè lên nhau.
+// Chạy trước MineSystem (order 0) để Start() đăng ký OnFloorLoaded kịp trước khi MineSystem.Start() nạp tầng đầu.
+[DefaultExecutionOrder(-50)]
 public class MineToastUI : MonoBehaviour
 {
     private struct ToastItem

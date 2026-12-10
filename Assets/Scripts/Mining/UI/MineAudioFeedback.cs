@@ -3,6 +3,8 @@ using UnityEngine;
 
 // Thành phần phản hồi âm thanh nhẹ (tùy chọn AudioClip) cho các sự kiện trong Mine.unity.
 // Khi chưa gán AudioClip sẽ bỏ qua im lặng không báo lỗi.
+// Chạy trước MineSystem (order 0) để Start() đăng ký OnFloorLoaded kịp trước khi MineSystem.Start() nạp tầng đầu.
+[DefaultExecutionOrder(-50)]
 public class MineAudioFeedback : MonoBehaviour
 {
     [Header("Audio Source")]

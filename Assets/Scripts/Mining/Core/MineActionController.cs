@@ -55,6 +55,9 @@ public class MineActionController : MonoBehaviour
         }
         else if (equipped.ToolType == ToolType.Pickaxe)
         {
+            // Cuốc đang hồi chiêu: bỏ qua cú click, không trượt sang vung tự vệ (né được cooldown đập đá)
+            if (Time.time < nextMineTime) return;
+
             if (!TryMineRockAtMouse(equipped))
             {
                 TrySelfDefenseWithPickaxe(equipped);

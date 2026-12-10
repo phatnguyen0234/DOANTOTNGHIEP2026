@@ -192,7 +192,9 @@ public class MineSystem : MonoBehaviour
         }
         finally
         {
-            if (player != null)
+            // Đang trong chuỗi chuyển tầng (fade) hoặc ngất xỉu: để coroutine đó mở khóa khi màn hình đã sáng lại,
+            // nếu không người chơi đi lại được trong lúc màn hình vẫn đen.
+            if (player != null && !isTransitioning && !isKnockoutInProgress)
             {
                 player.SetMovementLocked(false);
             }
