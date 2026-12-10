@@ -37,6 +37,12 @@ public class AreaSwitch : MonoBehaviour
         {
             SaveManager.Instance.SaveGame();
         }
+        else
+        {
+            // Đang ở scene phụ (indoor/store) không có SaveManager: vẫn lưu Inventory/Stats trước khi về Main,
+            // nếu không LoadGame ở Main sẽ khôi phục Player từ save cũ và mất đồ vừa mua/nhận trong nhà.
+            SaveManager.SaveFromNonMainScene();
+        }
 
         currentScene = transitionScene;
 

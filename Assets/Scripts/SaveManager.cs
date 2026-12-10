@@ -3,15 +3,39 @@ using System.IO;
 using UnityEngine;
 using System.Collections.Generic;
 
+// Quản lý ghi/đọc file save.json.
+// SaveManager chỉ đặt trong Main.unity (không DontDestroyOnLoad). Để vẫn lưu được khi thoát game ở scene khác
+// (Mine, indoor...), bản SaveData gần nhất được giữ ở biến tĩnh và việc lưu khi thoát đi qua Application.quitting.
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance { get; private set; }
-    private string savepath => Path.Combine(Application.persistentDataPath, "save.json");
+    private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
     public SaveData saveData;
     public List<ItemData> itemDatabase = new List<ItemData>();
+
+    // Bản SaveData gần nhất (sau lần Save/Load cuối) - sống qua các lần đổi scene
+    private static SaveData lastKnownSaveData;
+
+    // Reset trạng thái tĩnh khi vào Play Mode (hỗ trợ tắt Domain Reload) và đăng ký lưu khi thoát game
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        lastKnownSaveData = null;
+        Application.quitting -= HandleApplicationQuitting;
+        Application.quitting += HandleApplicationQuitting;
+    }
+
     void Awake()
     {
         Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     private void Start()
@@ -19,9 +43,30 @@ public class SaveManager : MonoBehaviour
         LoadGame();
     }
 
-    private void OnApplicationQuit()
+    // Lưu khi thoát game ở bất kỳ scene nào
+    private static void HandleApplicationQuitting()
     {
-        SaveGame();
+        if (Instance != null)
+        {
+            Instance.SaveGame();
+            return;
+        }
+
+        SaveFromNonMainScene();
+    }
+
+    // Lưu khi đang ở scene không có SaveManager (Mine, indoor...).
+    // Chỉ cập nhật dữ liệu sống cùng Player (Inventory, Stats, Stamina, tiến độ mỏ); giữ nguyên vị trí Player
+    // và dữ liệu nông trại/chăn nuôi/thời gian của lần lưu trước, vì các manager đó chỉ tồn tại trong Main.
+    public static void SaveFromNonMainScene()
+    {
+        if (lastKnownSaveData == null)
+        {
+            Debug.LogWarning("[SaveManager] Không có dữ liệu save gần nhất, bỏ qua lưu khi đang ở ngoài Main.");
+            return;
+        }
+
+        CaptureAndWrite(lastKnownSaveData, captureWorldPosition: false);
     }
 
     public void SaveGame()
@@ -31,6 +76,13 @@ public class SaveManager : MonoBehaviour
             saveData = new SaveData();
         }
 
+        CaptureAndWrite(saveData, captureWorldPosition: true);
+    }
+
+    // Thu thập trạng thái runtime hiện có vào data rồi ghi ra file.
+    // Manager nào không tồn tại trong scene hiện tại thì giữ nguyên khối dữ liệu cũ của nó.
+    private static void CaptureAndWrite(SaveData saveData, bool captureWorldPosition)
+    {
         GameObject player = PlayerMovement.instance != null
             ? PlayerMovement.instance.gameObject
             : GameObject.FindWithTag("Player");
@@ -40,9 +92,14 @@ public class SaveManager : MonoBehaviour
 
         if (PlayerMovement.instance != null && stamina != null)
         {
+            // Ở ngoài Main, tọa độ hiện tại không thuộc bản đồ Main -> giữ vị trí/hướng của lần lưu trước
+            bool keepOldPosition = !captureWorldPosition && saveData.playerData != null;
+            Vector3 position = keepOldPosition ? saveData.playerData.position : PlayerMovement.instance.transform.position;
+            Vector2 direction = keepOldPosition ? saveData.playerData.lastDirection : PlayerMovement.instance.lastDirection;
+
             saveData.playerData = new PlayerData(
-                PlayerMovement.instance.transform.position,
-                PlayerMovement.instance.lastDirection,
+                position,
+                direction,
                 stamina.CurrentStamina,
                 stamina.Max);
         }
@@ -94,12 +151,13 @@ public class SaveManager : MonoBehaviour
         saveData.mineProgressData = MineProgressService.CaptureData();
 
         string json = JsonUtility.ToJson(saveData, true);
-        File.WriteAllText(savepath, json);
+        File.WriteAllText(SavePath, json);
+        lastKnownSaveData = saveData;
     }
 
     public void LoadGame()
     {
-        if (!File.Exists(savepath))
+        if (!File.Exists(SavePath))
         {
             // Nếu chưa có file save nhưng vừa rời hầm mỏ về, vẫn tiêu thụ cờ preserve cho sạch sẽ
             MineTransitionContext.ConsumePreserveMineSessionOnLoad();
@@ -108,7 +166,7 @@ public class SaveManager : MonoBehaviour
 
         try
         {
-            string json = File.ReadAllText(savepath);
+            string json = File.ReadAllText(SavePath);
             if (string.IsNullOrWhiteSpace(json))
             {
                 MineTransitionContext.ConsumePreserveMineSessionOnLoad();
@@ -118,7 +176,7 @@ public class SaveManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[SaveManager] Không thể đọc file save '{savepath}': {ex.Message}");
+            Debug.LogError($"[SaveManager] Không thể đọc file save '{SavePath}': {ex.Message}");
             MineTransitionContext.ConsumePreserveMineSessionOnLoad();
             return;
         }
@@ -128,6 +186,8 @@ public class SaveManager : MonoBehaviour
             MineTransitionContext.ConsumePreserveMineSessionOnLoad();
             return;
         }
+
+        lastKnownSaveData = saveData;
 
         // Khi vừa rời Mine.unity quay về Main.unity, giữ nguyên trạng thái Player runtime (Inventory, Equipment, Stats, HP, Stamina)
         // Chỉ tiêu thụ cờ PendingPreserveMineSessionOnLoad để MineEntrance.Start() vẫn nhận được cờ đặt vị trí trước cửa hầm.
@@ -216,9 +276,9 @@ public class SaveManager : MonoBehaviour
     [ContextMenu("Open json")]
     public void OpenJson()
     {
-        if (File.Exists(savepath))
+        if (File.Exists(SavePath))
         {
-            Application.OpenURL(savepath);
+            Application.OpenURL(SavePath);
         }
     }
 }
