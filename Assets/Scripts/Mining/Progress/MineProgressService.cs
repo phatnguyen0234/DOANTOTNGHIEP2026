@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Dữ liệu tiến độ hầm mỏ được ghi vào save.json (chỉ lưu dữ liệu gốc).
@@ -6,11 +7,13 @@ using UnityEngine;
 [Serializable]
 public class MineProgressSaveData
 {
-    public const int CurrentVersion = 1;
+    // v2: thêm claimedRewardFloors (save v1 thiếu trường này -> danh sách rỗng, nghĩa là chưa nhận rương nào)
+    public const int CurrentVersion = 2;
 
     public int version = CurrentVersion;
     public int deepestFloorReached;
     public int highestElevatorFloor = 1;
+    public List<int> claimedRewardFloors = new List<int>();
 }
 
 // Dịch vụ tĩnh theo dõi tiến độ hầm mỏ lâu dài (tầng sâu nhất, mốc thang máy cao nhất).
@@ -23,6 +26,21 @@ public static class MineProgressService
 
     // Phát khi tiến độ thay đổi: (tầng sâu nhất, mốc thang máy cao nhất)
     public static event Action<int, int> OnProgressChanged;
+
+    // Các tầng đã mở rương thưởng (mỗi tầng chỉ nhận một lần, kể cả khi quay lại bằng thang máy)
+    private static readonly HashSet<int> claimedRewardFloors = new HashSet<int>();
+
+    public static bool IsRewardClaimed(int floorNumber)
+    {
+        return claimedRewardFloors.Contains(floorNumber);
+    }
+
+    // Đánh dấu đã nhận rương thưởng ở tầng; trả về false nếu tầng đã nhận trước đó
+    public static bool MarkRewardClaimed(int floorNumber)
+    {
+        if (floorNumber < 1) return false;
+        return claimedRewardFloors.Add(floorNumber);
+    }
 
     // Ghi nhận người chơi đã đặt chân tới một tầng; mở mốc thang máy nếu tầng là checkpoint.
     public static void RegisterFloorReached(int floorNumber, bool isElevatorCheckpoint)
@@ -55,7 +73,8 @@ public static class MineProgressService
         {
             version = MineProgressSaveData.CurrentVersion,
             deepestFloorReached = DeepestFloorReached,
-            highestElevatorFloor = HighestElevatorFloor
+            highestElevatorFloor = HighestElevatorFloor,
+            claimedRewardFloors = new List<int>(claimedRewardFloors)
         };
     }
 
@@ -63,6 +82,15 @@ public static class MineProgressService
     public static void RestoreData(MineProgressSaveData data)
     {
         if (data == null) return;
+
+        // Gộp (hợp) danh sách rương đã nhận: không bao giờ "mở lại" rương vừa nhận mà chưa kịp lưu
+        if (data.claimedRewardFloors != null)
+        {
+            foreach (int floor in data.claimedRewardFloors)
+            {
+                if (floor >= 1) claimedRewardFloors.Add(floor);
+            }
+        }
 
         int deepest = Mathf.Max(DeepestFloorReached, Mathf.Max(0, data.deepestFloorReached));
         int elevator = Mathf.Max(HighestElevatorFloor, Mathf.Max(1, data.highestElevatorFloor));
@@ -80,6 +108,7 @@ public static class MineProgressService
     {
         DeepestFloorReached = 0;
         HighestElevatorFloor = 1;
+        claimedRewardFloors.Clear();
         OnProgressChanged = null;
     }
 

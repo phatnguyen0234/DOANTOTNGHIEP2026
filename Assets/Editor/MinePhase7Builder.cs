@@ -133,7 +133,7 @@ public static class MinePhase7Builder
 
             ConfigureFloor(5, MineFloorType.Safe, mapReward, Vector2Int.zero, Vector2Int.zero, Vector2Int.zero,
                 Array.Empty<Rock>(), null, 1, Array.Empty<Rock>(), null, 1, null,
-                MineExitConditionType.Immediate, 1f, 1, isElevator: true, hasReward: false, null),
+                MineExitConditionType.Immediate, 1f, 1, isElevator: true, hasReward: true, MineRewardTable.Build(5)),
 
             ConfigureFloor(6, MineFloorType.Normal, mapOre, new Vector2Int(24, 33), new Vector2Int(10, 14), new Vector2Int(3, 5),
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,

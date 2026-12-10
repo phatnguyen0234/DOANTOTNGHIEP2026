@@ -222,8 +222,10 @@ public static class MinePhase8Builder
         so.FindProperty("theme").objectReferenceValue = zone.Theme;
         so.FindProperty("mapData").objectReferenceValue = map;
         so.FindProperty("isElevatorCheckpoint").boolValue = isElevator;
-        so.FindProperty("hasRewardChest").boolValue = false;
-        so.FindProperty("fixedRewards").ClearArray();
+        // Rương thưởng chỉ ở tầng an toàn (bản đồ RewardChamber có RewardChestPoint) có trong MineRewardTable
+        bool hasReward = isSafe && MineRewardTable.HasRewards(floorNumber);
+        so.FindProperty("hasRewardChest").boolValue = hasReward;
+        MineRewardTable.Write(so.FindProperty("fixedRewards"), hasReward ? MineRewardTable.Build(floorNumber) : null);
 
         if (isSafe)
         {
