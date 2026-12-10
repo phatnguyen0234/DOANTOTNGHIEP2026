@@ -115,19 +115,19 @@ public static class MinePhase7Builder
         // 3. Tạo cấu hình cân bằng đủ 10 tầng tương ứng diện tích mở rộng & số chốt chặn isRequired
         List<MineFloorData> allFloors = new List<MineFloorData>
         {
-            ConfigureFloor(1, MineFloorType.Normal, mapOpen, new Vector2Int(12, 16), new Vector2Int(2, 4), Vector2Int.zero,
+            ConfigureFloor(1, MineFloorType.Normal, mapOpen, new Vector2Int(18, 24), new Vector2Int(2, 4), Vector2Int.zero,
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.20f, 7, isElevator: true, hasReward: false, null),
 
-            ConfigureFloor(2, MineFloorType.Normal, mapCorridor, new Vector2Int(16, 22), new Vector2Int(5, 8), Vector2Int.zero,
+            ConfigureFloor(2, MineFloorType.Normal, mapCorridor, new Vector2Int(24, 33), new Vector2Int(5, 8), Vector2Int.zero,
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.18f, 8, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(3, MineFloorType.Normal, mapOpen, new Vector2Int(14, 18), new Vector2Int(4, 6), new Vector2Int(2, 3),
+            ConfigureFloor(3, MineFloorType.Normal, mapOpen, new Vector2Int(21, 27), new Vector2Int(4, 6), new Vector2Int(2, 3),
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.18f, 8, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(4, MineFloorType.Normal, mapBranching, new Vector2Int(20, 26), new Vector2Int(6, 10), new Vector2Int(3, 5),
+            ConfigureFloor(4, MineFloorType.Normal, mapBranching, new Vector2Int(30, 39), new Vector2Int(6, 10), new Vector2Int(3, 5),
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.15f, 10, isElevator: false, hasReward: false, null),
 
@@ -135,25 +135,25 @@ public static class MinePhase7Builder
                 Array.Empty<Rock>(), null, 1, Array.Empty<Rock>(), null, 1, null,
                 MineExitConditionType.Immediate, 1f, 1, isElevator: true, hasReward: false, null),
 
-            ConfigureFloor(6, MineFloorType.Normal, mapOre, new Vector2Int(16, 22), new Vector2Int(10, 14), new Vector2Int(3, 5),
+            ConfigureFloor(6, MineFloorType.Normal, mapOre, new Vector2Int(24, 33), new Vector2Int(10, 14), new Vector2Int(3, 5),
                 basicRocks, basicDrop, 1, copperOnly, copperDrop, 2, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.15f, 10, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(7, MineFloorType.Normal, mapBranching, new Vector2Int(22, 28), new Vector2Int(8, 12), new Vector2Int(4, 6),
+            ConfigureFloor(7, MineFloorType.Normal, mapBranching, new Vector2Int(33, 42), new Vector2Int(8, 12), new Vector2Int(4, 6),
                 basicRocks, basicDrop, 1, copperAndIron, ironDrop != null ? ironDrop : copperDrop, 2, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.14f, 11, isElevator: false, hasReward: false, null),
 
             // Tầng 8: hang quái (MonsterDen) nhưng vẫn mở lối xuống bằng cách phá đá như tầng thường
-            ConfigureFloor(8, MineFloorType.Normal, mapMonster, new Vector2Int(12, 16), new Vector2Int(4, 6), new Vector2Int(5, 7),
+            ConfigureFloor(8, MineFloorType.Normal, mapMonster, new Vector2Int(18, 24), new Vector2Int(4, 6), new Vector2Int(5, 7),
                 basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.13f, 12, isElevator: false, hasReward: false, null),
 
-            ConfigureFloor(9, MineFloorType.Normal, mapOre, new Vector2Int(18, 24), new Vector2Int(12, 16), new Vector2Int(5, 7),
+            ConfigureFloor(9, MineFloorType.Normal, mapOre, new Vector2Int(27, 36), new Vector2Int(12, 16), new Vector2Int(5, 7),
                 basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.13f, 12, isElevator: false, hasReward: false, null),
 
             // Tầng 10 (tầng cuối): tầng quặng thường, khó hơn tầng 9 một bậc; không sinh lối xuống vì không còn tầng kế tiếp
-            ConfigureFloor(10, MineFloorType.Normal, mapOre, new Vector2Int(20, 26), new Vector2Int(14, 18), new Vector2Int(6, 8),
+            ConfigureFloor(10, MineFloorType.Normal, mapOre, new Vector2Int(30, 39), new Vector2Int(14, 18), new Vector2Int(6, 8),
                 basicRocks, basicDrop, 1, ironOnly, ironDrop != null ? ironDrop : copperDrop, 3, monsterDrop,
                 MineExitConditionType.BreakRocksChance, 0.12f, 13, isElevator: false, hasReward: false, null)
         };
@@ -326,8 +326,8 @@ public static class MinePhase7Builder
             layoutType: MineMapLayoutType.OpenChamber,
             customFloorTilePath: CaveFloorTile47Path,
             safeZoneRadius: 3.0f,
-            recMinRocks: 12,
-            recMaxRocks: 24,
+            recMinRocks: 18,
+            recMaxRocks: 30,
             rows: rows);
     }
 
@@ -375,8 +375,8 @@ public static class MinePhase7Builder
             layoutType: MineMapLayoutType.NarrowCorridor,
             customFloorTilePath: CaveFloorTile47Path,
             safeZoneRadius: 3.0f,
-            recMinRocks: 16,
-            recMaxRocks: 28,
+            recMinRocks: 24,
+            recMaxRocks: 36,
             rows: rows);
     }
 
@@ -428,8 +428,8 @@ public static class MinePhase7Builder
             layoutType: MineMapLayoutType.BranchingPaths,
             customFloorTilePath: CaveFloorTile15Path,
             safeZoneRadius: 3.0f,
-            recMinRocks: 20,
-            recMaxRocks: 32,
+            recMinRocks: 30,
+            recMaxRocks: 44,
             rows: rows);
     }
 
@@ -479,8 +479,8 @@ public static class MinePhase7Builder
             layoutType: MineMapLayoutType.OreChamber,
             customFloorTilePath: CaveFloorTile61Path,
             safeZoneRadius: 3.0f,
-            recMinRocks: 16,
-            recMaxRocks: 28,
+            recMinRocks: 24,
+            recMaxRocks: 40,
             rows: rows);
     }
 
@@ -530,8 +530,8 @@ public static class MinePhase7Builder
             layoutType: MineMapLayoutType.MonsterDen,
             customFloorTilePath: CaveFloorTile63Path,
             safeZoneRadius: 4.0f,
-            recMinRocks: 12,
-            recMaxRocks: 20,
+            recMinRocks: 18,
+            recMaxRocks: 28,
             rows: rows);
     }
 

@@ -62,6 +62,7 @@ public static class MinePhase8Builder
     private static MineEnemyRosterBuilder.Roster enemies;
 
     // Mức chuẩn số lượng theo layout (lấy từ các tầng đã cân bằng của Phase 7), sau đó nội suy theo khu vực.
+    // Số đá đã nâng ~x1.5 so với bản cân bằng gốc; vẫn nằm dưới sức chứa RockPoint của từng prefab.
     private struct LayoutBaseline
     {
         public Vector2Int Rocks;
@@ -78,11 +79,11 @@ public static class MinePhase8Builder
 
     private static readonly Dictionary<MineMapLayoutType, LayoutBaseline> Baselines = new Dictionary<MineMapLayoutType, LayoutBaseline>
     {
-        { MineMapLayoutType.OpenChamber,    new LayoutBaseline(new Vector2Int(14, 18), new Vector2Int(4, 6),   new Vector2Int(2, 3)) },
-        { MineMapLayoutType.NarrowCorridor, new LayoutBaseline(new Vector2Int(16, 22), new Vector2Int(5, 8),   new Vector2Int(2, 3)) },
-        { MineMapLayoutType.BranchingPaths, new LayoutBaseline(new Vector2Int(22, 28), new Vector2Int(8, 12),  new Vector2Int(4, 6)) },
-        { MineMapLayoutType.OreChamber,     new LayoutBaseline(new Vector2Int(20, 26), new Vector2Int(14, 18), new Vector2Int(5, 7)) },
-        { MineMapLayoutType.MonsterDen,     new LayoutBaseline(new Vector2Int(12, 16), new Vector2Int(4, 6),   new Vector2Int(5, 7)) },
+        { MineMapLayoutType.OpenChamber,    new LayoutBaseline(new Vector2Int(21, 27), new Vector2Int(4, 6),   new Vector2Int(2, 3)) },
+        { MineMapLayoutType.NarrowCorridor, new LayoutBaseline(new Vector2Int(24, 33), new Vector2Int(5, 8),   new Vector2Int(2, 3)) },
+        { MineMapLayoutType.BranchingPaths, new LayoutBaseline(new Vector2Int(33, 42), new Vector2Int(8, 12),  new Vector2Int(4, 6)) },
+        { MineMapLayoutType.OreChamber,     new LayoutBaseline(new Vector2Int(30, 39), new Vector2Int(14, 18), new Vector2Int(5, 7)) },
+        { MineMapLayoutType.MonsterDen,     new LayoutBaseline(new Vector2Int(18, 24), new Vector2Int(4, 6),   new Vector2Int(5, 7)) },
         { MineMapLayoutType.RewardChamber,  new LayoutBaseline(Vector2Int.zero,        Vector2Int.zero,        Vector2Int.zero) }
     };
 
