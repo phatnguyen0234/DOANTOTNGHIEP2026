@@ -255,6 +255,9 @@ public class ChestUI : BlitzyUI.Screen
             }
         }
 
+        // Slot rương không nằm dưới InventoryUI nên phải truyền InventoryUI của túi đồ vào Setup:
+        // DragGhost (bóng icon) và số lượng kéo (chuột phải chia đôi / Shift lấy 1) đều do InventoryUI quản lý.
+
         // Sinh thêm nếu thiếu slot
         while (chestSlotUIList.Count < capacity)
         {
@@ -263,7 +266,7 @@ public class ChestUI : BlitzyUI.Screen
             slotUI.gameObject.SetActive(true);
             slotUI.enabled = true;
             slotUI.EnsureActive();
-            slotUI.Setup(index, currentChest.Inventory);
+            slotUI.Setup(index, currentChest.Inventory, InventoryUI.Instance);
             chestSlotUIList.Add(slotUI);
         }
 
@@ -273,7 +276,7 @@ public class ChestUI : BlitzyUI.Screen
             if (i < capacity)
             {
                 chestSlotUIList[i].gameObject.SetActive(true);
-                chestSlotUIList[i].Setup(i, currentChest.Inventory);
+                chestSlotUIList[i].Setup(i, currentChest.Inventory, InventoryUI.Instance);
             }
             else
             {
