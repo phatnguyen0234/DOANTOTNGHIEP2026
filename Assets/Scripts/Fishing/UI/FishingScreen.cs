@@ -110,6 +110,11 @@ public class FishingScreen : BlitzyUI.Screen
                 FishingController.Instance.CancelFishing("Đóng màn hình câu cá giữa chừng.", popScreen: false);
             }
         }
+        else if (FishingController.Instance != null)
+        {
+            // Đóng sau khi đã có kết quả (bảng kết quả tự đóng hoặc người chơi bấm đóng) -> về Idle đúng lúc này
+            FishingController.Instance.NotifyFishingScreenClosed();
+        }
 
         if (minigamePanel != null)
         {
