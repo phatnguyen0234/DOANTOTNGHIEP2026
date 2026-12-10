@@ -55,6 +55,7 @@ public class FishingController : MonoBehaviour
     private FishData targetFish;
     private float biteTimer;
     private float reactionTimer;
+    private Coroutine pendingMinigameRoutine;
 
     public static FishingController Instance { get; private set; }
 
@@ -381,7 +382,24 @@ public class FishingController : MonoBehaviour
         }
 
         // Đợi 1 giây rồi mở bảng Minigame câu cá!
-        StartCoroutine(StartMinigameAfterDelayRoutine(1.0f));
+        BeginMinigameAfterDelay(1.0f);
+    }
+
+    // Khởi động coroutine chờ mở minigame và giữ tham chiếu để CancelFishing có thể dừng nó
+    private void BeginMinigameAfterDelay(float delay)
+    {
+        StopPendingMinigameRoutine();
+        pendingMinigameRoutine = StartCoroutine(StartMinigameAfterDelayRoutine(delay));
+    }
+
+    // Dừng coroutine chờ mở minigame (nếu đang chạy)
+    private void StopPendingMinigameRoutine()
+    {
+        if (pendingMinigameRoutine != null)
+        {
+            StopCoroutine(pendingMinigameRoutine);
+            pendingMinigameRoutine = null;
+        }
     }
 
     // Luồng: Đợi 1 giây rồi khởi động Minigame câu cá
@@ -389,6 +407,10 @@ public class FishingController : MonoBehaviour
     {
         Debug.Log($"<color=#00D2FF>[FishingController] Quăng cần vào mặt nước... Đợi {delay}s để mở Minigame!</color>");
         yield return new WaitForSeconds(delay);
+        pendingMinigameRoutine = null;
+
+        // Lượt câu đã bị hủy/reset trong lúc chờ -> không mở minigame nữa
+        if (CurrentState == FishingState.Idle) yield break;
 
         if (targetFish == null && fishSpawner != null)
         {
@@ -482,7 +504,7 @@ public class FishingController : MonoBehaviour
     {
         if (biteIndicatorUI != null) biteIndicatorUI.Hide();
         StateMachine.ChangeState(FishingState.Hooked);
-        StartCoroutine(StartMinigameAfterDelayRoutine(1.0f));
+        BeginMinigameAfterDelay(1.0f);
     }
 
     // Phương thức kiểm thử nhanh
@@ -490,7 +512,7 @@ public class FishingController : MonoBehaviour
     {
         if (CurrentState != FishingState.Idle) return;
         StateMachine.ChangeState(FishingState.Casting);
-        StartCoroutine(StartMinigameAfterDelayRoutine(1.0f));
+        BeginMinigameAfterDelay(1.0f);
     }
 
     private void HandleMinigameFinished(FishingResult result)
@@ -577,14 +599,17 @@ public class FishingController : MonoBehaviour
         }
     }
 
-    public void CancelFishing(string reason = "")
+    // Hủy lượt câu hiện tại và đưa về Idle.
+    // popScreen = false khi được gọi từ chính FishingScreen.OnPop (màn hình đang đóng rồi, tránh pop lồng nhau).
+    public void CancelFishing(string reason = "", bool popScreen = true)
     {
+        StopPendingMinigameRoutine();
         if (castingController != null) castingController.CancelCharging();
         if (minigame != null) minigame.StopMinigame();
         if (powerBarUI != null) powerBarUI.Hide();
         if (biteIndicatorUI != null) biteIndicatorUI.Hide();
 
-        if (BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.GetScreen(BlitzyUI.ScreenIds.Fishing) != null)
+        if (popScreen && BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.GetScreen(BlitzyUI.ScreenIds.Fishing) != null)
         {
             BlitzyUI.UIManager.Instance.QueuePopTo(BlitzyUI.ScreenIds.Fishing, include: true);
         }
