@@ -150,6 +150,9 @@ public class SaveManager : MonoBehaviour
         // Tiến độ hầm mỏ (tầng sâu nhất, mốc thang máy) sống trong dịch vụ tĩnh nên luôn capture được
         saveData.mineProgressData = MineProgressService.CaptureData();
 
+        // Rương: ChestStorage giữ dữ liệu mọi rương kể cả khi đang ở scene khác nên luôn capture được
+        saveData.chestData = ChestStorage.CaptureAll();
+
         string json = JsonUtility.ToJson(saveData, true);
         File.WriteAllText(SavePath, json);
         lastKnownSaveData = saveData;
@@ -188,6 +191,10 @@ public class SaveManager : MonoBehaviour
         }
 
         lastKnownSaveData = saveData;
+
+        // Rương là đối tượng của scene (không đi theo Player) nên nạp cả khi vừa rời hầm mỏ.
+        // Chỉ có tác dụng ở lần Load đầu tiên của phiên; Chest.Start() (order 50) sẽ tự lấy dữ liệu ra.
+        ChestStorage.LoadFromSave(saveData.chestData);
 
         // Khi vừa rời Mine.unity quay về Main.unity, giữ nguyên trạng thái Player runtime (Inventory, Equipment, Stats, HP, Stamina)
         // Chỉ tiêu thụ cờ PendingPreserveMineSessionOnLoad để MineEntrance.Start() vẫn nhận được cờ đặt vị trí trước cửa hầm.
