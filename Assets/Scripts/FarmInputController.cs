@@ -267,6 +267,21 @@ public class FarmInputController : MonoBehaviour
             return;
         }
 
+        // [Chờ cá cắn / Cá cắn câu]: click trái = giật cần khi cá cắn (hoặc thu cần sớm nếu cá chưa cắn),
+        // click phải = thu cần hủy lượt câu
+        if (fc.CurrentState == FishingState.WaitingForBite || fc.CurrentState == FishingState.FishBite)
+        {
+            if (Input.GetMouseButtonDown(1))
+            {
+                fc.CancelFishing("Người chơi thu cần.");
+            }
+            else if (Input.GetMouseButtonDown(0))
+            {
+                fc.OnInteractAction();
+            }
+            return;
+        }
+
         if (!Input.GetMouseButtonDown(0)) return;
 
         // [Click Lần 2]: Đang nạp lực trên đầu -> Nhấn tiếp để chốt lực, quăng phao và ẩn thanh lực!

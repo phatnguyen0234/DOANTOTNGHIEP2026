@@ -42,6 +42,10 @@ public class FishingController : MonoBehaviour
     [Header("Default Rod Config")]
     [SerializeField] private FishingRodData defaultRodData;
 
+    [Header("Bite Flow")]
+    [Tooltip("Thời gian chờ từ lúc giật cần thành công tới khi mở Minigame (giây).")]
+    [SerializeField, Min(0f)] private float hookToMinigameDelay = 0.3f;
+
     public FishingStateMachine StateMachine { get; private set; }
     public FishingState CurrentState => StateMachine != null ? StateMachine.CurrentState : FishingState.Idle;
     public bool IsFishing => CurrentState != FishingState.Idle;
@@ -398,8 +402,11 @@ public class FishingController : MonoBehaviour
             targetFish = fallbackFishData;
         }
 
-        // Đợi 1 giây rồi mở bảng Minigame câu cá!
-        BeginMinigameAfterDelay(1.0f);
+        // Phao đã tiếp nước: chờ cá cắn trong khoảng [MinBiteWaitTime, MaxBiteWaitTime] của cần câu
+        float minWait = activeRodData != null ? activeRodData.MinBiteWaitTime : 2f;
+        float maxWait = activeRodData != null ? activeRodData.MaxBiteWaitTime : 6f;
+        biteTimer = UnityEngine.Random.Range(Mathf.Max(0.1f, minWait), Mathf.Max(minWait, maxWait));
+        StateMachine.ChangeState(FishingState.WaitingForBite);
     }
 
     // Khởi động coroutine chờ mở minigame và giữ tham chiếu để CancelFishing có thể dừng nó
@@ -508,10 +515,15 @@ public class FishingController : MonoBehaviour
         reactionTimer -= Time.deltaTime;
         if (reactionTimer <= 0f)
         {
+            // Giật cần trễ: cá chạy mất -> thất bại, tự về Idle sau 1.5s (DelayedResetToIdle)
             if (biteIndicatorUI != null) biteIndicatorUI.Hide();
+            if (castingController != null) castingController.RetrieveBobber();
             StateMachine.ChangeState(FishingState.Failed);
+            Debug.Log("[FishingController] Giật cần quá trễ, cá đã chạy mất!");
 
-            if (resultUI != null)
+            // Chỉ dùng FishingResultUI độc lập khi không có UIManager
+            // (khi có UIManager, resultUI nằm trong FishingScreen đang ẩn và không hiển thị được)
+            if (resultUI != null && BlitzyUI.UIManager.Instance == null)
             {
                 resultUI.ShowResult(FishingResult.CreateFailed());
             }
@@ -522,7 +534,7 @@ public class FishingController : MonoBehaviour
     {
         if (biteIndicatorUI != null) biteIndicatorUI.Hide();
         StateMachine.ChangeState(FishingState.Hooked);
-        BeginMinigameAfterDelay(1.0f);
+        BeginMinigameAfterDelay(hookToMinigameDelay);
     }
 
     // Phương thức kiểm thử nhanh
