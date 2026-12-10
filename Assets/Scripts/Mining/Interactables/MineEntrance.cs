@@ -42,11 +42,11 @@ public class MineEntrance : MonoBehaviour, IInteractable
                 PlayerMovement.instance.SetMovementLocked(false);
             }
 
-            // TODO [Mining Phase 5]: Tạm tắt tự lưu khi rời hầm
-            // if (SaveManager.Instance != null)
-            // {
-            //     SaveManager.Instance.SaveGame();
-            // }
+            // Tự lưu khi rời hầm: ghi lại vật phẩm/tiến độ thu được dưới mỏ cùng vị trí trước cửa hầm
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.SaveGame();
+            }
         }
     }
 
@@ -87,11 +87,12 @@ public class MineEntrance : MonoBehaviour, IInteractable
         MineTransitionContext.ReturnEntranceId = entranceId;
         MineTransitionContext.ClearReturnFlags();
 
-        // TODO [Mining Phase 5]: Tạm tắt tự lưu khi vào hầm
-        // if (SaveManager.Instance != null)
-        // {
-        //     SaveManager.Instance.SaveGame();
-        // }
+        // Tự lưu khi vào hầm: khi quay về, Main.unity được nạp lại và SaveManager.LoadGame() khôi phục
+        // TimeManager/SoilManager/RanchManager từ save.json -> phải lưu trước, nếu không mất thay đổi ở nông trại.
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.SaveGame();
+        }
 
         SceneManager.LoadScene(mineSceneName);
     }
