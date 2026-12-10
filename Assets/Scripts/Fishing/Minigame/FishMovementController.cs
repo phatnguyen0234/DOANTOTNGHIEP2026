@@ -3,6 +3,13 @@ using UnityEngine;
 // Điều khiển AI bơi của cá trong Minigame với nhiều dạng hành vi (Movement Patterns)
 public class FishMovementController : MonoBehaviour
 {
+    [Header("Difficulty Tuning")]
+    [Tooltip("Acceleration chuẩn: cá có FishData.Acceleration bằng giá trị này bơi nhanh như trước khi có hệ số (dữ liệu hiện tại ~1.24–2.05).")]
+    [SerializeField, Min(0.1f)] private float referenceAcceleration = 1.5f;
+
+    [Tooltip("Hệ số nhân khoảng thời gian đổi hướng theo Difficulty: x = cá dễ nhất (0), y = cá khó nhất (100). Nhỏ hơn = đổi hướng dày hơn.")]
+    [SerializeField] private Vector2 difficultyIntervalMultiplier = new Vector2(1.2f, 0.75f);
+
     public float Position { get; private set; } = 0.5f; // [0, 1]
     public float Velocity { get; private set; } = 0f;
 
@@ -85,13 +92,19 @@ public class FishMovementController : MonoBehaviour
             baseInterval *= 0.6f;
         }
 
+        // Cá càng khó (FishData.Difficulty 0–100) càng đổi hướng dày
+        float difficulty01 = Mathf.Clamp01(fishData.Difficulty / 100f);
+        baseInterval *= Mathf.Lerp(difficultyIntervalMultiplier.x, difficultyIntervalMultiplier.y, difficulty01);
+
         nextMoveTimer = baseInterval;
     }
 
     private void ExecuteMovement(float deltaTime)
     {
-        float speed = fishData.MovementSpeed;
-        float smoothTime = Mathf.Max(0.05f, (1.2f / speed));
+        // Acceleration (so với mức chuẩn) làm cá đạt tới vị trí đích nhanh hơn
+        float speed = Mathf.Max(0.05f, fishData.MovementSpeed);
+        float accelerationFactor = Mathf.Max(0.1f, fishData.Acceleration) / referenceAcceleration;
+        float smoothTime = Mathf.Max(0.05f, 1.2f / (speed * accelerationFactor));
 
         if (fishData.MovementType == FishMovementType.Dart)
         {

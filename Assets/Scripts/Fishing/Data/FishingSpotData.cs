@@ -29,34 +29,43 @@ public class FishingSpotData : ScriptableObject
     public string SpotName => spotName;
     public IReadOnlyList<FishSpawnEntry> AvailableFishes => availableFishes;
 
-    // Bốc ngẫu nhiên 1 loài cá dựa trên tỉ lệ trọng số (Weight-based random)
-    public FishData PickRandomFish()
+    // Bốc ngẫu nhiên 1 loài cá dựa trên tỉ lệ trọng số (Weight-based random).
+    // luck (StatType.FishingLuckBonus) tăng trọng số của cá hiếm (trọng số thấp), xem FishSpawner.ApplyLuck.
+    public FishData PickRandomFish(float luck = 0f, float rarityLuckScale = 2f)
     {
         if (availableFishes == null || availableFishes.Count == 0)
         {
             return fallbackFish;
         }
 
-        int totalWeight = 0;
+        int maxWeight = 0;
         for (int i = 0; i < availableFishes.Count; i++)
         {
-            if (availableFishes[i].fishData != null)
+            if (availableFishes[i] != null && availableFishes[i].fishData != null)
             {
-                totalWeight += Mathf.Max(1, availableFishes[i].weight);
+                maxWeight = Mathf.Max(maxWeight, Mathf.Max(1, availableFishes[i].weight));
             }
         }
 
-        if (totalWeight <= 0) return fallbackFish;
+        if (maxWeight <= 0) return fallbackFish;
 
-        int randomVal = UnityEngine.Random.Range(0, totalWeight);
-        int currentSum = 0;
+        float totalWeight = 0f;
+        for (int i = 0; i < availableFishes.Count; i++)
+        {
+            FishSpawnEntry entry = availableFishes[i];
+            if (entry == null || entry.fishData == null) continue;
+            totalWeight += FishSpawner.ApplyLuck(entry.weight, maxWeight, luck, rarityLuckScale);
+        }
+
+        float randomVal = UnityEngine.Random.Range(0f, totalWeight);
+        float currentSum = 0f;
 
         for (int i = 0; i < availableFishes.Count; i++)
         {
             FishSpawnEntry entry = availableFishes[i];
-            if (entry.fishData == null) continue;
+            if (entry == null || entry.fishData == null) continue;
 
-            currentSum += Mathf.Max(1, entry.weight);
+            currentSum += FishSpawner.ApplyLuck(entry.weight, maxWeight, luck, rarityLuckScale);
             if (randomVal < currentSum)
             {
                 return entry.fishData;
