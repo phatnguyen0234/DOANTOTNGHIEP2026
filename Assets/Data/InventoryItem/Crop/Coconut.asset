@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Coconut
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: coconut
-  itemName: "Dừa (Coconut)"
-  description: "Trái dừa già cùi dày béo ngậy, dùng nạo cơm dừa hoặc vắt nước cốt."
+  itemName: "D\u1EEBa (Coconut)"
+  description: "Tr\xE1i d\u1EEBa gi\xE0 c\xF9i d\xE0y b\xE9o ng\u1EADy, d\xF9ng n\u1EA1o
+    c\u01A1m d\u1EEBa ho\u1EB7c v\u1EAFt n\u01B0\u1EDBc c\u1ED1t."
   icon: {fileID: 3415579226381933368, guid: f0cbba2a3709cf64aaf6848aa52ce7f1, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Coconut
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 200
+  buyPrice: 210
   sellPrice: 130
   canSell: 1

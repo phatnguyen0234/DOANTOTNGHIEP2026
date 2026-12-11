@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Adzuki Bean
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: adzuki_bean
-  itemName: "Đậu Đỏ (Adzuki Bean)"
-  description: "Hạt đậu đỏ bùi thơm, nấu chè hay làm nhân bánh đều ngon."
+  itemName: "\u0110\u1EADu \u0110\u1ECF (Adzuki Bean)"
+  description: "H\u1EA1t \u0111\u1EADu \u0111\u1ECF b\xF9i th\u01A1m, n\u1EA5u ch\xE8
+    hay l\xE0m nh\xE2n b\xE1nh \u0111\u1EC1u ngon."
   icon: {fileID: -6711587474750511731, guid: b1c7d203bf49e9a4b8d54da446f261e3, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Adzuki Bean
+  cropId: 
   cropData: {fileID: 11400000, guid: 785b425691cd95a7c78e39e861abd9e9, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 58
-  sellPrice: 36
+  buyPrice: 60
+  sellPrice: 35
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Golden Axe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: golden_axe
-  itemName: "Rìu Vàng (Golden Axe)"
-  description: "Rìu Vàng sắc bén dùng để chặt cây thu hoạch gỗ."
+  itemName: "R\xECu V\xE0ng (Golden Axe)"
+  description: "R\xECu V\xE0ng s\u1EAFc b\xE9n d\xF9ng \u0111\u1EC3 ch\u1EB7t c\xE2y
+    thu ho\u1EA1ch g\u1ED7."
   icon: {fileID: -5825250732961213246, guid: b7c3e67db2ea07140bc43e91d54c802c, type: 3}
   itemType: 5
   toolType: 3
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 1400
-  sellPrice: 600
+  buyPrice: 310
+  sellPrice: 165
   canSell: 1

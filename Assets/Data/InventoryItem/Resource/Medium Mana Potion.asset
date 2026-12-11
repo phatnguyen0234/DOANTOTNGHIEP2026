@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Medium Mana Potion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: medium_mana_potion
-  itemName: "Bình Năng Lượng Vừa (Medium Mana Potion)"
-  description: "Hồi phục năng lượng phép thuật đáng kể."
+  itemName: "B\xECnh N\u0103ng L\u01B0\u1EE3ng V\u1EEBa (Medium Mana Potion)"
+  description: "H\u1ED3i ph\u1EE5c n\u0103ng l\u01B0\u1EE3ng ph\xE9p thu\u1EADt \u0111\xE1ng
+    k\u1EC3."
   icon: {fileID: 8618505411793156745, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 140
-  sellPrice: 70
+  buyPrice: 1710
+  sellPrice: 990
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Peach
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: peach
-  itemName: "Đào (Peach)"
-  description: "Trái đào tiên ửng hồng thơm ngát, thịt quả ngọt mềm mọng nước."
+  itemName: "\u0110\xE0o (Peach)"
+  description: "Tr\xE1i \u0111\xE0o ti\xEAn \u1EEDng h\u1ED3ng th\u01A1m ng\xE1t,
+    th\u1ECBt qu\u1EA3 ng\u1ECDt m\u1EC1m m\u1ECDng n\u01B0\u1EDBc."
   icon: {fileID: -6182139567355005811, guid: 1332872bac35f3d4dadb06b22847d628, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Peach
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 200
+  buyPrice: 210
   sellPrice: 130
   canSell: 1

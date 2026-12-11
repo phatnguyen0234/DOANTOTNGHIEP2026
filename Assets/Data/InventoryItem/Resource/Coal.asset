@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Coal
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: coal
-  itemName: "Than Đá (Coal)"
-  description: "Khoáng sản than đá dùng làm nhiên liệu đốt lò luyện quặng."
+  itemName: "Than \u0110\xE1 (Coal)"
+  description: "Kho\xE1ng s\u1EA3n than \u0111\xE1 d\xF9ng l\xE0m nhi\xEAn li\u1EC7u
+    \u0111\u1ED1t l\xF2 luy\u1EC7n qu\u1EB7ng."
   icon: {fileID: -228819513787663229, guid: 6b2cacb8c8a9df747b59916b6c853b2a, type: 3}
   itemType: 2
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 25
-  sellPrice: 12
+  buyPrice: 30
+  sellPrice: 15
   canSell: 1

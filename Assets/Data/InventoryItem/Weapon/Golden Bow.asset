@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Golden Bow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: golden_bow
-  itemName: "Cung Vàng (Golden Bow)"
-  description: "Cây cung Vàng tầm xa uy lực giúp tấn công từ cự ly an toàn."
+  itemName: "Cung V\xE0ng (Golden Bow)"
+  description: "C\xE2y cung V\xE0ng t\u1EA7m xa uy l\u1EF1c gi\xFAp t\u1EA5n c\xF4ng
+    t\u1EEB c\u1EF1 ly an to\xE0n."
   icon: {fileID: -7856493677412862020, guid: 51dc5969baa6ce349bfe390945627897, type: 3}
   itemType: 8
   toolType: 11
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 1400
-  sellPrice: 600
+  buyPrice: 380
+  sellPrice: 200
   canSell: 1

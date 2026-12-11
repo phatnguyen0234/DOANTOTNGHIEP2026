@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Cauliflower
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: cauliflower
-  itemName: "Súp Lơ Trắng (Cauliflower)"
-  description: "Súp lơ trắng bông to tươi non, vị ngọt thanh mát."
+  itemName: "S\xFAp L\u01A1 Tr\u1EAFng (Cauliflower)"
+  description: "S\xFAp l\u01A1 tr\u1EAFng b\xF4ng to t\u01B0\u01A1i non, v\u1ECB
+    ng\u1ECDt thanh m\xE1t."
   icon: {fileID: -2529115437362917722, guid: a2d597f519601b14c86e7d53c1284908, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Cauliflower
+  cropId: 
   cropData: {fileID: 11400000, guid: 7cf187ad686168dc26b19d9593527f3c, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 135
+  buyPrice: 150
   sellPrice: 90
   canSell: 1

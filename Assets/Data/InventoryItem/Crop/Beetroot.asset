@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Beetroot
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: beetroot
-  itemName: "Củ Dền (Beetroot)"
-  description: "Củ dền đỏ tươi mọng, bổ dưỡng và tạo màu sắc đẹp mắt."
+  itemName: "C\u1EE7 D\u1EC1n (Beetroot)"
+  description: "C\u1EE7 d\u1EC1n \u0111\u1ECF t\u01B0\u01A1i m\u1ECDng, b\u1ED5 d\u01B0\u1EE1ng
+    v\xE0 t\u1EA1o m\xE0u s\u1EAFc \u0111\u1EB9p m\u1EAFt."
   icon: {fileID: -2122261477782967425, guid: 1f607e1c70aa9904f95c155060b64065, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Beetroot
+  cropId: 
   cropData: {fileID: 11400000, guid: fd55a665ca945253065d648fab0522f7, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 95
-  sellPrice: 62
+  buyPrice: 100
+  sellPrice: 60
   canSell: 1

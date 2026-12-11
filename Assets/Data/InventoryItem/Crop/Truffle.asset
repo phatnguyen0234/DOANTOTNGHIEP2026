@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Truffle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: truffle
-  itemName: "Nấm Truffle (Truffle)"
-  description: "Nấm cục quý hiếm hương thơm đặc trưng sang trọng bậc nhất."
+  itemName: "N\u1EA5m Truffle (Truffle)"
+  description: "N\u1EA5m c\u1EE5c qu\xFD hi\u1EBFm h\u01B0\u01A1ng th\u01A1m \u0111\u1EB7c
+    tr\u01B0ng sang tr\u1ECDng b\u1EADc nh\u1EA5t."
   icon: {fileID: -7502080806742257152, guid: b44f007684b337349a8624456001ce90, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Truffle
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 650
+  buyPrice: 750
   sellPrice: 450
   canSell: 1

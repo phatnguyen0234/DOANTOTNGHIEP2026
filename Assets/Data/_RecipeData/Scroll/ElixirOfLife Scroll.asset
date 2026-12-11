@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: de8dc11cdf3e30f4b8ecb802eca9ddfb, type: 3}
-  m_Name: Test
+  m_Name: ElixirOfLife Scroll
   m_EditorClassIdentifier: Assembly-CSharp::RecipeScrollItemData
-  itemID: test
-  itemName: 
+  itemID: elixir_of_life_scroll
+  itemName: "Cu\u1ED9n c\xF4ng th\u1EE9c Elixir Of Life"
   description: 
   icon: {fileID: 5749406964536717450, guid: b4bc140b68ccb5b42855823c6117facf, type: 3}
   itemType: 5
@@ -23,8 +23,10 @@ MonoBehaviour:
   fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 0
+  buyPrice: 15000
   sellPrice: 0
   canSell: 0
-  recipeToUnlock: {fileID: 0}
+  recipeToUnlock: {fileID: 11400000, guid: 019c6e52e359be146a6a20354bdc14d2, type: 2}

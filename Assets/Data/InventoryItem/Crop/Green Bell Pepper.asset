@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: Green Bell Pepper
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: green_bell_pepper
-  itemName: "Ớt Chuông Xanh (Green Bell Pepper)"
-  description: "Ớt chuông xanh tươi giòn, giàu vitamin C."
+  itemName: "\u1EDAt Chu\xF4ng Xanh (Green Bell Pepper)"
+  description: "\u1EDAt chu\xF4ng xanh t\u01B0\u01A1i gi\xF2n, gi\xE0u vitamin C."
   icon: {fileID: -3970219903460091170, guid: c7cac6b7420b1904fbf0bccbb2a74e8b, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Green Bell Pepper
+  cropId: 
   cropData: {fileID: 11400000, guid: aa3578191991ba017c90f7563f10a023, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 110
+  buyPrice: 120
   sellPrice: 75
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Medium Health Potion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: medium_health_potion
-  itemName: "Bình Máu Vừa (Medium Health Potion)"
-  description: "Bình thuốc hồi phục lượng sinh lực vừa phải."
+  itemName: "B\xECnh M\xE1u V\u1EEBa (Medium Health Potion)"
+  description: "B\xECnh thu\u1ED1c h\u1ED3i ph\u1EE5c l\u01B0\u1EE3ng sinh l\u1EF1c
+    v\u1EEBa ph\u1EA3i."
   icon: {fileID: -1061600653231999548, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 140
-  sellPrice: 70
+  buyPrice: 1670
+  sellPrice: 970
   canSell: 1

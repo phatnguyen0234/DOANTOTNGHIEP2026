@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Wood Arrow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wood_arrow
-  itemName: "Mũi Tên Gỗ (Wood Arrow)"
-  description: "Mũi tên Gỗ dùng làm đạn bắn cho cung."
+  itemName: "M\u0169i T\xEAn G\u1ED7 (Wood Arrow)"
+  description: "M\u0169i t\xEAn G\u1ED7 d\xF9ng l\xE0m \u0111\u1EA1n b\u1EAFn cho
+    cung."
   icon: {fileID: -4346244404228752641, guid: 21237bbf075a86141a2128707c3e67be, type: 3}
   itemType: 6
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 4
-  sellPrice: 1
+  buyPrice: 14
+  sellPrice: 8
   canSell: 1

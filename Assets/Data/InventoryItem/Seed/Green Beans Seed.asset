@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Green Beans Seed
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: green_beans_seed
-  itemName: "Hạt Đậu Que (Green Beans Seed)"
-  description: "Túi hạt giống hạt đậu que, có thể gieo trồng trên ô đất đã cuốc."
+  itemName: "H\u1EA1t \u0110\u1EADu Que (Green Beans Seed)"
+  description: "T\xFAi h\u1EA1t gi\u1ED1ng h\u1EA1t \u0111\u1EADu que, c\xF3 th\u1EC3
+    gieo tr\u1ED3ng tr\xEAn \xF4 \u0111\u1EA5t \u0111\xE3 cu\u1ED1c."
   icon: {fileID: 8849037320410730604, guid: fa0c51c8c730fb0418aad7aa767221db, type: 3}
   itemType: 0
   toolType: 6
   cropId: Green Beans
   cropData: {fileID: 11400000, guid: 692b27b0f03d03ea6d3dd6724880ffdf, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 22
-  sellPrice: 11
+  buyPrice: 25
+  sellPrice: 10
   canSell: 1

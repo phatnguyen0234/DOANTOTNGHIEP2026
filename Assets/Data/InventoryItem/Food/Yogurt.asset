@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Yogurt
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: yogurt
-  itemName: "Yogurt"
-  description: "Món ăn / thức uống Yogurt thơm ngon bổ dưỡng phục hồi năng lượng."
+  itemName: Yogurt
+  description: "M\xF3n \u0103n / th\u1EE9c u\u1ED1ng Yogurt th\u01A1m ngon b\u1ED5
+    d\u01B0\u1EE1ng ph\u1EE5c h\u1ED3i n\u0103ng l\u01B0\u1EE3ng."
   icon: {fileID: 2990146154647488063, guid: 2ab4ea50271ee5245b22d5f03a521d12, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 180
-  sellPrice: 110
+  buyPrice: 320
+  sellPrice: 185
   canSell: 1

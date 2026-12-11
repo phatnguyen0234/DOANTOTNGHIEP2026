@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Large Chicken Egg
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: large_chicken_egg
-  itemName: "Trứng Gà Lớn (Large Chicken Egg)"
-  description: "Quả trứng gà loại một to tròn chất lượng cao."
+  itemName: "Tr\u1EE9ng G\xE0 L\u1EDBn (Large Chicken Egg)"
+  description: "Qu\u1EA3 tr\u1EE9ng g\xE0 lo\u1EA1i m\u1ED9t to tr\xF2n ch\u1EA5t
+    l\u01B0\u1EE3ng cao."
   icon: {fileID: 2515357930421189711, guid: 0774a034abfc2e547b9aaa1726454e3d, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 55
+  buyPrice: 60
   sellPrice: 35
   canSell: 1

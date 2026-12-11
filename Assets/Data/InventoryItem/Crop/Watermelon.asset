@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Watermelon
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: watermelon
-  itemName: "Dưa Hấu (Watermelon)"
-  description: "Dưa hấu ruột đỏ ngọt mát nhiều nước, giải nhiệt ngày nóng."
+  itemName: "D\u01B0a H\u1EA5u (Watermelon)"
+  description: "D\u01B0a h\u1EA5u ru\u1ED9t \u0111\u1ECF ng\u1ECDt m\xE1t nhi\u1EC1u
+    n\u01B0\u1EDBc, gi\u1EA3i nhi\u1EC7t ng\xE0y n\xF3ng."
   icon: {fileID: -8558258358756935692, guid: dc6b3e0f8fb04274a91094ae62663124, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Watermelon
+  cropId: 
   cropData: {fileID: 11400000, guid: 63f3adffe12f2e7fc4065604b200ecd7, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 320
+  buyPrice: 340
   sellPrice: 210
   canSell: 1

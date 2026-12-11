@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Dog Food
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: dog_food
-  itemName: "Thức Ăn Chó (Dog Food)"
-  description: "Thức ăn giàu dinh dưỡng giúp cún cưng khỏe mạnh."
+  itemName: "Th\u1EE9c \u0102n Ch\xF3 (Dog Food)"
+  description: "Th\u1EE9c \u0103n gi\xE0u dinh d\u01B0\u1EE1ng gi\xFAp c\xFAn c\u01B0ng
+    kh\u1ECFe m\u1EA1nh."
   icon: {fileID: 4741274762703828157, guid: 43fd6c7c8be98d0479f72cc5160c13e8, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 30
-  sellPrice: 15
+  buyPrice: 120
+  sellPrice: 70
   canSell: 1

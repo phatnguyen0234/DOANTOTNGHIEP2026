@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Hot Pepper
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: hot_pepper
-  itemName: "Ớt Cay (Hot Pepper)"
-  description: "Trái ớt đỏ cay nồng kích thích vị giác."
+  itemName: "\u1EDAt Cay (Hot Pepper)"
+  description: "Tr\xE1i \u1EDBt \u0111\u1ECF cay n\u1ED3ng k\xEDch th\xEDch v\u1ECB
+    gi\xE1c."
   icon: {fileID: -1256839477898004820, guid: aa6306b7ebc4d714a8b0cbb44ba4010e, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Hot Pepper
+  cropId: 
   cropData: {fileID: 11400000, guid: d83fb4b2c587030c515680b6fa9d422d, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 100
+  buyPrice: 110
   sellPrice: 65
   canSell: 1

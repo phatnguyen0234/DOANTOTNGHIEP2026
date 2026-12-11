@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Cucumber
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: cucumber
-  itemName: "Dưa Leo (Cucumber)"
-  description: "Dưa leo giòn rụm, mọng nước thanh nhiệt cơ thể."
+  itemName: "D\u01B0a Leo (Cucumber)"
+  description: "D\u01B0a leo gi\xF2n r\u1EE5m, m\u1ECDng n\u01B0\u1EDBc thanh nhi\u1EC7t
+    c\u01A1 th\u1EC3."
   icon: {fileID: -3513379549867885781, guid: 2aa7595e6622837499d19d396abfbc62, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Cucumber
+  cropId: 
   cropData: {fileID: 11400000, guid: 81f444fc9ed18621d7594c88893536f7, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 45
-  sellPrice: 28
+  buyPrice: 50
+  sellPrice: 30
   canSell: 1

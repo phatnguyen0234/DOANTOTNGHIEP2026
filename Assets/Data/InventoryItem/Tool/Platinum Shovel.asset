@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Platinum Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: platinum_shovel
-  itemName: "Xẻng Bạch Kim (Platinum Shovel)"
-  description: "Xẻng Bạch Kim đào đất, bứng cây và dọn dẹp nông trại."
+  itemName: "X\u1EBBng B\u1EA1ch Kim (Platinum Shovel)"
+  description: "X\u1EBBng B\u1EA1ch Kim \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng c\xE2y
+    v\xE0 d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: f8b16deb980524c47aa8f84f425f3649, type: 3}
   itemType: 5
   toolType: 2
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 3000
-  sellPrice: 1300
+  buyPrice: 280
+  sellPrice: 145
   canSell: 1

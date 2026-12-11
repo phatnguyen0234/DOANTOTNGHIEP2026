@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Cricket
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: cricket
-  itemName: "Dế Mèn (Cricket)"
-  description: "Chú dế mèn gảy khúc nhạc du dương trong đêm tĩnh lặng."
+  itemName: "D\u1EBF M\xE8n (Cricket)"
+  description: "Ch\xFA d\u1EBF m\xE8n g\u1EA3y kh\xFAc nh\u1EA1c du d\u01B0\u01A1ng
+    trong \u0111\xEAm t\u0129nh l\u1EB7ng."
   icon: {fileID: -7437078035136140807, guid: 283c6ef6464368d4586ebe5c6000be5b, type: 3}
   itemType: 7
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 45
-  sellPrice: 28
+  buyPrice: 50
+  sellPrice: 30
   canSell: 1

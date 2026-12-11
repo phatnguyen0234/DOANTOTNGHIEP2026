@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Obsidian Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: obsidian_sickle
-  itemName: "Liềm Hắc Diệu Thạch (Obsidian Sickle)"
-  description: "Liềm Hắc Diệu Thạch bén ngót dùng để gặt lúa và cắt cỏ dại."
+  itemName: "Li\u1EC1m H\u1EAFc Di\u1EC7u Th\u1EA1ch (Obsidian Sickle)"
+  description: "Li\u1EC1m H\u1EAFc Di\u1EC7u Th\u1EA1ch b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3
+    g\u1EB7t l\xFAa v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: 41535fb43c402fd45a974958cc52d30e, type: 3}
   itemType: 5
   toolType: 9
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 32000
-  sellPrice: 15000
+  buyPrice: 3350
+  sellPrice: 1780
   canSell: 1

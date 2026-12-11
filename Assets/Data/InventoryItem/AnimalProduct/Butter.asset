@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Butter
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: butter
-  itemName: "Bơ Sữa (Butter)"
-  description: "Bơ làm từ sữa béo ngậy, nguyên liệu tuyệt hảo cho nấu nướng."
+  itemName: "B\u01A1 S\u1EEFa (Butter)"
+  description: "B\u01A1 l\xE0m t\u1EEB s\u1EEFa b\xE9o ng\u1EADy, nguy\xEAn li\u1EC7u
+    tuy\u1EC7t h\u1EA3o cho n\u1EA5u n\u01B0\u1EDBng."
   icon: {fileID: -2813729396058215785, guid: 9d58970a39877dc45a8df40e5a600e69, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 60
-  sellPrice: 35
+  buyPrice: 115
+  sellPrice: 70
   canSell: 1

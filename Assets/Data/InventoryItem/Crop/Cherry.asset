@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Cherry
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: cherry
-  itemName: "Anh Đào (Cherry)"
-  description: "Quả anh đào đỏ mọng quyến rũ, hương vị ngọt ngào."
+  itemName: "Anh \u0110\xE0o (Cherry)"
+  description: "Qu\u1EA3 anh \u0111\xE0o \u0111\u1ECF m\u1ECDng quy\u1EBFn r\u0169,
+    h\u01B0\u01A1ng v\u1ECB ng\u1ECDt ng\xE0o."
   icon: {fileID: -1435901459259225544, guid: cbc52612f6b0eb94881c615ce1ba1716, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Cherry
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 240
+  buyPrice: 250
   sellPrice: 155
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Golden Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: golden_shovel
-  itemName: "Xẻng Vàng (Golden Shovel)"
-  description: "Xẻng Vàng đào đất, bứng cây và dọn dẹp nông trại."
+  itemName: "X\u1EBBng V\xE0ng (Golden Shovel)"
+  description: "X\u1EBBng V\xE0ng \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng c\xE2y v\xE0
+    d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: 2051c3b72f9f9aa4bbdb42d864fe00df, type: 3}
   itemType: 5
   toolType: 2
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 1400
-  sellPrice: 600
+  buyPrice: 160
+  sellPrice: 85
   canSell: 1

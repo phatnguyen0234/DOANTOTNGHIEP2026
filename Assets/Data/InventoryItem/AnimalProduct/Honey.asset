@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Honey
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: honey
-  itemName: "Hũ Mật Ong (Honey)"
-  description: "Hũ mật ong hoa rừng nguyên chất thơm lừng ngọt lịm."
+  itemName: "H\u0169 M\u1EADt Ong (Honey)"
+  description: "H\u0169 m\u1EADt ong hoa r\u1EEBng nguy\xEAn ch\u1EA5t th\u01A1m
+    l\u1EEBng ng\u1ECDt l\u1ECBm."
   icon: {fileID: -3403754614272994563, guid: a814bcc7a5fb2994793c84f770fd700a, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 100
+  buyPrice: 110
   sellPrice: 65
   canSell: 1

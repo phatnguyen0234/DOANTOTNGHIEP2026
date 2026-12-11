@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Speed Potion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: speed_potion
-  itemName: "Thuốc Tốc Độ (Speed Potion)"
-  description: "Tăng tốc độ di chuyển và thao tác trong một khoảng thời gian."
+  itemName: "Thu\u1ED1c T\u1ED1c \u0110\u1ED9 (Speed Potion)"
+  description: "T\u0103ng t\u1ED1c \u0111\u1ED9 di chuy\u1EC3n v\xE0 thao t\xE1c
+    trong m\u1ED9t kho\u1EA3ng th\u1EDDi gian."
   icon: {fileID: 3714227102187029162, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 220
-  sellPrice: 110
+  buyPrice: 710
+  sellPrice: 410
   canSell: 1
