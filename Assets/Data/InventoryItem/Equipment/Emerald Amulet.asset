@@ -13,14 +13,19 @@ MonoBehaviour:
   m_Name: Emerald Amulet
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: emerald_amulet
-  itemName: "Dây Chuyền Lục Bảo (Emerald Amulet)"
-  description: "Dây chuyền ngọc lục bảo mang lại sinh khí dồi dào từ thiên nhiên."
+  itemName: "D\xE2y Chuy\u1EC1n L\u1EE5c B\u1EA3o (Emerald Amulet)"
+  description: "D\xE2y chuy\u1EC1n ng\u1ECDc l\u1EE5c b\u1EA3o mang l\u1EA1i sinh
+    kh\xED d\u1ED3i d\xE0o t\u1EEB thi\xEAn nhi\xEAn."
   icon: {fileID: 8644836278934609219, guid: 7b6bce89e3cb9b24eadf659c804f8ffa, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: bdb0b8cd549771441b49d32369628128, type: 2}
   animationTrigger: 
   maxStack: 1
   buyPrice: 1500

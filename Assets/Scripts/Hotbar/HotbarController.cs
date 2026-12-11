@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-// Quản lý trạng thái lựa chọn ô Hotbar và xử lý input bàn phím (phím 1 đến 0).
+// Quản lý trạng thái lựa chọn ô Hotbar và xử lý input (phím 1 đến 0, cuộn chuột).
 // Cung cấp dữ liệu ô đang chọn (SelectedSlot) từ Inventory cho các hệ thống Gameplay khác sử dụng.
 public class HotbarController : MonoBehaviour
 {
@@ -35,9 +36,19 @@ public class HotbarController : MonoBehaviour
     {
         get
         {
+            ResolveInventory();
             if (inventory == null) return null;
             return inventory.GetSlot(SelectedSlotIndex);
         }
+    }
+
+    // Trừ vật phẩm ngay tại ô hotbar đang chọn (không trừ nhầm ô khác cùng loại như TryRemoveItem).
+    // Trả về số lượng thực tế đã trừ.
+    public int ConsumeSelected(int amount = 1)
+    {
+        ResolveInventory();
+        if (inventory == null || amount <= 0) return 0;
+        return inventory.RemoveItemFromSlot(SelectedSlotIndex, amount);
     }
 
     // Sự kiện phát ra khi chỉ số slot được chọn thay đổi.
@@ -67,12 +78,14 @@ public class HotbarController : MonoBehaviour
     /// </summary>
     public bool IsBoundAndActive => inventory != null && isActiveAndEnabled;
 
+    private void Awake()
+    {
+        ResolveInventory();
+    }
+
     private void Start()
     {
-        if (inventory == null)
-        {
-            inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
-        }
+        ResolveInventory();
 
         if (inventory == null)
         {
@@ -84,14 +97,52 @@ public class HotbarController : MonoBehaviour
         SelectSlot(0);
     }
 
-    private void Update()
+    private void ResolveInventory()
     {
-        // [MP-HOOK] Lazy-bind to active player Inventory if Start() ran before Inventory.Instance was ready.
-        if (inventory == null && Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
+        // [MP-HOOK] Keep an inventory explicitly bound via SetInventoryReference (local owner's avatar).
+        if (inventory != null && inventory.IsPlayerInventory && inventory.isActiveAndEnabled) return;
+
+        if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
         {
             inventory = Inventory.Instance;
         }
+        else if (inventory == null)
+        {
+            inventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        }
+    }
+
+    private void Update()
+    {
+        // Đang mở màn hình UI khác (túi đồ, rương, shop, câu cá...) thì hotbar bị ẩn -> không nhận phím số/cuộn chuột
+        if (IsInputBlockedByUI()) return;
+
         HandleKeyboardInput();
+        HandleScrollInput();
+    }
+
+    private bool IsInputBlockedByUI()
+    {
+        if (BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.HasActiveScreens) return true;
+        if (Inventory.Instance != null && Inventory.Instance.IsBagOpen) return true;
+        return false;
+    }
+
+    // Cuộn chuột để đổi ô: cuộn xuống -> ô kế tiếp, cuộn lên -> ô trước, quay vòng ở hai đầu
+    private void HandleScrollInput()
+    {
+        float scroll = Input.mouseScrollDelta.y;
+        if (Mathf.Approximately(scroll, 0f)) return;
+
+        // Chuột đang nằm trên UI (vd. danh sách cuộn) thì nhường cho UI
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+        int effectiveSize = GetEffectiveHotbarSize();
+        if (effectiveSize <= 0) return;
+
+        int step = scroll < 0f ? 1 : -1;
+        int next = ((SelectedSlotIndex + step) % effectiveSize + effectiveSize) % effectiveSize;
+        SelectSlot(next);
     }
 
     // Duyệt qua danh sách phím số để chuyển đổi slot
@@ -134,6 +185,7 @@ public class HotbarController : MonoBehaviour
     // Tính toán số lượng slot thực tế khả dụng của Hotbar
     public int GetEffectiveHotbarSize()
     {
+        ResolveInventory();
         if (inventory == null) return hotbarSize;
         return Mathf.Min(hotbarSize, inventory.Capacity);
     }

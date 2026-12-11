@@ -1,0 +1,229 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c71037ad55714a84c93b4aae2811496f, type: 3}
+  m_Name: StatDatabase
+  m_EditorClassIdentifier: Game.CharacterStats::StatDatabase
+  definitions:
+  - statType: 100
+    displayName: "M\xE1u t\u1ED1i \u0111a"
+    description: "Gi\u1EDBi h\u1EA1n l\u01B0\u1EE3ng m\xE1u nh\xE2n v\u1EADt c\xF3
+      th\u1EC3 s\u1EDF h\u1EEFu."
+    defaultValue: 100
+    minValue: 1
+    maxValue: 1000
+    displayAsPercentage: 0
+    decimalPlaces: 0
+  - statType: 101
+    displayName: "Th\u1EC3 l\u1EF1c t\u1ED1i \u0111a"
+    description: "Gi\u1EDBi h\u1EA1n n\u0103ng l\u01B0\u1EE3ng s\u1EED d\u1EE5ng
+      cho c\xE1c ho\u1EA1t \u0111\u1ED9ng."
+    defaultValue: 270
+    minValue: 1
+    maxValue: 1000
+    displayAsPercentage: 0
+    decimalPlaces: 0
+  - statType: 102
+    displayName: "T\u1ED1c \u0111\u1ED9 di chuy\u1EC3n"
+    description: "T\u1ED1c \u0111\u1ED9 di chuy\u1EC3n c\u1EE7a nh\xE2n v\u1EADt
+      trong th\u1EBF gi\u1EDBi."
+    defaultValue: 8
+    minValue: 1
+    maxValue: 20
+    displayAsPercentage: 0
+    decimalPlaces: 1
+  - statType: 103
+    displayName: "H\u1EC7 s\u1ED1 h\u1ED3i ph\u1EE5c"
+    description: "H\u1EC7 s\u1ED1 nh\xE2n l\u01B0\u1EE3ng m\xE1u \u0111\u01B0\u1EE3c
+      h\u1ED3i ph\u1EE5c."
+    defaultValue: 1
+    minValue: 0.25
+    maxValue: 3
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 104
+    displayName: "H\u1EC7 s\u1ED1 ti\xEAu hao th\u1EC3 l\u1EF1c"
+    description: "H\u1EC7 s\u1ED1 ti\xEAu hao th\u1EC3 l\u1EF1c khi d\xF9ng c\xF4ng
+      c\u1EE5/v\u0169 kh\xED."
+    defaultValue: 1
+    minValue: 0.25
+    maxValue: 2
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 200
+    displayName: "S\xE1t th\u01B0\u01A1ng c\u1ED9ng th\xEAm"
+    description: "S\xE1t th\u01B0\u01A1ng c\u1ED9ng th\xEAm v\xE0o s\xE1t th\u01B0\u01A1ng
+      g\u1ED1c c\u1EE7a v\u0169 kh\xED."
+    defaultValue: 0
+    minValue: -50
+    maxValue: 500
+    displayAsPercentage: 0
+    decimalPlaces: 0
+  - statType: 201
+    displayName: "H\u1EC7 s\u1ED1 s\xE1t th\u01B0\u01A1ng"
+    description: "H\u1EC7 s\u1ED1 nh\xE2n t\u1ED5ng s\xE1t th\u01B0\u01A1ng g\xE2y
+      ra."
+    defaultValue: 1
+    minValue: 0.1
+    maxValue: 5
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 202
+    displayName: "Ph\xF2ng th\u1EE7"
+    description: "Gi\u1EA3m s\xE1t th\u01B0\u01A1ng nh\u1EADn v\xE0o theo \u0111\u01B0\u1EDDng
+      cong gi\u1EA3m d\u1EA7n (t\u1ED1i \u0111a 75%)."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 500
+    displayAsPercentage: 0
+    decimalPlaces: 0
+  - statType: 203
+    displayName: "T\u1ED1c \u0111\u1ED9 \u0111\xE1nh"
+    description: "H\u1EC7 s\u1ED1 t\u1ED1c \u0111\u1ED9 t\u1EA5n c\xF4ng (gi\u1EA3m
+      h\u1ED3i chi\xEAu v\xE0 t\u0103ng t\u1ED1c ho\u1EA1t \u1EA3nh)."
+    defaultValue: 1
+    minValue: 0.5
+    maxValue: 2
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 204
+    displayName: "T\u1EF7 l\u1EC7 ch\xED m\u1EA1ng c\u1ED9ng th\xEAm"
+    description: "\u0110i\u1EC3m ph\u1EA7n tr\u0103m ch\xED m\u1EA1ng c\u1ED9ng th\xEAm
+      v\xE0o v\u0169 kh\xED."
+    defaultValue: 0
+    minValue: -0.5
+    maxValue: 0.5
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 205
+    displayName: "S\xE1t th\u01B0\u01A1ng ch\xED m\u1EA1ng c\u1ED9ng th\xEAm"
+    description: "H\u1EC7 s\u1ED1 s\xE1t th\u01B0\u01A1ng ch\xED m\u1EA1ng c\u1ED9ng
+      th\xEAm."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 2
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 206
+    displayName: "Kh\xE1ng \u0111\u1EA9y l\xF9i"
+    description: "Gi\u1EA3m l\u1EF1c \u0111\u1EA9y l\xF9i nh\u1EADn v\xE0o t\u1EEB
+      \u0111\xF2n t\u1EA5n c\xF4ng c\u1EE7a qu\xE1i."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 0.9
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 300
+    displayName: "S\u1EE9c m\u1EA1nh \u0111\xE0o c\u1ED9ng th\xEAm"
+    description: "S\u1EE9c m\u1EA1nh ph\xE1 \u0111\xE1 c\u1ED9ng th\xEAm v\xE0o cu\u1ED1c
+      chim."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 20
+    displayAsPercentage: 0
+    decimalPlaces: 0
+  - statType: 301
+    displayName: "T\u1ED1c \u0111\u1ED9 khai th\xE1c"
+    description: "H\u1EC7 s\u1ED1 t\u1ED1c \u0111\u1ED9 vung cu\u1ED1c v\xE0 gi\u1EA3m
+      h\u1ED3i chi\xEAu khai th\xE1c."
+    defaultValue: 1
+    minValue: 0.5
+    maxValue: 2
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 302
+    displayName: "Th\u01B0\u1EDFng s\u1EA3n l\u01B0\u1EE3ng khai th\xE1c"
+    description: "C\u01A1 h\u1ED9i nh\u1EADn th\xEAm t\xE0i nguy\xEAn t\u1EEB c\xE1c
+      m\u1ECF qu\u1EB7ng th\u01B0\u1EDDng."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 1
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 400
+    displayName: "T\u1ED1c \u0111\u1ED9 l\xE0m n\xF4ng"
+    description: "H\u1EC7 s\u1ED1 t\u1ED1c \u0111\u1ED9 s\u1EED d\u1EE5ng c\xF4ng
+      c\u1EE5 n\xF4ng tr\u1EA1i."
+    defaultValue: 1
+    minValue: 0.5
+    maxValue: 2
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 401
+    displayName: "T\u1EF7 l\u1EC7 thu ho\u1EA1ch th\xEAm"
+    description: "C\u01A1 h\u1ED9i nh\u1EADn th\xEAm n\xF4ng s\u1EA3n khi thu ho\u1EA1ch."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 1
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 402
+    displayName: "Th\u01B0\u1EDFng ch\u1EA5t l\u01B0\u1EE3ng n\xF4ng s\u1EA3n"
+    description: "T\u0103ng x\xE1c su\u1EA5t thu ho\u1EA1ch n\xF4ng s\u1EA3n ph\u1EA9m
+      ch\u1EA5t cao."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 0.5
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 500
+    displayName: "S\u1EE9c m\u1EA1nh c\xE2u c\xE1"
+    description: "B\u1ED5 tr\u1EE3 s\u1EE9c m\u1EA1nh v\xE0 ti\u1EBFn \u0111\u1ED9
+      cho c\u1EA7n c\xE2u."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 1
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 501
+    displayName: "May m\u1EAFn c\xE2u c\xE1"
+    description: "T\u0103ng c\u01A1 h\u1ED9i g\u1EB7p c\xE1 hi\u1EBFm khi c\xE2u."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 0.5
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 502
+    displayName: "Ki\u1EC3m so\xE1t c\xE2u c\xE1"
+    description: "T\u0103ng \u0111\u1ED9 r\u1ED9ng thanh \u0111\u1EE1 c\xE1 v\xE0
+      \u1ED5n \u0111\u1ECBnh minigame."
+    defaultValue: 0
+    minValue: 0
+    maxValue: 1
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 600
+    displayName: "May m\u1EAFn"
+    description: "T\u0103ng t\u1EC9 l\u1EC7 r\u01A1i v\u1EADt ph\u1EA9m ch\u1ECBu
+      \u1EA3nh h\u01B0\u1EDFng b\u1EDFi may m\u1EAFn."
+    defaultValue: 0
+    minValue: -0.25
+    maxValue: 0.5
+    displayAsPercentage: 1
+    decimalPlaces: 0
+  - statType: 601
+    displayName: "B\xE1n k\xEDnh h\xFAt v\u1EADt ph\u1EA9m"
+    description: "Ph\u1EA1m vi t\u1EF1 \u0111\u1ED9ng h\xFAt v\u1EADt ph\u1EA9m r\u01A1i
+      v\u1EC1 ph\xEDa nh\xE2n v\u1EADt."
+    defaultValue: 2
+    minValue: 0.5
+    maxValue: 8
+    displayAsPercentage: 0
+    decimalPlaces: 1
+  - statType: 602
+    displayName: "H\u1EC7 s\u1ED1 gi\xE1 b\xE1n"
+    description: "H\u1EC7 s\u1ED1 nh\xE2n doanh thu khi b\xE1n n\xF4ng s\u1EA3n /
+      v\u1EADt ph\u1EA9m."
+    defaultValue: 1
+    minValue: 0.5
+    maxValue: 2.5
+    displayAsPercentage: 1
+    decimalPlaces: 0

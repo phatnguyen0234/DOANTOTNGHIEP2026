@@ -80,8 +80,8 @@ public class ShippingBin : MonoBehaviour, IInteractable
 
             if (heldItem.CanSell)
             {
-                // Try to remove 1 item from the player's main inventory
-                if (playerInv.TryRemoveItem(heldItem, 1))
+                // Trừ 1 vật phẩm ngay tại ô hotbar đang cầm (không trừ nhầm ô khác cùng loại)
+                if (hotbar.ConsumeSelected(1) == 1)
                 {
                     // [MP-HOOK] Redirect deposit through server when networked
                     if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening && _networkBridge != null && _networkBridge.IsSpawned)
@@ -155,11 +155,15 @@ public class ShippingBin : MonoBehaviour, IInteractable
         int dailyTotal = 0;
         Debug.Log("--- END OF DAY SHIPPING SUMMARY ---");
 
+        float sellMultiplier = CharacterStats.Instance != null
+            ? Mathf.Max(0.5f, CharacterStats.Instance.GetValue(StatType.SellPriceMultiplier))
+            : 1f;
+
         foreach (var shipment in pendingShipments)
         {
             ItemData item = shipment.Key;
             int amount = shipment.Value;
-            int revenue = item.SellPrice * amount;
+            int revenue = Mathf.RoundToInt(item.SellPrice * amount * sellMultiplier);
 
             dailyTotal += revenue;
             Debug.Log($"- Sold {amount}x {item.ItemName}: +{revenue}G");

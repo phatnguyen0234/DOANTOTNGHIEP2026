@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244223bf7cc4f7f419986a96bd8c5c93, type: 3}
+  m_Name: EquipmentData_EmeraldAmulet
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  itemData: {fileID: 11400000, guid: d57373128fc530f62b4200de4c7d7228, type: 2}
+  category: 4
+  modifiers:
+  - statType: 600
+    modifierType: 0
+    value: 0.06
+  - statType: 300
+    modifierType: 0
+    value: 1

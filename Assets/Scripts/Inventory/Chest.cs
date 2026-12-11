@@ -1,14 +1,16 @@
-using System;
 using UnityEngine;
 
 // Đại diện cho thực thể Rương đồ (Chest) trong thế giới game.
 // Quản lý trạng thái mở/đóng nắp, hình ảnh hiển thị, kiểm tra cự ly tương tác với người chơi.
 // Tích hợp với IInteractable để nhận lệnh tương tác từ InteractController.
+// Nội dung rương được giữ qua ChestStorage (đổi scene) và SaveManager (save.json).
+// DefaultExecutionOrder(50): Start() chạy sau SaveManager.Start() (LoadGame) để nạp đúng dữ liệu đã lưu.
+[DefaultExecutionOrder(50)]
 [RequireComponent(typeof(Inventory), typeof(Collider2D))]
 public class Chest : MonoBehaviour, IInteractable
 {
     [Header("Chest Identification")]
-    [Tooltip("Mã định danh duy nhất của rương (tự sinh GUID nếu để trống, phục vụ Save/Load).")]
+    [Tooltip("Mã định danh duy nhất của rương phục vụ Save/Load. Để trống sẽ tự tạo từ tên scene + vị trí (ổn định nếu không dời rương).")]
     [SerializeField] private string chestId = "";
 
     [Tooltip("Tên hiển thị trên tiêu đề giao diện khi mở rương.")]
@@ -54,15 +56,52 @@ public class Chest : MonoBehaviour, IInteractable
         // [MP-HOOK] Resolve optional ChestNetworkBehaviour without altering singleplayer setup
         _networkBehaviour = GetComponent<ChestNetworkBehaviour>();
 
+        // ID phải giống nhau giữa các lần chạy (GUID ngẫu nhiên làm mất liên kết với dữ liệu đã lưu)
         if (string.IsNullOrWhiteSpace(chestId))
         {
-            chestId = Guid.NewGuid().ToString();
+            chestId = BuildDeterministicId();
         }
 
         if (chestInventory != null)
         {
             chestInventory.SetAsPlayerInventory(false);
         }
+
+        ChestStorage.Register(this);
+    }
+
+    private void Start()
+    {
+        ChestStorage.TryRestore(this);
+
+        // Đăng ký sau khi nạp xong để mọi thay đổi về sau đều được chụp lại vào ChestStorage
+        if (chestInventory != null)
+        {
+            chestInventory.OnInventoryChanged -= HandleInventoryChanged;
+            chestInventory.OnInventoryChanged += HandleInventoryChanged;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (chestInventory != null)
+        {
+            chestInventory.OnInventoryChanged -= HandleInventoryChanged;
+        }
+
+        ChestStorage.Unregister(this);
+    }
+
+    private void HandleInventoryChanged()
+    {
+        ChestStorage.Store(this);
+    }
+
+    // Tạo ID từ tên scene + vị trí (làm tròn 0.01) khi chưa đặt chestId trong Inspector
+    private string BuildDeterministicId()
+    {
+        Vector3 pos = transform.position;
+        return $"{gameObject.scene.name}@{Mathf.RoundToInt(pos.x * 100f)},{Mathf.RoundToInt(pos.y * 100f)}";
     }
 
     private void OnValidate()
@@ -152,6 +191,7 @@ public class Chest : MonoBehaviour, IInteractable
     // Được gọi bởi ChestUI khi người chơi đóng rương
     public void OnChestClosed()
     {
+        ChestStorage.Store(this);
         isOpen = false;
         currentInteractor = null;
         UpdateVisual(false);

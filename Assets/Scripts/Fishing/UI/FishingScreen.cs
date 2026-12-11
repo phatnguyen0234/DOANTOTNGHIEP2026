@@ -100,6 +100,22 @@ public class FishingScreen : BlitzyUI.Screen
 
     public override void OnPop()
     {
+        // Màn hình bị đóng khi minigame còn đang chạy (vd. nhấn ESC) -> hủy lượt câu,
+        // nếu không FishingController kẹt ở Reeling và PlayerMovement bị khóa vĩnh viễn.
+        if (minigame != null && minigame.IsActive)
+        {
+            minigame.StopMinigame();
+            if (FishingController.Instance != null)
+            {
+                FishingController.Instance.CancelFishing("Đóng màn hình câu cá giữa chừng.", popScreen: false);
+            }
+        }
+        else if (FishingController.Instance != null)
+        {
+            // Đóng sau khi đã có kết quả (bảng kết quả tự đóng hoặc người chơi bấm đóng) -> về Idle đúng lúc này
+            FishingController.Instance.NotifyFishingScreenClosed();
+        }
+
         if (minigamePanel != null)
         {
             minigamePanel.SetActive(false);

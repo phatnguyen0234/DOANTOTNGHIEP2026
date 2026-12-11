@@ -19,7 +19,16 @@ public class CraftingSystem : MonoBehaviour
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (Inventory.Instance != null)
+        {
+            playerInventory = Inventory.Instance;
+        }
     }
 
     private void OnEnable()
@@ -75,6 +84,11 @@ public class CraftingSystem : MonoBehaviour
         if (localInventory != null && localInventory.isActiveAndEnabled)
         {
             return localInventory;
+        }
+
+        if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
+        {
+            return Inventory.Instance;
         }
 
         return FindFirstObjectByType<Inventory>();

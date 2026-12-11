@@ -13,14 +13,19 @@ MonoBehaviour:
   m_Name: Platinum Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: platinum_pickaxe
-  itemName: "Cuốc Chim Bạch Kim (Platinum Pickaxe)"
-  description: "Cuốc chim Bạch Kim cứng cáp dùng để khai thác quặng và đập đá."
+  itemName: "Cu\u1ED1c Chim B\u1EA1ch Kim (Platinum Pickaxe)"
+  description: "Cu\u1ED1c chim B\u1EA1ch Kim c\u1EE9ng c\xE1p d\xF9ng \u0111\u1EC3
+    khai th\xE1c qu\u1EB7ng v\xE0 \u0111\u1EADp \u0111\xE1."
   icon: {fileID: 5807921338739458136, guid: 20c42a9aa9bf77f44854133f16875c22, type: 3}
   itemType: 5
   toolType: 4
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 11400000, guid: 569d0e08fe9c9ca408ed6c8f1453da8b, type: 2}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   maxStack: 1
   buyPrice: 3000

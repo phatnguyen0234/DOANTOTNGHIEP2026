@@ -96,6 +96,10 @@ public class HotbarUI : MonoBehaviour
     {
         if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
         {
+            if (inventory != null && inventory != Inventory.Instance)
+            {
+                inventory.OnInventoryChanged -= RefreshAllSlots;
+            }
             inventory = Inventory.Instance;
         }
         else if (inventory == null)

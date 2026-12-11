@@ -13,15 +13,19 @@ MonoBehaviour:
   m_Name: Golden Sword
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: golden_sword
-  itemName: "Kiếm Vàng (Golden Sword)"
-  description: "Thanh kiếm Vàng sắc lẹm gây sát thương cao khi chiến đấu."
+  itemName: "Ki\u1EBFm V\xE0ng (Golden Sword)"
+  description: "Thanh ki\u1EBFm \xE1nh kim linh ho\u1EA1t v\u1EDBi l\u1EF1c ch\xE9m
+    m\u1EA1nh v\xE0 \u0111\u1ED9 ch\xEDnh x\xE1c cao. S\xE1t th\u01B0\u01A1ng 34,
+    ch\xED m\u1EA1ng 12%."
   icon: {fileID: 712035800519618848, guid: 43be50956cbbbcf4889afe6d608511ea, type: 3}
   itemType: 8
   toolType: 10
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
+  weaponData: {fileID: 11400000, guid: 293c0e6665c2b9141bd9eb25401546cd, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
   buyPrice: 1400
   sellPrice: 600
