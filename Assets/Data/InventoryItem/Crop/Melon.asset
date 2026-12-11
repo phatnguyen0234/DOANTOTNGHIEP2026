@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Melon
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: melon
-  itemName: "Dưa Lưới (Melon)"
-  description: "Dưa lưới thơm ngát, thịt quả mềm ngọt thanh mát."
+  itemName: "D\u01B0a L\u01B0\u1EDBi (Melon)"
+  description: "D\u01B0a l\u01B0\u1EDBi th\u01A1m ng\xE1t, th\u1ECBt qu\u1EA3 m\u1EC1m
+    ng\u1ECDt thanh m\xE1t."
   icon: {fileID: 3776312371561069292, guid: 72be29cf7045bbb40b737497f53abfba, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Melon
+  cropId: 
   cropData: {fileID: 11400000, guid: 3e11ca5f47fdc3cd4fef8d7d73d25236, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 280
+  buyPrice: 300
   sellPrice: 185
   canSell: 1

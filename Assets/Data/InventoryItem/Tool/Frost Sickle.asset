@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Frost Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: frost_sickle
-  itemName: "Liềm Băng Tuyết (Frost Sickle)"
-  description: "Liềm Băng Tuyết bén ngót dùng để gặt lúa và cắt cỏ dại."
+  itemName: "Li\u1EC1m B\u0103ng Tuy\u1EBFt (Frost Sickle)"
+  description: "Li\u1EC1m B\u0103ng Tuy\u1EBFt b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3
+    g\u1EB7t l\xFAa v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: 7e85efab7d78b9747a09d08febf423b1, type: 3}
   itemType: 5
   toolType: 9
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 9000
-  sellPrice: 4000
+  buyPrice: 1670
+  sellPrice: 890
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Cabbage
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: cabbage
-  itemName: "Bắp Cải (Cabbage)"
-  description: "Bắp cải tươi xanh, lá cuộn chắc nịch giòn ngọt."
+  itemName: "B\u1EAFp C\u1EA3i (Cabbage)"
+  description: "B\u1EAFp c\u1EA3i t\u01B0\u01A1i xanh, l\xE1 cu\u1ED9n ch\u1EAFc
+    n\u1ECBch gi\xF2n ng\u1ECDt."
   icon: {fileID: 159068718711766808, guid: 98d2fc8db544abe46bc39c6519985f79, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Cabbage
+  cropId: 
   cropData: {fileID: 11400000, guid: 0729f275804b32342bd56f55ba936176, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 90
+  buyPrice: 100
   sellPrice: 60
   canSell: 1

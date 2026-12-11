@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Iron Arrow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: iron_arrow
-  itemName: "Mũi Tên Sắt (Iron Arrow)"
-  description: "Mũi tên Sắt dùng làm đạn bắn cho cung."
+  itemName: "M\u0169i T\xEAn S\u1EAFt (Iron Arrow)"
+  description: "M\u0169i t\xEAn S\u1EAFt d\xF9ng l\xE0m \u0111\u1EA1n b\u1EAFn cho
+    cung."
   icon: {fileID: -4346244404228752641, guid: 334d01a26e840c242bac2bd5550661e3, type: 3}
   itemType: 6
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 15
-  sellPrice: 6
+  buyPrice: 30
+  sellPrice: 18
   canSell: 1

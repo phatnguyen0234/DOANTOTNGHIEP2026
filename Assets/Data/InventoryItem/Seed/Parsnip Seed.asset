@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Parsnip Seed
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: parsnip_seed
-  itemName: "Hạt Củ Cải Chuối (Parsnip Seed)"
-  description: "Túi hạt giống hạt củ cải chuối, có thể gieo trồng trên ô đất đã cuốc."
+  itemName: "H\u1EA1t C\u1EE7 C\u1EA3i Chu\u1ED1i (Parsnip Seed)"
+  description: "T\xFAi h\u1EA1t gi\u1ED1ng h\u1EA1t c\u1EE7 c\u1EA3i chu\u1ED1i,
+    c\xF3 th\u1EC3 gieo tr\u1ED3ng tr\xEAn \xF4 \u0111\u1EA5t \u0111\xE3 cu\u1ED1c."
   icon: {fileID: 8849037320410730604, guid: fa0c51c8c730fb0418aad7aa767221db, type: 3}
   itemType: 0
   toolType: 6
   cropId: Parsnip
   cropData: {fileID: 11400000, guid: a49cc7b55cc26f53b8ac98a824650eb7, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
   buyPrice: 25
-  sellPrice: 12
+  sellPrice: 10
   canSell: 1

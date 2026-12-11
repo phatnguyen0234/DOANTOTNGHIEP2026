@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Potato
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: potato
-  itemName: "Khoai Tây (Potato)"
-  description: "Củ khoai tây bùi bùi giàu tinh bột, chế biến được vô số món ngon."
+  itemName: "Khoai T\xE2y (Potato)"
+  description: "C\u1EE7 khoai t\xE2y b\xF9i b\xF9i gi\xE0u tinh b\u1ED9t, ch\u1EBF
+    bi\u1EBFn \u0111\u01B0\u1EE3c v\xF4 s\u1ED1 m\xF3n ngon."
   icon: {fileID: -5661783315169486296, guid: 311c5942800c90d4188b1542e3dabf07, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Potato
+  cropId: 
   cropData: {fileID: 11400000, guid: e0546bd1f70554c42824772d5beea669, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 55
+  buyPrice: 60
   sellPrice: 35
   canSell: 1

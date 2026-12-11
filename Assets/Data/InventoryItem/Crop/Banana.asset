@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Banana
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: banana
-  itemName: "Chuối (Banana)"
-  description: "Quả chuối chín vàng ngọt bùi, bổ sung năng lượng nhanh chóng."
+  itemName: "Chu\u1ED1i (Banana)"
+  description: "Qu\u1EA3 chu\u1ED1i ch\xEDn v\xE0ng ng\u1ECDt b\xF9i, b\u1ED5 sung
+    n\u0103ng l\u01B0\u1EE3ng nhanh ch\xF3ng."
   icon: {fileID: 7381965769198725172, guid: 32711656f58f03f409b794cb372211fb, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Banana
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 160
+  buyPrice: 170
   sellPrice: 105
   canSell: 1

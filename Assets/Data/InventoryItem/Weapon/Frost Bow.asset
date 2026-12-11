@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Frost Bow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: frost_bow
-  itemName: "Cung Băng Tuyết (Frost Bow)"
-  description: "Cây cung Băng Tuyết tầm xa uy lực giúp tấn công từ cự ly an toàn."
+  itemName: "Cung B\u0103ng Tuy\u1EBFt (Frost Bow)"
+  description: "C\xE2y cung B\u0103ng Tuy\u1EBFt t\u1EA7m xa uy l\u1EF1c gi\xFAp
+    t\u1EA5n c\xF4ng t\u1EEB c\u1EF1 ly an to\xE0n."
   icon: {fileID: -7856493677412862020, guid: 47b61971576de41418719358fbea9f5d, type: 3}
   itemType: 8
   toolType: 11
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 9000
-  sellPrice: 4000
+  buyPrice: 1250
+  sellPrice: 660
   canSell: 1

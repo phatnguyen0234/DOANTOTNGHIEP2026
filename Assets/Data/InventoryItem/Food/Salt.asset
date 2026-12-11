@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Salt
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: salt
-  itemName: "Salt"
-  description: "Món ăn / thức uống Salt thơm ngon bổ dưỡng phục hồi năng lượng."
+  itemName: Salt
+  description: "M\xF3n \u0103n / th\u1EE9c u\u1ED1ng Salt th\u01A1m ngon b\u1ED5
+    d\u01B0\u1EE1ng ph\u1EE5c h\u1ED3i n\u0103ng l\u01B0\u1EE3ng."
   icon: {fileID: -673306825874429820, guid: e2dfa53b91ce8cc43b59890ce0cb8366, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 30
-  sellPrice: 15
+  buyPrice: 120
+  sellPrice: 70
   canSell: 1

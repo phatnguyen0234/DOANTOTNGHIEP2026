@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Fairy Bow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: fairy_bow
-  itemName: "Cung Thần Tiên (Fairy Bow)"
-  description: "Cây cung Thần Tiên tầm xa uy lực giúp tấn công từ cự ly an toàn."
+  itemName: "Cung Th\u1EA7n Ti\xEAn (Fairy Bow)"
+  description: "C\xE2y cung Th\u1EA7n Ti\xEAn t\u1EA7m xa uy l\u1EF1c gi\xFAp t\u1EA5n
+    c\xF4ng t\u1EEB c\u1EF1 ly an to\xE0n."
   icon: {fileID: -7856493677412862020, guid: 66d53d66e8488e84c92d24ca5e1f2ced, type: 3}
   itemType: 8
   toolType: 11
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 22000
-  sellPrice: 10000
+  buyPrice: 3050
+  sellPrice: 1630
   canSell: 1

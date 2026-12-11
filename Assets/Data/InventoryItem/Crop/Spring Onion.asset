@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Spring Onion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: spring_onion
-  itemName: "Hành Lá (Spring Onion)"
-  description: "Hành lá tươi non thơm dịu, trang trí và gia vị."
+  itemName: "H\xE0nh L\xE1 (Spring Onion)"
+  description: "H\xE0nh l\xE1 t\u01B0\u01A1i non th\u01A1m d\u1ECBu, trang tr\xED
+    v\xE0 gia v\u1ECB."
   icon: {fileID: -7973110260117829020, guid: cdb73f7c18aafa94eb90ab0efb184e91, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Spring Onion
+  cropId: 
   cropData: {fileID: 11400000, guid: 70248713f93ad46b56f867a7eb266b8e, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 35
-  sellPrice: 22
+  buyPrice: 40
+  sellPrice: 25
   canSell: 1

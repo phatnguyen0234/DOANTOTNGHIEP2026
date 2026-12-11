@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: Small Goat Milk
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: small_goat_milk
-  itemName: "Sữa Dê Nhỏ (Small Goat Milk)"
-  description: "Bình sữa dê thơm lành dễ tiêu hóa."
+  itemName: "S\u1EEFa D\xEA Nh\u1ECF (Small Goat Milk)"
+  description: "B\xECnh s\u1EEFa d\xEA th\u01A1m l\xE0nh d\u1EC5 ti\xEAu h\xF3a."
   icon: {fileID: -8953969899442102515, guid: c54224c28268137499531699c54d692b, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 60
-  sellPrice: 38
+  buyPrice: 65
+  sellPrice: 40
   canSell: 1

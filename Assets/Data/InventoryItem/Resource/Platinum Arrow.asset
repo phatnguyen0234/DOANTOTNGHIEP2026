@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Platinum Arrow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: platinum_arrow
-  itemName: "Mũi Tên Bạch Kim (Platinum Arrow)"
-  description: "Mũi tên Bạch Kim dùng làm đạn bắn cho cung."
+  itemName: "M\u0169i T\xEAn B\u1EA1ch Kim (Platinum Arrow)"
+  description: "M\u0169i t\xEAn B\u1EA1ch Kim d\xF9ng l\xE0m \u0111\u1EA1n b\u1EAFn
+    cho cung."
   icon: {fileID: -4346244404228752641, guid: dd4ddf432968eef4d819cc2ab44be62a, type: 3}
   itemType: 6
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 45
-  sellPrice: 20
+  buyPrice: 90
+  sellPrice: 50
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Wheat
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wheat
-  itemName: "Lúa Mì (Wheat)"
-  description: "Bông lúa mì vàng óng ả, nguyên liệu chính để xay bột mì."
+  itemName: "L\xFAa M\xEC (Wheat)"
+  description: "B\xF4ng l\xFAa m\xEC v\xE0ng \xF3ng \u1EA3, nguy\xEAn li\u1EC7u ch\xEDnh
+    \u0111\u1EC3 xay b\u1ED9t m\xEC."
   icon: {fileID: 7720945941185500035, guid: 63a41a411c7376c4f8811bdc4004f104, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Wheat
+  cropId: 
   cropData: {fileID: 11400000, guid: 5077f676820cdaba17223a2bd79a0938, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 38
-  sellPrice: 24
+  buyPrice: 40
+  sellPrice: 25
   canSell: 1

@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: Cicada
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: cicada
-  itemName: "Ve Sầu (Cicada)"
-  description: "Ve sầu ca hát râm ran suốt mùa hè oi ả."
+  itemName: "Ve S\u1EA7u (Cicada)"
+  description: "Ve s\u1EA7u ca h\xE1t r\xE2m ran su\u1ED1t m\xF9a h\xE8 oi \u1EA3."
   icon: {fileID: -606712000073046468, guid: 0209f67d21a92ae4d8b4abe1ead8c7c3, type: 3}
   itemType: 7
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 45
-  sellPrice: 28
+  buyPrice: 50
+  sellPrice: 30
   canSell: 1

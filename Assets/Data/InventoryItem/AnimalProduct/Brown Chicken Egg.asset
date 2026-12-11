@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Brown Chicken Egg
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: brown_chicken_egg
-  itemName: "Trứng Gà Nâu (Brown Chicken Egg)"
-  description: "Trứng gà vỏ nâu tươi mới từ chuồng trại."
+  itemName: "Tr\u1EE9ng G\xE0 N\xE2u (Brown Chicken Egg)"
+  description: "Tr\u1EE9ng g\xE0 v\u1ECF n\xE2u t\u01B0\u01A1i m\u1EDBi t\u1EEB chu\u1ED3ng
+    tr\u1EA1i."
   icon: {fileID: 3794804376279209433, guid: 422ae64ff83832f46a46271611ed5fdc, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 35
-  sellPrice: 22
+  buyPrice: 40
+  sellPrice: 25
   canSell: 1

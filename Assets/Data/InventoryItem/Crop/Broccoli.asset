@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Broccoli
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: broccoli
-  itemName: "Súp Lơ Xanh (Broccoli)"
-  description: "Súp lơ xanh giòn ngọt, rất tốt cho sức khỏe."
+  itemName: "S\xFAp L\u01A1 Xanh (Broccoli)"
+  description: "S\xFAp l\u01A1 xanh gi\xF2n ng\u1ECDt, r\u1EA5t t\u1ED1t cho s\u1EE9c
+    kh\u1ECFe."
   icon: {fileID: -918663293682559355, guid: cef1a7b6431293244bf583ba45ae8b7d, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Broccoli
+  cropId: 
   cropData: {fileID: 11400000, guid: 50bd472971911a144a71d7f0e1615331, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 95
-  sellPrice: 62
+  buyPrice: 100
+  sellPrice: 60
   canSell: 1

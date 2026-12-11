@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Corn
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: corn
-  itemName: "Bắp Ngô (Corn)"
-  description: "Bắp ngô vàng óng ả, hạt đều tăm tắp thơm ngọt."
+  itemName: "B\u1EAFp Ng\xF4 (Corn)"
+  description: "B\u1EAFp ng\xF4 v\xE0ng \xF3ng \u1EA3, h\u1EA1t \u0111\u1EC1u t\u0103m
+    t\u1EAFp th\u01A1m ng\u1ECDt."
   icon: {fileID: -7944502702452990849, guid: ceaeafc729bf05849a93148c17a60da0, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Corn
+  cropId: 
   cropData: {fileID: 11400000, guid: ae21c5fb5757a976df5413ae104a815d, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 90
+  buyPrice: 100
   sellPrice: 60
   canSell: 1

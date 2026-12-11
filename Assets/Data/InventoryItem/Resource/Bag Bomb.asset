@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Bag Bomb
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: bag_bomb
-  itemName: "Túi Bom (Bag Bomb)"
-  description: "Quả bom nhỏ dùng phá đá và dọn sạch chướng ngại vật trong mỏ."
+  itemName: "T\xFAi Bom (Bag Bomb)"
+  description: "Qu\u1EA3 bom nh\u1ECF d\xF9ng ph\xE1 \u0111\xE1 v\xE0 d\u1ECDn s\u1EA1ch
+    ch\u01B0\u1EDBng ng\u1EA1i v\u1EADt trong m\u1ECF."
   icon: {fileID: -4725872483281334863, guid: 9710d4542b2962b4aa97cb1109a8083e, type: 3}
   itemType: 5
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 120
-  sellPrice: 50
+  buyPrice: 1600
+  sellPrice: 840
   canSell: 1

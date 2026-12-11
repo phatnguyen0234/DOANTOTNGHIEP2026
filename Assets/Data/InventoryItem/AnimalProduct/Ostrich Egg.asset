@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Ostrich Egg
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: ostrich_egg
-  itemName: "Trứng Đà Điểu (Ostrich Egg)"
-  description: "Quả trứng đà điểu khổng lồ vỏ dày cứng cáp."
+  itemName: "Tr\u1EE9ng \u0110\xE0 \u0110i\u1EC3u (Ostrich Egg)"
+  description: "Qu\u1EA3 tr\u1EE9ng \u0111\xE0 \u0111i\u1EC3u kh\u1ED5ng l\u1ED3
+    v\u1ECF d\xE0y c\u1EE9ng c\xE1p."
   icon: {fileID: -6871464452707716391, guid: 8a4aafbff17520241b939e5372e03656, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 200
+  buyPrice: 210
   sellPrice: 130
   canSell: 1

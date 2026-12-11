@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Onion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: onion
-  itemName: "Hành Tây (Onion)"
-  description: "Hành tây trắng thơm nồng, gia vị không thể thiếu."
+  itemName: "H\xE0nh T\xE2y (Onion)"
+  description: "H\xE0nh t\xE2y tr\u1EAFng th\u01A1m n\u1ED3ng, gia v\u1ECB kh\xF4ng
+    th\u1EC3 thi\u1EBFu."
   icon: {fileID: 5465580561085644368, guid: 2d12a2e2f32914b469a8b070f0471579, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Onion
+  cropId: 
   cropData: {fileID: 11400000, guid: b5b77bd37aa46834c99b0984ace9b6aa, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 72
-  sellPrice: 48
+  buyPrice: 80
+  sellPrice: 50
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Copper Axe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_axe
-  itemName: "Rìu Đồng (Copper Axe)"
-  description: "Rìu Đồng sắc bén dùng để chặt cây thu hoạch gỗ."
+  itemName: "R\xECu \u0110\u1ED3ng (Copper Axe)"
+  description: "R\xECu \u0110\u1ED3ng s\u1EAFc b\xE9n d\xF9ng \u0111\u1EC3 ch\u1EB7t
+    c\xE2y thu ho\u1EA1ch g\u1ED7."
   icon: {fileID: -5825250732961213246, guid: bc8d085e25eca754e9b8638b65dda5f6, type: 3}
   itemType: 5
   toolType: 3
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 250
-  sellPrice: 100
+  buyPrice: 120
+  sellPrice: 60
   canSell: 1

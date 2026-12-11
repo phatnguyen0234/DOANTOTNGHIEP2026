@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Platinum Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: platinum_sickle
-  itemName: "Liềm Bạch Kim (Platinum Sickle)"
-  description: "Liềm Bạch Kim bén ngót dùng để gặt lúa và cắt cỏ dại."
+  itemName: "Li\u1EC1m B\u1EA1ch Kim (Platinum Sickle)"
+  description: "Li\u1EC1m B\u1EA1ch Kim b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3 g\u1EB7t
+    l\xFAa v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: bc2cc09438710cf439ade90856acaee8, type: 3}
   itemType: 5
   toolType: 9
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 3000
-  sellPrice: 1300
+  buyPrice: 760
+  sellPrice: 410
   canSell: 1

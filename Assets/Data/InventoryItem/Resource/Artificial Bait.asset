@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Artificial Bait
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: artificial_bait
-  itemName: "Mồi Câu Giả (Artificial Bait)"
-  description: "Con mồi lấp lánh thu hút cá cắn câu nhanh hơn."
+  itemName: "M\u1ED3i C\xE2u Gi\u1EA3 (Artificial Bait)"
+  description: "Con m\u1ED3i l\u1EA5p l\xE1nh thu h\xFAt c\xE1 c\u1EAFn c\xE2u nhanh
+    h\u01A1n."
   icon: {fileID: 8584230697153760285, guid: 9b889e806a7e4964ca6cc1388ae203e9, type: 3}
   itemType: 2
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 30
-  sellPrice: 15
+  buyPrice: 20
+  sellPrice: 10
   canSell: 1

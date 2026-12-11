@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Duck Egg
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: duck_egg
-  itemName: "Trứng Vịt (Duck Egg)"
-  description: "Quả trứng vịt lòng đỏ đậm đà béo bùi."
+  itemName: "Tr\u1EE9ng V\u1ECBt (Duck Egg)"
+  description: "Qu\u1EA3 tr\u1EE9ng v\u1ECBt l\xF2ng \u0111\u1ECF \u0111\u1EADm \u0111\xE0
+    b\xE9o b\xF9i."
   icon: {fileID: 8788926954650553178, guid: e48ddf725af0bc846bd54ed1adccce35, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 50
-  sellPrice: 32
+  buyPrice: 60
+  sellPrice: 35
   canSell: 1

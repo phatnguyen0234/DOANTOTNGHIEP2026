@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Fairy Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: fairy_sickle
-  itemName: "Liềm Thần Tiên (Fairy Sickle)"
-  description: "Liềm Thần Tiên bén ngót dùng để gặt lúa và cắt cỏ dại."
+  itemName: "Li\u1EC1m Th\u1EA7n Ti\xEAn (Fairy Sickle)"
+  description: "Li\u1EC1m Th\u1EA7n Ti\xEAn b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3 g\u1EB7t
+    l\xFAa v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: f96c0d263ba1b1a4cb23e55e77c9f0ce, type: 3}
   itemType: 5
   toolType: 9
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 22000
-  sellPrice: 10000
+  buyPrice: 4250
+  sellPrice: 2300
   canSell: 1

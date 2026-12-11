@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Aloe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: aloe
-  itemName: "Nha Đam (Aloe)"
-  description: "Nha đam thanh mát mọng nước, thanh nhiệt và làm đẹp."
+  itemName: "Nha \u0110am (Aloe)"
+  description: "Nha \u0111am thanh m\xE1t m\u1ECDng n\u01B0\u1EDBc, thanh nhi\u1EC7t
+    v\xE0 l\xE0m \u0111\u1EB9p."
   icon: {fileID: -2817107685474369666, guid: f84d24036c167e049b2c21100a9d396b, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Aloe
+  cropId: 
   cropData: {fileID: 11400000, guid: baa3b820f6efc2ca096448a905463304, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 115
+  buyPrice: 120
   sellPrice: 75
   canSell: 1

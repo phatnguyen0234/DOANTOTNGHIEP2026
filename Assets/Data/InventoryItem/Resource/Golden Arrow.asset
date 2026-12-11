@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Golden Arrow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: golden_arrow
-  itemName: "Mũi Tên Vàng (Golden Arrow)"
-  description: "Mũi tên Vàng dùng làm đạn bắn cho cung."
+  itemName: "M\u0169i T\xEAn V\xE0ng (Golden Arrow)"
+  description: "M\u0169i t\xEAn V\xE0ng d\xF9ng l\xE0m \u0111\u1EA1n b\u1EAFn cho
+    cung."
   icon: {fileID: -4346244404228752641, guid: 8733b150caba05f44af0833106dbbb92, type: 3}
   itemType: 6
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 28
-  sellPrice: 12
+  buyPrice: 55
+  sellPrice: 30
   canSell: 1

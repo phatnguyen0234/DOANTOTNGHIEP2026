@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Small Mana Potion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: small_mana_potion
-  itemName: "Bình Năng Lượng Nhỏ (Small Mana Potion)"
-  description: "Hồi phục một lượng nhỏ năng lượng phép thuật."
+  itemName: "B\xECnh N\u0103ng L\u01B0\u1EE3ng Nh\u1ECF (Small Mana Potion)"
+  description: "H\u1ED3i ph\u1EE5c m\u1ED9t l\u01B0\u1EE3ng nh\u1ECF n\u0103ng l\u01B0\u1EE3ng
+    ph\xE9p thu\u1EADt."
   icon: {fileID: 6997616985800771554, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 60
-  sellPrice: 30
+  buyPrice: 400
+  sellPrice: 240
   canSell: 1

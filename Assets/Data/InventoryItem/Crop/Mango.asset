@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Mango
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: mango
-  itemName: "Xoài (Mango)"
-  description: "Quả xoài chín vàng óng thơm phức, ngọt đậm đà."
+  itemName: "Xo\xE0i (Mango)"
+  description: "Qu\u1EA3 xo\xE0i ch\xEDn v\xE0ng \xF3ng th\u01A1m ph\u1EE9c, ng\u1ECDt
+    \u0111\u1EADm \u0111\xE0."
   icon: {fileID: -3968840770022985357, guid: 831dc4f0108c72a40a94a4ee363032f6, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Mango
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 240
+  buyPrice: 250
   sellPrice: 155
   canSell: 1
