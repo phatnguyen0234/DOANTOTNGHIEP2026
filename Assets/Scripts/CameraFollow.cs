@@ -6,8 +6,8 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     [Header("Target & Clamping")]
-    [SerializeField] private Transform clampMin;
-    [SerializeField] private Transform clampMax;
+    public Transform clampMin;
+    public Transform clampMax;
     private Transform _target;
     private Camera _cam;
     private float _halfWidth, _halfHeight;
