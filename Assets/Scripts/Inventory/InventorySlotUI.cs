@@ -39,6 +39,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
     [SerializeField] private Sprite silverStarSprite;
     [SerializeField] private Sprite goldStarSprite;
     [SerializeField] private Sprite iridiumStarSprite;
+    [SerializeField] private ItemTooltipTrigger tooltipTrigger;
 
     public int SlotIndex => slotIndex;
     public Image BackgroundImage => backgroundImage;
@@ -234,6 +235,15 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
         {
             emptyStateVisual.SetActive(true);
         }
+
+        if (tooltipTrigger == null)
+        {
+            tooltipTrigger = GetComponent<ItemTooltipTrigger>();
+            if (tooltipTrigger == null)
+            {
+                tooltipTrigger = gameObject.AddComponent<ItemTooltipTrigger>();
+            }
+        }
     }
 
     // Cập nhật hiển thị giao diện dựa trên dữ liệu hiện tại của InventorySlot.
@@ -260,6 +270,11 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
             {
                 qualityStarImage.gameObject.SetActive(false);
             }
+
+            if (tooltipTrigger != null)
+            {
+                tooltipTrigger.SetTooltipData(null, null);
+            }
             return;
         }
 
@@ -278,6 +293,11 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
         if (qualityStarImage != null)
         {
             qualityStarImage.gameObject.SetActive(false);
+        }
+
+        if (tooltipTrigger != null)
+        {
+            tooltipTrigger.SetTooltipData(slot.ItemData, null);
         }
     }
 
@@ -310,10 +330,49 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
             }
         }
 
+        if (eventData.button == PointerEventData.InputButton.Right)
+        {
+            if (CanQuickEquipFromSlot())
+            {
+                Inventory inv = AssignedInventory;
+                if (inv != null && inv.IsPlayerInventory && inv.IsValidIndex(slotIndex))
+                {
+                    InventorySlot slot = inv.GetSlot(slotIndex);
+                    if (slot != null && !slot.IsEmpty() && slot.ItemData != null && slot.ItemData.EquipmentData != null && EquipmentSystem.Instance != null)
+                    {
+                        EquipmentSystem.Instance.TryEquipFromInventory(slotIndex);
+                        return;
+                    }
+                }
+            }
+        }
+
         if (enableDebugLogs)
         {
             Debug.Log($"<color=lime>[InventorySlotUI] [OnPointerClick] Slot Index: {slotIndex}</color>", this);
         }
+    }
+
+    // Chỉ cho phép chuột phải mặc nhanh trang bị khi đang mở CharacterScreen (Tab/Esc)
+    // và không có Rương / Cửa hàng / Chế tạo / Sách công thức đang mở
+    private static bool CanQuickEquipFromSlot()
+    {
+        if (ChestUI.Instance != null && ChestUI.Instance.IsOpen)
+        {
+            return false;
+        }
+
+        BlitzyUI.UIManager uiManager = BlitzyUI.UIManager.Instance;
+        if (uiManager == null)
+        {
+            return true;
+        }
+
+        return uiManager.GetScreen(BlitzyUI.ScreenIds.Character) != null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.Chest) == null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.Shop) == null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.Crafting) == null
+            && uiManager.GetScreen(BlitzyUI.ScreenIds.DataBook) == null;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -443,6 +502,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
 
         isDragging = true;
         EnsureActive();
+        UITooltipManager.HideTooltipSafe();
 
         if (canvasGroup != null)
         {
@@ -524,6 +584,14 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
     public void OnDrop(PointerEventData eventData)
     {
         if (eventData.pointerDrag == null) return;
+
+        // Thả từ ô trang bị (EquipmentSlotUI) về ô túi đồ này
+        EquipmentSlotUI fromEquipSlot = eventData.pointerDrag.GetComponentInParent<EquipmentSlotUI>();
+        if (fromEquipSlot != null && AssignedInventory != null && AssignedInventory.IsPlayerInventory && EquipmentSystem.Instance != null)
+        {
+            EquipmentSystem.Instance.TryUnequipToInventory(fromEquipSlot.SlotType, this.SlotIndex);
+            return;
+        }
 
         InventorySlotUI fromSlotUI = eventData.pointerDrag.GetComponentInParent<InventorySlotUI>();
 

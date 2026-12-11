@@ -96,7 +96,18 @@ public class CraftingScreen : BlitzyUI.Screen
             gameObject.SetActive(true);
         }
 
-        // 1. Kết nối với hệ thống CraftingSystem
+        // 1. Khởi tạo lưới 3x3 và kết nối với hệ thống CraftingSystem
+        if (gridInventory != null)
+        {
+            gridInventory.SetAsPlayerInventory(false);
+        }
+
+        if (gridInventoryUI != null)
+        {
+            gridInventoryUI.Initialize();
+            gridInventoryUI.RefreshAllSlots();
+        }
+
         if (CraftingSystem.Instance != null && gridInventory != null && outputUI != null)
         {
             CraftingSystem.Instance.BindCraftingUI(gridInventory, outputUI);
@@ -252,14 +263,19 @@ public class CraftingScreen : BlitzyUI.Screen
                 {
                     gridInventory.ClearSlot(i);
                 }
+                else if (dropSpawner != null)
+                {
+                    // Phần dư rơi ra đất nên phải xóa sạch ô lưới, nếu không vật phẩm bị nhân đôi
+                    Debug.LogWarning($"[CraftingScreen] Túi đồ người chơi đã đầy! Đang rơi {leftover}x {slot.ItemData.ItemName} ra đất.");
+                    ItemData leftoverItem = slot.ItemData;
+                    gridInventory.ClearSlot(i);
+                    dropSpawner.SpawnDrop(leftoverItem, leftover, dropPos);
+                }
                 else
                 {
-                    Debug.LogWarning($"[CraftingScreen] Túi đồ người chơi đã đầy! Đang rơi {slot.ItemData.ItemName} ra đất.");
+                    // Không có spawner để rơi đồ: chỉ trừ phần đã vào túi, giữ phần dư lại trong ô lưới để không mất đồ
+                    Debug.LogWarning($"[CraftingScreen] Túi đồ đầy và không có ItemDropSpawner, giữ lại {leftover}x {slot.ItemData.ItemName} trong bàn chế tạo.");
                     gridInventory.RemoveItemFromSlot(i, slot.Amount - leftover);
-                    if (dropSpawner != null)
-                    {
-                        dropSpawner.SpawnDrop(slot.ItemData, leftover, dropPos);
-                    }
                 }
             }
         }

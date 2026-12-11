@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb0c58fc525aed04a884b5e7ac2f5e5a, type: 3}
+  m_Name: MineZone_Ice
+  m_EditorClassIdentifier: Assembly-CSharp::MineZoneData
+  zone: 1
+  displayName: Ice Zone
+  startFloor: 41
+  endFloor: 80
+  theme: {fileID: 11400000, guid: 1713b9e0713d2e941bb3c41204eceae3, type: 2}
+  layoutCycle:
+  - {fileID: 11400000, guid: c75a1d0178865d74b8e6803196f401eb, type: 2}
+  - {fileID: 11400000, guid: ef56c7572efda58469967a0f4dab2740, type: 2}
+  - {fileID: 11400000, guid: c75a1d0178865d74b8e6803196f401eb, type: 2}
+  - {fileID: 11400000, guid: 82d0cf28de3d821448835ea8f98e1853, type: 2}
+  - {fileID: 11400000, guid: 512fa352a58973646ac7b6b9a4e38206, type: 2}
+  - {fileID: 11400000, guid: 9354dc45a5eb62b4099fb3e874b8345e, type: 2}
+  - {fileID: 11400000, guid: 82d0cf28de3d821448835ea8f98e1853, type: 2}
+  - {fileID: 11400000, guid: 37646e75b4430a146bd6802330dc6793, type: 2}
+  - {fileID: 11400000, guid: 9354dc45a5eb62b4099fb3e874b8345e, type: 2}
+  - {fileID: 11400000, guid: 9354dc45a5eb62b4099fb3e874b8345e, type: 2}
+  safeMap: {fileID: 11400000, guid: 512fa352a58973646ac7b6b9a4e38206, type: 2}
+  safeFloorInterval: 10
+  safeFloorOffset: 5
+  rockPrefabs:
+  - {fileID: 6957884947673948257, guid: 8be40a8530ebe61429f81e967539aa5a, type: 3}
+  - {fileID: 147000752323043375, guid: 7c9509f58351856448e3eabf021966dd, type: 3}
+  - {fileID: -8903526184054580091, guid: 53c411dd06638184f817d9c403c0b2ec, type: 3}
+  - {fileID: 4342934396120181516, guid: 4d43ec34541202c4a9e91e6dbd1be9ba, type: 3}
+  rockDropTable: {fileID: 11400000, guid: 543355c84403df840bd7eac4426a79ff, type: 2}
+  rockDurabilityStartEnd: {x: 2, y: 3}
+  oreTiers:
+  - fromFloor: 41
+    orePrefabs:
+    - {fileID: 6103547535711243531, guid: 25619b8bc7aa1244eab0963aa9386d1a, type: 3}
+    - {fileID: 6103547535711243531, guid: 25619b8bc7aa1244eab0963aa9386d1a, type: 3}
+    - {fileID: 6103547535711243531, guid: 25619b8bc7aa1244eab0963aa9386d1a, type: 3}
+    - {fileID: 8760719735437596989, guid: a498a59d7e663e14dae6664ef94f2ed3, type: 3}
+    - {fileID: 8760719735437596989, guid: a498a59d7e663e14dae6664ef94f2ed3, type: 3}
+    - {fileID: 2307469914168997760, guid: e51fbad31779aa94aa2491897940394b, type: 3}
+    oreDropTable: {fileID: 0}
+    oreDurability: 3
+  - fromFloor: 61
+    orePrefabs:
+    - {fileID: 6103547535711243531, guid: 25619b8bc7aa1244eab0963aa9386d1a, type: 3}
+    - {fileID: 6103547535711243531, guid: 25619b8bc7aa1244eab0963aa9386d1a, type: 3}
+    - {fileID: 8760719735437596989, guid: a498a59d7e663e14dae6664ef94f2ed3, type: 3}
+    - {fileID: 2307469914168997760, guid: e51fbad31779aa94aa2491897940394b, type: 3}
+    - {fileID: 2307469914168997760, guid: e51fbad31779aa94aa2491897940394b, type: 3}
+    oreDropTable: {fileID: 0}
+    oreDurability: 4
+  enemyTiers:
+  - fromFloor: 41
+    enemyPrefabs:
+    - {fileID: 6975047406937440156, guid: 5e78df50561aa1a49956007fb9abc487, type: 3}
+    - {fileID: 6975047406937440156, guid: 5e78df50561aa1a49956007fb9abc487, type: 3}
+    - {fileID: 6975047406937440156, guid: 5e78df50561aa1a49956007fb9abc487, type: 3}
+    - {fileID: 4454227827204127790, guid: f926221fb7b670143a9d0d2e9ce78c34, type: 3}
+    - {fileID: 4454227827204127790, guid: f926221fb7b670143a9d0d2e9ce78c34, type: 3}
+  - fromFloor: 51
+    enemyPrefabs:
+    - {fileID: 6975047406937440156, guid: 5e78df50561aa1a49956007fb9abc487, type: 3}
+    - {fileID: 6975047406937440156, guid: 5e78df50561aa1a49956007fb9abc487, type: 3}
+    - {fileID: 4454227827204127790, guid: f926221fb7b670143a9d0d2e9ce78c34, type: 3}
+    - {fileID: 4454227827204127790, guid: f926221fb7b670143a9d0d2e9ce78c34, type: 3}
+    - {fileID: 391703319075186793, guid: 50b214a123917514a9b2d158bfcf06c2, type: 3}
+    - {fileID: 391703319075186793, guid: 50b214a123917514a9b2d158bfcf06c2, type: 3}
+  - fromFloor: 61
+    enemyPrefabs:
+    - {fileID: 4454227827204127790, guid: f926221fb7b670143a9d0d2e9ce78c34, type: 3}
+    - {fileID: 391703319075186793, guid: 50b214a123917514a9b2d158bfcf06c2, type: 3}
+    - {fileID: 391703319075186793, guid: 50b214a123917514a9b2d158bfcf06c2, type: 3}
+    - {fileID: 6448337141241890980, guid: 0004a8fc93be1d641b8564f50bc8890e, type: 3}
+    - {fileID: 6448337141241890980, guid: 0004a8fc93be1d641b8564f50bc8890e, type: 3}
+    - {fileID: 900063011405722316, guid: d19bfa0bef59b044aa1b8342066b2426, type: 3}
+    - {fileID: 900063011405722316, guid: d19bfa0bef59b044aa1b8342066b2426, type: 3}
+  enemyPrefabs:
+  - {fileID: 6975047406937440156, guid: 5e78df50561aa1a49956007fb9abc487, type: 3}
+  - {fileID: 4454227827204127790, guid: f926221fb7b670143a9d0d2e9ce78c34, type: 3}
+  - {fileID: 391703319075186793, guid: 50b214a123917514a9b2d158bfcf06c2, type: 3}
+  - {fileID: 6448337141241890980, guid: 0004a8fc93be1d641b8564f50bc8890e, type: 3}
+  - {fileID: 900063011405722316, guid: d19bfa0bef59b044aa1b8342066b2426, type: 3}
+  enemyDropTable: {fileID: 0}
+  enemyCountBonusStartEnd: {x: 1, y: 2}
+  enemyHpMultiplierStartEnd: {x: 2.4, y: 4.4}
+  enemyDamageMultiplierStartEnd: {x: 1.7, y: 2.4}
+  oreDensityStartEnd: {x: 1, y: 1.2}
+  exitChanceStartEnd: {x: 0.13, y: 0.11}
+  guaranteedExitStartEnd: {x: 12, y: 15}
+  seedVersion: 4

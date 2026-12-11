@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e01134a1e40330e4d9465cfd748b08f5, type: 3}
+  m_Name: WeaponData_ShadowSword
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: "Ki\u1EBFm H\u1EAFc \xC1m (Shadow Sword)"
+  itemData: {fileID: 11400000, guid: 7e4c19a7bd77fd8d8e0876717ca36e05, type: 2}
+  damage: 74
+  attackCooldown: 0.28
+  attackRange: 1.6
+  hitboxSize: {x: 1.95, y: 1.5}
+  knockbackForce: 7.4
+  critChance: 0.22
+  critMultiplier: 1.75
+  staminaCost: 0
+  animationSpeed: 1.26
+  slashColor: {r: 0.64, g: 0.36, b: 1, a: 0.8}
+  slashScale: 1.12
+  bonusNote: "Ch\xE9m c\u1EF1c nhanh v\u1EDBi t\u1EC9 l\u1EC7 ch\xED m\u1EA1ng 22%."

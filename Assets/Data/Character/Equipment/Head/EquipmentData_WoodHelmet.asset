@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244223bf7cc4f7f419986a96bd8c5c93, type: 3}
+  m_Name: EquipmentData_WoodHelmet
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  itemData: {fileID: 11400000, guid: 7e79f470ee87999b8334ae3a97fe896b, type: 2}
+  category: 0
+  modifiers:
+  - statType: 202
+    modifierType: 0
+    value: 3
+  - statType: 100
+    modifierType: 0
+    value: 5

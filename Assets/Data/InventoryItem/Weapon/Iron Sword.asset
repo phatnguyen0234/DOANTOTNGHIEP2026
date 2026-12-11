@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: iron_sword
   itemName: "Ki\u1EBFm S\u1EAFt (Iron Sword)"
-  description: "Thanh ki\u1EBFm S\u1EAFt s\u1EAFc l\u1EB9m g\xE2y s\xE1t th\u01B0\u01A1ng
-    cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "L\u01B0\u1EE1i ki\u1EBFm s\u1EAFt s\u1EAFc b\xE9n, th\xEDch h\u1EE3p
+    chinh ph\u1EE5c t\u1EA7ng gi\u1EEFa h\u1EA7m m\u1ECF. S\xE1t th\u01B0\u01A1ng
+    25, ch\xED m\u1EA1ng 8%."
   icon: {fileID: 712035800519618848, guid: 4c6dd1722379a514aa803c2703e87ab2, type: 3}
   itemType: 8
   toolType: 10
@@ -23,10 +24,9 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
-  placeableType: 0
-  placeablePrefab: {fileID: 0}
+  weaponData: {fileID: 11400000, guid: 34a60aa6998a8a7498d4dce993b3bace, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
-  buyPrice: 140
-  sellPrice: 75
+  buyPrice: 600
+  sellPrice: 250
   canSell: 1

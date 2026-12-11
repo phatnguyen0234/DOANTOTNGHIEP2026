@@ -31,6 +31,8 @@ public class InventoryUI : BlitzyUI.Screen
     [Header("Drag & Drop Settings")]
     [SerializeField] private Canvas rootCanvas;
 
+    private const int DragGhostSortingOrder = 95;
+
     private readonly List<InventorySlotUI> slotUIList = new List<InventorySlotUI>();
     private bool isInitialized = false;
 
@@ -38,6 +40,7 @@ public class InventoryUI : BlitzyUI.Screen
     private TextMeshProUGUI dragGhostAmountText;
     private RectTransform dragGhostRect;
     private CanvasGroup dragGhostCanvasGroup;
+    private Canvas dragGhostCanvas;
 
     public static InventoryUI Instance { get; private set; }
     public static event Action<bool> OnBagToggled;
@@ -61,7 +64,10 @@ public class InventoryUI : BlitzyUI.Screen
 
     private void Awake()
     {
-        if (!IsNonPlayerOrCraftingGrid() && Instance == null)
+        // Any InventoryUI nested in the crafting screen (grid or mirrored bag) must never become the main bag Instance.
+        bool isSubContainerUI = IsNonPlayerOrCraftingGrid() || GetComponentInParent<CraftingScreen>(true) != null;
+
+        if (Instance == null && !isSubContainerUI)
         {
             Instance = this;
         }
@@ -158,6 +164,7 @@ public class InventoryUI : BlitzyUI.Screen
     public override void OnPush(Data data)
     {
         ResolveInventory();
+        ResolveRootCanvas();
         if (!isInitialized)
         {
             Initialize();
@@ -175,6 +182,7 @@ public class InventoryUI : BlitzyUI.Screen
     public override void OnFocus()
     {
         RefreshAllSlots();
+        RefreshCharacterPanel();
     }
 
     public override void OnFocusLost()
@@ -281,6 +289,22 @@ public class InventoryUI : BlitzyUI.Screen
         }
     }
 
+    private void ResolveRootCanvas()
+    {
+        if (rootCanvas == null)
+        {
+            rootCanvas = GetComponent<Canvas>();
+            if (rootCanvas == null)
+            {
+                rootCanvas = GetComponentInParent<Canvas>();
+            }
+            if (rootCanvas == null && UIManager.Instance != null)
+            {
+                rootCanvas = UIManager.Instance.rootCanvas;
+            }
+        }
+    }
+
     private void ResolveHotbarUI()
     {
         if (hotbarUI == null)
@@ -359,12 +383,22 @@ public class InventoryUI : BlitzyUI.Screen
         }
 
         RefreshAllSlots();
+        RefreshCharacterPanel();
         OnBagToggled?.Invoke(true);
+    }
+
+    private void RefreshCharacterPanel()
+    {
+        if (CharacterScreen.Instance != null && CharacterScreen.Instance.IsOpen)
+        {
+            CharacterScreen.Instance.Refresh();
+        }
     }
 
     private void CloseBagInternal()
     {
         EndDragging();
+        UITooltipManager.HideTooltipSafe();
 
         GameObject target = bagPanel != null ? bagPanel : gameObject;
         if (target.activeSelf)
@@ -532,6 +566,14 @@ public class InventoryUI : BlitzyUI.Screen
             }
 
             dragGhostImage.gameObject.SetActive(true);
+
+            // Áp dụng overrideSorting sau khi active để DragGhost luôn nổi trên mọi BlitzyUI.Screen (CharacterScreen, ChestScreen, CraftingScreen...)
+            if (dragGhostCanvas != null)
+            {
+                dragGhostCanvas.overrideSorting = true;
+                dragGhostCanvas.sortingOrder = DragGhostSortingOrder;
+            }
+
             dragGhostRect.SetAsLastSibling();
 
             UpdateDragPosition(eventData);
@@ -562,6 +604,7 @@ public class InventoryUI : BlitzyUI.Screen
         }
 
         RefreshAllSlots();
+        RefreshCharacterPanel();
     }
 
     public void HandleDrop(int fromSlotIndex, int toSlotIndex)
@@ -576,10 +619,15 @@ public class InventoryUI : BlitzyUI.Screen
     {
         if (dragGhostImage != null) return;
 
+        ResolveRootCanvas();
         Transform parentTransform = rootCanvas != null ? rootCanvas.transform : transform;
 
-        GameObject ghostObj = new GameObject("Inventory_DragGhost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+        GameObject ghostObj = new GameObject("Inventory_DragGhost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(Canvas));
         ghostObj.transform.SetParent(parentTransform, false);
+
+        dragGhostCanvas = ghostObj.GetComponent<Canvas>();
+        dragGhostCanvas.overrideSorting = true;
+        dragGhostCanvas.sortingOrder = DragGhostSortingOrder;
 
         dragGhostImage = ghostObj.GetComponent<Image>();
         dragGhostImage.raycastTarget = false;
@@ -621,6 +669,7 @@ public class InventoryUI : BlitzyUI.Screen
 
     private void UpdateDragPosition(PointerEventData eventData)
     {
+        ResolveRootCanvas();
         if (dragGhostRect == null || rootCanvas == null) return;
 
         if (rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay)

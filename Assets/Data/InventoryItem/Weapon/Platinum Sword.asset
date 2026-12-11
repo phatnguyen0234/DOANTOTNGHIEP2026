@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: platinum_sword
   itemName: "Ki\u1EBFm B\u1EA1ch Kim (Platinum Sword)"
-  description: "Thanh ki\u1EBFm B\u1EA1ch Kim s\u1EAFc l\u1EB9m g\xE2y s\xE1t th\u01B0\u01A1ng
-    cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "Ki\u1EBFm b\u1EA1ch kim tinh luy\u1EC7n cho t\u1ED1c \u0111\u1ED9
+    vung nhanh v\xE0 s\xE1t th\u01B0\u01A1ng v\u01B0\u1EE3t tr\u1ED9i. S\xE1t th\u01B0\u01A1ng
+    44, ch\xED m\u1EA1ng 14%."
   icon: {fileID: 712035800519618848, guid: 89edf5ec9c7ea5049aa1d85a101dc73d, type: 3}
   itemType: 8
   toolType: 10
@@ -23,10 +24,9 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
-  placeableType: 0
-  placeablePrefab: {fileID: 0}
+  weaponData: {fileID: 11400000, guid: 2d0d48a62c5921a4e8d2c11e6e89e533, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
-  buyPrice: 510
-  sellPrice: 270
+  buyPrice: 3000
+  sellPrice: 1300
   canSell: 1
