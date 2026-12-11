@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using System.Collections.Generic;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.Android;
 using System;
 using Unity.Netcode;
 
@@ -51,33 +50,20 @@ public class FarmInputController : MonoBehaviour
     private void Start()
     {
         ResolveDependencies();
+        SubscribeEvents();
         UpdateCurrentTool();
     }
 
     private void OnEnable()
     {
         ResolveDependencies();
-        if (hotbarController != null)
-        {
-            hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
-        }
-        if (inventory != null)
-        {
-            inventory.OnInventoryChanged += HandleInventoryChanged;
-        }
+        SubscribeEvents();
         UpdateCurrentTool();
     }
 
     private void OnDisable()
     {
-        if (hotbarController != null)
-        {
-            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
-        }
-        if (inventory != null)
-        {
-            inventory.OnInventoryChanged -= HandleInventoryChanged;
-        }
+        UnsubscribeEvents();
     }
 
     private void Update()
@@ -87,7 +73,8 @@ public class FarmInputController : MonoBehaviour
         if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy ||
             (isNetworked && playerMovement != PlayerNetworkAvatar.LocalInstance?.PlayerMovement) ||
             player == null || !player.gameObject.activeInHierarchy || player != playerMovement.transform ||
-            mainCamera == null)
+            mainCamera == null ||
+            (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory && inventory != Inventory.Instance))
         {
             ResolveDependencies();
         }
@@ -128,12 +115,54 @@ public class FarmInputController : MonoBehaviour
 
     #region Dependency Resolution & Tool Selection
 
+    private void SubscribeEvents()
+    {
+        if (hotbarController != null)
+        {
+            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+            hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+        }
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= HandleInventoryChanged;
+            inventory.OnInventoryChanged += HandleInventoryChanged;
+        }
+    }
+
+    private void UnsubscribeEvents()
+    {
+        if (hotbarController != null)
+        {
+            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+        }
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= HandleInventoryChanged;
+        }
+    }
+
     private void ResolveDependencies()
     {
         bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
             Unity.Netcode.NetworkManager.Singleton.IsListening;
 
-        if (inventory == null)
+        if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
+        {
+            if (inventory != Inventory.Instance)
+            {
+                if (inventory != null)
+                {
+                    inventory.OnInventoryChanged -= HandleInventoryChanged;
+                }
+                inventory = Inventory.Instance;
+                if (isActiveAndEnabled)
+                {
+                    inventory.OnInventoryChanged -= HandleInventoryChanged;
+                    inventory.OnInventoryChanged += HandleInventoryChanged;
+                }
+            }
+        }
+        else if (inventory == null)
         {
             inventory = FindFirstObjectByType<Inventory>(FindObjectsInactive.Include);
         }
@@ -141,6 +170,11 @@ public class FarmInputController : MonoBehaviour
         if (hotbarController == null)
         {
             hotbarController = FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
+            if (hotbarController != null && isActiveAndEnabled)
+            {
+                hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+                hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+            }
         }
 
         if (mainCamera == null)
@@ -276,6 +310,21 @@ public class FarmInputController : MonoBehaviour
             return;
         }
 
+        // [Chờ cá cắn / Cá cắn câu]: click trái = giật cần khi cá cắn (hoặc thu cần sớm nếu cá chưa cắn),
+        // click phải = thu cần hủy lượt câu
+        if (fc.CurrentState == FishingState.WaitingForBite || fc.CurrentState == FishingState.FishBite)
+        {
+            if (Input.GetMouseButtonDown(1))
+            {
+                fc.CancelFishing("Người chơi thu cần.");
+            }
+            else if (Input.GetMouseButtonDown(0))
+            {
+                fc.OnInteractAction();
+            }
+            return;
+        }
+
         if (!Input.GetMouseButtonDown(0)) return;
 
         // [Click Lần 2]: Đang nạp lực trên đầu -> Nhấn tiếp để chốt lực, quăng phao và ẩn thanh lực!
@@ -326,6 +375,8 @@ public class FarmInputController : MonoBehaviour
 
         // Bỏ qua nếu túi đồ đang mở
         if (inventory != null && inventory.IsBagOpen) return;
+
+        if (mainCamera == null || player == null || playerMovement == null) return;
 
         Debug.Log(CurrentTool);
         switch (CurrentTool)
@@ -601,6 +652,9 @@ public class FarmInputController : MonoBehaviour
             {
                     CropQuality harvestQuality = QualityCalculator.DetermineQuality(cell.fertilizer);
                     Debug.Log("CropQuality " + harvestQuality);
+                    float luck = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.Luck) : 0f;
+                    float harvestBonusChance = CharacterStats.Instance != null ? Mathf.Clamp01(CharacterStats.Instance.GetValue(StatType.HarvestBonusChance)) : 0f;
+
                     // 1. Ưu tiên kích hoạt rơi qua DropSystem nếu cây trồng có DropTable
                     if (crop.GetDropTable() != null)
                     {
@@ -610,7 +664,8 @@ public class FarmInputController : MonoBehaviour
                             tool: null,
                             toolLevel: 1,
                             dropMultiplier: 1f,
-                            luck: 0f
+                            luck: luck,
+                            yieldBonusChance: harvestBonusChance
                         );
                         DropSystem.TriggerDrop(crop, context);
                     }
@@ -618,6 +673,10 @@ public class FarmInputController : MonoBehaviour
                     else if (crop.CropData != null && crop.CropData.harvestItem != null)
                     {
                         int amount = Mathf.Max(1, crop.CropData.harvestAmount);
+                        if (harvestBonusChance > 0f && UnityEngine.Random.value < harvestBonusChance)
+                        {
+                            amount += 1;
+                        }
                         Vector3 harvestPos = crop.transform.position;
 
                         if (ItemDropSpawner.Instance != null)
@@ -662,12 +721,17 @@ public class FarmInputController : MonoBehaviour
         Vector3Int distance = mouseCell - playerCell;
         if (!CheckDistance(distance)) return;
         // [MP-HOOK] Route fertilizer application to server in multiplayer.
+        // TODO(merge): consume the fertilizer item in multiplayer once the server confirms the application.
         if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
         {
             bridge?.RequestApplyFertilizer(mouseCell, fertilizer);
             return;
         }
-        SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer);
+        // Only consume 1 fertilizer from the selected hotbar slot when applied successfully (tilled cell without fertilizer)
+        if (SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer) && hotbarController != null)
+        {
+            hotbarController.ConsumeSelected(1);
+        }
     }
 
     public void Axe()
@@ -700,27 +764,57 @@ public class FarmInputController : MonoBehaviour
     public void Pickaxe()
     {
         if (!CanProcessLocalInput()) return;
+        if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null || SoilManager.Instance == null)
+        {
+            return;
+        }
+
+        if (playerMovement.isUsingPickaxe)
+        {
+            return;
+        }
+
         Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
         Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = mouseCell - playerCell;
         bool isRange = CheckDistance(distance);
-        if(isRange)
+        if (isRange)
         {
-            if(SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
+            if (SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
             {
-                if (rock == null) return;
+                if (rock == null || rock.IsBroken)
+                {
+                    SoilManager.Instance.rockCells.Remove(mouseCell);
+                    return;
+                }
 
-                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rock.transform.position);
-                Vector3Int rockcell = groundTileMap.WorldToCell(rock.transform.position);
+                Vector3 rockPos = rock.transform.position;
+                Vector3Int rockcell = groundTileMap.WorldToCell(rockPos);
+                ItemData pickaxeItem = hotbarController != null && hotbarController.SelectedSlot != null && !hotbarController.SelectedSlot.IsEmpty()
+                    ? hotbarController.SelectedSlot.ItemData
+                    : null;
+                ResolvedMiningProfile miningProfile = MiningStatResolver.Resolve(pickaxeItem, CharacterStats.Instance);
+
+                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rockPos, miningProfile.AnimationSpeed);
                 // [MP-HOOK] Route rock mining to server in multiplayer.
                 if (TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge))
                 {
                     bridge?.RequestHitRock(rockcell);
                     return;
                 }
-                rock.Hit();
-                SoilManager.Instance.OnHitRock(rockcell);
+                rock.Hit(
+                    player.gameObject,
+                    pickaxeItem,
+                    miningProfile.ToolTier,
+                    miningProfile.MiningDamage,
+                    miningProfile.Luck,
+                    miningProfile.MiningYieldBonus);
+                if (rock == null || rock.IsBroken)
+                {
+                    SoilManager.Instance.OnHitRock(rockcell);
+                }
             }
             // [MP-HOOK] Allow Pickaxe to remove placed structures back into item drops.
             else if (PlaceableNetworkBridge.IsStructureAtCell(mouseCell))

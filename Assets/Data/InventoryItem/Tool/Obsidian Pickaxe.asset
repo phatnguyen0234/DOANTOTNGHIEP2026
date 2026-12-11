@@ -13,14 +13,19 @@ MonoBehaviour:
   m_Name: Obsidian Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: obsidian_pickaxe
-  itemName: "Cuốc Chim Hắc Diệu Thạch (Obsidian Pickaxe)"
-  description: "Cuốc chim Hắc Diệu Thạch cứng cáp dùng để khai thác quặng và đập đá."
+  itemName: "Cu\u1ED1c Chim H\u1EAFc Di\u1EC7u Th\u1EA1ch (Obsidian Pickaxe)"
+  description: "Cu\u1ED1c chim H\u1EAFc Di\u1EC7u Th\u1EA1ch c\u1EE9ng c\xE1p d\xF9ng
+    \u0111\u1EC3 khai th\xE1c qu\u1EB7ng v\xE0 \u0111\u1EADp \u0111\xE1."
   icon: {fileID: 5807921338739458136, guid: 9eacdf0471e52ce4eb35e06a099bc0bc, type: 3}
   itemType: 5
   toolType: 4
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 11400000, guid: 294ed79eb1dd13345aab60fc8e19e932, type: 2}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   maxStack: 1
   buyPrice: 32000

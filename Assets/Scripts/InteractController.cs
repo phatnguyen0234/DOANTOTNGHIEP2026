@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// Handles player interaction raycasts. Attached to the player's main camera.
@@ -44,6 +45,11 @@ public class InteractController : MonoBehaviour
 
     private void TryInteract()
     {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
+            return;
+        }
+
         if (_mainCamera == null) _mainCamera = Camera.main;
         if (_mainCamera == null) return;
 

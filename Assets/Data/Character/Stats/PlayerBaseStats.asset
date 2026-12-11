@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed3d4c8d032d6934d86d72abf0d1f995, type: 3}
+  m_Name: PlayerBaseStats
+  m_EditorClassIdentifier: Game.CharacterStats::CharacterBaseStatsData
+  baseStats:
+  - statType: 100
+    value: 100
+  - statType: 101
+    value: 270
+  - statType: 102
+    value: 8
+  - statType: 200
+    value: 0
+  - statType: 201
+    value: 1
+  - statType: 202
+    value: 0
+  - statType: 203
+    value: 1
+  - statType: 204
+    value: 0
+  - statType: 205
+    value: 0
+  - statType: 300
+    value: 0
+  - statType: 301
+    value: 1
+  - statType: 600
+    value: 0
+  - statType: 103
+    value: 1
+  - statType: 104
+    value: 1
+  - statType: 206
+    value: 0
+  - statType: 302
+    value: 0
+  - statType: 601
+    value: 2
+  - statType: 400
+    value: 1
+  - statType: 401
+    value: 0
+  - statType: 402
+    value: 0
+  - statType: 500
+    value: 0
+  - statType: 501
+    value: 0
+  - statType: 502
+    value: 0
+  - statType: 602
+    value: 1

@@ -13,14 +13,19 @@ MonoBehaviour:
   m_Name: Gold Ring
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: gold_ring
-  itemName: "Nhẫn Vàng (Gold Ring)"
-  description: "Chiếc nhẫn vàng tinh xảo tăng chỉ số may mắn."
+  itemName: "Nh\u1EABn V\xE0ng (Gold Ring)"
+  description: "Chi\u1EBFc nh\u1EABn v\xE0ng tinh x\u1EA3o t\u0103ng ch\u1EC9 s\u1ED1
+    may m\u1EAFn."
   icon: {fileID: -6322795371227026142, guid: c65da601c43a5cf42b2de522d9695288, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: f43895af3af674a43821516c1ab43857, type: 2}
   animationTrigger: 
   maxStack: 1
   buyPrice: 1400
