@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: crimson_sword
   itemName: "Ki\u1EBFm Huy\u1EBFt Nguy\u1EC7t (Crimson Sword)"
-  description: "Thanh ki\u1EBFm Huy\u1EBFt Nguy\u1EC7t s\u1EAFc l\u1EB9m g\xE2y s\xE1t
-    th\u01B0\u01A1ng cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "Thanh huy\u1EBFt ki\u1EBFm r\u1EF1c ch\xE1y s\u1EE9c m\u1EA1nh, d\u1EC5
+    d\xE0ng c\xE0n qu\xE9t t\u1EA7ng qu\xE1i d\xE0y \u0111\u1EB7c. S\xE1t th\u01B0\u01A1ng
+    55, ch\xED m\u1EA1ng 16%."
   icon: {fileID: 712035800519618848, guid: ed16b80ed7431a24980745a053f6d937, type: 3}
   itemType: 8
   toolType: 10
@@ -23,10 +24,9 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
-  placeableType: 0
-  placeablePrefab: {fileID: 0}
+  weaponData: {fileID: 11400000, guid: a78b9eba8b005d84a8ee28c9b87e9174, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
-  buyPrice: 720
-  sellPrice: 390
+  buyPrice: 5500
+  sellPrice: 2400
   canSell: 1

@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: frost_sword
   itemName: "Ki\u1EBFm B\u0103ng Tuy\u1EBFt (Frost Sword)"
-  description: "Thanh ki\u1EBFm B\u0103ng Tuy\u1EBFt s\u1EAFc l\u1EB9m g\xE2y s\xE1t
-    th\u01B0\u01A1ng cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "Thanh ki\u1EBFm h\xE0n b\u0103ng s\u1EAFc l\u1EA1nh v\u1EDBi v\xF9ng
+    ch\xE9m r\u1ED9ng v\xE0 l\u1EF1c \u0111\u1EA9y l\xF9i m\u1EA1nh. S\xE1t th\u01B0\u01A1ng
+    64, ch\xED m\u1EA1ng 18%."
   icon: {fileID: 712035800519618848, guid: 2ff899291cb844f4fbfe94f506547e25, type: 3}
   itemType: 8
   toolType: 10
@@ -23,10 +24,9 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
-  placeableType: 0
-  placeablePrefab: {fileID: 0}
+  weaponData: {fileID: 11400000, guid: e217f3e1779749b439ba121fa87d274a, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
-  buyPrice: 1110
-  sellPrice: 600
+  buyPrice: 9000
+  sellPrice: 4000
   canSell: 1

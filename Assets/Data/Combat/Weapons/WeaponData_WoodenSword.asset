@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e01134a1e40330e4d9465cfd748b08f5, type: 3}
+  m_Name: WeaponData_WoodenSword
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: "Ki\u1EBFm G\u1ED7 (Wood Sword)"
+  itemData: {fileID: 11400000, guid: 01840eebba2ced93d567871dc445d0a6, type: 2}
+  damage: 12
+  attackCooldown: 0.4
+  attackRange: 1.3
+  hitboxSize: {x: 1.55, y: 1.25}
+  knockbackForce: 4.8
+  critChance: 0.05
+  critMultiplier: 1.5
+  staminaCost: 0
+  animationSpeed: 1
+  slashColor: {r: 1, g: 0.95, b: 0.84, a: 0.65}
+  slashScale: 0.9
+  bonusNote: "V\u0169 kh\xED t\u1EADp s\u1EF1 cho c\xE1c t\u1EA7ng h\u1EA7m \u0111\u1EA7u."

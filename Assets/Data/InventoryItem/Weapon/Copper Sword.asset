@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_sword
   itemName: "Ki\u1EBFm \u0110\u1ED3ng (Copper Sword)"
-  description: "Thanh ki\u1EBFm \u0110\u1ED3ng s\u1EAFc l\u1EB9m g\xE2y s\xE1t th\u01B0\u01A1ng
-    cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "Thanh ki\u1EBFm \u0111\u1ED3ng r\xE8n ch\u1EAFc tay, d\u1EC5 d\xE0ng
+    \u0111\u1ED1i ph\xF3 qu\xE1i v\u1EADt t\u1EA7ng n\xF4ng. S\xE1t th\u01B0\u01A1ng
+    18, ch\xED m\u1EA1ng 6%."
   icon: {fileID: 712035800519618848, guid: 5b84062d9563f9144a246b72ef1e52f1, type: 3}
   itemType: 8
   toolType: 10
@@ -23,10 +24,9 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
-  placeableType: 0
-  placeablePrefab: {fileID: 0}
+  weaponData: {fileID: 11400000, guid: 0a58ae87eea09894b816f88bf201eda4, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
-  buyPrice: 95
-  sellPrice: 50
+  buyPrice: 250
+  sellPrice: 100
   canSell: 1

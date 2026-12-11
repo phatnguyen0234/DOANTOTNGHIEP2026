@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b0e906cc5b6a8c4380124595039504c, type: 3}
+  m_Name: MineFloor_26
+  m_EditorClassIdentifier: Assembly-CSharp::MineFloorData
+  floorNumber: 26
+  floorType: 0
+  mapData: {fileID: 11400000, guid: 9354dc45a5eb62b4099fb3e874b8345e, type: 2}
+  zone: 0
+  theme: {fileID: 11400000, guid: 3bf37e0070e7e254f8618e5195672a2d, type: 2}
+  rockCountRange: {x: 30, y: 39}
+  oreCountRange: {x: 16, y: 20}
+  enemyCountRange: {x: 6, y: 8}
+  rockPrefabs:
+  - {fileID: 6957884947673948257, guid: 8be40a8530ebe61429f81e967539aa5a, type: 3}
+  - {fileID: 147000752323043375, guid: 7c9509f58351856448e3eabf021966dd, type: 3}
+  - {fileID: -8903526184054580091, guid: 53c411dd06638184f817d9c403c0b2ec, type: 3}
+  - {fileID: 4342934396120181516, guid: 4d43ec34541202c4a9e91e6dbd1be9ba, type: 3}
+  rockDropTable: {fileID: 11400000, guid: ed95bcdabb3e2c4450858022a58926b3, type: 2}
+  rockDurability: 2
+  orePrefabs:
+  - {fileID: 1529829628753728118, guid: 31aa5e0098dd7f949b1a4de362e89f48, type: 3}
+  - {fileID: 1529829628753728118, guid: 31aa5e0098dd7f949b1a4de362e89f48, type: 3}
+  - {fileID: 8760719735437596989, guid: a498a59d7e663e14dae6664ef94f2ed3, type: 3}
+  - {fileID: 8760719735437596989, guid: a498a59d7e663e14dae6664ef94f2ed3, type: 3}
+  oreDropTable: {fileID: 0}
+  oreDurability: 2
+  enemyPrefabs:
+  - {fileID: 1688462214975290310, guid: b377f2f07fbe5a247aa34d5ac4b503c0, type: 3}
+  - {fileID: 1688462214975290310, guid: b377f2f07fbe5a247aa34d5ac4b503c0, type: 3}
+  - {fileID: 5155605643869478254, guid: 19f4f9a971ecfd24f99d124324a4017c, type: 3}
+  - {fileID: 5155605643869478254, guid: 19f4f9a971ecfd24f99d124324a4017c, type: 3}
+  - {fileID: 4050877273627951792, guid: e7c74db223da2944db3b780639042b64, type: 3}
+  - {fileID: 4050877273627951792, guid: e7c74db223da2944db3b780639042b64, type: 3}
+  - {fileID: 1940415533794292822, guid: fca316db0d1c4ac4b9c252544d8d2f47, type: 3}
+  enemyDropTable: {fileID: 0}
+  enemyHpMultiplier: 1.64
+  enemyDamageMultiplier: 1.42
+  exitCondition: 1
+  exitChancePerRock: 0.131
+  guaranteedExitAfterRocksBroken: 12
+  isElevatorCheckpoint: 0
+  hasRewardChest: 0
+  fixedRewards: []

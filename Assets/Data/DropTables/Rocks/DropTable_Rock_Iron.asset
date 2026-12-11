@@ -19,27 +19,32 @@ MonoBehaviour:
     dropChance: 1
     affectedByLuck: 0
     affectedByToolLevel: 1
+    affectedByYieldBonus: 1
   - item: {fileID: 11400000, guid: 001d66e6866677b80c192ddb90d4f265, type: 2}
     minAmount: 1
     maxAmount: 2
     dropChance: 0.7
     affectedByLuck: 0
     affectedByToolLevel: 0
+    affectedByYieldBonus: 1
   - item: {fileID: 11400000, guid: 08af9a93f6ecf005f96961591daf1614, type: 2}
     minAmount: 1
     maxAmount: 2
     dropChance: 0.4
     affectedByLuck: 1
     affectedByToolLevel: 0
+    affectedByYieldBonus: 0
   - item: {fileID: 11400000, guid: 118759a395dcb8d433b9e74e3f80e251, type: 2}
     minAmount: 1
     maxAmount: 1
     dropChance: 0.08
     affectedByLuck: 1
     affectedByToolLevel: 0
+    affectedByYieldBonus: 0
   - item: {fileID: 11400000, guid: 978a75055b769d9503014e0aa779c12a, type: 2}
     minAmount: 1
     maxAmount: 1
     dropChance: 0.05
     affectedByLuck: 1
     affectedByToolLevel: 0
+    affectedByYieldBonus: 0

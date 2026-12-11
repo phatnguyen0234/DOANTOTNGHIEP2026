@@ -208,6 +208,8 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
 
         GameObject playerObj = ResolveSenderPlayerObject(rpcParams.Receive.SenderClientId);
         rock.Hit(playerObj);
+        // Multi-hit rocks (mine ores) stay registered until the final hit breaks them.
+        if (!rock.IsBroken) return;
         _soilManager.OnHitRock(pos);
         _soilManager.rockCells.Remove(pos);
 

@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: fairy_sword
   itemName: "Ki\u1EBFm Th\u1EA7n Ti\xEAn (Fairy Sword)"
-  description: "Thanh ki\u1EBFm Th\u1EA7n Ti\xEAn s\u1EAFc l\u1EB9m g\xE2y s\xE1t
-    th\u01B0\u01A1ng cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "Th\u1EA7n ki\u1EBFm tinh linh nh\u1EB9 t\u1EF1a l\xF4ng h\u1ED3ng
+    nh\u01B0ng \u1EA9n ch\u1EE9a uy l\u1EF1c c\u1EF1c \u0111\u1EA1i. S\xE1t th\u01B0\u01A1ng
+    84, ch\xED m\u1EA1ng 25%."
   icon: {fileID: 712035800519618848, guid: d59c14ded95452e4c9bf7029b37d9d30, type: 3}
   itemType: 8
   toolType: 10
@@ -23,10 +24,9 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
-  placeableType: 0
-  placeablePrefab: {fileID: 0}
+  weaponData: {fileID: 11400000, guid: 682d374069590cf46be7489a77666cd0, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
-  buyPrice: 2850
-  sellPrice: 1540
+  buyPrice: 22000
+  sellPrice: 10000
   canSell: 1

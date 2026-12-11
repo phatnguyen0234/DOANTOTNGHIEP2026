@@ -17,6 +17,10 @@ public class FishingMinigame : MonoBehaviour
     [Tooltip("UI hiển thị Minigame.")]
     [SerializeField] private FishingMinigameUI minigameUI;
 
+    [Header("Difficulty Tuning")]
+    [Tooltip("Hệ số tốc độ tụt tiến độ theo FishData.Difficulty: x = cá dễ nhất (0), y = cá khó nhất (100).")]
+    [SerializeField] private Vector2 difficultyLossMultiplier = new Vector2(0.8f, 1.4f);
+
     public bool IsActive { get; private set; } = false;
     public FishData CurrentFish { get; private set; }
 
@@ -64,9 +68,16 @@ public class FishingMinigame : MonoBehaviour
 
         gameObject.SetActive(true);
 
-        float barMultiplier = rod != null ? rod.BarSizeMultiplier : 1.0f;
-        float gainMult = rod != null ? rod.ProgressGainMultiplier : 1.0f;
-        float lossRed = rod != null ? rod.ProgressLossReduction : 1.0f;
+        float fishingPowerBonus = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.FishingPowerBonus) : 0f;
+        float fishingControl = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.FishingControl) : 0f;
+
+        float barMultiplier = (rod != null ? rod.BarSizeMultiplier : 1.0f) + fishingControl;
+        float gainMult = (rod != null ? rod.ProgressGainMultiplier : 1.0f) + fishingPowerBonus;
+        float lossRed = (rod != null ? rod.ProgressLossReduction : 1.0f) + fishingControl * 0.5f;
+
+        // Cá khó làm thanh tiến độ tụt nhanh hơn (chia vào hệ số giảm tụt của cần câu/chỉ số)
+        float difficulty01 = fish != null ? Mathf.Clamp01(fish.Difficulty / 100f) : 0.3f;
+        lossRed /= Mathf.Max(0.1f, Mathf.Lerp(difficultyLossMultiplier.x, difficultyLossMultiplier.y, difficulty01));
 
         if (barPhysics != null) barPhysics.Initialize(barMultiplier);
         if (fishMovement != null) fishMovement.Initialize(fish);

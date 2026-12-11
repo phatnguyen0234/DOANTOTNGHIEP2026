@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: obsidian_sword
   itemName: "Ki\u1EBFm H\u1EAFc Di\u1EC7u Th\u1EA1ch (Obsidian Sword)"
-  description: "Thanh ki\u1EBFm H\u1EAFc Di\u1EC7u Th\u1EA1ch s\u1EAFc l\u1EB9m g\xE2y
-    s\xE1t th\u01B0\u01A1ng cao khi chi\u1EBFn \u0111\u1EA5u."
+  description: "Thanh ki\u1EBFm r\xE8n t\u1EEB h\u1EAFc di\u1EC7n th\u1EA1ch hi\u1EBFm
+    c\xF3 v\u1EDBi uy l\u1EF1c h\u1EE7y di\u1EC7t m\u1ECDi qu\xE1i v\u1EADt h\u1EA7m
+    m\u1ECF. S\xE1t th\u01B0\u01A1ng 98, ch\xED m\u1EA1ng 25%."
   icon: {fileID: 712035800519618848, guid: 6e161cef3dd46cb4692e7bf738a87fa1, type: 3}
   itemType: 8
   toolType: 10
@@ -23,10 +24,9 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
-  placeableType: 0
-  placeablePrefab: {fileID: 0}
+  weaponData: {fileID: 11400000, guid: 140ae9f5210ecc744b3d5de4ab9003a4, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
-  buyPrice: 2200
-  sellPrice: 1190
+  buyPrice: 32000
+  sellPrice: 15000
   canSell: 1

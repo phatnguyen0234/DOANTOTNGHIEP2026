@@ -16,7 +16,8 @@ public class CraftingTable : MonoBehaviour, IInteractable
 
     public bool CanInteract(GameObject interactor)
     {
-        return true;
+        if (interactor == null) return false;
+        return Vector2.Distance(interactor.transform.position, transform.position) <= autoCloseDistance;
     }
 
     public bool IsOpen
