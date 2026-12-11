@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Orange
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: orange
-  itemName: "Cam (Orange)"
-  description: "Quả cam mọng nước vỏ thơm, vị chua ngọt giải nhiệt."
+  itemName: Cam (Orange)
+  description: "Qu\u1EA3 cam m\u1ECDng n\u01B0\u1EDBc v\u1ECF th\u01A1m, v\u1ECB
+    chua ng\u1ECDt gi\u1EA3i nhi\u1EC7t."
   icon: {fileID: 4121880872312635667, guid: 2afd8effea360854ca701468b71b783e, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Orange
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 180
+  buyPrice: 200
   sellPrice: 120
   canSell: 1

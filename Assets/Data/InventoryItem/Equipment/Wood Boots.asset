@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Wood Boots
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wood_boots
-  itemName: "Giày Giáp Gỗ (Wood Boots)"
-  description: "Đôi giày Gỗ êm ái tăng tốc độ và bảo vệ đôi chân."
+  itemName: "Gi\xE0y Gi\xE1p G\u1ED7 (Wood Boots)"
+  description: "\u0110\xF4i gi\xE0y G\u1ED7 \xEAm \xE1i t\u0103ng t\u1ED1c \u0111\u1ED9
+    v\xE0 b\u1EA3o v\u1EC7 \u0111\xF4i ch\xE2n."
   icon: {fileID: 7902364575885455685, guid: 7449767637b960f41a48756c84476af5, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 100
-  sellPrice: 40
+  buyPrice: 60
+  sellPrice: 30
   canSell: 1

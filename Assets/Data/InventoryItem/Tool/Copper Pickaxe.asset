@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Copper Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_pickaxe
-  itemName: "Cuốc Chim Đồng (Copper Pickaxe)"
-  description: "Cuốc chim Đồng cứng cáp dùng để khai thác quặng và đập đá."
+  itemName: "Cu\u1ED1c Chim \u0110\u1ED3ng (Copper Pickaxe)"
+  description: "Cu\u1ED1c chim \u0110\u1ED3ng c\u1EE9ng c\xE1p d\xF9ng \u0111\u1EC3
+    khai th\xE1c qu\u1EB7ng v\xE0 \u0111\u1EADp \u0111\xE1."
   icon: {fileID: 5807921338739458136, guid: ef81296f561c53e48a0b599fa6f5a1f3, type: 3}
   itemType: 5
   toolType: 4
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 250
-  sellPrice: 100
+  buyPrice: 120
+  sellPrice: 60
   canSell: 1

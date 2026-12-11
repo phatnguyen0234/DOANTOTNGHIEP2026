@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Wood Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wood_pickaxe
-  itemName: "Cuốc Chim Gỗ (Wood Pickaxe)"
-  description: "Cuốc chim Gỗ cứng cáp dùng để khai thác quặng và đập đá."
+  itemName: "Cu\u1ED1c Chim G\u1ED7 (Wood Pickaxe)"
+  description: "Cu\u1ED1c chim G\u1ED7 c\u1EE9ng c\xE1p d\xF9ng \u0111\u1EC3 khai
+    th\xE1c qu\u1EB7ng v\xE0 \u0111\u1EADp \u0111\xE1."
   icon: {fileID: 5807921338739458136, guid: b75bad042d7115547be5bc53a9a57a4d, type: 3}
   itemType: 5
   toolType: 4
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 100
-  sellPrice: 40
+  buyPrice: 60
+  sellPrice: 30
   canSell: 1

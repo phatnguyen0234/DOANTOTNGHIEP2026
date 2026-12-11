@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Fairy Arrow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: fairy_arrow
-  itemName: "Mũi Tên Thần Tiên (Fairy Arrow)"
-  description: "Mũi tên Thần Tiên dùng làm đạn bắn cho cung."
+  itemName: "M\u0169i T\xEAn Th\u1EA7n Ti\xEAn (Fairy Arrow)"
+  description: "M\u0169i t\xEAn Th\u1EA7n Ti\xEAn d\xF9ng l\xE0m \u0111\u1EA1n b\u1EAFn
+    cho cung."
   icon: {fileID: -4346244404228752641, guid: 8af098c80d76a9243b7a4c7b6385b26a, type: 3}
   itemType: 6
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 190
-  sellPrice: 90
+  buyPrice: 480
+  sellPrice: 270
   canSell: 1

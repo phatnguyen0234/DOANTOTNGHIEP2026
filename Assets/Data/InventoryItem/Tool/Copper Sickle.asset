@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Copper Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_sickle
-  itemName: "Liềm Đồng (Copper Sickle)"
-  description: "Liềm Đồng bén ngót dùng để gặt lúa và cắt cỏ dại."
+  itemName: "Li\u1EC1m \u0110\u1ED3ng (Copper Sickle)"
+  description: "Li\u1EC1m \u0110\u1ED3ng b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3 g\u1EB7t
+    l\xFAa v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: 2f4cf514a430ea5468e49f25853712c7, type: 3}
   itemType: 5
   toolType: 9
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 250
-  sellPrice: 100
+  buyPrice: 140
+  sellPrice: 70
   canSell: 1

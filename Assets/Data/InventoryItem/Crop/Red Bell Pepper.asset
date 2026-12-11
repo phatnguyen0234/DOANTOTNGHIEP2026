@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Red Bell Pepper
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: red_bell_pepper
-  itemName: "Ớt Chuông Đỏ (Red Bell Pepper)"
-  description: "Ớt chuông đỏ ngọt thơm, tạo màu sắc bắt mắt."
+  itemName: "\u1EDAt Chu\xF4ng \u0110\u1ECF (Red Bell Pepper)"
+  description: "\u1EDAt chu\xF4ng \u0111\u1ECF ng\u1ECDt th\u01A1m, t\u1EA1o m\xE0u
+    s\u1EAFc b\u1EAFt m\u1EAFt."
   icon: {fileID: 5515942814646898768, guid: 58477372802b3ed45abbf108d1e3ee65, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Red Bell Pepper
+  cropId: 
   cropData: {fileID: 11400000, guid: aa3578191991ba017c90f7563f10a023, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 130
+  buyPrice: 140
   sellPrice: 85
   canSell: 1

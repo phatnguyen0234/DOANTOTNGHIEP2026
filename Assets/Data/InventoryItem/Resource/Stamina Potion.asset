@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Stamina Potion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: stamina_potion
-  itemName: "Thuốc Thể Lực (Stamina Potion)"
-  description: "Gia tăng thể lực giúp lao động cả ngày không mệt mỏi."
+  itemName: "Thu\u1ED1c Th\u1EC3 L\u1EF1c (Stamina Potion)"
+  description: "Gia t\u0103ng th\u1EC3 l\u1EF1c gi\xFAp lao \u0111\u1ED9ng c\u1EA3
+    ng\xE0y kh\xF4ng m\u1EC7t m\u1ECFi."
   icon: {fileID: -5226445311955339714, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 180
-  sellPrice: 90
+  buyPrice: 580
+  sellPrice: 350
   canSell: 1

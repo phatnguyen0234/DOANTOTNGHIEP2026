@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Asparagus
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: asparagus
-  itemName: "Măng Tây (Asparagus)"
-  description: "Măng tây tươi giòn, giàu vitamin và khoáng chất."
+  itemName: "M\u0103ng T\xE2y (Asparagus)"
+  description: "M\u0103ng t\xE2y t\u01B0\u01A1i gi\xF2n, gi\xE0u vitamin v\xE0 kho\xE1ng
+    ch\u1EA5t."
   icon: {fileID: -5125048416200854798, guid: 8f0fd4d6b95664d4593539275a79d5e3, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Asparagus
+  cropId: 
   cropData: {fileID: 11400000, guid: 260b822f83b04ecde510a1d27077e9b5, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 160
+  buyPrice: 170
   sellPrice: 105
   canSell: 1

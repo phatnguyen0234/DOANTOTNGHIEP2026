@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Green Coconut
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: green_coconut
-  itemName: "Dừa Xiêm (Green Coconut)"
-  description: "Trái dừa xiêm xanh mát, nước ngọt lành giải khát."
+  itemName: "D\u1EEBa Xi\xEAm (Green Coconut)"
+  description: "Tr\xE1i d\u1EEBa xi\xEAm xanh m\xE1t, n\u01B0\u1EDBc ng\u1ECDt l\xE0nh
+    gi\u1EA3i kh\xE1t."
   icon: {fileID: -994354871182947308, guid: 002822a0d0c69c344a8d4749e874195d, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Green Coconut
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 215
+  buyPrice: 230
   sellPrice: 140
   canSell: 1

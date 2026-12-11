@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Frost Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: frost_pickaxe
-  itemName: "Cuốc Chim Băng Tuyết (Frost Pickaxe)"
-  description: "Cuốc chim Băng Tuyết cứng cáp dùng để khai thác quặng và đập đá."
+  itemName: "Cu\u1ED1c Chim B\u0103ng Tuy\u1EBFt (Frost Pickaxe)"
+  description: "Cu\u1ED1c chim B\u0103ng Tuy\u1EBFt c\u1EE9ng c\xE1p d\xF9ng \u0111\u1EC3
+    khai th\xE1c qu\u1EB7ng v\xE0 \u0111\u1EADp \u0111\xE1."
   icon: {fileID: 5807921338739458136, guid: 8c77afcefd55fc14cabb5ca2a6eb8070, type: 3}
   itemType: 5
   toolType: 4
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 9000
-  sellPrice: 4000
+  buyPrice: 1160
+  sellPrice: 610
   canSell: 1

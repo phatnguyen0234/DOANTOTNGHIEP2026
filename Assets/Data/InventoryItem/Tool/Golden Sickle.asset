@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Golden Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: golden_sickle
-  itemName: "Liềm Vàng (Golden Sickle)"
-  description: "Liềm Vàng bén ngót dùng để gặt lúa và cắt cỏ dại."
+  itemName: "Li\u1EC1m V\xE0ng (Golden Sickle)"
+  description: "Li\u1EC1m V\xE0ng b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3 g\u1EB7t l\xFAa
+    v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: cb2eb2bf48129e244a3de22ff9172d86, type: 3}
   itemType: 5
   toolType: 9
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 1400
-  sellPrice: 600
+  buyPrice: 430
+  sellPrice: 230
   canSell: 1

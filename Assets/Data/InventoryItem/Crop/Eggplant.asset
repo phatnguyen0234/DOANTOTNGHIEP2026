@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Eggplant
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: eggplant
-  itemName: "Cà Tím (Eggplant)"
-  description: "Quả cà tím căng bóng, nguyên liệu tuyệt vời cho các món nướng."
+  itemName: "C\xE0 T\xEDm (Eggplant)"
+  description: "Qu\u1EA3 c\xE0 t\xEDm c\u0103ng b\xF3ng, nguy\xEAn li\u1EC7u tuy\u1EC7t
+    v\u1EDDi cho c\xE1c m\xF3n n\u01B0\u1EDBng."
   icon: {fileID: -6905139553319271647, guid: f8344035d0ee47d408eae31daa5b5306, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Eggplant
+  cropId: 
   cropData: {fileID: 11400000, guid: 472edafbe04d15e792bb92225dd122bb, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 110
+  buyPrice: 120
   sellPrice: 75
   canSell: 1

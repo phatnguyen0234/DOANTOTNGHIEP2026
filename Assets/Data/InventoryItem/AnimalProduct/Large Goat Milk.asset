@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Large Goat Milk
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: large_goat_milk
-  itemName: "Sữa Dê Lớn (Large Goat Milk)"
-  description: "Bình sữa dê tươi hảo hạng dồi dào dinh dưỡng."
+  itemName: "S\u1EEFa D\xEA L\u1EDBn (Large Goat Milk)"
+  description: "B\xECnh s\u1EEFa d\xEA t\u01B0\u01A1i h\u1EA3o h\u1EA1ng d\u1ED3i
+    d\xE0o dinh d\u01B0\u1EE1ng."
   icon: {fileID: 1652565662325315748, guid: a1ae0de5d8869654494e6fc03cafb968, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 110
-  sellPrice: 70
+  buyPrice: 120
+  sellPrice: 75
   canSell: 1

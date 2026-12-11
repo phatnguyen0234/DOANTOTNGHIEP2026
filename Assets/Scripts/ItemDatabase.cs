@@ -23,11 +23,28 @@ public class ItemDatabase : MonoBehaviour
 
     private void InitializeItemDictionary()
     {
+        itemDictionary.Clear();
         foreach (ItemData item in itemDatabase)
         {
+            if (item == null)
+            {
+                Debug.LogWarning("[ItemDatabase] Phat hien phan tu null trong itemDatabase!");
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(item.ItemID))
+            {
+                Debug.LogWarning($"[ItemDatabase] Asset '{item.name}' dang bi trong ItemID, bo qua!");
+                continue;
+            }
+
             if (!itemDictionary.ContainsKey(item.ItemID))
             {
                 itemDictionary.Add(item.ItemID, item);
+            }
+            else
+            {
+                Debug.LogWarning($"[ItemDatabase] Trung ItemID '{item.ItemID}' giua '{itemDictionary[item.ItemID].name}' va '{item.name}'!");
             }
         }
     }

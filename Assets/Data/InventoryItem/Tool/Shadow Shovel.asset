@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Shadow Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: shadow_shovel
-  itemName: "Xẻng Hắc Ám (Shadow Shovel)"
-  description: "Xẻng Hắc Ám đào đất, bứng cây và dọn dẹp nông trại."
+  itemName: "X\u1EBBng H\u1EAFc \xC1m (Shadow Shovel)"
+  description: "X\u1EBBng H\u1EAFc \xC1m \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng c\xE2y
+    v\xE0 d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: e0a02903a15b275418142bbe80e22180, type: 3}
   itemType: 5
   toolType: 2
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 14000
-  sellPrice: 6500
+  buyPrice: 800
+  sellPrice: 430
   canSell: 1

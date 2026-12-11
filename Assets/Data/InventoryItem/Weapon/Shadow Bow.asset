@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Shadow Bow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: shadow_bow
-  itemName: "Cung Hắc Ám (Shadow Bow)"
-  description: "Cây cung Hắc Ám tầm xa uy lực giúp tấn công từ cự ly an toàn."
+  itemName: "Cung H\u1EAFc \xC1m (Shadow Bow)"
+  description: "C\xE2y cung H\u1EAFc \xC1m t\u1EA7m xa uy l\u1EF1c gi\xFAp t\u1EA5n
+    c\xF4ng t\u1EEB c\u1EF1 ly an to\xE0n."
   icon: {fileID: -7856493677412862020, guid: 4fe0d5524a2d9d54e8e0cac1cc6e94d0, type: 3}
   itemType: 8
   toolType: 11
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 14000
-  sellPrice: 6500
+  buyPrice: 1710
+  sellPrice: 900
   canSell: 1

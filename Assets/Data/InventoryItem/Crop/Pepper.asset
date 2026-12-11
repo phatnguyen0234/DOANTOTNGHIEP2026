@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Pepper
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: pepper
-  itemName: "Hạt Tiêu (Pepper)"
-  description: "Hạt tiêu đen thơm cay ấm nồng, gia vị cơ bản."
+  itemName: "H\u1EA1t Ti\xEAu (Pepper)"
+  description: "H\u1EA1t ti\xEAu \u0111en th\u01A1m cay \u1EA5m n\u1ED3ng, gia v\u1ECB
+    c\u01A1 b\u1EA3n."
   icon: {fileID: 2708099430083492396, guid: 8ae8b49ca3b0ff449ace8638e1c867e2, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Pepper
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 100
+  buyPrice: 110
   sellPrice: 65
   canSell: 1

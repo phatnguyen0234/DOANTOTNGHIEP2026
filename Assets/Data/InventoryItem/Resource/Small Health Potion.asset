@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Small Health Potion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: small_health_potion
-  itemName: "Bình Máu Nhỏ (Small Health Potion)"
-  description: "Bình thuốc hồi phục một lượng nhỏ sinh lực."
+  itemName: "B\xECnh M\xE1u Nh\u1ECF (Small Health Potion)"
+  description: "B\xECnh thu\u1ED1c h\u1ED3i ph\u1EE5c m\u1ED9t l\u01B0\u1EE3ng nh\u1ECF
+    sinh l\u1EF1c."
   icon: {fileID: 1185527514606905908, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 60
-  sellPrice: 30
+  buyPrice: 400
+  sellPrice: 240
   canSell: 1

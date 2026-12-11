@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Parsnip
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: parsnip
-  itemName: "Củ Cải Chuối (Parsnip)"
-  description: "Củ cải trắng thơm ngọt dịu, nướng hoặc nấu súp rất ngon."
+  itemName: "C\u1EE7 C\u1EA3i Chu\u1ED1i (Parsnip)"
+  description: "C\u1EE7 c\u1EA3i tr\u1EAFng th\u01A1m ng\u1ECDt d\u1ECBu, n\u01B0\u1EDBng
+    ho\u1EB7c n\u1EA5u s\xFAp r\u1EA5t ngon."
   icon: {fileID: -7453499716436744527, guid: 4f51c9e4f16453a418713dc15b2fd1c9, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Parsnip
+  cropId: 
   cropData: {fileID: 11400000, guid: a49cc7b55cc26f53b8ac98a824650eb7, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 90
+  buyPrice: 100
   sellPrice: 60
   canSell: 1

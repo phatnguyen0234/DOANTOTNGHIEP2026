@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Frost Hoe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: frost_hoe
-  itemName: "Cuốc Băng Tuyết (Frost Hoe)"
-  description: "Cuốc Băng Tuyết dùng để xới đất chuẩn bị gieo trồng mùa vụ."
+  itemName: "Cu\u1ED1c B\u0103ng Tuy\u1EBFt (Frost Hoe)"
+  description: "Cu\u1ED1c B\u0103ng Tuy\u1EBFt d\xF9ng \u0111\u1EC3 x\u1EDBi \u0111\u1EA5t
+    chu\u1EA9n b\u1ECB gieo tr\u1ED3ng m\xF9a v\u1EE5."
   icon: {fileID: -3190335049457495340, guid: c07e419beb9598e4c9d2f2adddc7fd35, type: 3}
   itemType: 5
   toolType: 1
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 9000
-  sellPrice: 4000
+  buyPrice: 580
+  sellPrice: 310
   canSell: 1

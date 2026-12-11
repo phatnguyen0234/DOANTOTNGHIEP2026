@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Green Beans
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: green_beans
-  itemName: "Đậu Que (Green Beans)"
-  description: "Đậu que xanh non mơn mởn, xào hay luộc đều ngon."
+  itemName: "\u0110\u1EADu Que (Green Beans)"
+  description: "\u0110\u1EADu que xanh non m\u01A1n m\u1EDFn, x\xE0o hay lu\u1ED9c
+    \u0111\u1EC1u ngon."
   icon: {fileID: 3424251920546145486, guid: 3c5d4bde20a3cb34f96654050ac12bf3, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Green Beans
+  cropId: 
   cropData: {fileID: 11400000, guid: 692b27b0f03d03ea6d3dd6724880ffdf, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 85
+  buyPrice: 90
   sellPrice: 55
   canSell: 1

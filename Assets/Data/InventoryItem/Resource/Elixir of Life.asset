@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Elixir of Life
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: elixir_of_life
-  itemName: "Tiên Dược Hồi Sinh (Elixir of Life)"
-  description: "Tiên dược thần kỳ phục hồi toàn bộ thể trạng và sinh lực tức thì."
+  itemName: "Ti\xEAn D\u01B0\u1EE3c H\u1ED3i Sinh (Elixir of Life)"
+  description: "Ti\xEAn d\u01B0\u1EE3c th\u1EA7n k\u1EF3 ph\u1EE5c h\u1ED3i to\xE0n
+    b\u1ED9 th\u1EC3 tr\u1EA1ng v\xE0 sinh l\u1EF1c t\u1EE9c th\xEC."
   icon: {fileID: -6202940564662568092, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 20
-  buyPrice: 800
-  sellPrice: 400
+  buyPrice: 29900
+  sellPrice: 17550
   canSell: 1

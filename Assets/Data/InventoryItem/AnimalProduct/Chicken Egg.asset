@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: Chicken Egg
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: chicken_egg
-  itemName: "Trứng Gà (Chicken Egg)"
-  description: "Quả trứng gà tươi ngon giàu dinh dưỡng."
+  itemName: "Tr\u1EE9ng G\xE0 (Chicken Egg)"
+  description: "Qu\u1EA3 tr\u1EE9ng g\xE0 t\u01B0\u01A1i ngon gi\xE0u dinh d\u01B0\u1EE1ng."
   icon: {fileID: -2416821715291691718, guid: 85613999a14b44f45ae7c8cf49751f13, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 30
+  buyPrice: 35
   sellPrice: 20
   canSell: 1

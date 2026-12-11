@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Strawberry
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: strawberry
-  itemName: "Dâu Tây (Strawberry)"
-  description: "Quả dâu tây đỏ thắm thơm ngát, vị chua ngọt mê say."
+  itemName: "D\xE2u T\xE2y (Strawberry)"
+  description: "Qu\u1EA3 d\xE2u t\xE2y \u0111\u1ECF th\u1EAFm th\u01A1m ng\xE1t,
+    v\u1ECB chua ng\u1ECDt m\xEA say."
   icon: {fileID: 1775669009216684005, guid: beac9e647bc9a504b9f4e62d722961ac, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Strawberry
+  cropId: 
   cropData: {fileID: 11400000, guid: 63d59142788bd80439b687985876e956, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 130
+  buyPrice: 140
   sellPrice: 85
   canSell: 1

@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Crimson Bow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: crimson_bow
-  itemName: "Cung Huyết Nguyệt (Crimson Bow)"
-  description: "Cây cung Huyết Nguyệt tầm xa uy lực giúp tấn công từ cự ly an toàn."
+  itemName: "Cung Huy\u1EBFt Nguy\u1EC7t (Crimson Bow)"
+  description: "C\xE2y cung Huy\u1EBFt Nguy\u1EC7t t\u1EA7m xa uy l\u1EF1c gi\xFAp
+    t\u1EA5n c\xF4ng t\u1EEB c\u1EF1 ly an to\xE0n."
   icon: {fileID: -7856493677412862020, guid: bc52efe3296ca3d46877e041e3411f58, type: 3}
   itemType: 8
   toolType: 11
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 5500
-  sellPrice: 2400
+  buyPrice: 840
+  sellPrice: 450
   canSell: 1

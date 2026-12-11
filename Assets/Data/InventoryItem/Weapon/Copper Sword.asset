@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Copper Sword
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_sword
-  itemName: "Kiếm Đồng (Copper Sword)"
-  description: "Thanh kiếm Đồng sắc lẹm gây sát thương cao khi chiến đấu."
+  itemName: "Ki\u1EBFm \u0110\u1ED3ng (Copper Sword)"
+  description: "Thanh ki\u1EBFm \u0110\u1ED3ng s\u1EAFc l\u1EB9m g\xE2y s\xE1t th\u01B0\u01A1ng
+    cao khi chi\u1EBFn \u0111\u1EA5u."
   icon: {fileID: 712035800519618848, guid: 5b84062d9563f9144a246b72ef1e52f1, type: 3}
   itemType: 8
   toolType: 10
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 250
-  sellPrice: 100
+  buyPrice: 95
+  sellPrice: 50
   canSell: 1

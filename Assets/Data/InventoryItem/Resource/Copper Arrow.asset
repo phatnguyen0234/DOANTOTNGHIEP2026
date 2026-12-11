@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Copper Arrow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_arrow
-  itemName: "Mũi Tên Đồng (Copper Arrow)"
-  description: "Mũi tên Đồng dùng làm đạn bắn cho cung."
+  itemName: "M\u0169i T\xEAn \u0110\u1ED3ng (Copper Arrow)"
+  description: "M\u0169i t\xEAn \u0110\u1ED3ng d\xF9ng l\xE0m \u0111\u1EA1n b\u1EAFn
+    cho cung."
   icon: {fileID: -4346244404228752641, guid: 69a395bb3c44cdf4eb9b37a900b4fb89, type: 3}
   itemType: 6
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 8
-  sellPrice: 3
+  buyPrice: 25
+  sellPrice: 13
   canSell: 1

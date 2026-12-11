@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Shadow Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: shadow_pickaxe
-  itemName: "Cuốc Chim Hắc Ám (Shadow Pickaxe)"
-  description: "Cuốc chim Hắc Ám cứng cáp dùng để khai thác quặng và đập đá."
+  itemName: "Cu\u1ED1c Chim H\u1EAFc \xC1m (Shadow Pickaxe)"
+  description: "Cu\u1ED1c chim H\u1EAFc \xC1m c\u1EE9ng c\xE1p d\xF9ng \u0111\u1EC3
+    khai th\xE1c qu\u1EB7ng v\xE0 \u0111\u1EADp \u0111\xE1."
   icon: {fileID: 5807921338739458136, guid: 2aa6a384b24ae3a4a8238272feb4bcb7, type: 3}
   itemType: 5
   toolType: 4
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 14000
-  sellPrice: 6500
+  buyPrice: 1620
+  sellPrice: 850
   canSell: 1

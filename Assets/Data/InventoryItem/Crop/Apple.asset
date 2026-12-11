@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Apple
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: apple
-  itemName: "Táo (Apple)"
-  description: "Trái táo tươi đỏ mọng, vị ngọt thơm giòn tan."
+  itemName: "T\xE1o (Apple)"
+  description: "Tr\xE1i t\xE1o t\u01B0\u01A1i \u0111\u1ECF m\u1ECDng, v\u1ECB ng\u1ECDt
+    th\u01A1m gi\xF2n tan."
   icon: {fileID: 7293598183456022363, guid: 6b695ac8bc4f0cf408f15445458b1f40, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Apple
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 200
+  buyPrice: 210
   sellPrice: 130
   canSell: 1
