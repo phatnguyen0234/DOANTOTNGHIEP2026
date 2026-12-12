@@ -55,6 +55,8 @@ public class PlaceableStructure : MonoBehaviour, IInteractable
     public bool CanInteract(GameObject interactor)
     {
         if (interactor == null) return false;
+        // [MP-HOOK] BF-12: a bed with a Bed sleep zone works like the house bed (walk into the zone), not through E / right-click.
+        if (structureType == PlaceableStructureType.Bed && GetComponentInChildren<Bed>(true) != null) return false;
 
         if (structureType == PlaceableStructureType.Chest)
         {

@@ -286,6 +286,13 @@ public class MineSystem : MonoBehaviour
     public void ExitMineToFarm()
     {
         if (isTransitioning) return;
+        // [MP-HOOK] BF-11: check before clearing the floor so a blocked exit keeps the player on a playable map.
+        if (!NetworkSceneTransition.CanLoadScene(out string blockedReason))
+        {
+            Debug.LogWarning($"[MineSystem] Cannot leave the mine: {blockedReason}");
+            if (MineToastUI.Instance != null) MineToastUI.Instance.ShowToast("Chưa thể rời hầm mỏ lúc này", MineToastType.Warn);
+            return;
+        }
         isTransitioning = true;
 
         PlayerMovement player = PlayerMovement.instance;
@@ -315,7 +322,8 @@ public class MineSystem : MonoBehaviour
             ? "Main"
             : MineTransitionContext.ReturnSceneName;
 
-        SceneManager.LoadScene(returnScene);
+        // [MP-HOOK] BF-11: networked sessions must load through NetworkSceneManager, otherwise the player avatar is destroyed.
+        NetworkSceneTransition.LoadScene(returnScene);
     }
 
     private void SubscribeCurrentFloorRocks(List<Rock> rocks)

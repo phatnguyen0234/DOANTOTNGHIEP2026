@@ -23,13 +23,16 @@ public class Bed : MonoBehaviour
     [Tooltip("Thời gian giữ màn hình đen trước và sau khi sang ngày (giây).")]
     [SerializeField] private float blackScreenDuration = 1.5f;
 
-    private enum State { Idle, Asking, Sleeping }
+    // [MP-HOOK] BF-12: Waiting = voted and lying in bed until every player is ready; FallingAsleep = synchronized fade-out.
+    private enum State { Idle, Asking, Waiting, FallingAsleep, Sleeping }
     private State state = State.Idle;
 
     private GameObject dialog;
+    private TMP_Text dialogText;
+    private string askMessage;
     private CanvasGroup screenFade;
     private TMP_Text screenText;
-    
+
 
     // Lúc gắn script: collider (tự thêm, vừa khít hình giường) chuyển thành vùng trigger.
     private void Reset()
@@ -42,18 +45,48 @@ public class Bed : MonoBehaviour
         BuildUI();
     }
 
+    // [MP-HOOK] BF-12: co-op Sleep Vote feedback and the fade shared by everyone in bed.
+    private void OnEnable()
+    {
+        TimeManagerNetworkBridge.OnSleepVoteChanged += HandleSleepVoteChanged;
+        TimeManagerNetworkBridge.OnSleepStarted += HandleNetworkSleepStarted;
+        TimeManagerNetworkBridge.OnSleepCompleted += HandleNetworkSleepCompleted;
+    }
+
+    private void OnDisable()
+    {
+        TimeManagerNetworkBridge.OnSleepVoteChanged -= HandleSleepVoteChanged;
+        TimeManagerNetworkBridge.OnSleepStarted -= HandleNetworkSleepStarted;
+        TimeManagerNetworkBridge.OnSleepCompleted -= HandleNetworkSleepCompleted;
+
+        // [MP-HOOK] BF-12: bed removed (pickaxe) or scene unloaded while the local player lies in it -> release the player.
+        if (state == State.Waiting || state == State.FallingAsleep || state == State.Sleeping)
+        {
+            TimeManagerNetworkBridge bridge = GetSpawnedTimeBridge();
+            if (state == State.Waiting && bridge != null) bridge.CancelSleepVote();
+            if (PlayerMovement.instance != null) PlayerMovement.instance.isSleeping = false;
+            state = State.Idle;
+        }
+    }
+
     private void Update()
     {
+        // [MP-HOOK] BF-12: get out of bed (cancel the vote) before every player is ready.
+        if (state == State.Waiting)
+        {
+            if (Input.GetKeyDown(noKey)) LeaveSleepVote();
+            return;
+        }
+
         if (state != State.Asking) return;
 
         if (Input.GetKeyDown(yesKey))
         {
             // [MP-HOOK] Route sleep confirmation through TimeManagerNetworkBridge Sleep Vote in multiplayer.
-            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening &&
-                TimeManagerNetworkBridge.Instance != null && TimeManagerNetworkBridge.Instance.IsSpawned)
+            TimeManagerNetworkBridge bridge = GetSpawnedTimeBridge();
+            if (bridge != null)
             {
-                SetAsking(false);
-                TimeManagerNetworkBridge.Instance.RequestSleepVote();
+                JoinSleepVote(bridge);
                 return;
             }
             StartCoroutine(SleepRoutine());
@@ -87,7 +120,80 @@ public class Bed : MonoBehaviour
     private void SetAsking(bool asking)
     {
         state = asking ? State.Asking : State.Idle;
+        if (asking) dialogText.text = askMessage;
         dialog.SetActive(asking);
+    }
+
+    // [MP-HOOK] BF-12: Sleep Vote flow (co-op and Play Solo on the farm). The day only changes when every player is in bed.
+    private static TimeManagerNetworkBridge GetSpawnedTimeBridge()
+    {
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        TimeManagerNetworkBridge bridge = TimeManagerNetworkBridge.Instance;
+        return isNetworked && bridge != null && bridge.IsSpawned ? bridge : null;
+    }
+
+    private void JoinSleepVote(TimeManagerNetworkBridge bridge)
+    {
+        state = State.Waiting;
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isSleeping = true;
+
+        int required = Mathf.Max(1, bridge.SleepVoteRequiredCount);
+        ShowWaitingText(Mathf.Min(bridge.SleepVoteReadyCount + 1, required), required);
+        bridge.RequestSleepVote();
+    }
+
+    private void LeaveSleepVote()
+    {
+        TimeManagerNetworkBridge bridge = GetSpawnedTimeBridge();
+        if (bridge != null) bridge.CancelSleepVote();
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isSleeping = false;
+
+        // Still standing on the bed: ask again.
+        SetAsking(true);
+    }
+
+    private void ShowWaitingText(int ready, int required)
+    {
+        dialogText.text = $"Đang chờ mọi người đi ngủ... ({ready}/{required})\n<color=#FFD54F>[{noKey}]</color> Thức dậy";
+    }
+
+    private void HandleSleepVoteChanged(int ready, int required)
+    {
+        if (state == State.Waiting) ShowWaitingText(ready, required);
+    }
+
+    // Every player is in bed: fade out together; the server changes the day once the screens are black.
+    private void HandleNetworkSleepStarted()
+    {
+        if (state != State.Waiting) return;
+
+        state = State.FallingAsleep;
+        dialog.SetActive(false);
+        screenText.text = "Zzz...";
+        StopAllCoroutines();
+        StartCoroutine(Fade(screenFade.alpha, 1f));
+    }
+
+    // The server reached the next morning (vote or 02:00 AM pass-out): wake up like the house bed.
+    private void HandleNetworkSleepCompleted()
+    {
+        if (state != State.Waiting && state != State.FallingAsleep) return;
+
+        StopAllCoroutines();
+        StartCoroutine(NetworkWakeUpRoutine());
+    }
+
+    private IEnumerator NetworkWakeUpRoutine()
+    {
+        state = State.Sleeping;
+        dialog.SetActive(false);
+        if (screenFade.alpha < 1f)
+        {
+            screenText.text = "Zzz...";
+            yield return Fade(screenFade.alpha, 1f);
+        }
+
+        yield return WakeUpRoutine(PlayerMovement.instance);
     }
 
     private IEnumerator SleepRoutine()
@@ -104,6 +210,13 @@ public class Bed : MonoBehaviour
 
     //    PlayerStamina.Instance.ResetStamina();
         TimeManager.GoToSleep();
+        yield return WakeUpRoutine(player);
+    }
+
+    // Shared morning sequence (house bed and co-op Sleep Vote): wake-up point, greeting, fade in, unlock movement.
+    private IEnumerator WakeUpRoutine(PlayerMovement player)
+    {
+        state = State.Sleeping;
         if (player != null && wakeUpPoint != null) player.transform.position = wakeUpPoint.position;
 
         screenText.text = "Chào buổi sáng!\nMột ngày mới đã bắt đầu.";
@@ -146,8 +259,9 @@ public class Bed : MonoBehaviour
         box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0f);
         box.rectTransform.sizeDelta = new Vector2(820f, 170f);
         box.rectTransform.anchoredPosition = new Vector2(0f, 150f);
-        CreateText(box.transform, 40f).text =
-            $"Đi ngủ đến sáng hôm sau?\n<color=#FFD54F>[{yesKey}]</color> Có        <color=#FFD54F>[{noKey}]</color> Không";
+        askMessage = $"Đi ngủ đến sáng hôm sau?\n<color=#FFD54F>[{yesKey}]</color> Có        <color=#FFD54F>[{noKey}]</color> Không";
+        dialogText = CreateText(box.transform, 40f);
+        dialogText.text = askMessage;
         dialog = box.gameObject;
         dialog.SetActive(false);
     }
