@@ -236,8 +236,9 @@ public class NetworkPlayerRegistry : NetworkBehaviour
             return;
         }
 
-        // Spawn with ownership assigned to the client
-        avatarNetworkObj.SpawnAsPlayerObject(clientId, true);
+        // Spawn with ownership assigned to the client.
+        // [MP-HOOK] BF-7: destroyWithScene = false so NGO keeps the avatar during single-mode scene loads (house/store).
+        avatarNetworkObj.SpawnAsPlayerObject(clientId, false);
 
         RegisterPlayerAvatar(clientId, slot, avatarObj.GetComponent<PlayerNetworkAvatar>());
 

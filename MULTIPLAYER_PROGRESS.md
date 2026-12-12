@@ -7,6 +7,7 @@
 - **Last Completed File:** `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs`
 - **Next Action:** Verify diagnostics and whitespace, then report the concise File:Line diff summary.
 - **Known Blockers / Unity Editor Manual Steps Pending:** Attach `PlaceableNetworkBridge`, `TimeManagerNetworkBridge`, and `ShopNetworkBridge` to `WorldNetworkBridges` in `Main.unity`; create `Bed_Network.prefab` & `CraftingTable_Network.prefab` and register in `GameNetworkPrefabs.asset`; configure `ItemData.placeableType` for Bed, Chest, and CraftingTable items.
+- **Post-Merge Bug Audit (2026-12-12):** Open bugs `BF-1`..`BF-10` are listed in `POST-MERGE BUG AUDIT` below. Check the task's **Owner** before picking it up, and log every fix in `FILE MODIFICATION LOG` with its `BF-x` ID.
 
 ## SPRINT OVERVIEW (5-SPRINT ROADMAP)
 - [DONE] **Sprint 1:** Packages, Core Session (Solo / Relay Host / Join Code), Player Movement, Camera, Stamina, Money, InteractController, Minimap
@@ -47,6 +48,31 @@
 - [DONE] **HF-7:** Add unspawned-bridge `Debug.LogWarning` diagnostics, `NetworkListEvent.EventType.Full`/removal handling, and non-silent multiplayer gating in `FarmInputController`, `SoilManagerNetworkBridge`, and `WorldResourceNetworkBridge`
 - [DONE] **HF-8:** Sync `NetworkBootstrapUI` `Players: X/4` HUD via `NetworkPlayerRegistry` `NetworkVariable<int>` (`ActivePlayerCount`) across Host, Clients, and Play Solo
 - [DONE] **HF-9:** Activate `joinCodeDisplayPanel` (`ShowClientSessionHud`) on `Client-1`..`Client-3` in `OnLocalClientConnected` for both Relay Join Code and Local IP sessions
+
+## POST-MERGE BUG AUDIT (2026-12-12, AFTER PR #49/#50 MERGED `feature/multiplayer` INTO `main`)
+Static code review by KienVu on `main` @ `8dfec67d` (not yet verified in Play Mode). Compile state: 0 errors, warnings only.
+Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a `BF-x` row to `FILE MODIFICATION LOG`.
+
+### Breaks Singleplayer / Play Solo
+- [DONE] **BF-1 (Owner: KienVu):** `MinimapUI.LateUpdate` calls `UpdateIcon(localPlayer, mapView)` (line 70) after S1-T8c removed the `playerIcon` field → the player icon never moves; the whole map `RawImage` is offset/hidden instead (the world map panel slides with the player). File: `Assets/Scripts/UI/Minimap/MinimapUI.cs`. **Fix (2026-12-12, compile-checked, awaiting Play Solo re-test):** restored the `playerIcon` field and re-linked it in `Main.unity` (corner minimap → `Canvas/Minimap/MapView/PlayerIcon`, world map → `Canvas/WorldMap/WorldMapView/WorldMapPlayerIcon`).
+- [TODO] **BF-2 (Owner: TBD):** The calendar derives from `TimeManager.totalDaysElapsed` (line 48), but `GameTimeData` only saves `currentHour`/`currentDay`/`currentSeason` (`SaveManager.cs` lines 146, 267) → after loading a save, the first new day resets the date to the start date and the season to Spring (the season map flips back too). Files: `TimeManager.cs`, `GameTimeData.cs`, `SaveManager.cs`
+- [TODO] **BF-3 (Owner: TBD):** Money is never persisted: `SaveData` has no money field and `PlayerMoney.LoadMoney()` has no caller, while the server resets `_currentMoney` to `startingMoney` on spawn (`PlayerMoney.cs` line 47) → money returns to 500 on every launch. Files: `SaveData.cs`/`PlayerData.cs`, `SaveManager.cs`, `PlayerMoney.cs`
+- [TODO] **BF-4 (Owner: TBD):** `Assets/Scenes/Mine.unity` is missing from Build Settings (`EditorBuildSettings.asset` lists only Main, indoor, Store_Indoor, Fish_Indoor) → `MineEntrance.EnterMine` `SceneManager.LoadScene("Mine")` (line 97) fails, even in the Editor.
+
+### Multiplayer Only
+- [TODO] **BF-5 (Owner: TBD, multiplayer scope):** `PlayerStamina` raises the static `onStaminaChanged`/`onStateStaminaChanged` events for every avatar (lines 155-162) without the `IsOwner` filter used in `PlayerMoney.OnMoneyChangedInternal` → `StaminaUI` shows remote players' stamina, and `PlayerMovement.HandleStateChanged` halves the local speed when a remote player is exhausted.
+- [TODO] **BF-6 (Owner: TBD, multiplayer scope):** `AreaSwitch.OnTriggerEnter2D` (line 34) only checks the `Player` tag; remote avatars keep a Dynamic `Rigidbody2D` + `Player` tag → when a remote player walks into a door, the local machine saves and loads the interior scene. `TreeFade` has the same tag-only check (visual only). **Door part fixed with BF-7** (`AreaSwitch` ignores non-local avatars); `TreeFade` remains.
+
+### Needs Play Mode Verification (High Risk)
+- [DONE] **BF-7 (Owner: KienVu, overlaps S5-T1):** Confirmed in Play Solo by KienVu (2026-12-12): entering a house deletes the player and the game freezes in the interior scene. **Fix (code done 2026-12-12, compile-checked, awaiting Play Solo re-test):** doors load through the new `NetworkSceneTransition` (server → `NetworkSceneManager.LoadScene(Single)`), avatars spawn with `destroyWithScene = false`, and the persistent `NetworkBootstrapUI` adopts the reloaded `Main.unity` UI (lobby hidden, session HUD restored; also fixes dead lobby buttons after Disconnect). Interim rule until S5-T1: scene changes are allowed only in Play Solo or while the host is alone; clients and multi-player sessions get a "cannot enter" message. Still open: `MineEntrance`/`MineSystem` keep `SceneManager.LoadScene` (route them through `NetworkSceneTransition` together with BF-4); dropped `WorldItem_Network` and placed Bed/Chest/CraftingTable (`Spawn(true)`) are still destroyed on leaving Main (S5-T2). `Player_Network` is no longer `DontDestroyOnLoad` (S1-T6) while `AreaSwitch`, `MineEntrance` and `MineSystem` still call `SceneManager.LoadScene` → the player `NetworkObject` is likely destroyed when entering a house/store/mine, and after returning, the reloaded `Main.unity` in-scene `NetworkObject`s (`WorldNetworkBridges`, `NetworkPlayerRegistry`) are likely not spawned. Test: Play Solo → enter the store → exit → till soil.
+
+### Minor
+- [TODO] **BF-8 (Owner: TBD, multiplayer scope):** `private void OnDestroy()` hides `NetworkBehaviour.OnDestroy()` (CS0114) in `TimeManagerNetworkBridge` (line 114), `ShopNetworkBridge` (line 94) and `PlaceableNetworkBridge` (line 130) → NGO base cleanup is skipped.
+- [TODO] **BF-9 (Owner: TBD):** `CraftingScreen.ReturnItemsToPlayer` (line 253) uses `FindAnyObjectByType<PlayerMovement>(FindObjectsInactive.Include)` → overflow drops can spawn at the inactive legacy `Player` in `Main.unity` (or at a remote avatar) instead of the local player.
+- [TODO] **BF-10 (Owner: TBD):** The inactive legacy `Player` prefab instance is still in `Main.unity`; remove it once nothing depends on it.
+
+### Already Planned (Not Counted as Bugs)
+- `RanchManager` and `FishingMinigame` are local-only (S4-T4, S4-T5); only the Host loads `save.json` in multiplayer (S5-T2).
 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
@@ -104,6 +130,12 @@
 | S4-T2 | `Assets/Scripts/Networking/World/ShopNetworkBridge.cs`, `ShopNPC.cs` | NEW + MODIFIED | `ShopNetworkBridge` (1-151); `ShopNPC` (48-85, 195-204, 250-272, 495-525) | `NetworkShopRotationData` `NetworkList` replicating `ShopNPC` daily seed/season rotation to all Clients and owner-gated NPC trigger |
 | S4-HF1 | `ShopManager.cs`, `ShopNPC.cs`, `PlaceableNetworkBridge.cs`, `FarmInputController.cs`, `ShippingBin.cs` | MODIFIED | `ShopManager` (49-65, 275-296); `ShopNPC` (350-375); `PlaceableNetworkBridge` (272-304, 470-485); `FarmInputController` (855-875); `ShippingBin` (19-33, 60-68, 108-150) | Fixed Client shop purchase replication via `InventoryNetworkBridge`, added `PlaceableNetworkBridge` placement diagnostics & active `Tilemap` resolution, and restored `ShippingBin` `P`-key quick sale bridge lookup |
 | S4-HF2 | `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs` | MODIFIED | `TryAddItemLocally` (lines 629-635) | Removed the explicit `RequestAddItemServerRpc` after local mutation because `OnLocalInventoryChanged` already pushes the full inventory, preventing shop purchases from granting two items |
+| BF-7a | `Assets/Scripts/Networking/Core/NetworkSceneTransition.cs` | NEW | Full file (lines 1-77): `CanLoadScene`, `LoadScene` | Static scene-change entry point: offline → `SceneManager.LoadScene`; server alone → `NetworkSceneManager.LoadScene(Single)`; clients / multi-player sessions blocked until S5-T1 |
+| BF-7b | `Assets/Scripts/AreaSwitch.cs` | MODIFIED | `OnTriggerEnter2D` (lines 36-46, 60-61) | `[MP-HOOK]` local-avatar check (BF-6 door part), blocked-session message before saving, load via `NetworkSceneTransition.LoadScene` |
+| BF-7c | `Assets/Scripts/Networking/Core/NetworkPlayerRegistry.cs` | MODIFIED | `SpawnPlayerAvatar` (lines 239-241) | `SpawnAsPlayerObject(clientId, false)` so NGO moves the avatar to DontDestroyOnLoad during single-mode scene loads instead of destroying it |
+| BF-7d | `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` | MODIFIED | `Awake` (lines 58-67); new `AdoptSceneUI` (lines 80-134) | The duplicate UI in a reloaded `Main.unity` hands its scene UI references to the persistent instance, which rebinds buttons and restores the Solo/Host/Client HUD (or the main menu when offline) |
+| BF-1a | `Assets/Scripts/UI/Minimap/MinimapUI.cs` | MODIFIED | `playerIcon` field (lines 14-16); `LateUpdate` (lines 73-74) | `[MP-HOOK]` restored the `playerIcon` field removed in S1-T8c; `LateUpdate` moves `playerIcon` instead of `mapView` |
+| BF-1b | `Assets/Scenes/Main.unity` | MODIFIED | `MinimapUI` components (lines 7212, 478676) | Re-linked `playerIcon`: world map → `WorldMapPlayerIcon` (RectTransform 1292177833), corner minimap → `PlayerIcon` (RectTransform 1998075428) |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 

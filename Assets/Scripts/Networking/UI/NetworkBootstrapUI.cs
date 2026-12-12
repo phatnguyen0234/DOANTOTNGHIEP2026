@@ -55,6 +55,16 @@ public class NetworkBootstrapUI : MonoBehaviour
             return;
         }
 
+        // [MP-HOOK] BF-7: Main.unity was reloaded (back from an interior scene, or after Disconnect). This copy sits on the
+        // duplicate NetworkSystems that NetworkSessionService destroys, so hand its fresh scene UI to the persistent instance.
+        if (_sessionService.gameObject != gameObject)
+        {
+            NetworkBootstrapUI persistentUI = _sessionService.GetComponent<NetworkBootstrapUI>();
+            if (persistentUI != null) persistentUI.AdoptSceneUI(this);
+            enabled = false;
+            return;
+        }
+
         ValidateUIReferences();
         BindButtonListeners();
         SubscribeEvents();
@@ -65,6 +75,61 @@ public class NetworkBootstrapUI : MonoBehaviour
     {
         UnbindButtonListeners();
         UnsubscribeEvents();
+    }
+
+    /// <summary>
+    /// [MP-HOOK] BF-7: Rebinds this persistent (DontDestroyOnLoad) UI to the UI objects of a freshly loaded Main.unity,
+    /// then shows the in-session HUD (lobby hidden) or the main menu when no session is running.
+    /// </summary>
+    private void AdoptSceneUI(NetworkBootstrapUI source)
+    {
+        if (source == null || source == this) return;
+
+        UnbindButtonListeners();
+
+        lobbyPanel = source.lobbyPanel;
+        playSoloButton = source.playSoloButton;
+        hostCoopButton = source.hostCoopButton;
+        joinCoopButton = source.joinCoopButton;
+        joinCodeInput = source.joinCodeInput;
+        confirmJoinButton = source.confirmJoinButton;
+        backFromJoinInputButton = source.backFromJoinInputButton;
+        joinCodeDisplayPanel = source.joinCodeDisplayPanel;
+        joinCodeText = source.joinCodeText;
+        copyCodeButton = source.copyCodeButton;
+        disconnectButton = source.disconnectButton;
+        statusText = source.statusText;
+        playerCountText = source.playerCountText;
+        loadingIndicator = source.loadingIndicator;
+
+        BindButtonListeners();
+
+        if (_sessionService == null || !_sessionService.IsConnected)
+        {
+            ShowMainMenu();
+            return;
+        }
+
+        SetPanelActive(false);
+        switch (_sessionService.CurrentMode)
+        {
+            case NetworkSessionService.SessionMode.Solo:
+                ShowSoloSessionHud();
+                break;
+            case NetworkSessionService.SessionMode.Host:
+                ShowHostJoinCode(_sessionService.CurrentJoinCode);
+                break;
+            case NetworkSessionService.SessionMode.Client:
+                ShowClientSessionHud();
+                break;
+        }
+        ClearStatus();
+
+        if (_sessionService.CurrentMode != NetworkSessionService.SessionMode.Solo &&
+            NetworkPlayerRegistry.Instance != null && NetworkPlayerRegistry.Instance.IsSpawned)
+        {
+            UpdatePlayerCountHud(NetworkPlayerRegistry.Instance.ActivePlayerCount);
+        }
     }
 
     /// <summary>

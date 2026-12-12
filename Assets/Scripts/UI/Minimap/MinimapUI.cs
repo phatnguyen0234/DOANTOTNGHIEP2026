@@ -11,6 +11,9 @@ public class MinimapUI : MonoBehaviour
     [Header("References")]
     [SerializeField] private Camera minimapCamera;
     [SerializeField] private RectTransform mapView;
+    // [MP-HOOK] BF-1: restored after S1-T8c removed it; only this icon follows the player, never mapView itself.
+    [Tooltip("Local player icon: child of MapView, anchor & pivot centered.")]
+    [SerializeField] private RectTransform playerIcon;
     [SerializeField] private GameObject worldMapPanel;
     [SerializeField] private KeyCode worldMapKey = KeyCode.M;
 
@@ -67,7 +70,8 @@ public class MinimapUI : MonoBehaviour
             FollowTarget(localPlayer);
         }
 
-        UpdateIcon(localPlayer, mapView); // Player icon is child of mapView
+        // [MP-HOOK] BF-1: move the player icon (child of mapView), not mapView, which shifted/hid the whole map.
+        UpdateIcon(localPlayer, playerIcon);
 
         // Update other icons
         _removeBuffer.Clear();
