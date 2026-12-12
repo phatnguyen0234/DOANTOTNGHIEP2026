@@ -221,7 +221,8 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
             if (!iconImage.enabled) iconImage.enabled = true;
             // Bật raycastTarget trên iconImage để chuột chạm vào icon luôn phát hiện được sự kiện Raycast & Kéo thả
             iconImage.raycastTarget = true;
-            iconImage.color = Color.white;
+            // An Image without a sprite renders as an opaque quad and would hide the slot background.
+            iconImage.color = iconImage.sprite != null ? Color.white : Color.clear;
         }
 
         if (amountText != null)
@@ -258,7 +259,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
             if (iconImage != null)
             {
                 iconImage.sprite = null;
-                iconImage.color = Color.white;
+                iconImage.color = Color.clear;
             }
 
             if (amountText != null)
@@ -282,7 +283,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerDownHandler, IPointerClick
         if (iconImage != null)
         {
             iconImage.sprite = slot.ItemData != null ? slot.ItemData.Icon : null;
-            iconImage.color = Color.white;
+            iconImage.color = iconImage.sprite != null ? Color.white : Color.clear;
         }
 
         if (amountText != null)
