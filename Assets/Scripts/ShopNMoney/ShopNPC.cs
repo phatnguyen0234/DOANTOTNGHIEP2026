@@ -5,7 +5,14 @@ using UnityEngine;
 public class ShopNPC : MonoBehaviour
 {
     [Header("NPC Information")]
+    [Tooltip("Unique identifier for JSON import/export and network sync (e.g., npc_seed_merchant).")]
+    [SerializeField] private string npcId;
+
     [SerializeField] private string npcName;
+
+    [Header("JSON Configuration (Editor Import)")]
+    [Tooltip("Optional JSON TextAsset used by ShopNPCEditor to populate this NPC's stock.")]
+    [SerializeField] private TextAsset shopConfigJson;
 
     [Header("1. Permanent Stock (Always Available)")]
     [Tooltip("Items permanently sold year-round regardless of season or day (subject to unlock conditions).")]
@@ -46,6 +53,7 @@ public class ShopNPC : MonoBehaviour
     private bool isSubscribedToHolidayEvent;
     private bool isSubscribedToInventoryEvent;
 
+    public string NpcId => string.IsNullOrEmpty(npcId) ? NpcName : npcId;
     public string NpcName => string.IsNullOrEmpty(npcName) ? gameObject.name : npcName;
     public int CurrentRotationSeed => currentRotationSeed;
     public Season CurrentSeason => currentSeason;
@@ -555,4 +563,44 @@ public class ShopNPC : MonoBehaviour
             shopManager.CloseShop();
         }
     }
+
+#if UNITY_EDITOR
+    public TextAsset EditorShopConfigJson
+    {
+        get => shopConfigJson;
+        set => shopConfigJson = value;
+    }
+
+    public int EditorItemsPerRotation => itemsPerRotation;
+    public int EditorDaysBetweenRefresh => daysBetweenRefresh;
+    public List<ShopItem> EditorPermanentItems => permanentItems;
+    public List<ShopItem> EditorSeasonalItems => seasonalItems;
+    public List<ShopItem> EditorDailyPoolItems => dailyPoolItems;
+
+    /// <summary>
+    /// Editor-only helper invoked by ShopNPCEditor to populate this NPC from a parsed JSON config.
+    /// </summary>
+    public void EditorApplyImportedConfig(
+        string importedNpcId,
+        string importedNpcName,
+        int importedItemsPerRotation,
+        int importedDaysBetweenRefresh,
+        List<ShopItem> importedPermanent,
+        List<ShopItem> importedSeasonal,
+        List<ShopItem> importedDailyPool)
+    {
+        if (!string.IsNullOrWhiteSpace(importedNpcId))
+            npcId = importedNpcId.Trim();
+
+        if (!string.IsNullOrWhiteSpace(importedNpcName))
+            npcName = importedNpcName.Trim();
+
+        itemsPerRotation = Mathf.Max(1, importedItemsPerRotation);
+        daysBetweenRefresh = Mathf.Max(1, importedDaysBetweenRefresh);
+
+        permanentItems = importedPermanent ?? new List<ShopItem>();
+        seasonalItems = importedSeasonal ?? new List<ShopItem>();
+        dailyPoolItems = importedDailyPool ?? new List<ShopItem>();
+    }
+#endif
 }
