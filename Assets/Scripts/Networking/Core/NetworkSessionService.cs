@@ -131,6 +131,16 @@ public class NetworkSessionService : MonoBehaviour
             return;
         }
 
+        // [MP-HOOK] BF-11: avatars are spawned by NetworkPlayerRegistry, which only exists in Main.unity. A client joining while the
+        // host is inside the house/mine would get no avatar and would block the host's way back (scene changes need the host alone).
+        if (request.ClientNetworkId != NetworkManager.ServerClientId &&
+            (NetworkPlayerRegistry.Instance == null || !NetworkPlayerRegistry.Instance.IsSpawned))
+        {
+            response.Approved = false;
+            response.Reason = "The host is inside a building or the mine. Try again when they are back on the farm.";
+            return;
+        }
+
         response.Approved = true;
         response.CreatePlayerObject = false; // We spawn via PlayerNetworkAvatar
         response.Pending = false;
