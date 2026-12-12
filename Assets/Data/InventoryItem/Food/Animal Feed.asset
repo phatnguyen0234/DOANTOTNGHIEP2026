@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Animal Feed
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: animal_feed
-  itemName: Animal Feed
-  description: "M\xF3n \u0103n / th\u1EE9c u\u1ED1ng Animal Feed th\u01A1m ngon b\u1ED5
-    d\u01B0\u1EE1ng ph\u1EE5c h\u1ED3i n\u0103ng l\u01B0\u1EE3ng."
+  itemName: "Th\u1EE9c \u0102n Gia S\xFAc (Animal Feed)"
+  description: "Th\u1EE9c \u0103n t\u1ED5ng h\u1EE3p gi\xE0u dinh d\u01B0\u1EE1ng
+    cho v\u1EADt nu\xF4i n\xF4ng tr\u1EA1i."
   icon: {fileID: -5354093478892878814, guid: 760fd1170dfef4746b714522560b8571, type: 3}
   itemType: 4
   toolType: 0
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 85
-  sellPrice: 50
+  buyPrice: 45
+  sellPrice: 25
   canSell: 1

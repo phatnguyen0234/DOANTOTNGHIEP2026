@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Copper Axe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_axe
-  itemName: "R\xECu \u0110\u1ED3ng (Copper Axe)"
+  itemName: "R\xECu \u0110\u1ED3ng (Axe Copper)"
   description: "R\xECu \u0110\u1ED3ng s\u1EAFc b\xE9n d\xF9ng \u0111\u1EC3 ch\u1EB7t
     c\xE2y thu ho\u1EA1ch g\u1ED7."
   icon: {fileID: -5825250732961213246, guid: bc8d085e25eca754e9b8638b65dda5f6, type: 3}
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 120
-  sellPrice: 60
+  buyPrice: 250
+  sellPrice: 140
   canSell: 1

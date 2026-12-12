@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Crimson Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: crimson_shovel
-  itemName: "X\u1EBBng Huy\u1EBFt Nguy\u1EC7t (Crimson Shovel)"
+  itemName: "X\u1EBBng Huy\u1EBFt Nguy\u1EC7t (Shovel Crimson)"
   description: "X\u1EBBng Huy\u1EBFt Nguy\u1EC7t \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng
     c\xE2y v\xE0 d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: 65f45900e36a28743bc33c988527a346, type: 3}
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 380
-  sellPrice: 200
+  buyPrice: 1240
+  sellPrice: 680
   canSell: 1
