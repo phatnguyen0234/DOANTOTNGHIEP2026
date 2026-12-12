@@ -15,16 +15,22 @@ public class ShopNPC : MonoBehaviour
     [Tooltip("TMP_Text component floating above the NPC head to display NpcName.")]
     [SerializeField] private TMP_Text overheadNameText;
 
-    [Tooltip("Root GameObject of the speech bubble / dialogue box shown when new items unlock.")]
+    [Tooltip("Default animated icon/bubble GameObject shown above the NPC when player is outside interaction range.")]
+    [SerializeField] private GameObject defaultBubbleRoot;
+
+    [Tooltip("Root GameObject of the text speech bubble shown for interaction prompts or new-stock alerts.")]
     [SerializeField] private GameObject speechBubbleRoot;
 
-    [Tooltip("TMP_Text component inside the speech bubble to display the new-stock notification.")]
+    [Tooltip("TMP_Text component inside the speech bubble.")]
     [SerializeField] private TMP_Text speechBubbleText;
+
+    [Tooltip("Dialogue text shown when the local player enters the NPC interaction collider.")]
+    [SerializeField] private string interactPromptDialogue = "Ấn F để mở shop";
 
     [Tooltip("Dialogue text shown when any new item unlocks in this shop.")]
     [SerializeField] private string newStockDialogue = "Có mặt hàng mới bạn có muốn xem thử không ?";
 
-    [Tooltip("Auto-hide speech bubble after N seconds (set <= 0 to keep visible until player opens shop or leaves range).")]
+    [Tooltip("Auto-hide new-stock speech bubble after N seconds when player is outside range (set <= 0 to keep visible).")]
     [Min(0f)]
     [SerializeField] private float speechBubbleAutoHideSeconds = 8f;
 
@@ -83,7 +89,7 @@ public class ShopNPC : MonoBehaviour
     private void Awake()
     {
         RefreshOverheadNameUI();
-        HideSpeechBubble();
+        ResetToDefaultBubbleState();
     }
 
     private void OnEnable()
@@ -195,7 +201,14 @@ public class ShopNPC : MonoBehaviour
             speechBubbleHideTimer -= Time.deltaTime;
             if (speechBubbleHideTimer <= 0f)
             {
-                HideSpeechBubble();
+                if (isPlayerInRange)
+                {
+                    ShowInteractPromptBubble();
+                }
+                else
+                {
+                    ResetToDefaultBubbleState();
+                }
             }
         }
 
@@ -205,7 +218,6 @@ public class ShopNPC : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.F))
         {
             TrySubscribeToExternalEvents();
-            HideSpeechBubble();
 
             ShopManager shopManager = ShopManager.instance;
             if (shopManager == null)
@@ -214,9 +226,11 @@ public class ShopNPC : MonoBehaviour
             if (shopManager.IsShopOpen && shopManager.CurrentShopNpc == this)
             {
                 shopManager.CloseShop();
+                ShowInteractPromptBubble();
             }
             else
             {
+                HideSpeechBubbleOnly();
                 shopManager.OpenShop(this, GetCombinedShopStock());
             }
         }
@@ -612,7 +626,7 @@ public class ShopNPC : MonoBehaviour
         }
     }
 
-    #region World-Space Name & New Stock Speech Bubble
+    #region World-Space Name & Bubble State Machine
 
     private void RefreshOverheadNameUI()
     {
@@ -690,8 +704,57 @@ public class ShopNPC : MonoBehaviour
         return $"{cycle}:{id}";
     }
 
+    /// <summary>
+    /// Default idle state when player is outside range: shows animated default icon bubble and hides text speech bubble.
+    /// </summary>
+    public void ResetToDefaultBubbleState()
+    {
+        speechBubbleHideTimer = 0f;
+
+        if (speechBubbleRoot != null)
+        {
+            speechBubbleRoot.SetActive(false);
+        }
+
+        if (defaultBubbleRoot != null)
+        {
+            defaultBubbleRoot.SetActive(true);
+        }
+    }
+
+    /// <summary>
+    /// Player-in-range state: hides default animated icon bubble and shows "Ấn F để mở shop".
+    /// </summary>
+    public void ShowInteractPromptBubble()
+    {
+        speechBubbleHideTimer = 0f;
+
+        if (defaultBubbleRoot != null)
+        {
+            defaultBubbleRoot.SetActive(false);
+        }
+
+        if (speechBubbleText != null)
+        {
+            speechBubbleText.text = interactPromptDialogue;
+        }
+
+        if (speechBubbleRoot != null)
+        {
+            speechBubbleRoot.SetActive(true);
+        }
+    }
+
+    /// <summary>
+    /// New-stock alert state: hides default icon bubble and shows new-stock dialogue temporarily.
+    /// </summary>
     public void ShowNewStockSpeechBubble()
     {
+        if (defaultBubbleRoot != null)
+        {
+            defaultBubbleRoot.SetActive(false);
+        }
+
         if (speechBubbleText != null)
         {
             speechBubbleText.text = newStockDialogue;
@@ -705,7 +768,10 @@ public class ShopNPC : MonoBehaviour
         speechBubbleHideTimer = speechBubbleAutoHideSeconds;
     }
 
-    public void HideSpeechBubble()
+    /// <summary>
+    /// Hides the text speech bubble without re-enabling the default bubble (used while the shop screen is actively open).
+    /// </summary>
+    private void HideSpeechBubbleOnly()
     {
         speechBubbleHideTimer = 0f;
         if (speechBubbleRoot != null)
@@ -729,7 +795,8 @@ public class ShopNPC : MonoBehaviour
 
         isPlayerInRange = true;
         TrySubscribeToExternalEvents();
-        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: true);
+        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: false);
+        ShowInteractPromptBubble();
         Debug.Log($"Press F to buy from {NpcName}");
     }
 
@@ -745,7 +812,7 @@ public class ShopNPC : MonoBehaviour
             return;
 
         isPlayerInRange = false;
-        HideSpeechBubble();
+        ResetToDefaultBubbleState();
 
         ShopManager shopManager = ShopManager.instance;
         if (shopManager != null && shopManager.CurrentShopNpc == this)
