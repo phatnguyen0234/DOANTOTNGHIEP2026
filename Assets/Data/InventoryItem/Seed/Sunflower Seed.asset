@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Sunflower Seed
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: sunflower_seed
-  itemName: "Hạt Hoa Hướng Dương (Sunflower Seed)"
-  description: "Túi hạt giống hoa hướng dương, thích hợp trồng vào mùa hè và mùa thu."
+  itemName: "H\u1EA1t Hoa H\u01B0\u1EDBng D\u01B0\u01A1ng (Sunflower Seed)"
+  description: "T\xFAi h\u1EA1t gi\u1ED1ng hoa h\u01B0\u1EDBng d\u01B0\u01A1ng, th\xEDch
+    h\u1EE3p tr\u1ED3ng v\xE0o m\xF9a h\xE8 v\xE0 m\xF9a thu."
   icon: {fileID: 8849037320410730604, guid: fa0c51c8c730fb0418aad7aa767221db, type: 3}
   itemType: 0
   toolType: 6
@@ -23,7 +24,9 @@ MonoBehaviour:
   fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
   buyPrice: 25
-  sellPrice: 12
+  sellPrice: 10
   canSell: 1

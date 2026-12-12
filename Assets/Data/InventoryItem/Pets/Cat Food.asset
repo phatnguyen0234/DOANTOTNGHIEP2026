@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Cat Food
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: cat_food
-  itemName: "Thức Ăn Mèo (Cat Food)"
-  description: "Hộp thức ăn thơm ngon khoái khẩu dành cho mèo cưng."
+  itemName: "Th\u1EE9c \u0102n M\xE8o (Cat Food)"
+  description: "H\u1ED9p th\u1EE9c \u0103n th\u01A1m ngon kho\xE1i kh\u1EA9u d\xE0nh
+    cho m\xE8o c\u01B0ng."
   icon: {fileID: -7805457426861355782, guid: f077a0cf843897c409523df3aad664ca, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 30
-  sellPrice: 15
+  buyPrice: 110
+  sellPrice: 65
   canSell: 1

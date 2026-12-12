@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Crimson Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: crimson_pickaxe
-  itemName: "Cuốc Chim Huyết Nguyệt (Crimson Pickaxe)"
-  description: "Cuốc chim Huyết Nguyệt cứng cáp dùng để khai thác quặng và đập đá."
+  itemName: "Cu\u1ED1c Chim Huy\u1EBFt Nguy\u1EC7t (Crimson Pickaxe)"
+  description: "Cu\u1ED1c chim Huy\u1EBFt Nguy\u1EC7t c\u1EE9ng c\xE1p d\xF9ng \u0111\u1EC3
+    khai th\xE1c qu\u1EB7ng v\xE0 \u0111\u1EADp \u0111\xE1."
   icon: {fileID: 5807921338739458136, guid: c1d4727e60ddbd64597fc79f8ec87ae2, type: 3}
   itemType: 5
   toolType: 4
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 11400000, guid: dad62abaca101dc46bd6ad6ec627f4cc, type: 2}
+  equipmentData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 5500
-  sellPrice: 2400
+  buyPrice: 740
+  sellPrice: 400
   canSell: 1

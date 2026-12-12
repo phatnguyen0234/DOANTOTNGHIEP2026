@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Leather
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: leather
-  itemName: "Da Thú (Leather)"
-  description: "Tấm da thú thuộc dẻo dai nguyên liệu may mặc và chế giáp."
+  itemName: "Da Th\xFA (Leather)"
+  description: "T\u1EA5m da th\xFA thu\u1ED9c d\u1EBBo dai nguy\xEAn li\u1EC7u may
+    m\u1EB7c v\xE0 ch\u1EBF gi\xE1p."
   icon: {fileID: -6306190053144719101, guid: e2a498211c4abf0489279677a5244342, type: 3}
   itemType: 6
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 50
-  sellPrice: 25
+  buyPrice: 240
+  sellPrice: 140
   canSell: 1

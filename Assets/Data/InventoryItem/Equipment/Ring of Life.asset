@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Ring of Life
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: ring_of_life
-  itemName: "Nhẫn Sinh Mệnh (Ring of Life)"
-  description: "Chiếc nhẫn cổ xưa giúp từ từ hồi phục sinh lực theo thời gian."
+  itemName: "Nh\u1EABn Sinh M\u1EC7nh (Ring of Life)"
+  description: "Chi\u1EBFc nh\u1EABn c\u1ED5 x\u01B0a gi\xFAp t\u1EEB t\u1EEB h\u1ED3i
+    ph\u1EE5c sinh l\u1EF1c theo th\u1EDDi gian."
   icon: {fileID: -1532996772713589581, guid: c65da601c43a5cf42b2de522d9695288, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: e6172ba8165eb6243a10497cf8f108e0, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 3500
-  sellPrice: 1750
+  buyPrice: 5050
+  sellPrice: 2700
   canSell: 1

@@ -24,6 +24,9 @@ public class DropEntry
     [Tooltip("Số lượng rơi ra có được tăng thêm khi cấp độ công cụ cao hơn không?")]
     [SerializeField] private bool affectedByToolLevel = false;
 
+    [Tooltip("Vật phẩm này có được nhận thêm +1 từ chỉ số MiningYieldBonus / HarvestBonusChance không? (Tắt cho đá quý và đồ hiếm).")]
+    [SerializeField] private bool affectedByYieldBonus = false;
+
     #region Properties
 
     public ItemData Item => item;
@@ -32,6 +35,7 @@ public class DropEntry
     public float DropChance => dropChance;
     public bool AffectedByLuck => affectedByLuck;
     public bool AffectedByToolLevel => affectedByToolLevel;
+    public bool AffectedByYieldBonus => affectedByYieldBonus;
 
     #endregion
 

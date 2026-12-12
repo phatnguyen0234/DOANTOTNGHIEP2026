@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Fairy Boots
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: fairy_boots
-  itemName: "Giày Giáp Thần Tiên (Fairy Boots)"
-  description: "Đôi giày Thần Tiên êm ái tăng tốc độ và bảo vệ đôi chân."
+  itemName: "Gi\xE0y Gi\xE1p Th\u1EA7n Ti\xEAn (Fairy Boots)"
+  description: "\u0110\xF4i gi\xE0y Th\u1EA7n Ti\xEAn \xEAm \xE1i t\u0103ng t\u1ED1c
+    \u0111\u1ED9 v\xE0 b\u1EA3o v\u1EC7 \u0111\xF4i ch\xE2n."
   icon: {fileID: 7902364575885455685, guid: 1d21ecec3bf788e4ab40de327021e7f3, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: bfa11be3419f87c449e5f793fd6c639f, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 22000
-  sellPrice: 10000
+  buyPrice: 7900
+  sellPrice: 4250
   canSell: 1

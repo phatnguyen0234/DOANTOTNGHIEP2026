@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Tomato
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: tomato
-  itemName: "Cà Chua (Tomato)"
-  description: "Cà chua chín đỏ mọng tươi rói, giàu dinh dưỡng."
+  itemName: "C\xE0 Chua (Tomato)"
+  description: "C\xE0 chua ch\xEDn \u0111\u1ECF m\u1ECDng t\u01B0\u01A1i r\xF3i,
+    gi\xE0u dinh d\u01B0\u1EE1ng."
   icon: {fileID: -8113185096396602001, guid: 1237736e77bef8b488bb42942aeb2e69, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Tomato
+  cropId: 
   cropData: {fileID: 11400000, guid: 8f791e04e09d8d9e303c1aeed92dbd90, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 75
+  buyPrice: 80
   sellPrice: 50
   canSell: 1

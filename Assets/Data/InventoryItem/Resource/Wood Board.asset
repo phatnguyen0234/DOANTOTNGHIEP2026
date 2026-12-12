@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wood_board
   itemName: "V\xE1n G\u1ED7 (Wood Board)"
-  description: " V\xE1n g\u1ED7 thu th\u1EADp \u0111\u01B0\u1EE3c khi ch\u1EBF t\u1EA1o
+  description: "V\xE1n g\u1ED7 thu th\u1EADp \u0111\u01B0\u1EE3c khi ch\u1EBF t\u1EA1o
     t\u1EEB g\u1ED7."
   icon: {fileID: 2452868899569839818, guid: 700b0dacfa0ec8041bc839f9fe709c13, type: 3}
   itemType: 2
@@ -24,7 +24,9 @@ MonoBehaviour:
   fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 0
-  sellPrice: 0
+  buyPrice: 6
+  sellPrice: 3
   canSell: 1

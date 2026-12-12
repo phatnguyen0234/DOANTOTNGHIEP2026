@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -7,6 +8,8 @@ using UnityEditor;
 
 // Script tiện ích hỗ trợ kiểm thử và demo các tính năng của hệ thống Inventory / Hotbar trong Unity Editor / Runtime.
 // Tự động nạp danh sách công cụ vào Hotbar (tràn sang túi đồ nếu vượt quá số slot Hotbar) và nạp danh sách vật phẩm stackable.
+// DefaultExecutionOrder(120) đảm bảo Start() chạy SAU SaveManager.LoadGame() để không bị ClearAll() ghi đè.
+[DefaultExecutionOrder(120)]
 public class InventoryTester : MonoBehaviour
 {
     [Header("Dependencies")]
@@ -61,6 +64,16 @@ public class InventoryTester : MonoBehaviour
     [Tooltip("Bật phím tắt bàn phím số Numpad (Keypad 1 -> 9) để thêm trực tiếp 9 loại phân bón.")]
     [SerializeField] private bool enableNumpadFertilizerKeys = true;
 
+    [Header("Starter Sword (Combat Test)")]
+    [Tooltip("Thanh kiếm mặc định thêm vào Hotbar/Inventory nếu người chơi chưa có kiếm (tự tìm Wooden Sword nếu để trống).")]
+    [SerializeField] private ItemData starterSword;
+
+    [Tooltip("Tự động đảm bảo có 1 thanh kiếm trong Hotbar/Inventory sau khi SaveManager load xong (không thêm trùng nếu đã có kiếm).")]
+    [SerializeField] private bool ensureStarterSwordOnStart = true;
+
+    [Tooltip("Phím tắt thêm nhanh 1 thanh kiếm vào ô trống Hotbar/Inventory (Mặc định: K).")]
+    [SerializeField] private KeyCode addSwordKey = KeyCode.K;
+
     #region Legacy Fields (Hỗ trợ tương thích ngược cho Scene/Prefab cũ)
     [HideInInspector] [SerializeField] private ItemData hoe;
     [HideInInspector] [SerializeField] private ItemData wateringCan;
@@ -94,8 +107,26 @@ public class InventoryTester : MonoBehaviour
         {
             AutoPopulateAllTestData();
         }
+        else if (ensureStarterSwordOnStart)
+        {
+            EnsureStarterSword();
+        }
+
+        // Phòng vệ thêm 1 frame sau toàn bộ Start() của Scene (bao gồm SaveManager.LoadGame)
+        if (ensureStarterSwordOnStart)
+        {
+            StartCoroutine(EnsureStarterSwordAfterLoadRoutine());
+        }
 
         EnsureDropComponentsExist();
+    }
+
+    private IEnumerator EnsureStarterSwordAfterLoadRoutine()
+    {
+        yield return null;
+        EnsureDependencies();
+        ResolveItems();
+        EnsureStarterSword();
     }
 
     private void Update()
@@ -124,6 +155,12 @@ public class InventoryTester : MonoBehaviour
             AddNextFertilizer();
         }
 
+        // Nhấn phím K (hoặc addSwordKey): Thêm nhanh 1 thanh kiếm vào Hotbar/Inventory
+        if (addSwordKey != KeyCode.None && Input.GetKeyDown(addSwordKey))
+        {
+            AddStarterSword(ignoreExistingSword: true);
+        }
+
         // Phím tắt bàn phím số Numpad (Keypad 1 -> 9): Bấm phím nào ra đúng loại phân bón đó
         if (enableNumpadFertilizerKeys)
         {
@@ -141,9 +178,13 @@ public class InventoryTester : MonoBehaviour
 
     private void EnsureDependencies()
     {
-        if (inventory == null)
+        if (Inventory.Instance != null)
         {
-            inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>();
+            inventory = Inventory.Instance;
+        }
+        else if (inventory == null)
+        {
+            inventory = FindAnyObjectByType<Inventory>();
         }
 
         if (hotbarController == null)
@@ -160,10 +201,137 @@ public class InventoryTester : MonoBehaviour
     {
         AutoAddTools();
 
+        if (ensureStarterSwordOnStart)
+        {
+            EnsureStarterSword();
+        }
+
         if (autoAddStackableItemsOnStart)
         {
             AutoAddStackableItems();
         }
+    }
+
+    // Đảm bảo người chơi có ít nhất 1 thanh kiếm (ưu tiên đặt vào ô trống đầu tiên trên Hotbar, tràn sang Bag nếu đầy).
+    // Không thêm trùng nếu trong Inventory đã có bất kỳ thanh kiếm ToolType.Sword nào (kể cả kiếm cấp cao hơn).
+    [ContextMenu("Weapons/Ensure Starter Sword (If None)")]
+    public void EnsureStarterSword()
+    {
+        AddStarterSword(ignoreExistingSword: false);
+    }
+
+    [ContextMenu("Weapons/Add Starter Sword (Hotbar First)")]
+    public void AddStarterSwordContextMenu()
+    {
+        AddStarterSword(ignoreExistingSword: true);
+    }
+
+    public bool AddStarterSword(bool ignoreExistingSword = false)
+    {
+        EnsureDependencies();
+        if (inventory == null)
+        {
+            Debug.LogWarning("[InventoryTester] Không tìm thấy Inventory để thêm kiếm!", this);
+            return false;
+        }
+
+        if (!ignoreExistingSword && HasAnySwordInInventory())
+        {
+            return false;
+        }
+
+        ItemData sword = ResolveStarterSword();
+        if (sword == null)
+        {
+            Debug.LogWarning("[InventoryTester] Không tìm thấy ItemData kiếm mặc định (Wooden Sword)!", this);
+            return false;
+        }
+
+        int hotbarSize = GetHotbarSize();
+        int hotbarSlot = FindFirstEmptySlot(0, hotbarSize);
+        if (hotbarSlot != -1)
+        {
+            inventory.AddItemToSlot(hotbarSlot, sword, 1);
+            Debug.Log($"<color=green>[InventoryTester] Đã thêm kiếm '{sword.ItemName}' vào Hotbar [Slot {hotbarSlot + 1}].</color>");
+            return true;
+        }
+
+        int bagSlot = FindFirstEmptySlot(hotbarSize, inventory.Capacity);
+        if (bagSlot != -1)
+        {
+            inventory.AddItemToSlot(bagSlot, sword, 1);
+            Debug.Log($"<color=cyan>[InventoryTester] Hotbar đầy. Đã thêm kiếm '{sword.ItemName}' vào Túi đồ [Slot {bagSlot + 1}].</color>");
+            return true;
+        }
+
+        if (inventory.TryAddItem(sword, 1))
+        {
+            Debug.Log($"<color=green>[InventoryTester] Đã thêm kiếm '{sword.ItemName}' vào kho đồ.</color>");
+            return true;
+        }
+
+        Debug.LogWarning($"<color=red>[InventoryTester] Không thể thêm kiếm '{sword.ItemName}', kho đồ đã đầy!</color>");
+        return false;
+    }
+
+    private bool HasAnySwordInInventory()
+    {
+        if (inventory == null || inventory.Slots == null) return false;
+        for (int i = 0; i < inventory.Slots.Count; i++)
+        {
+            InventorySlot slot = inventory.Slots[i];
+            if (slot != null && !slot.IsEmpty() && slot.ItemData != null && slot.ItemData.ToolType == ToolType.Sword)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private ItemData ResolveStarterSword()
+    {
+        if (starterSword != null) return starterSword;
+
+        if (ItemDatabase.Instance != null)
+        {
+            ItemData byId = ItemDatabase.Instance.GetItemById("wooden_sword");
+            if (byId != null)
+            {
+                starterSword = byId;
+                return starterSword;
+            }
+        }
+
+#if UNITY_EDITOR
+        ItemData editorAsset = AssetDatabase.LoadAssetAtPath<ItemData>("Assets/Data/InventoryItem/Weapon/Wooden Sword.asset");
+        if (editorAsset != null)
+        {
+            starterSword = editorAsset;
+            return starterSword;
+        }
+#endif
+
+        ItemData[] loadedItems = Resources.FindObjectsOfTypeAll<ItemData>();
+        ItemData fallbackSword = null;
+        for (int i = 0; i < loadedItems.Length; i++)
+        {
+            ItemData item = loadedItems[i];
+            if (item == null || item.ToolType != ToolType.Sword) continue;
+
+            if (item.ItemID == "wooden_sword" || item.name.ToLower().Contains("wood"))
+            {
+                starterSword = item;
+                return starterSword;
+            }
+
+            if (fallbackSword == null)
+            {
+                fallbackSword = item;
+            }
+        }
+
+        starterSword = fallbackSword;
+        return starterSword;
     }
 
     // Đưa danh sách công cụ vào trước. Nếu danh sách nhiều hơn slot trong HotBar thì đưa vào túi đồ inventory.

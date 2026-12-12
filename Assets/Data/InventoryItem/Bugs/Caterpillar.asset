@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Caterpillar
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: caterpillar
-  itemName: "Sâu Bướm (Caterpillar)"
-  description: "Chú sâu bướm xanh non đang chờ ngày hóa bướm."
+  itemName: "S\xE2u B\u01B0\u1EDBm (Caterpillar)"
+  description: "Ch\xFA s\xE2u b\u01B0\u1EDBm xanh non \u0111ang ch\u1EDD ng\xE0y
+    h\xF3a b\u01B0\u1EDBm."
   icon: {fileID: -4863376513923204046, guid: 3e23a9ead361c5047986bc68c3ed9c41, type: 3}
   itemType: 7
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 25
+  buyPrice: 30
   sellPrice: 15
   canSell: 1

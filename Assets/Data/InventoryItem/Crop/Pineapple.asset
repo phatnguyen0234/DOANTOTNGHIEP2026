@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Pineapple
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: pineapple
-  itemName: "Dứa (Pineapple)"
-  description: "Trái dứa vàng óng chua ngọt đậm đà, giải khát ngày hè."
+  itemName: "D\u1EE9a (Pineapple)"
+  description: "Tr\xE1i d\u1EE9a v\xE0ng \xF3ng chua ng\u1ECDt \u0111\u1EADm \u0111\xE0,
+    gi\u1EA3i kh\xE1t ng\xE0y h\xE8."
   icon: {fileID: 837517196756356485, guid: 4b48f4131d5458749bcd43af4783cafa, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Pineapple
+  cropId: 
   cropData: {fileID: 11400000, guid: 1d410a6179f047fba61285cb68c5f487, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 280
+  buyPrice: 300
   sellPrice: 185
   canSell: 1

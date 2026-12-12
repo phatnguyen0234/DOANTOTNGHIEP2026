@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Silver Ring
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: silver_ring
-  itemName: "Nhẫn Bạc (Silver Ring)"
-  description: "Chiếc nhẫn bạc thanh lịch tăng nhẹ khả năng phòng thủ."
+  itemName: "Nh\u1EABn B\u1EA1c (Silver Ring)"
+  description: "Chi\u1EBFc nh\u1EABn b\u1EA1c thanh l\u1ECBch t\u0103ng nh\u1EB9
+    kh\u1EA3 n\u0103ng ph\xF2ng th\u1EE7."
   icon: {fileID: 4163338723299661763, guid: c65da601c43a5cf42b2de522d9695288, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: 9d7e1004ec06c5b4199fe289fd0944f9, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 400
-  sellPrice: 200
+  buyPrice: 3000
+  sellPrice: 1630
   canSell: 1

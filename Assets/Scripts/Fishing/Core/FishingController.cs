@@ -42,6 +42,10 @@ public class FishingController : MonoBehaviour
     [Header("Default Rod Config")]
     [SerializeField] private FishingRodData defaultRodData;
 
+    [Header("Bite Flow")]
+    [Tooltip("Thời gian chờ từ lúc giật cần thành công tới khi mở Minigame (giây).")]
+    [SerializeField, Min(0f)] private float hookToMinigameDelay = 0.3f;
+
     public FishingStateMachine StateMachine { get; private set; }
     public FishingState CurrentState => StateMachine != null ? StateMachine.CurrentState : FishingState.Idle;
     public bool IsFishing => CurrentState != FishingState.Idle;
@@ -55,6 +59,7 @@ public class FishingController : MonoBehaviour
     private FishData targetFish;
     private float biteTimer;
     private float reactionTimer;
+    private Coroutine pendingMinigameRoutine;
 
     public static FishingController Instance { get; private set; }
 
@@ -85,18 +90,24 @@ public class FishingController : MonoBehaviour
     private void OnDestroy()
     {
         UnbindEvents();
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     private void ResolveDependencies()
     {
-        if (playerMovement == null) playerMovement = FindAnyObjectByType<PlayerMovement>();
+        if (PlayerMovement.instance != null) playerMovement = PlayerMovement.instance;
+        else if (playerMovement == null) playerMovement = FindAnyObjectByType<PlayerMovement>();
         if (castingController == null) castingController = GetComponentInChildren<CastingController>();
         if (waterDetector == null) waterDetector = GetComponentInChildren<WaterDetector>();
         if (waterDetector == null) waterDetector = FindAnyObjectByType<WaterDetector>(FindObjectsInactive.Include);
         if (fishSpawner == null) fishSpawner = GetComponentInChildren<FishSpawner>();
         if (fishSpawner == null) fishSpawner = FindAnyObjectByType<FishSpawner>(FindObjectsInactive.Include);
         if (minigame == null) minigame = GetComponentInChildren<FishingMinigame>();
-        if (inventory == null) inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        if (Inventory.Instance != null) inventory = Inventory.Instance;
+        else if (inventory == null) inventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         if (itemDropSpawner == null) itemDropSpawner = FindAnyObjectByType<ItemDropSpawner>(FindObjectsInactive.Include);
 
         if (powerBarUI == null) powerBarUI = FindAnyObjectByType<FishingPowerBarUI>(FindObjectsInactive.Include);
@@ -334,13 +345,30 @@ public class FishingController : MonoBehaviour
                 if (biteIndicatorUI != null) biteIndicatorUI.Hide();
                 break;
 
+            // Khi màn hình Fishing (UIManager) còn mở, việc về Idle do NotifyFishingScreenClosed đảm nhận
+            // để khớp đúng lúc FishingResultUI đóng; chỉ dùng hẹn giờ khi không có màn hình (vd. phao rơi ngoài nước).
             case FishingState.Failed:
-                StartCoroutine(DelayedResetToIdle(1.5f));
+                if (!IsFishingScreenOpen()) StartCoroutine(DelayedResetToIdle(1.5f));
                 break;
 
             case FishingState.Success:
-                StartCoroutine(DelayedResetToIdle(2.0f));
+                if (!IsFishingScreenOpen()) StartCoroutine(DelayedResetToIdle(2.0f));
                 break;
+        }
+    }
+
+    private static bool IsFishingScreenOpen()
+    {
+        return BlitzyUI.UIManager.Instance != null &&
+               BlitzyUI.UIManager.Instance.GetScreen(BlitzyUI.ScreenIds.Fishing) != null;
+    }
+
+    // FishingScreen gọi khi màn hình đóng sau khi đã có kết quả: đưa controller về Idle để mở khóa di chuyển
+    public void NotifyFishingScreenClosed()
+    {
+        if (CurrentState == FishingState.Success || CurrentState == FishingState.Failed)
+        {
+            StateMachine.ResetToIdle();
         }
     }
 
@@ -374,8 +402,28 @@ public class FishingController : MonoBehaviour
             targetFish = fallbackFishData;
         }
 
-        // Đợi 1 giây rồi mở bảng Minigame câu cá!
-        StartCoroutine(StartMinigameAfterDelayRoutine(1.0f));
+        // Phao đã tiếp nước: chờ cá cắn trong khoảng [MinBiteWaitTime, MaxBiteWaitTime] của cần câu
+        float minWait = activeRodData != null ? activeRodData.MinBiteWaitTime : 2f;
+        float maxWait = activeRodData != null ? activeRodData.MaxBiteWaitTime : 6f;
+        biteTimer = UnityEngine.Random.Range(Mathf.Max(0.1f, minWait), Mathf.Max(minWait, maxWait));
+        StateMachine.ChangeState(FishingState.WaitingForBite);
+    }
+
+    // Khởi động coroutine chờ mở minigame và giữ tham chiếu để CancelFishing có thể dừng nó
+    private void BeginMinigameAfterDelay(float delay)
+    {
+        StopPendingMinigameRoutine();
+        pendingMinigameRoutine = StartCoroutine(StartMinigameAfterDelayRoutine(delay));
+    }
+
+    // Dừng coroutine chờ mở minigame (nếu đang chạy)
+    private void StopPendingMinigameRoutine()
+    {
+        if (pendingMinigameRoutine != null)
+        {
+            StopCoroutine(pendingMinigameRoutine);
+            pendingMinigameRoutine = null;
+        }
     }
 
     // Luồng: Đợi 1 giây rồi khởi động Minigame câu cá
@@ -383,6 +431,10 @@ public class FishingController : MonoBehaviour
     {
         Debug.Log($"<color=#00D2FF>[FishingController] Quăng cần vào mặt nước... Đợi {delay}s để mở Minigame!</color>");
         yield return new WaitForSeconds(delay);
+        pendingMinigameRoutine = null;
+
+        // Lượt câu đã bị hủy/reset trong lúc chờ -> không mở minigame nữa
+        if (CurrentState == FishingState.Idle) yield break;
 
         if (targetFish == null && fishSpawner != null)
         {
@@ -422,6 +474,7 @@ public class FishingController : MonoBehaviour
                 ItemData rewardItem = targetFish != null ? targetFish.RewardItemData : fallbackFishItem;
                 int exp = targetFish != null ? targetFish.ExpReward : 25;
                 FishingResult fallbackResult = new FishingResult(targetFish, true, true, exp, rewardItem, 1);
+                StateMachine.ChangeState(FishingState.Reeling);
                 HandleMinigameFinished(fallbackResult);
             }
         }
@@ -462,10 +515,15 @@ public class FishingController : MonoBehaviour
         reactionTimer -= Time.deltaTime;
         if (reactionTimer <= 0f)
         {
+            // Giật cần trễ: cá chạy mất -> thất bại, tự về Idle sau 1.5s (DelayedResetToIdle)
             if (biteIndicatorUI != null) biteIndicatorUI.Hide();
+            if (castingController != null) castingController.RetrieveBobber();
             StateMachine.ChangeState(FishingState.Failed);
+            Debug.Log("[FishingController] Giật cần quá trễ, cá đã chạy mất!");
 
-            if (resultUI != null)
+            // Chỉ dùng FishingResultUI độc lập khi không có UIManager
+            // (khi có UIManager, resultUI nằm trong FishingScreen đang ẩn và không hiển thị được)
+            if (resultUI != null && BlitzyUI.UIManager.Instance == null)
             {
                 resultUI.ShowResult(FishingResult.CreateFailed());
             }
@@ -476,7 +534,7 @@ public class FishingController : MonoBehaviour
     {
         if (biteIndicatorUI != null) biteIndicatorUI.Hide();
         StateMachine.ChangeState(FishingState.Hooked);
-        StartCoroutine(StartMinigameAfterDelayRoutine(1.0f));
+        BeginMinigameAfterDelay(hookToMinigameDelay);
     }
 
     // Phương thức kiểm thử nhanh
@@ -484,11 +542,15 @@ public class FishingController : MonoBehaviour
     {
         if (CurrentState != FishingState.Idle) return;
         StateMachine.ChangeState(FishingState.Casting);
-        StartCoroutine(StartMinigameAfterDelayRoutine(1.0f));
+        BeginMinigameAfterDelay(1.0f);
     }
 
+    // Controller nghe kết quả từ 2 nguồn (minigame.OnMinigameFinished và FishingScreen.OnAnyFishingFinished),
+    // có thể cùng trỏ một minigame -> chỉ xử lý khi đang Reeling để không trao thưởng 2 lần.
     private void HandleMinigameFinished(FishingResult result)
     {
+        if (result == null || CurrentState != FishingState.Reeling) return;
+
         if (castingController != null) castingController.RetrieveBobber();
 
         if (result.IsSuccess)
@@ -572,14 +634,17 @@ public class FishingController : MonoBehaviour
         }
     }
 
-    public void CancelFishing(string reason = "")
+    // Hủy lượt câu hiện tại và đưa về Idle.
+    // popScreen = false khi được gọi từ chính FishingScreen.OnPop (màn hình đang đóng rồi, tránh pop lồng nhau).
+    public void CancelFishing(string reason = "", bool popScreen = true)
     {
+        StopPendingMinigameRoutine();
         if (castingController != null) castingController.CancelCharging();
         if (minigame != null) minigame.StopMinigame();
         if (powerBarUI != null) powerBarUI.Hide();
         if (biteIndicatorUI != null) biteIndicatorUI.Hide();
 
-        if (BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.GetScreen(BlitzyUI.ScreenIds.Fishing) != null)
+        if (popScreen && BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.GetScreen(BlitzyUI.ScreenIds.Fishing) != null)
         {
             BlitzyUI.UIManager.Instance.QueuePopTo(BlitzyUI.ScreenIds.Fishing, include: true);
         }

@@ -48,7 +48,8 @@ public class RecipeScrollUsage : MonoBehaviour
 
             PlayerRecipeManager.Instance.UnlockRecipe(recipe);
 
-            playerInventory.TryRemoveItem(scrollData, 1);
+            // Trừ đúng cuộn giấy trong ô đang cầm
+            hotbarController.ConsumeSelected(1);
 
             Debug.Log($"<color=cyan>Successfully read scroll and learned: {recipe.resultItem.ItemName}</color>");
         }

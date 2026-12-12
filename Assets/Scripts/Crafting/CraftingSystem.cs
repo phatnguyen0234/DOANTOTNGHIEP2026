@@ -19,7 +19,16 @@ public class CraftingSystem : MonoBehaviour
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (Inventory.Instance != null)
+        {
+            playerInventory = Inventory.Instance;
+        }
     }
 
     private void OnEnable()
@@ -44,9 +53,9 @@ public class CraftingSystem : MonoBehaviour
         craftingGridInventory = gridInv;
         outputUI = outUI;
 
-        if (playerInventory == null)
+        if (playerInventory == null || !playerInventory.isActiveAndEnabled)
         {
-            playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+            playerInventory = ResolvePlayerInventory();
         }
 
         if (craftingGridInventory != null)
@@ -67,6 +76,22 @@ public class CraftingSystem : MonoBehaviour
             craftingGridInventory = null;
             outputUI = null;
         }
+    }
+
+    private Inventory ResolvePlayerInventory()
+    {
+        Inventory localInventory = PlayerNetworkAvatar.GetLocalPlayerInventory();
+        if (localInventory != null && localInventory.isActiveAndEnabled)
+        {
+            return localInventory;
+        }
+
+        if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
+        {
+            return Inventory.Instance;
+        }
+
+        return FindFirstObjectByType<Inventory>();
     }
 
     private void EvaluateGrid()
@@ -128,6 +153,8 @@ public class CraftingSystem : MonoBehaviour
     private bool IsShapeMatching(CraftingRecipe recipe, out int possibleCrafts)
     {
         possibleCrafts = 0;
+        if (recipe == null || recipe.requiredIngredients == null || craftingGridInventory == null)
+            return false;
 
         GetRecipeBounds(recipe, out int rMinX, out int rMaxX, out int rMinY, out int rMaxY);
         GetGridBounds(out int gMinX, out int gMaxX, out int gMinY, out int gMaxY);
@@ -155,6 +182,7 @@ public class CraftingSystem : MonoBehaviour
 
                 CraftingIngredient required = recipe.requiredIngredients[rIndex];
                 InventorySlot gridSlot = craftingGridInventory.GetSlot(gIndex);
+                if (gridSlot == null) return false;
 
                 if (!required.HasRequirement)
                 {
@@ -207,10 +235,13 @@ public class CraftingSystem : MonoBehaviour
     private void GetGridBounds(out int minX, out int maxX, out int minY, out int maxY)
     {
         minX = 3; maxX = -1; minY = 3; maxY = -1;
+        if (craftingGridInventory == null) return;
+
         for (int i = 0; i < 9; i++)
         {
+            if (!craftingGridInventory.IsValidIndex(i)) continue;
             InventorySlot slot = craftingGridInventory.GetSlot(i);
-            if (!slot.IsEmpty())
+            if (slot != null && !slot.IsEmpty())
             {
                 int x = i % 3;
                 int y = i / 3;
@@ -224,32 +255,17 @@ public class CraftingSystem : MonoBehaviour
 
     public void ExecuteCrafting(bool craftAll)
     {
-        if (currentValidRecipe == null) return;
+        CraftingRecipe recipe = currentValidRecipe;
+        if (recipe == null || recipe.requiredIngredients == null || recipe.resultItem == null || craftingGridInventory == null) return;
 
-        if (playerInventory == null)
-        {
-            playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
-        }
+        playerInventory = ResolvePlayerInventory();
         if (playerInventory == null) return;
 
-        int craftsToPerform = craftAll ? maxCraftableAmount : 1;
-        int totalYield = currentValidRecipe.resultAmount * craftsToPerform;
 
-        if (!playerInventory.CanAddItem(currentValidRecipe.resultItem, totalYield))
-        {
-            Debug.LogWarning("Player inventory is full! Cannot craft.");
-            return;
-        }
+        GetRecipeBounds(recipe, out int rMinX, out int rMaxX, out int rMinY, out int rMaxY);
 
-        // 1. Give result to player
-        playerInventory.TryAddItem(currentValidRecipe.resultItem, totalYield);
-        for(int i = 0; i < craftsToPerform; i++)
-        {
-            ActManager.instance.Action(QuestType.Craft, currentValidRecipe.resultItem.ItemID);
-        }
-        // 2. Consume ingredients based on their mapped positions
-        GetRecipeBounds(currentValidRecipe, out int rMinX, out int rMaxX, out int rMinY, out int rMaxY);
         GetGridBounds(out int gMinX, out int gMaxX, out int gMinY, out int gMaxY);
+        if (rMinX > rMaxX || gMinX > gMaxX) return;
 
         int rWidth = rMaxX - rMinX + 1;
         int rHeight = rMaxY - rMinY + 1;
@@ -260,8 +276,40 @@ public class CraftingSystem : MonoBehaviour
             {
                 int rIndex = (rMinY + y) * 3 + (rMinX + x);
                 int gIndex = (gMinY + y) * 3 + (gMinX + x);
+                if (rIndex >= recipe.requiredIngredients.Length ||
+                    !craftingGridInventory.IsValidIndex(gIndex) ||
+                    craftingGridInventory.GetSlot(gIndex) == null)
+                {
+                    return;
+                }
+            }
+        }
 
-                CraftingIngredient required = currentValidRecipe.requiredIngredients[rIndex];
+        int craftsToPerform = craftAll ? maxCraftableAmount : 1;
+        int totalYield = recipe.resultAmount * craftsToPerform;
+
+        if (!playerInventory.CanAddItem(recipe.resultItem, totalYield))
+        {
+            Debug.LogWarning("Player inventory is full! Cannot craft.");
+            return;
+        }
+
+        // 1. Give result to player
+        playerInventory.TryAddItem(recipe.resultItem, totalYield);
+        for (int i = 0; i < craftsToPerform; i++)
+        {
+            ActManager.instance.Action(QuestType.Craft, recipe.resultItem.ItemID);
+        }
+
+        // 2. Consume ingredients based on their mapped positions
+        for (int y = 0; y < rHeight; y++)
+        {
+            for (int x = 0; x < rWidth; x++)
+            {
+                int rIndex = (rMinY + y) * 3 + (rMinX + x);
+                int gIndex = (gMinY + y) * 3 + (gMinX + x);
+
+                CraftingIngredient required = recipe.requiredIngredients[rIndex];
                 if (required.HasRequirement)
                 {
                     int amountToRemove = required.amount * craftsToPerform;

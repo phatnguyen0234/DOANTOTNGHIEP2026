@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Soup
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: soup
-  itemName: "Soup"
-  description: "Món ăn / thức uống Soup thơm ngon bổ dưỡng phục hồi năng lượng."
+  itemName: Soup
+  description: "M\xF3n \u0103n / th\u1EE9c u\u1ED1ng Soup th\u01A1m ngon b\u1ED5
+    d\u01B0\u1EE1ng ph\u1EE5c h\u1ED3i n\u0103ng l\u01B0\u1EE3ng."
   icon: {fileID: 3733805612042556432, guid: 6ac7d80be228f714796a95dedb498420, type: 3}
   itemType: 4
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 240
-  sellPrice: 150
+  buyPrice: 280
+  sellPrice: 165
   canSell: 1

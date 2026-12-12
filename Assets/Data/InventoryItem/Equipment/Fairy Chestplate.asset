@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Fairy Chestplate
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: fairy_chestplate
-  itemName: "Áo Giáp Thần Tiên (Fairy Chestplate)"
-  description: "Áo giáp thân Thần Tiên kiên cố bảo vệ cơ thể khỏi sát thương."
+  itemName: "\xC1o Gi\xE1p Th\u1EA7n Ti\xEAn (Fairy Chestplate)"
+  description: "\xC1o gi\xE1p th\xE2n Th\u1EA7n Ti\xEAn ki\xEAn c\u1ED1 b\u1EA3o
+    v\u1EC7 c\u01A1 th\u1EC3 kh\u1ECFi s\xE1t th\u01B0\u01A1ng."
   icon: {fileID: -7308674868924902590, guid: 8b2ba2e945ce8484a8038ce8f130a0fc, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: 98fec136718308347b002a748b7b6e11, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 22000
-  sellPrice: 10000
+  buyPrice: 13550
+  sellPrice: 7300
   canSell: 1

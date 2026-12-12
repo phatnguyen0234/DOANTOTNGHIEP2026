@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Copper Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_shovel
-  itemName: "Xẻng Đồng (Copper Shovel)"
-  description: "Xẻng Đồng đào đất, bứng cây và dọn dẹp nông trại."
+  itemName: "X\u1EBBng \u0110\u1ED3ng (Copper Shovel)"
+  description: "X\u1EBBng \u0110\u1ED3ng \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng c\xE2y
+    v\xE0 d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: c2397fca110b46d4f80f567210f9428c, type: 3}
   itemType: 5
   toolType: 2
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 250
-  sellPrice: 100
+  buyPrice: 65
+  sellPrice: 35
   canSell: 1

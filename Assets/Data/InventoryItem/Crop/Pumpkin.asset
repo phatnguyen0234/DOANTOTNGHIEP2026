@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Pumpkin
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: pumpkin
-  itemName: "Bí Đỏ (Pumpkin)"
-  description: "Trái bí đỏ dẻo bùi ngọt ngào, rất bổ dưỡng."
+  itemName: "B\xED \u0110\u1ECF (Pumpkin)"
+  description: "Tr\xE1i b\xED \u0111\u1ECF d\u1EBBo b\xF9i ng\u1ECDt ng\xE0o, r\u1EA5t
+    b\u1ED5 d\u01B0\u1EE1ng."
   icon: {fileID: -3545189308076068758, guid: c9752684e42117b4a8eeb5d7d6c39b12, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Pumpkin
+  cropId: 
   cropData: {fileID: 11400000, guid: f74c8afc6b1ebbc2927a19cc91652d9a, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 320
+  buyPrice: 340
   sellPrice: 210
   canSell: 1

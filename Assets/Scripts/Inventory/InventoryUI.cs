@@ -6,56 +6,43 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using BlitzyUI;
 
-// Quản lý giao diện tổng thể của Inventory, kế thừa BlitzyUI.Screen để quản lý vòng đời và điều hướng tập trung.
-// Lắng nghe sự kiện OnInventoryChanged từ Inventory để cập nhật toàn bộ các ô UI.
-// Điều phối tương tác Kéo Thả (Drag & Drop) và tạo hiệu ứng trực quan Drag Ghost.
 [RequireComponent(typeof(Canvas))]
 public class InventoryUI : BlitzyUI.Screen
 {
+    [SerializeField] private bool isPlayerBagUI = true;
+    public bool IsPlayerBagUI { get => isPlayerBagUI; set => isPlayerBagUI = value; }
+
     [Header("Inventory & UI References")]
-    [Tooltip("Tham chiếu tới Component Inventory cần hiển thị (tự động tìm kiếm nếu để trống).")]
     [SerializeField] private Inventory inventory;
 
     [Header("Slot Containers")]
-    [Tooltip("Transform chứa các ô slot thuộc Hotbar trong túi đồ (Slot index từ 0 đến hotbarSize - 1).")]
     [SerializeField] private Transform hotbarSlotContainer;
-
-    [Tooltip("Transform chứa các ô slot còn lại của túi đồ (Slot index từ hotbarSize đến Capacity - 1).")]
     [SerializeField] private Transform mainSlotContainer;
-
-    [Tooltip("Số lượng ô Hotbar (mặc định: 10).")]
     [SerializeField, Min(1)] private int hotbarSize = 10;
-
-    [Tooltip("Prefab UI của một ô InventorySlotUI.")]
     [SerializeField] private InventorySlotUI slotPrefab;
 
     [Header("Bag Toggle Settings")]
-    [Tooltip("Panel UI của túi đồ cần bật/tắt (nếu để trống sẽ tự động điều khiển GameObject này).")]
     [SerializeField] private GameObject bagPanel;
-
-    [Tooltip("Trạng thái hiển thị ban đầu khi bắt đầu game (mặc định: false - đóng).")]
     [SerializeField] private bool startOpen = false;
 
     [Header("Hotbar UI Reference")]
-    [Tooltip("Tham chiếu tới GameObject của Hotbar UI (sẽ ẩn đi khi mở túi đồ và hiện lại khi đóng). Tự động tìm kiếm nếu để trống.")]
     [SerializeField] private GameObject hotbarUI;
 
     [Header("Drag & Drop Settings")]
-    [Tooltip("Canvas gốc chứa giao diện (tự động tìm kiếm nếu để trống).")]
     [SerializeField] private Canvas rootCanvas;
+
+    private const int DragGhostSortingOrder = 95;
 
     private readonly List<InventorySlotUI> slotUIList = new List<InventorySlotUI>();
     private bool isInitialized = false;
 
-    // Thành phần trực quan hiển thị icon khi đang kéo (Drag Ghost)
     private Image dragGhostImage;
     private TextMeshProUGUI dragGhostAmountText;
     private RectTransform dragGhostRect;
     private CanvasGroup dragGhostCanvasGroup;
+    private Canvas dragGhostCanvas;
 
     public static InventoryUI Instance { get; private set; }
-
-    // Sự kiện phát ra khi trạng thái túi đồ thay đổi (true: Mở, false: Đóng)
     public static event Action<bool> OnBagToggled;
 
     public Inventory Inventory => inventory;
@@ -66,9 +53,21 @@ public class InventoryUI : BlitzyUI.Screen
 
     #region Unity Lifecycle
 
+    private bool IsNonPlayerOrCraftingGrid()
+    {
+        if (!isPlayerBagUI) return true;
+        if (inventory != null && !inventory.IsPlayerInventory) return true;
+        CraftingScreen parentCrafting = GetComponentInParent<CraftingScreen>(true);
+        if (parentCrafting != null && parentCrafting.GridInventoryUI == this) return true;
+        return false;
+    }
+
     private void Awake()
     {
-        if (Instance == null)
+        // Any InventoryUI nested in the crafting screen (grid or mirrored bag) must never become the main bag Instance.
+        bool isSubContainerUI = IsNonPlayerOrCraftingGrid() || GetComponentInParent<CraftingScreen>(true) != null;
+
+        if (Instance == null && !isSubContainerUI)
         {
             Instance = this;
         }
@@ -115,11 +114,7 @@ public class InventoryUI : BlitzyUI.Screen
 
     private void OnEnable()
     {
-        if (inventory != null)
-        {
-            inventory.OnInventoryChanged -= RefreshAllSlots;
-            inventory.OnInventoryChanged += RefreshAllSlots;
-        }
+        ResolveInventory();
 
         if (isInitialized)
         {
@@ -141,7 +136,10 @@ public class InventoryUI : BlitzyUI.Screen
 
     public override void OnSetup()
     {
-        Instance = this;
+        if (!IsNonPlayerOrCraftingGrid())
+        {
+            Instance = this;
+        }
         keepCached = true;
 
         if (bagPanel == null)
@@ -166,27 +164,25 @@ public class InventoryUI : BlitzyUI.Screen
     public override void OnPush(Data data)
     {
         ResolveInventory();
+        ResolveRootCanvas();
         if (!isInitialized)
         {
             Initialize();
         }
         OpenBagInternal();
-
-        // BẮT BUỘC: Thông báo hoàn tất mở màn hình cho UIManager
         PushFinished();
     }
 
     public override void OnPop()
     {
         CloseBagInternal();
-
-        // BẮT BUỘC: Thông báo hoàn tất đóng màn hình cho UIManager
         PopFinished();
     }
 
     public override void OnFocus()
     {
         RefreshAllSlots();
+        RefreshCharacterPanel();
     }
 
     public override void OnFocusLost()
@@ -196,17 +192,115 @@ public class InventoryUI : BlitzyUI.Screen
 
     #endregion
 
-    #region Bag Visibility Control
+    #region Inventory Binding & Visibility Control
+
+    // [MP-HOOK] Explicitly bind this UI to a specific Inventory (e.g., Crafting 3x3 grid or Chest)
+    public void BindInventory(Inventory targetInventory)
+    {
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= RefreshAllSlots;
+        }
+
+        inventory = targetInventory;
+
+        if (inventory != null)
+        {
+            isPlayerBagUI = inventory.IsPlayerInventory;
+            inventory.OnInventoryChanged -= RefreshAllSlots;
+            inventory.OnInventoryChanged += RefreshAllSlots;
+        }
+
+        if (inventory == null)
+        {
+            return;
+        }
+
+        if (!isInitialized || slotUIList.Count != inventory.Capacity)
+        {
+            isInitialized = false;
+            Initialize();
+        }
+        else
+        {
+            for (int i = 0; i < slotUIList.Count; i++)
+            {
+                if (slotUIList[i] != null)
+                {
+                    slotUIList[i].Setup(i, inventory, this);
+                }
+            }
+            RefreshAllSlots();
+        }
+    }
 
     private void ResolveInventory()
     {
-        if (inventory == null)
+        if (IsNonPlayerOrCraftingGrid())
         {
-            inventory = Inventory.Instance != null ? Inventory.Instance : FindFirstObjectByType<Inventory>();
             if (inventory != null)
             {
                 inventory.OnInventoryChanged -= RefreshAllSlots;
                 inventory.OnInventoryChanged += RefreshAllSlots;
+            }
+            return;
+        }
+
+        // [MP-HOOK] Always unify player Bag UI with the active player Inventory.Instance.
+        Inventory targetInventory = Inventory.Instance;
+        if (targetInventory == null)
+        {
+            Inventory candidate = FindFirstObjectByType<Inventory>();
+            if (candidate != null && candidate.IsPlayerInventory)
+            {
+                targetInventory = candidate;
+            }
+        }
+
+        if (targetInventory != null && inventory != targetInventory)
+        {
+            if (inventory != null)
+            {
+                inventory.OnInventoryChanged -= RefreshAllSlots;
+            }
+
+            inventory = targetInventory;
+
+            if (isInitialized && slotUIList.Count == inventory.Capacity)
+            {
+                for (int i = 0; i < slotUIList.Count; i++)
+                {
+                    if (slotUIList[i] != null)
+                    {
+                        slotUIList[i].Setup(i, inventory, this);
+                    }
+                }
+            }
+            else if (isInitialized)
+            {
+                isInitialized = false;
+            }
+        }
+
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= RefreshAllSlots;
+            inventory.OnInventoryChanged += RefreshAllSlots;
+        }
+    }
+
+    private void ResolveRootCanvas()
+    {
+        if (rootCanvas == null)
+        {
+            rootCanvas = GetComponent<Canvas>();
+            if (rootCanvas == null)
+            {
+                rootCanvas = GetComponentInParent<Canvas>();
+            }
+            if (rootCanvas == null && UIManager.Instance != null)
+            {
+                rootCanvas = UIManager.Instance.rootCanvas;
             }
         }
     }
@@ -223,34 +317,20 @@ public class InventoryUI : BlitzyUI.Screen
         }
     }
 
-    // Bật/tắt trạng thái hiển thị của túi đồ
     public void ToggleBag()
     {
         if (UIManager.Instance != null)
         {
-            if (IsOpen)
-            {
-                CloseBag();
-            }
-            else
-            {
-                OpenBag();
-            }
+            if (IsOpen) CloseBag();
+            else OpenBag();
         }
         else
         {
-            if (IsOpen)
-            {
-                CloseBagInternal();
-            }
-            else
-            {
-                OpenBagInternal();
-            }
+            if (IsOpen) CloseBagInternal();
+            else OpenBagInternal();
         }
     }
 
-    // Mở túi đồ (ưu tiên qua UIManager Queue)
     public void OpenBag()
     {
         if (UIManager.Instance != null)
@@ -266,7 +346,6 @@ public class InventoryUI : BlitzyUI.Screen
         }
     }
 
-    // Đóng túi đồ (ưu tiên qua UIManager Queue)
     public void CloseBag()
     {
         if (UIManager.Instance != null)
@@ -304,12 +383,22 @@ public class InventoryUI : BlitzyUI.Screen
         }
 
         RefreshAllSlots();
+        RefreshCharacterPanel();
         OnBagToggled?.Invoke(true);
+    }
+
+    private void RefreshCharacterPanel()
+    {
+        if (CharacterScreen.Instance != null && CharacterScreen.Instance.IsOpen)
+        {
+            CharacterScreen.Instance.Refresh();
+        }
     }
 
     private void CloseBagInternal()
     {
         EndDragging();
+        UITooltipManager.HideTooltipSafe();
 
         GameObject target = bagPanel != null ? bagPanel : gameObject;
         if (target.activeSelf)
@@ -343,17 +432,16 @@ public class InventoryUI : BlitzyUI.Screen
 
         if (hotbarSlotContainer == null && mainSlotContainer == null)
         {
-            Debug.LogError("[InventoryUI] Cần gán ít nhất một Container (hotbarSlotContainer hoặc mainSlotContainer) vào Inspector!", this);
+            Debug.LogError("[InventoryUI] Missing hotbarSlotContainer or mainSlotContainer reference!", this);
             return;
         }
 
         if (slotPrefab == null)
         {
-            // Thử nạp fallback slotPrefab từ Resources nếu thiếu
             slotPrefab = Resources.Load<InventorySlotUI>("Prefabs/SlotPrefab");
             if (slotPrefab == null)
             {
-                Debug.LogError("[InventoryUI] Chưa gán Slot Prefab vào Inspector!", this);
+                Debug.LogError("[InventoryUI] Missing slotPrefab reference!", this);
                 return;
             }
         }
@@ -372,22 +460,25 @@ public class InventoryUI : BlitzyUI.Screen
         RefreshAllSlots();
     }
 
+    private static void ClearContainerImmediate(Transform container)
+    {
+        if (container == null) return;
+        for (int i = container.childCount - 1; i >= 0; i--)
+        {
+            Transform child = container.GetChild(i);
+            child.SetParent(null, false);
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+    }
+
     private void CreateSlots()
     {
-        if (hotbarSlotContainer != null)
-        {
-            foreach (Transform child in hotbarSlotContainer)
-            {
-                Destroy(child.gameObject);
-            }
-        }
+        ClearContainerImmediate(hotbarSlotContainer);
 
         if (mainSlotContainer != null && mainSlotContainer != hotbarSlotContainer)
         {
-            foreach (Transform child in mainSlotContainer)
-            {
-                Destroy(child.gameObject);
-            }
+            ClearContainerImmediate(mainSlotContainer);
         }
 
         slotUIList.Clear();
@@ -408,17 +499,15 @@ public class InventoryUI : BlitzyUI.Screen
 
             if (targetContainer == null)
             {
-                Debug.LogError($"[InventoryUI] Không tìm thấy Container hợp lệ cho Slot Index {i}!", this);
+                Debug.LogError($"[InventoryUI] No valid container for Slot Index {i}!", this);
                 continue;
             }
 
             InventorySlotUI slotUI = Instantiate(slotPrefab, targetContainer);
-
             slotUI.gameObject.SetActive(true);
             slotUI.enabled = true;
             slotUI.EnsureActive();
-
-            slotUI.Setup(i, this);
+            slotUI.Setup(i, inventory, this);
             slotUIList.Add(slotUI);
         }
     }
@@ -477,6 +566,14 @@ public class InventoryUI : BlitzyUI.Screen
             }
 
             dragGhostImage.gameObject.SetActive(true);
+
+            // Áp dụng overrideSorting sau khi active để DragGhost luôn nổi trên mọi BlitzyUI.Screen (CharacterScreen, ChestScreen, CraftingScreen...)
+            if (dragGhostCanvas != null)
+            {
+                dragGhostCanvas.overrideSorting = true;
+                dragGhostCanvas.sortingOrder = DragGhostSortingOrder;
+            }
+
             dragGhostRect.SetAsLastSibling();
 
             UpdateDragPosition(eventData);
@@ -507,6 +604,7 @@ public class InventoryUI : BlitzyUI.Screen
         }
 
         RefreshAllSlots();
+        RefreshCharacterPanel();
     }
 
     public void HandleDrop(int fromSlotIndex, int toSlotIndex)
@@ -521,10 +619,15 @@ public class InventoryUI : BlitzyUI.Screen
     {
         if (dragGhostImage != null) return;
 
+        ResolveRootCanvas();
         Transform parentTransform = rootCanvas != null ? rootCanvas.transform : transform;
 
-        GameObject ghostObj = new GameObject("Inventory_DragGhost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+        GameObject ghostObj = new GameObject("Inventory_DragGhost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(Canvas));
         ghostObj.transform.SetParent(parentTransform, false);
+
+        dragGhostCanvas = ghostObj.GetComponent<Canvas>();
+        dragGhostCanvas.overrideSorting = true;
+        dragGhostCanvas.sortingOrder = DragGhostSortingOrder;
 
         dragGhostImage = ghostObj.GetComponent<Image>();
         dragGhostImage.raycastTarget = false;
@@ -566,6 +669,7 @@ public class InventoryUI : BlitzyUI.Screen
 
     private void UpdateDragPosition(PointerEventData eventData)
     {
+        ResolveRootCanvas();
         if (dragGhostRect == null || rootCanvas == null) return;
 
         if (rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay)

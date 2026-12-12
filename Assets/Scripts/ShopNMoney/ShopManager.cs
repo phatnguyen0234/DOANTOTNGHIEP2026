@@ -48,8 +48,23 @@ public class ShopManager : MonoBehaviour
 
     private void ResolveDependencies()
     {
-        if (playerInventory == null) playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
-        if (playerMoney == null) playerMoney = FindAnyObjectByType<PlayerMoney>(FindObjectsInactive.Include);
+        bool isNetListening = Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening;
+        // [MP-HOOK] Rebind playerInventory to the local owning player's Inventory in multiplayer.
+        Inventory localNetInv = isNetListening ? PlayerNetworkAvatar.GetLocalPlayerInventory() : null;
+        if (localNetInv != null)
+        {
+            playerInventory = localNetInv;
+        }
+        else if (playerInventory == null || !playerInventory.gameObject.activeInHierarchy || !playerInventory.IsPlayerInventory)
+        {
+            playerInventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        }
+
+        // [MP-HOOK] Rebind if playerMoney is null, points to inactive legacy Player, or belongs to a remote player
+        if (playerMoney == null || !playerMoney.gameObject.activeInHierarchy || (isNetListening && !playerMoney.IsOwner))
+        {
+            playerMoney = PlayerMoney.Instance ?? (isNetListening ? null : FindFirstObjectByType<PlayerMoney>());
+        }
     }
 
     private void Start()
@@ -269,7 +284,21 @@ public class ShopManager : MonoBehaviour
 
         // Commit state changes
         playerMoney.TrySpendMoney(itemToBuy.itemData.BuyPrice);
-        playerInventory.TryAddItem(itemToBuy.itemData, 1);
+
+        // [MP-HOOK] Route item grant through the local player's InventoryNetworkBridge so Client purchases replicate to Server.
+        bool isNetListening = Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening;
+        InventoryNetworkBridge invBridge = isNetListening ? PlayerNetworkAvatar.LocalInstance?.InventoryNetworkBridge : null;
+        if (invBridge != null && invBridge.IsSpawned)
+        {
+            if (!invBridge.TryAddItemLocally(itemToBuy.itemData, 1))
+            {
+                Debug.LogWarning($"[ShopManager] Failed to replicate purchased item '{itemToBuy.itemData.ItemID}' via InventoryNetworkBridge.");
+            }
+        }
+        else
+        {
+            playerInventory.TryAddItem(itemToBuy.itemData, 1);
+        }
         if (!itemToBuy.IsUnlimited)
         {
             itemToBuy.stock--;

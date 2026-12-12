@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: shovel
-  itemName: "Xẻng (Shovel)"
-  description: "Xẻng Sắt đào đất, bứng cây và dọn dẹp nông trại."
+  itemName: "X\u1EBBng (Shovel)"
+  description: "X\u1EBBng S\u1EAFt \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng c\xE2y v\xE0
+    d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: 28780a5d39adca4429070e713ac869f7, type: 3}
   itemType: 5
   toolType: 2
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 600
-  sellPrice: 250
+  buyPrice: 30
+  sellPrice: 15
   canSell: 1

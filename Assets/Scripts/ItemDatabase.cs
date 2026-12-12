@@ -23,11 +23,28 @@ public class ItemDatabase : MonoBehaviour
 
     private void InitializeItemDictionary()
     {
+        itemDictionary.Clear();
         foreach (ItemData item in itemDatabase)
         {
+            if (item == null)
+            {
+                Debug.LogWarning("[ItemDatabase] Phat hien phan tu null trong itemDatabase!");
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(item.ItemID))
+            {
+                Debug.LogWarning($"[ItemDatabase] Asset '{item.name}' dang bi trong ItemID, bo qua!");
+                continue;
+            }
+
             if (!itemDictionary.ContainsKey(item.ItemID))
             {
                 itemDictionary.Add(item.ItemID, item);
+            }
+            else
+            {
+                Debug.LogWarning($"[ItemDatabase] Trung ItemID '{item.ItemID}' giua '{itemDictionary[item.ItemID].name}' va '{item.name}'!");
             }
         }
     }
@@ -41,6 +58,8 @@ public class ItemDatabase : MonoBehaviour
         return null;
     }
 
+#if UNITY_EDITOR
+    // Chỉ dùng trong Editor: quét toàn bộ asset ItemData để nạp vào danh sách (AssetDatabase không tồn tại khi build).
     [ContextMenu("Get ItemData")]
     public void GetItemData()
     {
@@ -55,5 +74,7 @@ public class ItemDatabase : MonoBehaviour
                 itemDatabase.Add(itemData);
             }
         }
+        UnityEditor.EditorUtility.SetDirty(this);
     }
+#endif
 }

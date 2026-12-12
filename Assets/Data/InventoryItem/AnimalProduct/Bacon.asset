@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Bacon
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: bacon
-  itemName: "Thịt Xông Khói (Bacon)"
-  description: "Thịt xông khói thái lát thơm phức nướng giòn."
+  itemName: "Th\u1ECBt X\xF4ng Kh\xF3i (Bacon)"
+  description: "Th\u1ECBt x\xF4ng kh\xF3i th\xE1i l\xE1t th\u01A1m ph\u1EE9c n\u01B0\u1EDBng
+    gi\xF2n."
   icon: {fileID: 4638073604318642339, guid: 06dc4585a27f3de4888ba50cf6762128, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 70
-  sellPrice: 40
+  buyPrice: 200
+  sellPrice: 125
   canSell: 1

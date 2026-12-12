@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Wool
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wool
-  itemName: "Cuộn Len Cừu (Wool)"
-  description: "Cuộn len cừu tự nhiên xốp mềm ấm áp."
+  itemName: "Cu\u1ED9n Len C\u1EEBu (Wool)"
+  description: "Cu\u1ED9n len c\u1EEBu t\u1EF1 nhi\xEAn x\u1ED1p m\u1EC1m \u1EA5m
+    \xE1p."
   icon: {fileID: -1800847564758328457, guid: dcd63128a47392245b1b1aa2b20413d8, type: 3}
   itemType: 3
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 100
-  sellPrice: 60
+  buyPrice: 140
+  sellPrice: 85
   canSell: 1

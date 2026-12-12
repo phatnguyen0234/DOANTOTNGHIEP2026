@@ -14,14 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: hoe
   itemName: "Cu\u1ED1c (Hoe)"
-  description: "D\xF9ng \u0111\u1EC3 x\u1EDBi \u0111\u1EA5t chu\u1EA9n b\u1ECB gieo tr\u1ED3ng."
+  description: "D\xF9ng \u0111\u1EC3 x\u1EDBi \u0111\u1EA5t chu\u1EA9n b\u1ECB gieo
+    tr\u1ED3ng."
   icon: {fileID: -3190335049457495340, guid: e16a4be7ea443e94c84c09ab41d960af, type: 3}
   itemType: 5
   toolType: 1
-  cropId: Carrot
+  cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
+  rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 600
-  sellPrice: 250
+  buyPrice: 40
+  sellPrice: 20
   canSell: 1

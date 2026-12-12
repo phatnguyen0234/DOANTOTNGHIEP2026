@@ -31,10 +31,7 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
     public void OnPointerExit(PointerEventData eventData)
     {
         isPointerOver = false;
-        if (UITooltipManager.Instance != null)
-        {
-            UITooltipManager.Instance.HideTooltip();
-        }
+        UITooltipManager.HideTooltipSafe();
     }
 
     private void RefreshTooltip()
@@ -42,9 +39,35 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
         if (UITooltipManager.Instance == null)
             return;
 
-        string label = !string.IsNullOrEmpty(customTooltipText)
-            ? customTooltipText
-            : (currentItem != null ? currentItem.ItemName : string.Empty);
+        string label;
+        if (!string.IsNullOrEmpty(customTooltipText))
+        {
+            label = customTooltipText;
+        }
+        else if (currentItem != null)
+        {
+            label = currentItem.ItemName;
+            if (currentItem.WeaponData != null)
+            {
+                label += $"\n<size=85%><color=#FFD580>{currentItem.WeaponData.BuildTooltipStatsLine()}</color></size>";
+            }
+            if (currentItem.MiningToolData != null)
+            {
+                label += $"\n<size=85%><color=#9EE6FF>{currentItem.MiningToolData.BuildTooltipStatsLine()}</color></size>";
+            }
+            if (currentItem.EquipmentData != null)
+            {
+                string eqStats = currentItem.EquipmentData.BuildTooltipStatsLine();
+                if (!string.IsNullOrWhiteSpace(eqStats))
+                {
+                    label += $"\n<size=85%><color=#80FF80>{eqStats}</color></size>";
+                }
+            }
+        }
+        else
+        {
+            label = string.Empty;
+        }
 
         if (!string.IsNullOrEmpty(label))
         {
@@ -59,9 +82,6 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
     private void OnDisable()
     {
         isPointerOver = false;
-        if (UITooltipManager.Instance != null)
-        {
-            UITooltipManager.Instance.HideTooltip();
-        }
+        UITooltipManager.HideTooltipSafe();
     }
 }

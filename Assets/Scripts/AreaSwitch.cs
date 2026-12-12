@@ -22,7 +22,8 @@ public class AreaSwitch : MonoBehaviour
 
     private void Start()
     {
-        if (!string.IsNullOrEmpty(currentScene) && transitionScene == currentScene)
+        if (!string.IsNullOrEmpty(currentScene) && transitionScene == currentScene &&
+            PlayerMovement.instance != null && startPoint != null)
         {
             PlayerMovement.instance.transform.position = startPoint.position;
         }
@@ -32,7 +33,16 @@ public class AreaSwitch : MonoBehaviour
     {
         if (!collision.CompareTag("Player")) return;
 
-        SaveManager.Instance.SaveGame();
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.SaveGame();
+        }
+        else
+        {
+            // Đang ở scene phụ (indoor/store) không có SaveManager: vẫn lưu Inventory/Stats trước khi về Main,
+            // nếu không LoadGame ở Main sẽ khôi phục Player từ save cũ và mất đồ vừa mua/nhận trong nhà.
+            SaveManager.SaveFromNonMainScene();
+        }
 
         currentScene = transitionScene;
 

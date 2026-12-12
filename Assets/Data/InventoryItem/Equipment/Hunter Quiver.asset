@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Hunter Quiver
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: hunter_quiver
-  itemName: "Ống Đựng Tên (Hunter Quiver)"
-  description: "Ống da đeo lưng tiện lợi chứa các mũi tên đi săn."
+  itemName: "\u1ED0ng \u0110\u1EF1ng T\xEAn (Hunter Quiver)"
+  description: "\u1ED0ng da \u0111eo l\u01B0ng ti\u1EC7n l\u1EE3i ch\u1EE9a c\xE1c
+    m\u0169i t\xEAn \u0111i s\u0103n."
   icon: {fileID: -1225711145029171742, guid: ee376f124f8846d4c94a2b6bf35b6558, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: 3acfb30e95b75f844b98dce20e66a05a, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 300
-  sellPrice: 140
+  buyPrice: 810
+  sellPrice: 440
   canSell: 1

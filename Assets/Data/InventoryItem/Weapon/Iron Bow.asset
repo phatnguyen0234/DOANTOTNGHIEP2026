@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Iron Bow
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: iron_bow
-  itemName: "Cung Sắt (Iron Bow)"
-  description: "Cây cung Sắt tầm xa uy lực giúp tấn công từ cự ly an toàn."
+  itemName: "Cung S\u1EAFt (Iron Bow)"
+  description: "C\xE2y cung S\u1EAFt t\u1EA7m xa uy l\u1EF1c gi\xFAp t\u1EA5n c\xF4ng
+    t\u1EEB c\u1EF1 ly an to\xE0n."
   icon: {fileID: -7856493677412862020, guid: f232ec4c9535ba9439683874c8c992d0, type: 3}
   itemType: 8
   toolType: 11
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 600
-  sellPrice: 250
+  buyPrice: 230
+  sellPrice: 120
   canSell: 1

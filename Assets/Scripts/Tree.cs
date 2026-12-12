@@ -1,4 +1,5 @@
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 // Đại diện cho một cây trong game có thể bị chặt bằng Rìu.
@@ -37,10 +38,23 @@ public class Tree : MonoBehaviour, IDropSource
     // Xử lý khi cây nhận một nhát chém từ Rìu
     public void Hit(GameObject player = null)
     {
+        // [MP-HOOK] In multiplayer, only the Server processes authoritative tree damage & drops.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer) return;
         if (isFelled) return;
 
         currentHits++;
+        PlayHitFeedback();
 
+        // Nếu đã đủ số nhát chặt -> Đốn hạ cây và kích hoạt rơi vật phẩm
+        if (currentHits >= maxHits)
+        {
+            FellTree(player);
+        }
+    }
+
+    // [MP-HOOK] Shared visual feedback for both Server and Clients.
+    public void PlayHitFeedback()
+    {
         if (leafParticles != null)
         {
             leafParticles.Play();
@@ -51,12 +65,6 @@ public class Tree : MonoBehaviour, IDropSource
             StopCoroutine(shakeCoroutine);
         }
         shakeCoroutine = StartCoroutine(Shake());
-
-        // Nếu đã đủ số nhát chặt -> Đốn hạ cây và kích hoạt rơi vật phẩm
-        if (currentHits >= maxHits)
-        {
-            FellTree(player);
-        }
     }
 
     private void FellTree(GameObject player)

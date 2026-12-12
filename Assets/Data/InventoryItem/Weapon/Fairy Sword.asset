@@ -13,15 +13,19 @@ MonoBehaviour:
   m_Name: Fairy Sword
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: fairy_sword
-  itemName: "Kiếm Thần Tiên (Fairy Sword)"
-  description: "Thanh kiếm Thần Tiên sắc lẹm gây sát thương cao khi chiến đấu."
+  itemName: "Ki\u1EBFm Th\u1EA7n Ti\xEAn (Fairy Sword)"
+  description: "Th\u1EA7n ki\u1EBFm tinh linh nh\u1EB9 t\u1EF1a l\xF4ng h\u1ED3ng
+    nh\u01B0ng \u1EA9n ch\u1EE9a uy l\u1EF1c c\u1EF1c \u0111\u1EA1i. S\xE1t th\u01B0\u01A1ng
+    84, ch\xED m\u1EA1ng 25%."
   icon: {fileID: 712035800519618848, guid: d59c14ded95452e4c9bf7029b37d9d30, type: 3}
   itemType: 8
   toolType: 10
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
-  animationTrigger: 
+  weaponData: {fileID: 11400000, guid: 682d374069590cf46be7489a77666cd0, type: 2}
+  animationTrigger: UseSword
   maxStack: 1
   buyPrice: 22000
   sellPrice: 10000

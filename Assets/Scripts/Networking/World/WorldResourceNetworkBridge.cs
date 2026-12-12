@@ -1,0 +1,395 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Network-serializable state for a scene-placed Tree node.
+/// </summary>
+public struct NetworkTreeNodeData : INetworkSerializable, IEquatable<NetworkTreeNodeData>
+{
+    public int x;
+    public int y;
+    public int currentHits;
+    public bool isFelled;
+
+    public Vector3Int Position => new Vector3Int(x, y, 0);
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref x);
+        serializer.SerializeValue(ref y);
+        serializer.SerializeValue(ref currentHits);
+        serializer.SerializeValue(ref isFelled);
+    }
+
+    public bool Equals(NetworkTreeNodeData other)
+    {
+        return x == other.x && y == other.y && currentHits == other.currentHits && isFelled == other.isFelled;
+    }
+
+    public override bool Equals(object obj) => obj is NetworkTreeNodeData other && Equals(other);
+    public override int GetHashCode() => HashCode.Combine(x, y, currentHits, isFelled);
+    public static bool operator ==(NetworkTreeNodeData left, NetworkTreeNodeData right) => left.Equals(right);
+    public static bool operator !=(NetworkTreeNodeData left, NetworkTreeNodeData right) => !left.Equals(right);
+}
+
+/// <summary>
+/// Network-serializable state for a scene-placed Rock node.
+/// </summary>
+public struct NetworkRockNodeData : INetworkSerializable, IEquatable<NetworkRockNodeData>
+{
+    public int x;
+    public int y;
+    public bool isDestroyed;
+
+    public Vector3Int Position => new Vector3Int(x, y, 0);
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref x);
+        serializer.SerializeValue(ref y);
+        serializer.SerializeValue(ref isDestroyed);
+    }
+
+    public bool Equals(NetworkRockNodeData other)
+    {
+        return x == other.x && y == other.y && isDestroyed == other.isDestroyed;
+    }
+
+    public override bool Equals(object obj) => obj is NetworkRockNodeData other && Equals(other);
+    public override int GetHashCode() => HashCode.Combine(x, y, isDestroyed);
+    public static bool operator ==(NetworkRockNodeData left, NetworkRockNodeData right) => left.Equals(right);
+    public static bool operator !=(NetworkRockNodeData left, NetworkRockNodeData right) => !left.Equals(right);
+}
+
+/// <summary>
+/// Server-authoritative network bridge for shared destructible world resource nodes (Trees & Rocks).
+/// Ensures chopped trees and broken rocks disappear on all clients (including late-joiners)
+/// and spawn shared drops exactly once on the Server.
+/// </summary>
+public class WorldResourceNetworkBridge : NetworkBehaviour
+{
+    public static WorldResourceNetworkBridge Instance { get; private set; }
+
+    [Header("Scene References")]
+    [Tooltip("Reference to the scene SoilManager (auto-resolved if empty).")]
+    [SerializeField] private SoilManager _soilManager;
+
+    private readonly NetworkList<NetworkTreeNodeData> _treeNodes = new NetworkList<NetworkTreeNodeData>();
+    private readonly NetworkList<NetworkRockNodeData> _rockNodes = new NetworkList<NetworkRockNodeData>();
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        ResolveSoilManager();
+        _treeNodes.OnListChanged += OnTreeNodesChanged;
+        _rockNodes.OnListChanged += OnRockNodesChanged;
+    }
+
+    public override void OnDestroy()
+    {
+        _treeNodes.OnListChanged -= OnTreeNodesChanged;
+        _rockNodes.OnListChanged -= OnRockNodesChanged;
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+        base.OnDestroy();
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        ResolveSoilManager();
+        EnsureNodesRegistered();
+
+        if (IsServer)
+        {
+            SyncAllFromSoilManager();
+        }
+        else
+        {
+            HydrateAllFromNetworkLists();
+        }
+    }
+
+    private void ResolveSoilManager()
+    {
+        if (_soilManager == null)
+        {
+            _soilManager = SoilManager.Instance != null
+                ? SoilManager.Instance
+                : FindFirstObjectByType<SoilManager>();
+        }
+    }
+
+    private void EnsureNodesRegistered()
+    {
+        if (_soilManager == null) return;
+        if (_soilManager.treeCells.Count == 0)
+        {
+            _soilManager.ReBuildTree();
+        }
+        if (_soilManager.rockCells.Count == 0)
+        {
+            _soilManager.ReBuildRock();
+        }
+    }
+
+    // ==================== PUBLIC CLIENT REQUEST API ====================
+
+    public void RequestHitTree(Vector3Int treeCell)
+    {
+        if (!IsSpawned)
+        {
+            Debug.LogWarning("[WorldResourceNetworkBridge] RequestHitTree ignored because bridge is not spawned.");
+            return;
+        }
+        HitTreeServerRpc(treeCell.x, treeCell.y);
+    }
+
+    public void RequestHitRock(Vector3Int rockCell)
+    {
+        if (!IsSpawned)
+        {
+            Debug.LogWarning("[WorldResourceNetworkBridge] RequestHitRock ignored because bridge is not spawned.");
+            return;
+        }
+        HitRockServerRpc(rockCell.x, rockCell.y);
+    }
+
+    // ==================== SERVER RPCS ====================
+
+    [ServerRpc(RequireOwnership = false)]
+    private void HitTreeServerRpc(int x, int y, ServerRpcParams rpcParams = default)
+    {
+        ResolveSoilManager();
+        EnsureNodesRegistered();
+        if (_soilManager == null) return;
+
+        Vector3Int pos = new Vector3Int(x, y, 0);
+        if (!_soilManager.treeCells.TryGetValue(pos, out Tree tree) || tree == null || tree.IsFelled)
+        {
+            return;
+        }
+
+        GameObject playerObj = ResolveSenderPlayerObject(rpcParams.Receive.SenderClientId);
+        tree.Hit(playerObj);
+        _soilManager.OnHit(pos, tree);
+
+        if (tree.IsFelled)
+        {
+            _soilManager.treeCells.Remove(pos);
+        }
+        else
+        {
+            PlayTreeHitClientRpc(x, y);
+        }
+
+        UpsertTreeNode(pos, tree.currentHits, tree.IsFelled);
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void HitRockServerRpc(int x, int y, ServerRpcParams rpcParams = default)
+    {
+        ResolveSoilManager();
+        EnsureNodesRegistered();
+        if (_soilManager == null) return;
+
+        Vector3Int pos = new Vector3Int(x, y, 0);
+        if (!_soilManager.rockCells.TryGetValue(pos, out Rock rock) || rock == null)
+        {
+            return;
+        }
+
+        GameObject playerObj = ResolveSenderPlayerObject(rpcParams.Receive.SenderClientId);
+        rock.Hit(playerObj);
+        // Multi-hit rocks (mine ores) stay registered until the final hit breaks them.
+        if (!rock.IsBroken) return;
+        _soilManager.OnHitRock(pos);
+        _soilManager.rockCells.Remove(pos);
+
+        UpsertRockNode(pos, true);
+    }
+
+    [ClientRpc]
+    private void PlayTreeHitClientRpc(int x, int y)
+    {
+        if (IsServer) return;
+        ResolveSoilManager();
+        if (_soilManager == null) return;
+
+        Vector3Int pos = new Vector3Int(x, y, 0);
+        if (_soilManager.treeCells.TryGetValue(pos, out Tree tree) && tree != null)
+        {
+            tree.PlayHitFeedback();
+        }
+    }
+
+    // ==================== SERVER HELPERS ====================
+
+    private GameObject ResolveSenderPlayerObject(ulong senderClientId)
+    {
+        if (NetworkManager.Singleton != null &&
+            NetworkManager.Singleton.ConnectedClients.TryGetValue(senderClientId, out var client) &&
+            client.PlayerObject != null)
+        {
+            return client.PlayerObject.gameObject;
+        }
+        return null;
+    }
+
+    private void SyncAllFromSoilManager()
+    {
+        if (!IsServer || _soilManager == null || _soilManager.currentFarmData == null) return;
+
+        _treeNodes.Clear();
+        foreach (TreeCell cell in _soilManager.currentFarmData.treeCells)
+        {
+            if (cell == null) continue;
+            _treeNodes.Add(new NetworkTreeNodeData
+            {
+                x = cell.position.x,
+                y = cell.position.y,
+                currentHits = cell.currentHits,
+                isFelled = cell.isFelled
+            });
+        }
+
+        _rockNodes.Clear();
+        foreach (RockCell cell in _soilManager.currentFarmData.rockCells)
+        {
+            if (cell == null) continue;
+            _rockNodes.Add(new NetworkRockNodeData
+            {
+                x = cell.position.x,
+                y = cell.position.y,
+                isDestroyed = cell.isDestroyed
+            });
+        }
+    }
+
+    private void UpsertTreeNode(Vector3Int pos, int currentHits, bool isFelled)
+    {
+        NetworkTreeNodeData data = new NetworkTreeNodeData
+        {
+            x = pos.x,
+            y = pos.y,
+            currentHits = currentHits,
+            isFelled = isFelled
+        };
+
+        for (int i = 0; i < _treeNodes.Count; i++)
+        {
+            if (_treeNodes[i].x == pos.x && _treeNodes[i].y == pos.y)
+            {
+                _treeNodes[i] = data;
+                return;
+            }
+        }
+        _treeNodes.Add(data);
+    }
+
+    private void UpsertRockNode(Vector3Int pos, bool isDestroyed)
+    {
+        NetworkRockNodeData data = new NetworkRockNodeData
+        {
+            x = pos.x,
+            y = pos.y,
+            isDestroyed = isDestroyed
+        };
+
+        for (int i = 0; i < _rockNodes.Count; i++)
+        {
+            if (_rockNodes[i].x == pos.x && _rockNodes[i].y == pos.y)
+            {
+                _rockNodes[i] = data;
+                return;
+            }
+        }
+        _rockNodes.Add(data);
+    }
+
+    // ==================== CLIENT REPLICATION ====================
+
+    private void OnTreeNodesChanged(NetworkListEvent<NetworkTreeNodeData> changeEvent)
+    {
+        if (IsServer) return;
+        if (changeEvent.Type == NetworkListEvent<NetworkTreeNodeData>.EventType.Add ||
+            changeEvent.Type == NetworkListEvent<NetworkTreeNodeData>.EventType.Insert ||
+            changeEvent.Type == NetworkListEvent<NetworkTreeNodeData>.EventType.Value)
+        {
+            ApplyTreeNodeToLocal(changeEvent.Value);
+        }
+        else if (changeEvent.Type == NetworkListEvent<NetworkTreeNodeData>.EventType.Full)
+        {
+            HydrateAllFromNetworkLists();
+        }
+    }
+
+    private void OnRockNodesChanged(NetworkListEvent<NetworkRockNodeData> changeEvent)
+    {
+        if (IsServer) return;
+        if (changeEvent.Type == NetworkListEvent<NetworkRockNodeData>.EventType.Add ||
+            changeEvent.Type == NetworkListEvent<NetworkRockNodeData>.EventType.Insert ||
+            changeEvent.Type == NetworkListEvent<NetworkRockNodeData>.EventType.Value)
+        {
+            ApplyRockNodeToLocal(changeEvent.Value);
+        }
+        else if (changeEvent.Type == NetworkListEvent<NetworkRockNodeData>.EventType.Full)
+        {
+            HydrateAllFromNetworkLists();
+        }
+    }
+
+    private void HydrateAllFromNetworkLists()
+    {
+        if (IsServer) return;
+
+        for (int i = 0; i < _treeNodes.Count; i++)
+        {
+            ApplyTreeNodeToLocal(_treeNodes[i]);
+        }
+        for (int i = 0; i < _rockNodes.Count; i++)
+        {
+            ApplyRockNodeToLocal(_rockNodes[i]);
+        }
+    }
+
+    private void ApplyTreeNodeToLocal(NetworkTreeNodeData node)
+    {
+        ResolveSoilManager();
+        EnsureNodesRegistered();
+        if (_soilManager == null) return;
+
+        Vector3Int pos = node.Position;
+        if (_soilManager.treeCells.TryGetValue(pos, out Tree tree) && tree != null)
+        {
+            tree.Init(node.currentHits, node.isFelled);
+            _soilManager.OnHit(pos, tree);
+            if (node.isFelled)
+            {
+                _soilManager.treeCells.Remove(pos);
+            }
+        }
+    }
+
+    private void ApplyRockNodeToLocal(NetworkRockNodeData node)
+    {
+        ResolveSoilManager();
+        EnsureNodesRegistered();
+        if (_soilManager == null) return;
+
+        Vector3Int pos = node.Position;
+        if (node.isDestroyed && _soilManager.rockCells.TryGetValue(pos, out Rock rock) && rock != null)
+        {
+            rock.Init(true);
+            _soilManager.OnHitRock(pos);
+            _soilManager.rockCells.Remove(pos);
+        }
+    }
+}

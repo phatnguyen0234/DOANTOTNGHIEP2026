@@ -29,6 +29,7 @@ public class CraftingScreen : BlitzyUI.Screen
     public static CraftingScreen Instance { get; private set; }
 
     public Inventory GridInventory => gridInventory;
+    public InventoryUI GridInventoryUI => gridInventoryUI;
     public bool IsOpen => craftingPanel != null ? craftingPanel.activeSelf : gameObject.activeSelf;
 
     #region Unity Lifecycle
@@ -95,7 +96,18 @@ public class CraftingScreen : BlitzyUI.Screen
             gameObject.SetActive(true);
         }
 
-        // 1. Kết nối với hệ thống CraftingSystem
+        // 1. Khởi tạo lưới 3x3 và kết nối với hệ thống CraftingSystem
+        if (gridInventory != null)
+        {
+            gridInventory.SetAsPlayerInventory(false);
+        }
+
+        if (gridInventoryUI != null)
+        {
+            gridInventoryUI.Initialize();
+            gridInventoryUI.RefreshAllSlots();
+        }
+
         if (CraftingSystem.Instance != null && gridInventory != null && outputUI != null)
         {
             CraftingSystem.Instance.BindCraftingUI(gridInventory, outputUI);
@@ -156,8 +168,52 @@ public class CraftingScreen : BlitzyUI.Screen
     private void ResolveReferences()
     {
         if (craftingPanel == null) craftingPanel = gameObject;
-        if (gridInventory == null) gridInventory = GetComponentInChildren<Inventory>(true);
-        if (gridInventoryUI == null) gridInventoryUI = GetComponentInChildren<InventoryUI>(true);
+        if (gridInventory == null)
+        {
+            gridInventory = GetComponentInChildren<Inventory>(true);
+            if (gridInventory == null)
+            {
+                gridInventory = gameObject.AddComponent<Inventory>();
+                gridInventory.SetAsPlayerInventory(false);
+            }
+            else if (gridInventory == Inventory.Instance)
+            {
+                Debug.LogError("[CraftingScreen] GridInventory accidentally bound to player Inventory.Instance! Replacing with new Inventory.");
+                GameObject gridGO = new GameObject("CraftingGridInventory");
+                gridInventory = gridGO.AddComponent<Inventory>();
+                gridInventory.SetAsPlayerInventory(false);
+            }
+        }
+        else if (gridInventory == Inventory.Instance)
+        {
+            Debug.LogError("[CraftingScreen] GridInventory accidentally bound to player Inventory.Instance! Replacing with new Inventory.");
+            GameObject gridGO = new GameObject("CraftingGridInventory");
+            gridInventory = gridGO.AddComponent<Inventory>();
+            gridInventory.SetAsPlayerInventory(false);
+        }
+        else
+        {
+            gridInventory.SetAsPlayerInventory(false);
+        }
+
+        if (gridInventoryUI == null)
+        {
+            gridInventoryUI = GetComponentInChildren<InventoryUI>(true);
+            if (gridInventoryUI == null)
+            {
+                // Create new InventoryUI if not found
+                GameObject uiGO = new GameObject("CraftingGridUI");
+                gridInventoryUI = uiGO.AddComponent<InventoryUI>();
+            }
+        }
+
+        if (gridInventoryUI != null)
+        {
+            // Bind to dedicated 9-slot crafting grid BEFORE panel activation so OnEnable never falls back to Inventory.Instance
+            gridInventoryUI.IsPlayerBagUI = false;
+            gridInventoryUI.BindInventory(gridInventory);
+        }
+
         if (outputUI == null) outputUI = GetComponentInChildren<CraftingOutputUI>(true);
     }
 
@@ -207,14 +263,19 @@ public class CraftingScreen : BlitzyUI.Screen
                 {
                     gridInventory.ClearSlot(i);
                 }
+                else if (dropSpawner != null)
+                {
+                    // Phần dư rơi ra đất nên phải xóa sạch ô lưới, nếu không vật phẩm bị nhân đôi
+                    Debug.LogWarning($"[CraftingScreen] Túi đồ người chơi đã đầy! Đang rơi {leftover}x {slot.ItemData.ItemName} ra đất.");
+                    ItemData leftoverItem = slot.ItemData;
+                    gridInventory.ClearSlot(i);
+                    dropSpawner.SpawnDrop(leftoverItem, leftover, dropPos);
+                }
                 else
                 {
-                    Debug.LogWarning($"[CraftingScreen] Túi đồ người chơi đã đầy! Đang rơi {slot.ItemData.ItemName} ra đất.");
+                    // Không có spawner để rơi đồ: chỉ trừ phần đã vào túi, giữ phần dư lại trong ô lưới để không mất đồ
+                    Debug.LogWarning($"[CraftingScreen] Túi đồ đầy và không có ItemDropSpawner, giữ lại {leftover}x {slot.ItemData.ItemName} trong bàn chế tạo.");
                     gridInventory.RemoveItemFromSlot(i, slot.Amount - leftover);
-                    if (dropSpawner != null)
-                    {
-                        dropSpawner.SpawnDrop(slot.ItemData, leftover, dropPos);
-                    }
                 }
             }
         }

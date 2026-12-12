@@ -56,14 +56,58 @@ public class HotbarUI : MonoBehaviour
         UnsubscribeEvents();
     }
 
+    private void Update()
+    {
+        // [MP-HOOK] Rebind if active player Inventory or HotbarController changed after Play Solo spawn.
+        if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory && inventory != Inventory.Instance)
+        {
+            RebindDependencies();
+        }
+        else if (hotbarController == null || !hotbarController.isActiveAndEnabled)
+        {
+            HotbarController activeController = FindAnyObjectByType<HotbarController>(FindObjectsInactive.Include);
+            if (activeController != null && activeController != hotbarController)
+            {
+                RebindDependencies();
+            }
+        }
+    }
+
+    private void RebindDependencies()
+    {
+        UnsubscribeEvents();
+        ResolveDependencies();
+        if (!isInitialized)
+        {
+            Initialize();
+        }
+        else
+        {
+            SubscribeEvents();
+            RefreshAllSlots();
+            if (hotbarController != null)
+            {
+                RefreshSelection(hotbarController.SelectedSlotIndex);
+            }
+        }
+    }
+
     private void ResolveDependencies()
     {
-        if (inventory == null)
+        if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
         {
-            inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+            if (inventory != null && inventory != Inventory.Instance)
+            {
+                inventory.OnInventoryChanged -= RefreshAllSlots;
+            }
+            inventory = Inventory.Instance;
+        }
+        else if (inventory == null)
+        {
+            inventory = FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         }
 
-        if (hotbarController == null)
+        if (hotbarController == null || !hotbarController.isActiveAndEnabled)
         {
             hotbarController = FindAnyObjectByType<HotbarController>(FindObjectsInactive.Include);
         }

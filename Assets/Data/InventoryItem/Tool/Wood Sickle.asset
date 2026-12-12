@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Wood Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wood_sickle
-  itemName: "Liềm Gỗ (Wood Sickle)"
-  description: "Liềm Gỗ bén ngót dùng để gặt lúa và cắt cỏ dại."
+  itemName: "Li\u1EC1m G\u1ED7 (Wood Sickle)"
+  description: "Li\u1EC1m G\u1ED7 b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3 g\u1EB7t l\xFAa
+    v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: 0abfbcb9e7c00e9479c8e922c33c85ea, type: 3}
   itemType: 5
   toolType: 9
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 100
-  sellPrice: 40
+  buyPrice: 60
+  sellPrice: 30
   canSell: 1

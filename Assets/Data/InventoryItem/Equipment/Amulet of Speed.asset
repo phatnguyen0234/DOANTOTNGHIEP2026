@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Amulet of Speed
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: amulet_of_speed
-  itemName: "Bùa Phong Hành (Amulet of Speed)"
-  description: "Bùa chú gió giúp bước chân nhẹ nhàng nhanh nhẹn."
+  itemName: "B\xF9a Phong H\xE0nh (Amulet of Speed)"
+  description: "B\xF9a ch\xFA gi\xF3 gi\xFAp b\u01B0\u1EDBc ch\xE2n nh\u1EB9 nh\xE0ng
+    nhanh nh\u1EB9n."
   icon: {fileID: 2352000751455837245, guid: 7b6bce89e3cb9b24eadf659c804f8ffa, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: 77bac74c3d722af498cd8101bdb414bc, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 2000
-  sellPrice: 1000
+  buyPrice: 6500
+  sellPrice: 3500
   canSell: 1

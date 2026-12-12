@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Golden Hoe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: golden_hoe
-  itemName: "Cuốc Vàng (Golden Hoe)"
-  description: "Cuốc Vàng dùng để xới đất chuẩn bị gieo trồng mùa vụ."
+  itemName: "Cu\u1ED1c V\xE0ng (Golden Hoe)"
+  description: "Cu\u1ED1c V\xE0ng d\xF9ng \u0111\u1EC3 x\u1EDBi \u0111\u1EA5t chu\u1EA9n
+    b\u1ECB gieo tr\u1ED3ng m\xF9a v\u1EE5."
   icon: {fileID: -3190335049457495340, guid: e0c18363cdf4e6746bd0f0913b498d0a, type: 3}
   itemType: 5
   toolType: 1
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 1400
-  sellPrice: 600
+  buyPrice: 170
+  sellPrice: 90
   canSell: 1

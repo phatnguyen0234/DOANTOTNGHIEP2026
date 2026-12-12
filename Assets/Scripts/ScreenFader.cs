@@ -1,7 +1,7 @@
+using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
-using System.Collections;
-using UnityEditor.Toolbars;
 
 public class ScreenFader : MonoBehaviour
 {
@@ -10,17 +10,91 @@ public class ScreenFader : MonoBehaviour
     [SerializeField] private float blackScreenDuration = 1.5f;
     [SerializeField] private float fadeDuration = 1f;
     public static ScreenFader Instance;
+
     private bool isPassoutRunning = false;
+    private bool isCustomTransitionRunning = false;
+
+    public bool IsTransitioning => isPassoutRunning || isCustomTransitionRunning;
 
     private void Awake()
     {
         Instance = this;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+    public void ConfigureReferences(CanvasGroup fadeGroup, TMP_Text text)
+    {
+        screenFade = fadeGroup;
+        screenText = text;
+    }
+
     public void TriggerPassOutSleep()
     {
         if (isPassoutRunning) return;
         StartCoroutine(PassoutRoutine());
+    }
+
+    public Coroutine FadeTransition(
+        Action midAction,
+        string message = null,
+        float customFadeDuration = 0.25f,
+        float holdDuration = 0.25f,
+        Action onComplete = null)
+    {
+        return StartCoroutine(FadeTransitionRoutine(midAction, message, customFadeDuration, holdDuration, onComplete));
+    }
+
+    private IEnumerator FadeTransitionRoutine(
+        Action midAction,
+        string message,
+        float customFadeDuration,
+        float holdDuration,
+        Action onComplete)
+    {
+        isCustomTransitionRunning = true;
+        try
+        {
+            if (screenText != null)
+            {
+                screenText.text = message ?? string.Empty;
+            }
+            if (screenFade != null)
+            {
+                screenFade.blocksRaycasts = true;
+            }
+
+            yield return Fade(0f, 1f, Mathf.Max(0.05f, customFadeDuration));
+
+            midAction?.Invoke();
+
+            if (holdDuration > 0f)
+            {
+                yield return new WaitForSecondsRealtime(holdDuration);
+            }
+
+            yield return Fade(1f, 0f, Mathf.Max(0.05f, customFadeDuration));
+
+            if (screenText != null)
+            {
+                screenText.text = string.Empty;
+            }
+            if (screenFade != null)
+            {
+                screenFade.blocksRaycasts = false;
+            }
+        }
+        finally
+        {
+            isCustomTransitionRunning = false;
+            onComplete?.Invoke();
+        }
     }
 
     private IEnumerator PassoutRoutine()
@@ -44,7 +118,6 @@ public class ScreenFader : MonoBehaviour
         {
             PlayerStamina.Instance.ResetStamina();
         }
-        ActManager.instance.Action(QuestType.Sleep);
         TimeManager.GoToSleep();
         if (screenText != null)
         {
@@ -63,12 +136,22 @@ public class ScreenFader : MonoBehaviour
         isPassoutRunning = false;
     }
 
-    public IEnumerator Fade(float from, float to)
+    private IEnumerator Fade(float from, float to)
+    {
+        yield return Fade(from, to, fadeDuration);
+    }
+
+    private IEnumerator Fade(float from, float to, float duration)
     {
         if (screenFade == null) yield break;
-        for (float time = 0f; time < fadeDuration; time += Time.unscaledDeltaTime)
+        if (duration <= 0f)
         {
-            screenFade.alpha = Mathf.Lerp(from, to, time / fadeDuration);
+            screenFade.alpha = to;
+            yield break;
+        }
+        for (float time = 0f; time < duration; time += Time.unscaledDeltaTime)
+        {
+            screenFade.alpha = Mathf.Lerp(from, to, time / duration);
             yield return null;
         }
         screenFade.alpha = to;

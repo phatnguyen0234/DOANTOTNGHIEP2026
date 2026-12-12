@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Sunflower
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: sunflower
-  itemName: "Hoa Hướng Dương (Sunflower)"
-  description: "Bông hoa hướng dương rực rỡ sắc vàng, nở đẹp dưới nắng mùa hè và thu."
+  itemName: "Hoa H\u01B0\u1EDBng D\u01B0\u01A1ng (Sunflower)"
+  description: "B\xF4ng hoa h\u01B0\u1EDBng d\u01B0\u01A1ng r\u1EF1c r\u1EE1 s\u1EAFc
+    v\xE0ng, n\u1EDF \u0111\u1EB9p d\u01B0\u1EDBi n\u1EAFng m\xF9a h\xE8 v\xE0 thu."
   icon: {fileID: -256329436847572505, guid: 620c9cee3bc19a9428337b53914fa42a, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Sunflower
+  cropId: 
   cropData: {fileID: 11400000, guid: 9902f4dfc295aeba3474c629e9e26395, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 120
+  buyPrice: 130
   sellPrice: 80
   canSell: 1

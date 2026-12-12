@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Wood Chestplate
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: wood_chestplate
-  itemName: "Áo Giáp Gỗ (Wood Chestplate)"
-  description: "Áo giáp thân Gỗ kiên cố bảo vệ cơ thể khỏi sát thương."
+  itemName: "\xC1o Gi\xE1p G\u1ED7 (Wood Chestplate)"
+  description: "\xC1o gi\xE1p th\xE2n G\u1ED7 ki\xEAn c\u1ED1 b\u1EA3o v\u1EC7 c\u01A1
+    th\u1EC3 kh\u1ECFi s\xE1t th\u01B0\u01A1ng."
   icon: {fileID: -7308674868924902590, guid: 26c71697aabebe84382528b04858f922, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: 85e06d1f81ecd9e4fb121ba96d6a9119, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 100
-  sellPrice: 40
+  buyPrice: 130
+  sellPrice: 65
   canSell: 1

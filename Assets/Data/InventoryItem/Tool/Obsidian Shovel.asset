@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Obsidian Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: obsidian_shovel
-  itemName: "Xẻng Hắc Diệu Thạch (Obsidian Shovel)"
-  description: "Xẻng Hắc Diệu Thạch đào đất, bứng cây và dọn dẹp nông trại."
+  itemName: "X\u1EBBng H\u1EAFc Di\u1EC7u Th\u1EA1ch (Obsidian Shovel)"
+  description: "X\u1EBBng H\u1EAFc Di\u1EC7u Th\u1EA1ch \u0111\xE0o \u0111\u1EA5t,
+    b\u1EE9ng c\xE2y v\xE0 d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: ef58976293c6384498335a27b64744c3, type: 3}
   itemType: 5
   toolType: 2
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 32000
-  sellPrice: 15000
+  buyPrice: 1110
+  sellPrice: 600
   canSell: 1

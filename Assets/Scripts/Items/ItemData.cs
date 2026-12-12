@@ -38,8 +38,24 @@ public class ItemData : ScriptableObject
     [Tooltip("Dữ liệu cấu hình cần câu nếu item là cần câu (tùy chọn).")]
     [SerializeField] private FishingRodData rodData;
 
+    [Tooltip("Dữ liệu chỉ số chiến đấu nếu item là vũ khí (Kiếm, Cung, Gậy phép...).")]
+    [SerializeField] private WeaponData weaponData;
+
+    [Tooltip("Dữ liệu thông số khai thác nếu item là cuốc chim (Pickaxe).")]
+    [SerializeField] private MiningToolData miningToolData;
+
+    [Tooltip("Dữ liệu chỉ số trang bị nếu item là mũ, áo, giày, nhẫn hoặc phụ kiện.")]
+    [SerializeField] private EquipmentData equipmentData;
+
     [Tooltip("Tên Trigger Animator tùy chỉnh để chạy animation khi sử dụng (để trống sẽ dùng mặc định theo ToolType).")]
     [SerializeField] private string animationTrigger = "";
+
+    [Header("Placeable Structure Settings")]
+    [Tooltip("Structure category when this item is placed in the world (None for regular items).")]
+    [SerializeField] private PlaceableStructureType placeableType = PlaceableStructureType.None;
+
+    [Tooltip("Optional local/fallback prefab used in Play Solo if PlaceableNetworkBridge is not in scene.")]
+    [SerializeField] private GameObject placeablePrefab;
 
     [Header("Stack & Economy")]
     [Tooltip("Số lượng tối đa có thể xếp chồng trong một ô (Tối thiểu là 1).")]
@@ -66,6 +82,9 @@ public class ItemData : ScriptableObject
     public CropData CropData => cropData;
     public FertilizerType FertilizerType => fertilizerType;
     public FishingRodData RodData => rodData;
+    public WeaponData WeaponData => weaponData;
+    public MiningToolData MiningToolData => miningToolData;
+    public EquipmentData EquipmentData => equipmentData;
     public string AnimationTrigger => animationTrigger;
     public int MaxStack => maxStack;
     public int BuyPrice => buyPrice;
@@ -79,6 +98,9 @@ public class ItemData : ScriptableObject
     public bool IsEquipment => itemType == ItemType.Equipment;
 
     public bool IsFertilizer => itemType == ItemType.Fertilizer || toolType == ToolType.FertilizerBag;
+    public PlaceableStructureType PlaceableType => placeableType;
+    public GameObject PlaceablePrefab => placeablePrefab;
+    public bool IsPlaceable => placeableType != PlaceableStructureType.None;
 
     #endregion
 

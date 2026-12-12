@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Yellow Bell Pepper
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: yellow_bell_pepper
-  itemName: "Ớt Chuông Vàng (Yellow Bell Pepper)"
-  description: "Ớt chuông vàng rực rỡ, vị ngọt giòn sảng khoái."
+  itemName: "\u1EDAt Chu\xF4ng V\xE0ng (Yellow Bell Pepper)"
+  description: "\u1EDAt chu\xF4ng v\xE0ng r\u1EF1c r\u1EE1, v\u1ECB ng\u1ECDt gi\xF2n
+    s\u1EA3ng kho\xE1i."
   icon: {fileID: -5143886560643972744, guid: 2d0d98241a8a971478c8ceccb8484d17, type: 3}
   itemType: 1
   toolType: 0
-  cropId: Yellow Bell Pepper
+  cropId: 
   cropData: {fileID: 11400000, guid: aa3578191991ba017c90f7563f10a023, type: 2}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 99
-  buyPrice: 130
+  buyPrice: 140
   sellPrice: 85
   canSell: 1

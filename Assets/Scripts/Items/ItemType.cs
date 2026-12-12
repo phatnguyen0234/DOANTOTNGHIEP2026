@@ -35,3 +35,15 @@ public enum ToolType
     FertilizerBag     // Phân bón
 }
 
+/// <summary>
+/// Categorizes placeable world structures for unified placement, interaction routing, and pickaxe removal.
+/// </summary>
+public enum PlaceableStructureType : byte
+{
+    None = 0,
+    Bed = 1,
+    Chest = 2,
+    CraftingTable = 3,
+    Custom = 4
+}
+

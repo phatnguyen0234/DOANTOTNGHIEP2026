@@ -50,6 +50,23 @@ public class Inventory : MonoBehaviour
 
     public static Inventory Instance { get; private set; }
 
+    // [MP-HOOK] S2-T1: Non-destructive bridge for InventoryNetworkBehaviour to access local inventory
+    // without relying on singleton Instance (which may be null or point to wrong player in MP).
+    /// <summary>
+    /// Returns this Inventory component if it is the player inventory and active.
+    /// Used by InventoryNetworkBehaviour to bind to the correct per-player inventory.
+    /// </summary>
+    public Inventory GetPlayerInventoryIfLocal()
+    {
+        return (isPlayerInventory && isActiveAndEnabled) ? this : null;
+    }
+
+    // [MP-HOOK] Notify UI and network listeners after batch slot updates (e.g. network sync).
+    public void NotifyInventoryChanged()
+    {
+        OnInventoryChanged?.Invoke();
+    }
+
     public void SetAsPlayerInventory(bool value)
     {
         isPlayerInventory = value;
@@ -59,8 +76,8 @@ public class Inventory : MonoBehaviour
 
     private void Awake()
     {
-        // Tự động nhận diện nếu GameObject này có gắn component Chest hoặc container khác
-        if (TryGetComponent<Chest>(out _))
+        // Tự động nhận diện nếu GameObject này có gắn component Chest hoặc nằm trong CraftingScreen / container phụ
+        if (TryGetComponent<Chest>(out _) || GetComponentInParent<CraftingScreen>(true) != null)
         {
             isPlayerInventory = false;
         }
@@ -70,9 +87,14 @@ public class Inventory : MonoBehaviour
             if (Instance == null)
             {
                 Instance = this;
+                if (transform.parent == null)
+                {
+                    DontDestroyOnLoad(gameObject);
+                }
             }
             else if (Instance != this)
             {
+                gameObject.SetActive(false);
                 Destroy(gameObject);
                 return;
             }
@@ -251,11 +273,19 @@ public class Inventory : MonoBehaviour
     // ItemData cần thêm.
     // Số lượng cần thêm.
     // True nếu đã thêm thành công toàn bộ số lượng yêu cầu mà không bị dư.
+    // Nguyên tắc Atomic: nếu không đủ chỗ cho TOÀN BỘ số lượng thì không thêm gì và trả về false
+    // (tránh trường hợp đã cộng một phần vào túi mà bên gọi vẫn rơi/giữ lại toàn bộ -> nhân bản vật phẩm).
+    // Cần thêm một phần và lấy số dư thì dùng AddItem.
     public bool TryAddItem(ItemData item, int amount)
     {
         if (item == null || amount <= 0)
         {
             Debug.LogWarning("[Inventory] Thao tác TryAddItem thất bại do ItemData null hoặc amount <= 0.", this);
+            return false;
+        }
+
+        if (!CanAddItem(item, amount))
+        {
             return false;
         }
 

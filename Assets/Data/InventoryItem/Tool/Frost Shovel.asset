@@ -13,16 +13,20 @@ MonoBehaviour:
   m_Name: Frost Shovel
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: frost_shovel
-  itemName: "Xẻng Băng Tuyết (Frost Shovel)"
-  description: "Xẻng Băng Tuyết đào đất, bứng cây và dọn dẹp nông trại."
+  itemName: "X\u1EBBng B\u0103ng Tuy\u1EBFt (Frost Shovel)"
+  description: "X\u1EBBng B\u0103ng Tuy\u1EBFt \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng
+    c\xE2y v\xE0 d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
   icon: {fileID: 57591053551863209, guid: 0e65650f5c1a3064298319d8a4f7cfd3, type: 3}
   itemType: 5
   toolType: 2
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 9000
-  sellPrice: 4000
+  buyPrice: 580
+  sellPrice: 310
   canSell: 1

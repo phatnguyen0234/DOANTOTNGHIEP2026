@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: Crimson Boots
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: crimson_boots
-  itemName: "Giày Giáp Huyết Nguyệt (Crimson Boots)"
-  description: "Đôi giày Huyết Nguyệt êm ái tăng tốc độ và bảo vệ đôi chân."
+  itemName: "Gi\xE0y Gi\xE1p Huy\u1EBFt Nguy\u1EC7t (Crimson Boots)"
+  description: "\u0110\xF4i gi\xE0y Huy\u1EBFt Nguy\u1EC7t \xEAm \xE1i t\u0103ng
+    t\u1ED1c \u0111\u1ED9 v\xE0 b\u1EA3o v\u1EC7 \u0111\xF4i ch\xE2n."
   icon: {fileID: 7902364575885455685, guid: 3fefc383c5524264eb0303f2e4d7415c, type: 3}
   itemType: 9
   toolType: 0
   cropId: 
   cropData: {fileID: 0}
+  fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 11400000, guid: e78662db6890c2943a4e65af34d61fa5, type: 2}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 5500
-  sellPrice: 2400
+  buyPrice: 5400
+  sellPrice: 2900
   canSell: 1

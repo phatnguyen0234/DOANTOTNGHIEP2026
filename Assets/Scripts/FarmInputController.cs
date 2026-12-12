@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using System.Collections.Generic;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.Android;
 using System;
+using Unity.Netcode;
 
 public class FarmInputController : MonoBehaviour
 {
@@ -36,6 +36,7 @@ public class FarmInputController : MonoBehaviour
 
 
     public FarmTool CurrentTool { get; private set; } = FarmTool.None;
+    public Tilemap GroundTileMap => groundTileMap;
     private bool isFertilizeMode = false;
     private FertilizerType fertilizer = FertilizerType.None;
 
@@ -49,44 +50,37 @@ public class FarmInputController : MonoBehaviour
     private void Start()
     {
         ResolveDependencies();
+        SubscribeEvents();
         UpdateCurrentTool();
-
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null)
-        {
-            player = playerObj.transform;
-            playerMovement = playerObj.GetComponent<PlayerMovement>();
-        }
     }
 
     private void OnEnable()
     {
         ResolveDependencies();
-        if (hotbarController != null)
-        {
-            hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
-        }
-        if (inventory != null)
-        {
-            inventory.OnInventoryChanged += HandleInventoryChanged;
-        }
+        SubscribeEvents();
         UpdateCurrentTool();
     }
 
     private void OnDisable()
     {
-        if (hotbarController != null)
-        {
-            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
-        }
-        if (inventory != null)
-        {
-            inventory.OnInventoryChanged -= HandleInventoryChanged;
-        }
+        UnsubscribeEvents();
     }
 
     private void Update()
     {
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy ||
+            (isNetworked && playerMovement != PlayerNetworkAvatar.LocalInstance?.PlayerMovement) ||
+            player == null || !player.gameObject.activeInHierarchy || player != playerMovement.transform ||
+            mainCamera == null ||
+            (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory && inventory != Inventory.Instance))
+        {
+            ResolveDependencies();
+        }
+        if (!CanProcessLocalInput()) return;
+        if (player == null || !player.gameObject.activeInHierarchy || mainCamera == null) return;
+
         SelectTool();
 
         bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
@@ -95,6 +89,16 @@ public class FarmInputController : MonoBehaviour
         if (CurrentTool == FarmTool.Seed && !isPointerOverUI && !isBagOpen)
         {
             HighLight();
+        }
+        // [MP-HOOK] Highlight and handle Right-Click placement when holding a placeable structure item.
+        if (IsHoldingPlaceableItem() && !isPointerOverUI && !isBagOpen)
+        {
+            HighlightPlaceable();
+            if (Input.GetMouseButtonDown(1))
+            {
+                TryPlaceStructureAtMouse();
+                return;
+            }
         }
         if (CurrentTool == FarmTool.fishingRod || (FishingController.Instance != null && FishingController.Instance.IsFishing))
         {
@@ -111,22 +115,106 @@ public class FarmInputController : MonoBehaviour
 
     #region Dependency Resolution & Tool Selection
 
+    private void SubscribeEvents()
+    {
+        if (hotbarController != null)
+        {
+            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+            hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+        }
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= HandleInventoryChanged;
+            inventory.OnInventoryChanged += HandleInventoryChanged;
+        }
+    }
+
+    private void UnsubscribeEvents()
+    {
+        if (hotbarController != null)
+        {
+            hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+        }
+        if (inventory != null)
+        {
+            inventory.OnInventoryChanged -= HandleInventoryChanged;
+        }
+    }
+
     private void ResolveDependencies()
     {
-        if (inventory == null)
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+
+        if (Inventory.Instance != null && Inventory.Instance.IsPlayerInventory)
         {
-            inventory = FindAnyObjectByType<Inventory>();
+            if (inventory != Inventory.Instance)
+            {
+                if (inventory != null)
+                {
+                    inventory.OnInventoryChanged -= HandleInventoryChanged;
+                }
+                inventory = Inventory.Instance;
+                if (isActiveAndEnabled)
+                {
+                    inventory.OnInventoryChanged -= HandleInventoryChanged;
+                    inventory.OnInventoryChanged += HandleInventoryChanged;
+                }
+            }
+        }
+        else if (inventory == null)
+        {
+            inventory = FindFirstObjectByType<Inventory>(FindObjectsInactive.Include);
         }
 
         if (hotbarController == null)
         {
-            hotbarController = FindAnyObjectByType<HotbarController>();
+            hotbarController = FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
+            if (hotbarController != null && isActiveAndEnabled)
+            {
+                hotbarController.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+                hotbarController.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+            }
         }
 
         if (mainCamera == null)
         {
             mainCamera = Camera.main;
         }
+
+        if (isNetworked)
+        {
+            playerMovement = PlayerNetworkAvatar.LocalInstance?.PlayerMovement;
+            player = playerMovement != null ? playerMovement.transform : null;
+            return;
+        }
+
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
+        {
+            playerMovement = FindFirstObjectByType<PlayerMovement>(FindObjectsInactive.Include);
+        }
+
+        player = playerMovement != null ? playerMovement.transform : null;
+    }
+
+    private bool CanProcessLocalInput()
+    {
+        bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
+            Unity.Netcode.NetworkManager.Singleton.IsListening;
+        if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
+        {
+            ResolveDependencies();
+        }
+
+        if (!isNetworked)
+        {
+            return playerMovement != null && playerMovement.gameObject.activeInHierarchy;
+        }
+
+        NetworkObject avatarNetObj = playerMovement != null
+            ? playerMovement.GetComponentInParent<NetworkObject>()
+            : null;
+        return avatarNetObj != null && avatarNetObj.IsSpawned && avatarNetObj.IsOwner;
     }
 
     private void HandleSelectedSlotChanged(int slotIndex)
@@ -149,7 +237,7 @@ public class FarmInputController : MonoBehaviour
     {
         if (hotbarController == null)
         {
-            hotbarController = FindAnyObjectByType<HotbarController>();
+            hotbarController = FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
         }
 
         InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
@@ -222,6 +310,21 @@ public class FarmInputController : MonoBehaviour
             return;
         }
 
+        // [Chờ cá cắn / Cá cắn câu]: click trái = giật cần khi cá cắn (hoặc thu cần sớm nếu cá chưa cắn),
+        // click phải = thu cần hủy lượt câu
+        if (fc.CurrentState == FishingState.WaitingForBite || fc.CurrentState == FishingState.FishBite)
+        {
+            if (Input.GetMouseButtonDown(1))
+            {
+                fc.CancelFishing("Người chơi thu cần.");
+            }
+            else if (Input.GetMouseButtonDown(0))
+            {
+                fc.OnInteractAction();
+            }
+            return;
+        }
+
         if (!Input.GetMouseButtonDown(0)) return;
 
         // [Click Lần 2]: Đang nạp lực trên đầu -> Nhấn tiếp để chốt lực, quăng phao và ẩn thanh lực!
@@ -260,6 +363,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Use()
     {
+        if (!CanProcessLocalInput()) return;
         if (!Input.GetMouseButtonDown(0))
         {
             //Debug.Log("CLick chuột trái không được nhấn");
@@ -271,6 +375,8 @@ public class FarmInputController : MonoBehaviour
 
         // Bỏ qua nếu túi đồ đang mở
         if (inventory != null && inventory.IsBagOpen) return;
+
+        if (mainCamera == null || player == null || playerMovement == null) return;
 
         Debug.Log(CurrentTool);
         switch (CurrentTool)
@@ -349,6 +455,13 @@ public class FarmInputController : MonoBehaviour
 
     public void OnCompleteSickle()
     {
+        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route sickle crop clearing to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestClearCropTile(targetCellSickle);
+            return;
+        }
         SoilManager.Instance.ClearCropTile(targetCellSickle);
         ActManager.instance.Action(QuestType.ClearWithered);
     }
@@ -391,17 +504,24 @@ public class FarmInputController : MonoBehaviour
         if (CheckDistance(distance))
         {
             targetCellHoe = posCell;
-            playerMovement.TryUseHoe(disWorld);
+            if (!PlaceableNetworkBridge.IsStructureAtCell(targetCellHoe))
+            {
+                playerMovement.TryUseHoe(disWorld);
+            }
         }
         else
         {
             targetCellHoe = playerCell + Offset(playerMovement.FacingDirection); 
-            playerMovement.TryUseHoe(playerMovement.FacingDirection);
+            if (!PlaceableNetworkBridge.IsStructureAtCell(targetCellHoe))
+            {
+                playerMovement.TryUseHoe(playerMovement.FacingDirection);
+            }
         }
     }
 
     public void Seed()
     {
+        if (!CanProcessLocalInput()) return;
         InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
         if (activeSlot == null || activeSlot.IsEmpty() || activeSlot.ItemData == null)
         {
@@ -427,24 +547,33 @@ public class FarmInputController : MonoBehaviour
                 return;
             }
 
-            Vector3 mouseCenter = groundTileMap.GetCellCenterWorld(mouCell);
-            GameObject crop = Instantiate(cropPrefab, mouseCenter, Quaternion.identity);
-
-            CropTile tile = crop.GetComponent<CropTile>();
-            if (tile != null)
+            // [MP-HOOK] Route crop planting to server in multiplayer; skip local instantiation.
+            if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
             {
-                tile.Init(toPlant);
+                if (bridge == null) return;
+                bridge.RequestPlant(mouCell, toPlant.id);
             }
             else
             {
-                SpriteRenderer sr = crop.GetComponent<SpriteRenderer>();
-                if (sr != null && toPlant.stageSprites != null && toPlant.stageSprites.Length > 0)
-                {
-                    sr.sprite = toPlant.stageSprites[0];
-                }
-            }
+                Vector3 mouseCenter = groundTileMap.GetCellCenterWorld(mouCell);
+                GameObject crop = Instantiate(cropPrefab, mouseCenter, Quaternion.identity);
 
-            SoilManager.Instance.PlantCrop(mouCell, toPlant, tile);
+                CropTile tile = crop.GetComponent<CropTile>();
+                if (tile != null)
+                {
+                    tile.Init(toPlant);
+                }
+                else
+                {
+                    SpriteRenderer sr = crop.GetComponent<SpriteRenderer>();
+                    if (sr != null && toPlant.stageSprites != null && toPlant.stageSprites.Length > 0)
+                    {
+                        sr.sprite = toPlant.stageSprites[0];
+                    }
+                }
+
+                SoilManager.Instance.PlantCrop(mouCell, toPlant, tile);
+            }
             // Trừ 1 hạt giống từ ô Hotbar đang chọn
             if (inventory != null && hotbarController != null)
             {
@@ -466,6 +595,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Water()
     {
+        if (!CanProcessLocalInput()) return;
         if (isWatering) return;
         Vector3 posWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         posWorld.z = 0f;
@@ -494,6 +624,7 @@ public class FarmInputController : MonoBehaviour
 
     public void Harvest()
     {
+        if (!CanProcessLocalInput()) return;
         TryHarvestAtMouse();
     }
 
@@ -511,16 +642,30 @@ public class FarmInputController : MonoBehaviour
         FarmCell cell = SoilManager.Instance.currentFarmData.GetCell(mouseCell);
         if (cell != null && cell.state == FarmCellState.ReadyToHarvest)
         {
+            // [MP-HOOK] Route crop harvest and drop spawning to server in multiplayer.
+            if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+            {
+                bridge?.RequestHarvest(mouseCell);
+                return bridge != null;
+            }
+
             if (SoilManager.Instance.farmCells.TryGetValue(mouseCell, out CropTile crop) && crop != null)
             {
                     ActManager.instance.Action(QuestType.Harvest);
                     CropQuality harvestQuality = QualityCalculator.DetermineQuality(cell.fertilizer);
+
                     if(harvestQuality >= CropQuality.Silver)
                     {
                         ActManager.instance.Action(QuestType.HarvestSilver);
                     }
-                // 1. Ưu tiên kích hoạt rơi qua DropSystem nếu cây trồng có DropTable
-                if (crop.GetDropTable() != null)
+
+                    Debug.Log("CropQuality " + harvestQuality);
+                    float luck = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.Luck) : 0f;
+                    float harvestBonusChance = CharacterStats.Instance != null ? Mathf.Clamp01(CharacterStats.Instance.GetValue(StatType.HarvestBonusChance)) : 0f;
+
+                    // 1. Ưu tiên kích hoạt rơi qua DropSystem nếu cây trồng có DropTable
+                    if (crop.GetDropTable() != null)
+
                     {
                         DropContext context = new DropContext(
                             source: crop.gameObject,
@@ -528,7 +673,8 @@ public class FarmInputController : MonoBehaviour
                             tool: null,
                             toolLevel: 1,
                             dropMultiplier: 1f,
-                            luck: 0f
+                            luck: luck,
+                            yieldBonusChance: harvestBonusChance
                         );
                         DropSystem.TriggerDrop(crop, context);
                     }
@@ -536,6 +682,10 @@ public class FarmInputController : MonoBehaviour
                     else if (crop.CropData != null && crop.CropData.harvestItem != null)
                     {
                         int amount = Mathf.Max(1, crop.CropData.harvestAmount);
+                        if (harvestBonusChance > 0f && UnityEngine.Random.value < harvestBonusChance)
+                        {
+                            amount += 1;
+                        }
                         Vector3 harvestPos = crop.transform.position;
 
                         if (ItemDropSpawner.Instance != null)
@@ -579,11 +729,23 @@ public class FarmInputController : MonoBehaviour
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = mouseCell - playerCell;
         if (!CheckDistance(distance)) return;
-        SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer);
+        // [MP-HOOK] Route fertilizer application to server in multiplayer.
+        // TODO(merge): consume the fertilizer item in multiplayer once the server confirms the application.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestApplyFertilizer(mouseCell, fertilizer);
+            return;
+        }
+        // Only consume 1 fertilizer from the selected hotbar slot when applied successfully (tilled cell without fertilizer)
+        if (SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer) && hotbarController != null)
+        {
+            hotbarController.ConsumeSelected(1);
+        }
     }
 
     public void Axe()
     {
+        if (!CanProcessLocalInput()) return;
         Vector3 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mousePos.z = 0;
         Vector3Int mouseCell = groundTileMap.WorldToCell(mousePos);
@@ -596,39 +758,109 @@ public class FarmInputController : MonoBehaviour
                 playerMovement.UsingAxe((Vector2)(mousePos - player.transform.position), hit.transform.position);
                 Tree tree = hit.GetComponent<Tree>();
                 if(tree == null) return;
-                tree.Hit();
                 Vector3Int treecell = groundTileMap.WorldToCell(tree.transform.position);
+                // [MP-HOOK] Route tree chopping to server in multiplayer.
+                if (TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge))
+                {
+                    bridge?.RequestHitTree(treecell);
+                    return;
+                }
+                tree.Hit();
                 SoilManager.Instance.OnHit(treecell, tree);
         }
     }
 
     public void Pickaxe()
     {
+        if (!CanProcessLocalInput()) return;
+        if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null || SoilManager.Instance == null)
+        {
+            return;
+        }
+
+        if (playerMovement.isUsingPickaxe)
+        {
+            return;
+        }
+
         Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
         Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = mouseCell - playerCell;
         bool isRange = CheckDistance(distance);
-        if(isRange)
+        if (isRange)
         {
-            if(SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
+            if (SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
             {
-                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rock.transform.position);
-                rock.Hit();
-                Vector3Int rockcell = groundTileMap.WorldToCell(rock.transform.position);
-                SoilManager.Instance.OnHitRock(rockcell);
+                if (rock == null || rock.IsBroken)
+                {
+                    SoilManager.Instance.rockCells.Remove(mouseCell);
+                    return;
+                }
+
+                Vector3 rockPos = rock.transform.position;
+                Vector3Int rockcell = groundTileMap.WorldToCell(rockPos);
+                ItemData pickaxeItem = hotbarController != null && hotbarController.SelectedSlot != null && !hotbarController.SelectedSlot.IsEmpty()
+                    ? hotbarController.SelectedSlot.ItemData
+                    : null;
+                ResolvedMiningProfile miningProfile = MiningStatResolver.Resolve(pickaxeItem, CharacterStats.Instance);
+
+                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rockPos, miningProfile.AnimationSpeed);
+                // [MP-HOOK] Route rock mining to server in multiplayer.
+                if (TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge))
+                {
+                    bridge?.RequestHitRock(rockcell);
+                    return;
+                }
+                rock.Hit(
+                    player.gameObject,
+                    pickaxeItem,
+                    miningProfile.ToolTier,
+                    miningProfile.MiningDamage,
+                    miningProfile.Luck,
+                    miningProfile.MiningYieldBonus);
+                if (rock == null || rock.IsBroken)
+                {
+                    SoilManager.Instance.OnHitRock(rockcell);
+                }
+            }
+            // [MP-HOOK] Allow Pickaxe to remove placed structures back into item drops.
+            else if (PlaceableNetworkBridge.IsStructureAtCell(mouseCell))
+            {
+                Vector3 cellCenter = groundTileMap.GetCellCenterWorld(mouseCell);
+                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), cellCenter);
+                PlaceableNetworkBridge bridge = PlaceableNetworkBridge.Instance != null
+                    ? PlaceableNetworkBridge.Instance
+                    : FindFirstObjectByType<PlaceableNetworkBridge>();
+                bridge?.RequestRemoveStructure(mouseCell);
             }
         }
     }
 
     public void OnWaterAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route watering to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestWater(targetCellWater);
+            isWatering = false;
+            return;
+        }
         SoilManager.Instance.WaterSoil(targetCellWater);
         isWatering = false;
     }
 
     public void OnHoeAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route tilling to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestTill(targetCellHoe);
+            return;
+        }
         SoilManager.Instance.Tilled(targetCellHoe);
     }
 
@@ -651,8 +883,130 @@ public class FarmInputController : MonoBehaviour
 
     internal void OnShovelAnimationComplete()
     {
+        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Route soil clearing to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            bridge?.RequestClearSoil(targetCellShovel);
+            return;
+        }
         SoilManager.Instance.ClearSoil(targetCellShovel);
         ActManager.instance.Action(QuestType.FillSoil);
+    }
+
+    // [MP-HOOK] Returns true when multiplayer is active; resolves SoilManagerNetworkBridge or logs a clear warning if missing/unspawned.
+    private static bool TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge)
+    {
+        bridge = null;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            return false;
+        }
+
+        bridge = SoilManagerNetworkBridge.Instance != null
+            ? SoilManagerNetworkBridge.Instance
+            : FindFirstObjectByType<SoilManagerNetworkBridge>();
+
+        if (bridge == null || !bridge.IsSpawned)
+        {
+            Debug.LogWarning("[FarmInputController] Multiplayer is active, but SoilManagerNetworkBridge is missing or not spawned! Attach SoilManagerNetworkBridge to NetworkSystems (with NetworkObject) in Main.unity.");
+            bridge = null;
+        }
+        return true;
+    }
+
+    // [MP-HOOK] Returns true when multiplayer is active; resolves WorldResourceNetworkBridge or logs a clear warning if missing/unspawned.
+    private static bool TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge)
+    {
+        bridge = null;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        {
+            return false;
+        }
+
+        bridge = WorldResourceNetworkBridge.Instance != null
+            ? WorldResourceNetworkBridge.Instance
+            : FindFirstObjectByType<WorldResourceNetworkBridge>();
+
+        if (bridge == null || !bridge.IsSpawned)
+        {
+            Debug.LogWarning("[FarmInputController] Multiplayer is active, but WorldResourceNetworkBridge is missing or not spawned! Attach WorldResourceNetworkBridge to NetworkSystems (with NetworkObject) in Main.unity.");
+            bridge = null;
+        }
+        return true;
+    }
+
+    // [MP-HOOK] Checks whether the active hotbar slot holds a placeable structure item.
+    public bool IsHoldingPlaceableItem()
+    {
+        InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
+        return activeSlot != null && !activeSlot.IsEmpty() && activeSlot.ItemData != null && activeSlot.ItemData.IsPlaceable;
+    }
+
+    private void HighlightPlaceable()
+    {
+        if (highlightTileMap == null || groundTileMap == null || mainCamera == null || player == null) return;
+        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
+        Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
+        Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
+        bool valid = CheckDistance(mouseCell - playerCell) && PlaceableNetworkBridge.CanPlaceAtCell(mouseCell);
+
+        highlightTileMap.ClearAllTiles();
+        highlightTileMap.SetTile(mouseCell, valid ? greenTile : redTile);
+    }
+
+    private void TryPlaceStructureAtMouse()
+    {
+        InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
+        if (activeSlot == null || activeSlot.IsEmpty() || activeSlot.ItemData == null || !activeSlot.ItemData.IsPlaceable) return;
+
+        if (groundTileMap == null || mainCamera == null || player == null) return;
+
+        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorld.z = 0f;
+        Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
+        Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
+        if (!CheckDistance(mouseCell - playerCell))
+        {
+            Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: out of reach from {playerCell}.");
+            return;
+        }
+        if (!PlaceableNetworkBridge.CanPlaceAtCell(mouseCell))
+        {
+            Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: cell is occupied.");
+            return;
+        }
+
+        PlaceableNetworkBridge bridge = PlaceableNetworkBridge.Instance != null
+            ? PlaceableNetworkBridge.Instance
+            : FindFirstObjectByType<PlaceableNetworkBridge>();
+
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        if (isNetworked)
+        {
+            if (bridge == null || !bridge.IsSpawned)
+            {
+                Debug.LogWarning("[FarmInputController] Multiplayer is active, but PlaceableNetworkBridge is missing or not spawned! Attach PlaceableNetworkBridge to WorldNetworkBridges in Main.unity.");
+                return;
+            }
+            bridge.RequestPlaceStructure(mouseCell, activeSlot.ItemData, groundTileMap);
+            return;
+        }
+
+        if (bridge != null && bridge.RequestPlaceStructure(mouseCell, activeSlot.ItemData, groundTileMap))
+        {
+            if (inventory != null && hotbarController != null)
+            {
+                inventory.RemoveItemFromSlot(hotbarController.SelectedSlotIndex, 1);
+            }
+            else
+            {
+                activeSlot.RemoveAmount(1);
+            }
+            UpdateCurrentTool();
+            if (highlightTileMap != null) highlightTileMap.ClearAllTiles();
+        }
     }
 
     #endregion
