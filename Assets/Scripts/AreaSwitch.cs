@@ -33,6 +33,17 @@ public class AreaSwitch : MonoBehaviour
     {
         if (!collision.CompareTag("Player")) return;
 
+        // [MP-HOOK] BF-6: remote avatars also carry the Player tag; only the local player's avatar uses the door.
+        if (PlayerMovement.instance != null && collision.GetComponentInParent<PlayerMovement>() != PlayerMovement.instance) return;
+
+        // [MP-HOOK] BF-7: check before saving; co-op sessions cannot change scenes until S5-T1.
+        if (!NetworkSceneTransition.CanLoadScene(out string blockedReason))
+        {
+            RanchFeedback.Text(collision.transform.position + new Vector3(0f, 0.6f, 0f), "Chưa vào được khi đang chơi nhiều người", RanchFeedback.Warn);
+            Debug.LogWarning($"[AreaSwitch] Cannot load '{sceneToLoad}': {blockedReason}");
+            return;
+        }
+
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.SaveGame();
@@ -46,6 +57,7 @@ public class AreaSwitch : MonoBehaviour
 
         currentScene = transitionScene;
 
-        SceneManager.LoadScene(sceneToLoad);
+        // [MP-HOOK] BF-7: networked sessions must load through NetworkSceneManager, otherwise the player avatar is destroyed.
+        NetworkSceneTransition.LoadScene(sceneToLoad);
     }
 }
