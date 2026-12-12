@@ -66,13 +66,13 @@ public class ActBannerUI : MonoBehaviour
             entry.text = quest.subTitle;
         }
         questPanel.SetActive(true);
-        PlayerMovement.instance.isCutSceneLoaded = true;
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isCutSceneLoaded = true;
     }
 
     private void CloseQuestPanel()
     {
         questPanel.SetActive(false);
-        PlayerMovement.instance.isCutSceneLoaded = false;
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isCutSceneLoaded = false;
     }
 
 
@@ -84,7 +84,7 @@ public class ActBannerUI : MonoBehaviour
     private IEnumerator Chuyenman(ActData data)
     {
         isPlayingBanner = true;
-        PlayerMovement.instance.isCutSceneLoaded = true;
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isCutSceneLoaded = true;
         yield return FadeGroup(introBlackScreen, 1f, 0f, duration);
        // yield return new WaitForSecondsRealtime(data.DisplayDuration);
         textTile.text = data.ActTitle;
@@ -92,7 +92,7 @@ public class ActBannerUI : MonoBehaviour
         yield return FadeGroup(screenFade, 0f, 1f, fadeDuration);
         yield return new WaitForSecondsRealtime(data.DisplayDuration);
         yield return FadeGroup(screenFade, 1f, 0f, fadeDuration);
-        PlayerMovement.instance.isCutSceneLoaded = false;
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isCutSceneLoaded = false;
         isPlayingBanner = false;
         if(hasPendingQuest)
         {

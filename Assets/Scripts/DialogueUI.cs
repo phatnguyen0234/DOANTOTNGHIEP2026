@@ -31,7 +31,7 @@ public class DialogueUI : MonoBehaviour
         nameText.text = npcName;
         contentText.text = lines[index];
         dialoguePanel.SetActive(true);
-        PlayerMovement.instance.isCutSceneLoaded = true;
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isCutSceneLoaded = true;
     }
 
     private void Update()
@@ -51,7 +51,7 @@ public class DialogueUI : MonoBehaviour
     private void Close()
     {
         dialoguePanel.SetActive(false);
-        PlayerMovement.instance.isCutSceneLoaded = false;
+        if (PlayerMovement.instance != null) PlayerMovement.instance.isCutSceneLoaded = false;
         onFinished?.Invoke();
     }
 }
