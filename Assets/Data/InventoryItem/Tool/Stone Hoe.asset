@@ -10,23 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ee93d97646142e47ada4245ac9c76bc, type: 3}
-  m_Name: Pickaxe
+  m_Name: Stone Hoe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemID: Pickaxe
-  itemName: "B\xFAa (Pickaxe)"
-  description: "D\xF9ng \u0111\u1EC3 \u0111\u1EADp \u0111\xE1"
-  icon: {fileID: 5807921338739458136, guid: e0512ae188e7391449b658100c860697, type: 3}
+  itemID: stone_hoe
+  itemName: "Cu\u1ED1c \u0110\xE1 (Stone Hoe)"
+  description: "D\xF9ng \u0111\u1EC3 x\u1EDBi \u0111\u1EA5t chu\u1EA9n b\u1ECB gieo
+    tr\u1ED3ng."
+  icon: {fileID: -3190335049457495340, guid: e16a4be7ea443e94c84c09ab41d960af, type: 3}
   itemType: 5
-  toolType: 4
-  cropId: Carrot
+  toolType: 1
+  cropId: 
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
   weaponData: {fileID: 0}
-  miningToolData: {fileID: 11400000, guid: 840adb29d534b414883db3455f2f110f, type: 2}
+  miningToolData: {fileID: 0}
   equipmentData: {fileID: 0}
   animationTrigger: 
+  placeableType: 0
+  placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 600
-  sellPrice: 250
+  buyPrice: 50
+  sellPrice: 25
   canSell: 1

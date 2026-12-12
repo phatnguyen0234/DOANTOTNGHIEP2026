@@ -1,5 +1,5 @@
 ﻿{
-    "exportedAtUtc": "2026-12-11T16:26:13.3310074Z",
+    "exportedAtUtc": "2026-12-12T07:19:41.7474537Z",
     "items": [
         {
             "itemID": "albacore",
@@ -6320,19 +6320,6 @@
             "description": "Túi hạt giống hạt lúa mì, có thể gieo trồng trên ô đất đã cuốc."
         },
         {
-            "itemID": "axe",
-            "itemName": "Rìu (Axe)",
-            "itemType": "Tool",
-            "toolType": "Axe",
-            "cropId": "",
-            "fertilizerType": "None",
-            "maxStack": 1,
-            "buyPrice": 50,
-            "sellPrice": 25,
-            "canSell": true,
-            "description": "Dùng để chặt cây"
-        },
-        {
             "itemID": "bag_bomb",
             "itemName": "Túi Bom (Bag Bomb)",
             "itemType": "Tool",
@@ -6535,7 +6522,7 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 0,
+            "buyPrice": 50,
             "sellPrice": 0,
             "canSell": false,
             "description": ""
@@ -6853,19 +6840,6 @@
             "description": "Liềm Vàng bén ngót dùng để gặt lúa và cắt cỏ dại."
         },
         {
-            "itemID": "hoe",
-            "itemName": "Cuốc (Hoe)",
-            "itemType": "Tool",
-            "toolType": "Hoe",
-            "cropId": "",
-            "fertilizerType": "None",
-            "maxStack": 1,
-            "buyPrice": 40,
-            "sellPrice": 20,
-            "canSell": true,
-            "description": "Dùng để xới đất chuẩn bị gieo trồng."
-        },
-        {
             "itemID": "obsidian_axe",
             "itemName": "Rìu Hắc Diệu Thạch (Obsidian Axe)",
             "itemType": "Tool",
@@ -6929,19 +6903,6 @@
             "sellPrice": 1780,
             "canSell": true,
             "description": "Liềm Hắc Diệu Thạch bén ngót dùng để gặt lúa và cắt cỏ dại."
-        },
-        {
-            "itemID": "Pickaxe",
-            "itemName": "Búa (Pickaxe)",
-            "itemType": "Tool",
-            "toolType": "Pickaxe",
-            "cropId": "",
-            "fertilizerType": "None",
-            "maxStack": 1,
-            "buyPrice": 50,
-            "sellPrice": 25,
-            "canSell": true,
-            "description": "Dùng để đập đá"
         },
         {
             "itemID": "platinum_axe",
@@ -7074,28 +7035,67 @@
             "description": "Liềm Hắc Ám bén ngót dùng để gặt lúa và cắt cỏ dại."
         },
         {
-            "itemID": "shovel",
-            "itemName": "Xẻng (Shovel)",
+            "itemID": "stone_axe",
+            "itemName": "Rìu Đá (Stone Axe)",
+            "itemType": "Tool",
+            "toolType": "Axe",
+            "cropId": "",
+            "fertilizerType": "None",
+            "maxStack": 1,
+            "buyPrice": 60,
+            "sellPrice": 30,
+            "canSell": true,
+            "description": "Dùng để chặt cây"
+        },
+        {
+            "itemID": "stone_hoe",
+            "itemName": "Cuốc Đá (Stone Hoe)",
+            "itemType": "Tool",
+            "toolType": "Hoe",
+            "cropId": "",
+            "fertilizerType": "None",
+            "maxStack": 1,
+            "buyPrice": 50,
+            "sellPrice": 25,
+            "canSell": true,
+            "description": "Dùng để xới đất chuẩn bị gieo trồng."
+        },
+        {
+            "itemID": "stone_pickaxe",
+            "itemName": "Búa Đá (Stone Pickaxe)",
+            "itemType": "Tool",
+            "toolType": "Pickaxe",
+            "cropId": "",
+            "fertilizerType": "None",
+            "maxStack": 1,
+            "buyPrice": 60,
+            "sellPrice": 30,
+            "canSell": true,
+            "description": "Dùng để đập đá"
+        },
+        {
+            "itemID": "stone_shovel",
+            "itemName": "Xẻng Đá (Stone Shovel)",
             "itemType": "Tool",
             "toolType": "Shovel",
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 30,
-            "sellPrice": 15,
+            "buyPrice": 40,
+            "sellPrice": 20,
             "canSell": true,
-            "description": "Xẻng Sắt đào đất, bứng cây và dọn dẹp nông trại."
+            "description": "Xẻng Đá đào đất, bứng cây và dọn dẹp nông trại."
         },
         {
-            "itemID": "sickle",
-            "itemName": "Liềm (Sickle)",
+            "itemID": "stone_sickle",
+            "itemName": "Liềm Đá (Stone Sickle)",
             "itemType": "Tool",
             "toolType": "sickle",
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 30,
-            "sellPrice": 15,
+            "buyPrice": 60,
+            "sellPrice": 30,
             "canSell": true,
             "description": "Dùng để gặt lúa, cắt cỏ dại và thu hoạch nông sản."
         },
@@ -7107,8 +7107,8 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 60,
-            "sellPrice": 30,
+            "buyPrice": 50,
+            "sellPrice": 25,
             "canSell": true,
             "description": "Rìu Gỗ sắc bén dùng để chặt cây thu hoạch gỗ."
         },
@@ -7133,8 +7133,8 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 50,
-            "sellPrice": 25,
+            "buyPrice": 40,
+            "sellPrice": 20,
             "canSell": true,
             "description": "Cuốc Gỗ dùng để xới đất chuẩn bị gieo trồng mùa vụ."
         },
@@ -7146,8 +7146,8 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 60,
-            "sellPrice": 30,
+            "buyPrice": 50,
+            "sellPrice": 25,
             "canSell": true,
             "description": "Cuốc chim Gỗ cứng cáp dùng để khai thác quặng và đập đá."
         },
@@ -7159,8 +7159,8 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 40,
-            "sellPrice": 20,
+            "buyPrice": 30,
+            "sellPrice": 15,
             "canSell": true,
             "description": "Xẻng Gỗ đào đất, bứng cây và dọn dẹp nông trại."
         },
@@ -7172,8 +7172,8 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 60,
-            "sellPrice": 30,
+            "buyPrice": 50,
+            "sellPrice": 25,
             "canSell": true,
             "description": "Liềm Gỗ bén ngót dùng để gặt lúa và cắt cỏ dại."
         },
@@ -7224,10 +7224,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 95,
-            "sellPrice": 50,
+            "buyPrice": 250,
+            "sellPrice": 100,
             "canSell": true,
-            "description": "Thanh kiếm Đồng sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thanh kiếm đồng rèn chắc tay, dễ dàng đối phó quái vật tầng nông. Sát thương 18, chí mạng 6%."
         },
         {
             "itemID": "crimson_bow",
@@ -7263,10 +7263,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 720,
-            "sellPrice": 390,
+            "buyPrice": 5500,
+            "sellPrice": 2400,
             "canSell": true,
-            "description": "Thanh kiếm Huyết Nguyệt sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thanh huyết kiếm rực cháy sức mạnh, dễ dàng càn quét tầng quái dày đặc. Sát thương 55, chí mạng 16%."
         },
         {
             "itemID": "fairy_bow",
@@ -7302,10 +7302,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 2850,
-            "sellPrice": 1540,
+            "buyPrice": 22000,
+            "sellPrice": 10000,
             "canSell": true,
-            "description": "Thanh kiếm Thần Tiên sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thần kiếm tinh linh nhẹ tựa lông hồng nhưng ẩn chứa uy lực cực đại. Sát thương 84, chí mạng 25%."
         },
         {
             "itemID": "frost_bow",
@@ -7341,10 +7341,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 1110,
-            "sellPrice": 600,
+            "buyPrice": 9000,
+            "sellPrice": 4000,
             "canSell": true,
-            "description": "Thanh kiếm Băng Tuyết sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thanh kiếm hàn băng sắc lạnh với vùng chém rộng và lực đẩy lùi mạnh. Sát thương 64, chí mạng 18%."
         },
         {
             "itemID": "golden_bow",
@@ -7380,10 +7380,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 290,
-            "sellPrice": 155,
+            "buyPrice": 1400,
+            "sellPrice": 600,
             "canSell": true,
-            "description": "Thanh kiếm Vàng sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thanh kiếm ánh kim linh hoạt với lực chém mạnh và độ chính xác cao. Sát thương 34, chí mạng 12%."
         },
         {
             "itemID": "iron_bow",
@@ -7419,10 +7419,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 140,
-            "sellPrice": 75,
+            "buyPrice": 600,
+            "sellPrice": 250,
             "canSell": true,
-            "description": "Thanh kiếm Sắt sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Lưỡi kiếm sắt sắc bén, thích hợp chinh phục tầng giữa hầm mỏ. Sát thương 25, chí mạng 8%."
         },
         {
             "itemID": "obsidian_bow",
@@ -7458,10 +7458,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 2200,
-            "sellPrice": 1190,
+            "buyPrice": 32000,
+            "sellPrice": 15000,
             "canSell": true,
-            "description": "Thanh kiếm Hắc Diệu Thạch sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thanh kiếm rèn từ hắc diện thạch hiếm có với uy lực hủy diệt mọi quái vật hầm mỏ. Sát thương 98, chí mạng 25%."
         },
         {
             "itemID": "platinum_bow",
@@ -7497,10 +7497,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 510,
-            "sellPrice": 270,
+            "buyPrice": 3000,
+            "sellPrice": 1300,
             "canSell": true,
-            "description": "Thanh kiếm Bạch Kim sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Kiếm bạch kim tinh luyện cho tốc độ vung nhanh và sát thương vượt trội. Sát thương 44, chí mạng 14%."
         },
         {
             "itemID": "shadow_bow",
@@ -7536,10 +7536,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 1570,
-            "sellPrice": 840,
+            "buyPrice": 14000,
+            "sellPrice": 6500,
             "canSell": true,
-            "description": "Thanh kiếm Hắc Ám sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thanh kiếm bóng tối ẩn chứa tốc độ đáng kinh ngạc và đòn chí mạng chí tử. Sát thương 74, chí mạng 22%."
         },
         {
             "itemID": "wooden_bow",
@@ -7575,10 +7575,10 @@
             "cropId": "",
             "fertilizerType": "None",
             "maxStack": 1,
-            "buyPrice": 40,
-            "sellPrice": 20,
+            "buyPrice": 100,
+            "sellPrice": 40,
             "canSell": true,
-            "description": "Thanh kiếm Gỗ sắc lẹm gây sát thương cao khi chiến đấu."
+            "description": "Thanh kiếm gỗ nhẹ nhàng dành cho người mới xuống hầm mỏ. Sát thương 12, tỉ lệ chí mạng 5%."
         }
     ],
     "scrolls": [
@@ -18070,38 +18070,6 @@
             ]
         },
         {
-            "recipeAssetName": "Stone Axe",
-            "category": "Tool",
-            "unlockType": "AutoByIngredients",
-            "resultItemID": "axe",
-            "resultItemName": "Rìu (Axe)",
-            "resultAmount": 1,
-            "slot0": "stone:1",
-            "slot1": "wooden_stick:1",
-            "slot2": "",
-            "slot3": "stone:1",
-            "slot4": "wooden_stick:1",
-            "slot5": "",
-            "slot6": "",
-            "slot7": "wooden_stick:1",
-            "slot8": "",
-            "ingredientsSummary": "2x Đá Tự Nhiên (Stone) (stone) + 3x Gậy Gỗ (Wooden Stick (wooden_stick)",
-            "ingredients": [
-                {
-                    "itemID": "stone",
-                    "itemName": "Đá Tự Nhiên (Stone)",
-                    "totalAmount": 2,
-                    "isWildcardGroup": false
-                },
-                {
-                    "itemID": "wooden_stick",
-                    "itemName": "Gậy Gỗ (Wooden Stick",
-                    "totalAmount": 3,
-                    "isWildcardGroup": false
-                }
-            ]
-        },
-        {
             "recipeAssetName": "Bug Net",
             "category": "Tool",
             "unlockType": "AutoByIngredients",
@@ -19276,38 +19244,6 @@
             ]
         },
         {
-            "recipeAssetName": "Stone Hoe",
-            "category": "Tool",
-            "unlockType": "AutoByIngredients",
-            "resultItemID": "hoe",
-            "resultItemName": "Cuốc (Hoe)",
-            "resultAmount": 1,
-            "slot0": "stone:1",
-            "slot1": "wooden_stick:1",
-            "slot2": "",
-            "slot3": "",
-            "slot4": "wooden_stick:1",
-            "slot5": "",
-            "slot6": "",
-            "slot7": "wooden_stick:1",
-            "slot8": "",
-            "ingredientsSummary": "1x Đá Tự Nhiên (Stone) (stone) + 3x Gậy Gỗ (Wooden Stick (wooden_stick)",
-            "ingredients": [
-                {
-                    "itemID": "stone",
-                    "itemName": "Đá Tự Nhiên (Stone)",
-                    "totalAmount": 1,
-                    "isWildcardGroup": false
-                },
-                {
-                    "itemID": "wooden_stick",
-                    "itemName": "Gậy Gỗ (Wooden Stick",
-                    "totalAmount": 3,
-                    "isWildcardGroup": false
-                }
-            ]
-        },
-        {
             "recipeAssetName": "Obsidian Axe",
             "category": "Tool",
             "unlockType": "AutoByIngredients",
@@ -19463,38 +19399,6 @@
                     "itemID": "wooden_stick",
                     "itemName": "Gậy Gỗ (Wooden Stick",
                     "totalAmount": 1,
-                    "isWildcardGroup": false
-                }
-            ]
-        },
-        {
-            "recipeAssetName": "Stone Pickaxe",
-            "category": "Tool",
-            "unlockType": "AutoByIngredients",
-            "resultItemID": "Pickaxe",
-            "resultItemName": "Búa (Pickaxe)",
-            "resultAmount": 1,
-            "slot0": "stone:1",
-            "slot1": "wooden_stick:1",
-            "slot2": "stone:1",
-            "slot3": "",
-            "slot4": "wooden_stick:1",
-            "slot5": "",
-            "slot6": "",
-            "slot7": "wooden_stick:1",
-            "slot8": "",
-            "ingredientsSummary": "2x Đá Tự Nhiên (Stone) (stone) + 3x Gậy Gỗ (Wooden Stick (wooden_stick)",
-            "ingredients": [
-                {
-                    "itemID": "stone",
-                    "itemName": "Đá Tự Nhiên (Stone)",
-                    "totalAmount": 2,
-                    "isWildcardGroup": false
-                },
-                {
-                    "itemID": "wooden_stick",
-                    "itemName": "Gậy Gỗ (Wooden Stick",
-                    "totalAmount": 3,
                     "isWildcardGroup": false
                 }
             ]
@@ -19820,11 +19724,107 @@
             ]
         },
         {
+            "recipeAssetName": "Stone Axe",
+            "category": "Tool",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "stone_axe",
+            "resultItemName": "Rìu Đá (Stone Axe)",
+            "resultAmount": 1,
+            "slot0": "stone:1",
+            "slot1": "wooden_stick:1",
+            "slot2": "",
+            "slot3": "stone:1",
+            "slot4": "wooden_stick:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "wooden_stick:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Đá Tự Nhiên (Stone) (stone) + 3x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "ingredients": [
+                {
+                    "itemID": "stone",
+                    "itemName": "Đá Tự Nhiên (Stone)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wooden_stick",
+                    "itemName": "Gậy Gỗ (Wooden Stick",
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Stone Hoe",
+            "category": "Tool",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "stone_hoe",
+            "resultItemName": "Cuốc Đá (Stone Hoe)",
+            "resultAmount": 1,
+            "slot0": "stone:1",
+            "slot1": "wooden_stick:1",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "wooden_stick:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "wooden_stick:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Đá Tự Nhiên (Stone) (stone) + 3x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "ingredients": [
+                {
+                    "itemID": "stone",
+                    "itemName": "Đá Tự Nhiên (Stone)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wooden_stick",
+                    "itemName": "Gậy Gỗ (Wooden Stick",
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Stone Pickaxe",
+            "category": "Tool",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "stone_pickaxe",
+            "resultItemName": "Búa Đá (Stone Pickaxe)",
+            "resultAmount": 1,
+            "slot0": "stone:1",
+            "slot1": "wooden_stick:1",
+            "slot2": "stone:1",
+            "slot3": "",
+            "slot4": "wooden_stick:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "wooden_stick:1",
+            "slot8": "",
+            "ingredientsSummary": "2x Đá Tự Nhiên (Stone) (stone) + 3x Gậy Gỗ (Wooden Stick (wooden_stick)",
+            "ingredients": [
+                {
+                    "itemID": "stone",
+                    "itemName": "Đá Tự Nhiên (Stone)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wooden_stick",
+                    "itemName": "Gậy Gỗ (Wooden Stick",
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Stone Shovel",
             "category": "Tool",
             "unlockType": "AutoByIngredients",
-            "resultItemID": "shovel",
-            "resultItemName": "Xẻng (Shovel)",
+            "resultItemID": "stone_shovel",
+            "resultItemName": "Xẻng Đá (Stone Shovel)",
             "resultAmount": 1,
             "slot0": "",
             "slot1": "stone:1",
@@ -19855,8 +19855,8 @@
             "recipeAssetName": "Stone Sickle",
             "category": "Tool",
             "unlockType": "AutoByIngredients",
-            "resultItemID": "sickle",
-            "resultItemName": "Liềm (Sickle)",
+            "resultItemID": "stone_sickle",
+            "resultItemName": "Liềm Đá (Stone Sickle)",
             "resultAmount": 1,
             "slot0": "",
             "slot1": "stone:1",
