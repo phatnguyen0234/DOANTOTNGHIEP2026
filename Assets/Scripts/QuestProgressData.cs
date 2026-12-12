@@ -22,7 +22,7 @@ public class QuestProgressData
         this.hasNotifiedUI = hasNotifiedUI;
     }
 
-    public void SetSatus(QuestStatus status)
+    public void SetStatus(QuestStatus status)
     {
         this.status = status;
     }

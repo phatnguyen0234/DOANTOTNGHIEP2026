@@ -23,6 +23,11 @@ public class InteractController : MonoBehaviour
 
     private void TryInteract()
     {
+        if(mainCamera == null) mainCamera = Camera.main;
+        if(mainCamera == null)
+        {
+            return;
+        }
         Vector3 mouseWorldPos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mouseWorldPos.z = 0;
 

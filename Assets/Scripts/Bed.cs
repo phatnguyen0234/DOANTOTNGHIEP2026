@@ -83,7 +83,8 @@ public class Bed : MonoBehaviour
         yield return Fade(0f, 1f);
         yield return new WaitForSecondsRealtime(blackScreenDuration);
 
-    //    PlayerStamina.Instance.ResetStamina();
+        //    PlayerStamina.Instance.ResetStamina();
+        ActManager.instance.Action(QuestType.Sleep);
         TimeManager.GoToSleep();
         if (player != null && wakeUpPoint != null) player.transform.position = wakeUpPoint.position;
 

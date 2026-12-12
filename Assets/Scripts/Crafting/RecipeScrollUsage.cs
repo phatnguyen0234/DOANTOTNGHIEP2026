@@ -10,7 +10,7 @@ public class RecipeScrollUsage : MonoBehaviour
     private void Awake()
     {
         if (hotbarController == null) hotbarController = FindAnyObjectByType<HotbarController>();
-        if (playerInventory == null) playerInventory = FindAnyObjectByType<Inventory>();
+        if (playerInventory == null) playerInventory = Inventory.Instance;
     }
 
     private void Update()
@@ -27,6 +27,8 @@ public class RecipeScrollUsage : MonoBehaviour
 
     private void TryUseScroll()
     {
+        if(hotbarController == null) hotbarController = FindAnyObjectByType<HotbarController>();
+        if (playerInventory == null) playerInventory = Inventory.Instance;
         if (hotbarController == null || playerInventory == null) return;
 
         InventorySlot activeSlot = hotbarController.SelectedSlot;

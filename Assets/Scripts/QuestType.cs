@@ -6,12 +6,24 @@ public enum QuestType
     Plant,
     Harvest,
     ShipItem,
-    Sleep
+    Sleep,
+    ClearWithered,
+    FillSoil,
+    HarvestSilver,
+    CatchFish,
+    UnlockRecipe,
+    ChopTree,
+    BreakRock,
+    Craft,
+    AddAnimal,
+    FeedAnimal,
+    CollectProduct
 }
 
 public enum TriggerType
 {
     AutoStart,
     TalkNPC,
-    ReadMail
+    ReadMail,
+    QuestCompleted
 }

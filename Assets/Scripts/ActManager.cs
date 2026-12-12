@@ -2,29 +2,53 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class ActManager : MonoBehaviour
 {
     //TODO: bien co de check luc new game
     [SerializeField] private List<ActData> actList = new();
-    [SerializeField] private ActData data;
+    private ActData data;
     [SerializeField] private CurrentActData currentActData;
+    [SerializeField] private PlayerMoney playerMoney;
     public static ActManager instance;
     public static event Action<ActData> OnActStarted;
+    public static event Action OnNewQuestAvailable;
+
     //TODO: [SerializeField] private Vector2 position;
     private void Awake()
     {
-        instance = this;
+        if(instance != null && instance != this)
+        {
+            Destroy(this.gameObject);
+        }
+        else
+        {
+            instance = this;
+            DontDestroyOnLoad(this.gameObject);
+        }
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene arg0, LoadSceneMode arg1)
+    {
+        if (instance != this) return;
+        if (!currentActData.hasShownIntro) Init();
+        else CheckNewQuests();
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
     private void Start()
     {
-        //TODO: duyệt qua danh sách các hồi => láy ActData dựa vào curentactdat.currentActnumber
-        //TODO: check hashown => nếu false => hiện => bắn thông báo sang ActBannerUI để chạy chuyển màn
-        //TODO: duyệt qua list các quest trong hồi => questdata dựa vào curentdata.curentquest
-        //TODO: duyệt xem trạng thái đang là gì => hiện UI cho phù hợp, đây là trạng thái Locked, InProgress, ReadyToAccept, Completed, nhưng cái nào là để hiện ! và người chơi chưa bấm vào nhỉ
-        //OnActStarted?.Invoke(data);
-        //TODO: PlayerMovement.instance.transform.position = postion;
+        if(instance != this) return;    
+        Init();
     }
 
     public void Init()
@@ -48,35 +72,79 @@ public class ActManager : MonoBehaviour
             foreach(QuestData quest in data.quest)
             {
                 QuestProgressData progress = new QuestProgressData(quest.questId, 0, false);
-                if (quest.triggerType == TriggerType.AutoStart) progress.SetSatus(QuestProgressData.QuestStatus.InProgress);
-                else progress.SetSatus(QuestProgressData.QuestStatus.Locked);
+                if (quest.triggerType == TriggerType.AutoStart) progress.SetStatus(QuestProgressData.QuestStatus.InProgress);
+                else progress.SetStatus(QuestProgressData.QuestStatus.Locked);
                 currentActData.currentQuest.Add(progress);
             }
         }
-        foreach(QuestProgressData quest in currentActData.currentQuest)
+        CheckNewQuests();
+    }
+
+    private void CheckNewQuests()
+    {
+        foreach(QuestProgressData progress in currentActData.currentQuest)
         {
-            if(quest.status == QuestProgressData.QuestStatus.InProgress && !quest.hasNotifiedUI)
+            if(progress.status == QuestProgressData.QuestStatus.InProgress && !progress.hasNotifiedUI)
             {
-                //Ban event
+                OnNewQuestAvailable?.Invoke();
+                break;
             }
         }
     }
 
-    private void Action(QuestType type, string targetId = "")
+    private QuestData GetQuestData(string questId)
+    {
+        foreach(QuestData quest in data.quest)
+        {
+            if(quest.questId == questId) return quest;
+        }
+        return null;
+    }
+
+    public List<QuestData> TakeNewQuests()
+    {
+        List<QuestData> newQuests = new List<QuestData>();
+        foreach(QuestProgressData progess in currentActData.currentQuest)
+        {
+            if(progess.status == QuestProgressData.QuestStatus.InProgress && !progess.hasNotifiedUI)
+            {
+                QuestData quest = GetQuestData(progess.questId);
+                if (quest != null)
+                {
+                    newQuests.Add(quest);
+                    progess.hasNotifiedUI = true;
+                }
+            }
+        }
+        return newQuests;
+    }
+
+    public QuestProgressData.QuestStatus GetQuestStatus(QuestData quest)
+    {
+        foreach (QuestProgressData progress in currentActData.currentQuest)
+        {
+            if (progress.questId == quest.questId)
+            {
+                return progress.status;
+            }
+        }
+        return QuestProgressData.QuestStatus.Locked;
+    }
+
+    public void TalkedToNPC(string npcId)
+    {
+        if(string.IsNullOrEmpty(npcId)) return;
+        Action(QuestType.TalkNPC, npcId);
+        TriggerQuests(TriggerType.TalkNPC, npcId);
+    }
+
+    public void Action(QuestType type, string targetId = "")
     {
         foreach(QuestProgressData progress in currentActData.currentQuest)
         {
             if(progress.status == QuestProgressData.QuestStatus.InProgress)
             {
-                QuestData currentQuest = null;
-                foreach (QuestData quest in data.quest)
-                {
-                    if(progress.questId == quest.questId)
-                    {
-                        currentQuest = quest;
-                        break;
-                    }
-                }
+                QuestData currentQuest = GetQuestData(progress.questId);
                 if (currentQuest == null) continue;
                 if(currentQuest.questType == type && (string.IsNullOrEmpty(currentQuest.targetId) || currentQuest.targetId == targetId))
                 {
@@ -85,33 +153,76 @@ public class ActManager : MonoBehaviour
                     {
                         progress.amount = currentQuest.amountRequired;
                         progress.status = QuestProgressData.QuestStatus.Completed;
-                        //ham thuong;
-                        //      - Phát event báo Quest hoàn thành để UI cập nhật / tắt dòng quest
+                        GiveReward(currentQuest);
+                        TriggerQuests(TriggerType.QuestCompleted, currentQuest.questId);
                     }
                 }
-                // TODO 6: Phát event báo tiến độ thay đổi (OnQuestProgressUpdated) để UI cập nhật số (ví dụ 1/5 -> 2/5)
             }
+        }
+        CheckActCompletion();
+    }
+
+    private void CheckActCompletion()
+    {
+        if (currentActData.isAllActsCompleted || currentActData.currentQuest.Count == 0) return;
+        foreach(QuestProgressData progress in currentActData.currentQuest)
+        {
+            if (progress.status != QuestProgressData.QuestStatus.Completed)
+            {
+                return;
+            }
+        }
+        CompleteAct();
+    }
+
+    private void CompleteAct()
+    {
+        currentActData.currentActNumber++;
+        bool found = false;
+        foreach(ActData act in actList)
+        {
+            if(currentActData.currentActNumber == act.ActNumber)
+            {
+                found = true;
+                currentActData.currentQuest.Clear();
+                currentActData.hasShownIntro = false;
+                if(SceneManager.GetActiveScene().name == "Main")
+                {
+                    Init();
+                }
+                break;
+            }
+        }
+        if(found == false)
+        {
+            currentActData.isAllActsCompleted = true;
+        }
+    }
+
+    private void GiveReward(QuestData currentQuest)
+    {
+        if(currentQuest.rewardGold > 0)
+        {
+            playerMoney.AddMoney(currentQuest.rewardGold);
+        }
+        if(currentQuest.rewardItem != null || currentQuest.rewardItemAmount > 0)
+        {
+            Inventory.Instance.AddItem(currentQuest.rewardItem, currentQuest.rewardItemAmount);
         }
     }
 
     private void TriggerQuests(TriggerType triggerType, string triggerId)
     {
-        foreach(QuestProgressData progess in currentActData.currentQuest)
+        foreach(QuestProgressData progress in currentActData.currentQuest)
         {
-            QuestData currentquest = null;
-            foreach(QuestData quest in data.quest)
-            {
-                if(progess.questId == quest.questId)
-                {
-                    currentquest = quest;
-                    break;
-                }
-            }
+            QuestData currentquest = GetQuestData(progress.questId);
             if (currentquest == null) continue;
-            if(currentquest.triggerType == triggerType && currentquest.triggerId == triggerId && progess.status == QuestProgressData.QuestStatus.Locked)
+            if(currentquest.triggerType == triggerType && currentquest.triggerId == triggerId && progress.status == QuestProgressData.QuestStatus.Locked)
             {
-                progess.status = QuestProgressData.QuestStatus.InProgress;
+                progress.status = QuestProgressData.QuestStatus.InProgress;
+                progress.hasNotifiedUI = false;
             }
         }
+        CheckNewQuests();
     }
 }

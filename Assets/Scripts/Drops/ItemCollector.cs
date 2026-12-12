@@ -42,6 +42,11 @@ public class ItemCollector : MonoBehaviour
 
     private void ResolveInventory()
     {
+
+        if(inventory == null && Inventory.Instance != null)
+        {
+            inventory = Inventory.Instance;
+        }
         if (inventory == null)
         {
             inventory = GetComponent<Inventory>();

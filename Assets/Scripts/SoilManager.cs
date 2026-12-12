@@ -82,6 +82,7 @@ public class SoilManager : MonoBehaviour
         if(cell.Till())
         { 
             groundTileMap.SetTile(pos, soilTile);
+            ActManager.instance.Action(QuestType.Till);
         }
         if(tile != soilTile)
         {
@@ -97,15 +98,23 @@ public class SoilManager : MonoBehaviour
         if(cell != null && cell.Plant(cropData.id, cropData.maxStage-1))
         {
             farmCells[pos] = cropTile;
+            ActManager.instance.Action(QuestType.Plant);
         }
     }
 
     public void WaterSoil(Vector3Int pos)
     {
         FarmCell cell = currentFarmData.GetCell(pos);
-        if (cell != null && cell.Water())
+        if (cell == null) return;
+        bool watered = cell.wateredToday;
+        bool hasCrop = cell.state == FarmCellState.Seeded || cell.state == FarmCellState.Growing;
+        if (cell.Water())
         {
             groundTileMap.SetTile(pos, soilWetTile);
+        }
+        if(!watered && hasCrop)
+        {
+            ActManager.instance.Action(QuestType.Water);
         }
     }
 

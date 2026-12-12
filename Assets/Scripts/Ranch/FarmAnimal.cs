@@ -153,6 +153,7 @@ public class FarmAnimal : MonoBehaviour, IInteractable
         if (Record == null || Record.fedToday) return;
 
         Record.fedToday = true;
+        ActManager.instance.Action(QuestType.FeedAnimal);
         Record.daysHungry = 0;
         Record.friendship = Mathf.Min(1000, Record.friendship + 10);
 
@@ -188,6 +189,7 @@ public class FarmAnimal : MonoBehaviour, IInteractable
         {
             RanchManager.GiveItem(item, 1, transform.position);
             Record.friendship = Mathf.Min(1000, Record.friendship + 5);
+            ActManager.instance.Action(QuestType.CollectProduct);
             if (announce) RanchFeedback.Text(transform.position, $"+1 {RanchManager.ShortName(item)}", RanchFeedback.Good);
         }
         Refresh();

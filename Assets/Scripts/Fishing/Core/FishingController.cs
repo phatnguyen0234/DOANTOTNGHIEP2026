@@ -535,6 +535,7 @@ public class FishingController : MonoBehaviour
             if (added)
             {
                 Debug.Log($"<color=#00FF66>[FishingController] Đã thêm {result.Quantity}x {itemToGive.ItemName} vào Inventory / Hotbar thành công!</color>");
+                ActManager.instance.Action(QuestType.CatchFish);
             }
             else
             {

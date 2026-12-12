@@ -350,6 +350,7 @@ public class FarmInputController : MonoBehaviour
     public void OnCompleteSickle()
     {
         SoilManager.Instance.ClearCropTile(targetCellSickle);
+        ActManager.instance.Action(QuestType.ClearWithered);
     }
     public bool CanPlant(Vector3Int cell)
     {
@@ -512,10 +513,14 @@ public class FarmInputController : MonoBehaviour
         {
             if (SoilManager.Instance.farmCells.TryGetValue(mouseCell, out CropTile crop) && crop != null)
             {
+                    ActManager.instance.Action(QuestType.Harvest);
                     CropQuality harvestQuality = QualityCalculator.DetermineQuality(cell.fertilizer);
-                    Debug.Log("CropQuality " + harvestQuality);
-                    // 1. Ưu tiên kích hoạt rơi qua DropSystem nếu cây trồng có DropTable
-                    if (crop.GetDropTable() != null)
+                    if(harvestQuality >= CropQuality.Silver)
+                    {
+                        ActManager.instance.Action(QuestType.HarvestSilver);
+                    }
+                // 1. Ưu tiên kích hoạt rơi qua DropSystem nếu cây trồng có DropTable
+                if (crop.GetDropTable() != null)
                     {
                         DropContext context = new DropContext(
                             source: crop.gameObject,
@@ -647,6 +652,7 @@ public class FarmInputController : MonoBehaviour
     internal void OnShovelAnimationComplete()
     {
         SoilManager.Instance.ClearSoil(targetCellShovel);
+        ActManager.instance.Action(QuestType.FillSoil);
     }
 
     #endregion

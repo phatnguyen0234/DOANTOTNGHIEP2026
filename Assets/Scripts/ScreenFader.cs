@@ -44,6 +44,7 @@ public class ScreenFader : MonoBehaviour
         {
             PlayerStamina.Instance.ResetStamina();
         }
+        ActManager.instance.Action(QuestType.Sleep);
         TimeManager.GoToSleep();
         if (screenText != null)
         {

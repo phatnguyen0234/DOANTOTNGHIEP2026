@@ -38,8 +38,9 @@ public class ShippingBin : MonoBehaviour, IInteractable
                 {
                     if (pendingShipments.ContainsKey(heldItem))
                         pendingShipments[heldItem] += 1;
-                    else
+                   else
                         pendingShipments.Add(heldItem, 1);
+                    ActManager.instance.Action(QuestType.ShipItem);
 
                     Debug.Log($"Tossed 1x {heldItem.ItemName} into the Shipping Bin.");
                 }

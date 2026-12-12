@@ -175,6 +175,7 @@ public class RanchManager : MonoBehaviour
         if (Inventory.Instance == null || !Inventory.Instance.TryRemoveItem(held, 1)) return;
 
         AddAnimal(sp, house, false, -1, false, house.ClampToPen(point));
+        ActManager.instance.Action(QuestType.AddAnimal);
         RanchFeedback.Text(point, $"Đã thả {sp.displayName} con vào {house.DisplayName.ToLower()} ({CountIn(house.HouseId)}/{house.Capacity})", RanchFeedback.Good);
     }
 

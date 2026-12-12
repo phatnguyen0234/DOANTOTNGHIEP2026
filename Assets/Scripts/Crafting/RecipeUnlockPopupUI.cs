@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +25,7 @@ public class RecipeUnlockPopupUI : MonoBehaviour
     private List<CraftingRecipe> currentBatch = new List<CraftingRecipe>();
     private bool isGathering = false;
     private bool isDisplaying = false;
+    [SerializeField] private TMP_Text descriptionText;
 
     private void OnEnable()
     {
@@ -87,6 +90,35 @@ public class RecipeUnlockPopupUI : MonoBehaviour
             }
         }
 
+        string description = "";
+        foreach (var recipe in currentBatch)
+        {
+            if (recipe == null || recipe.resultItem == null) continue;
+
+            // 1. Tên món vừa học
+            description += "Đã học: " + recipe.resultItem.ItemName + "\n";
+
+            // 2. Mô tả của món (lấy từ ItemData)
+            if (!string.IsNullOrEmpty(recipe.resultItem.Description))
+            {
+                description += recipe.resultItem.Description + "\n";
+            }
+
+            // 3. Nguyên liệu (bỏ qua các ô trống trong lưới 3x3)
+            description += "Nguyên liệu: ";
+            foreach (var ingredient in recipe.requiredIngredients)
+            {
+                if (!ingredient.HasRequirement) continue;
+                description += ingredient.GetTooltipLabel(0) + " x" + ingredient.amount + "  ";
+            }
+            description += "\n\n";
+        }
+
+        // 4. Gán vào ô chữ
+        if (descriptionText != null)
+        {
+            descriptionText.text = description;
+        }
         // Clear the batch buffer for future unlocks
         currentBatch.Clear();
 

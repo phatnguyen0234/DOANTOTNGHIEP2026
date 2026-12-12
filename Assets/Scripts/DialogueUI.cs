@@ -1,0 +1,57 @@
+using System;
+using TMPro;
+using UnityEngine;
+
+public class DialogueUI : MonoBehaviour
+{
+    public static DialogueUI instance;
+    [SerializeField] private GameObject dialoguePanel;
+    [SerializeField] private TMP_Text nameText;
+    [SerializeField] private TMP_Text contentText;
+    [SerializeField] private KeyCode nextKey;
+    private string[] lines;
+    private int index;
+    private Action onFinished;
+    private int openedFrame;
+    //Image
+    //Text
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private void Awake()
+    {
+        instance = this;
+        dialoguePanel.SetActive(false);
+    }
+
+    internal void ShowDialogue(string npcName, string[] lines, Action onDialogueFinished)
+    {
+        this.lines = lines;
+        index = 0;
+        onFinished = onDialogueFinished;
+        openedFrame = Time.frameCount;
+        nameText.text = npcName;
+        contentText.text = lines[index];
+        dialoguePanel.SetActive(true);
+        PlayerMovement.instance.isCutSceneLoaded = true;
+    }
+
+    private void Update()
+    {
+        if (!dialoguePanel.activeSelf || Time.frameCount == openedFrame) return;
+        if(Input.GetKeyDown(nextKey))
+        {
+            index++;
+            if (index < lines.Length)
+            {
+                contentText.text = lines[index];
+            }
+            else Close();
+        }
+    }
+
+    private void Close()
+    {
+        dialoguePanel.SetActive(false);
+        PlayerMovement.instance.isCutSceneLoaded = false;
+        onFinished?.Invoke();
+    }
+}

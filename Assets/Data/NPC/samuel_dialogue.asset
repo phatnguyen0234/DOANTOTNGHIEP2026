@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6d252f3e6dfab4bb286d7d26960e15, type: 3}
+  m_Name: samuel_dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogueData
+  npcId: mayor_samuel
+  npcName: "B\xE1c Samuel"
+  dialogueEntries:
+  - questData: {fileID: 11400000, guid: 7d58d3d522e740b44b2e84e607898334, type: 2}
+    questStatus: 1
+    lines:
+    - "\u1ED2, ch\xE1u l\xE0 ng\u01B0\u1EDDi m\u1EDBi chuy\u1EC3n v\u1EC1 trang tr\u1EA1i
+      c\u0169 ph\u1EA3i kh\xF4ng? "
+    - "Ta l\xE0 Samuel, tr\u01B0\u1EDFng l\xE0ng \u1EDF \u0111\xE2y. "
+    - "M\u1EA3nh \u0111\u1EA5t n\xE0y b\u1ECF hoang l\xE2u r\u1ED3i, ch\xE1u th\u1EED
+      tr\u1ED3ng l\u1EA1i xem. "
+    - "C\u1EA7m l\u1EA5y 5 h\u1EA1t c\xE0 r\u1ED1t n\xE0y. Cu\u1ED1c \u0111\u1EA5t,
+      gieo h\u1EA1t r\u1ED3i t\u01B0\u1EDBi n\u01B0\u1EDBc nh\xE9! "
+  - questData: {fileID: 11400000, guid: db991cc1485680c4babf6367998cffc9, type: 2}
+    questStatus: 1
+    lines:
+    - "\u1ED2, c\xE0 r\u1ED1t \u0111\u1EB9p qu\xE1! Ch\xE1u h\u1ECDc nhanh th\u1EADt
+      \u0111\u1EA5y. "
+    - "Gi\u1EDD h\xE3y th\u1EA3 n\xF4ng s\u1EA3n v\xE0o Th\xF9ng Thu Gom c\u1EA1nh
+      nh\xE0. "
+    - "S\xE1ng mai s\u1EBD c\xF3 ng\u01B0\u1EDDi \u0111\u1EBFn thu mua v\xE0 tr\u1EA3
+      ti\u1EC1n cho ch\xE1u. "
+    - "Xong vi\u1EC7c th\xEC v\u1EC1 ngh\u1EC9 ng\u01A1i \u0111i nh\xE9! "
+  - questData: {fileID: 11400000, guid: e668f5505c35d684c92b7a7352a28bfd, type: 2}
+    questStatus: 1
+    lines:
+    - "Ch\xE1u \xE0, c\xF3 chuy\u1EC7n kh\xF4ng hay r\u1ED3i..."
+    - "C\xF3 m\u1ED9t th\u01B0\u01A1ng nh\xE2n t\xEAn Victor \u0111ang h\u1ECFi mua
+      l\u1EA1i m\u1EA3nh \u0111\u1EA5t c\u1EE7a ch\xE1u."
+    - "\xD4ng ta n\xF3i n\xF4ng tr\u1EA1i n\xE0y ch\u1EB3ng l\xE0m ra \u0111\u01B0\u1EE3c
+      g\xEC, ch\u1EC9 t\u1ED1n \u0111\u1EA5t."
+    - "Ch\xE1u ra g\u1EB7p \xF4ng ta \u0111i. Ta tin ch\xE1u s\u1EBD gi\u1EEF \u0111\u01B0\u1EE3c
+      n\u01A1i n\xE0y."
+  - questData: {fileID: 11400000, guid: 1fd65e9b265a6744dabda35cc6d15e86, type: 2}
+    questStatus: 1
+    lines:
+    - "Ta nghe tin r\u1ED3i! Victor \u0111\xE3 r\u1EDDi thung l\u0169ng."
+    - "T\u1EEB m\u1ED9t m\u1EA3nh \u0111\u1EA5t b\u1ECF hoang, ch\xE1u \u0111\xE3
+      l\xE0m n\xF3 s\u1ED1ng l\u1EA1i."
+    - "C\xE2y tr\u1ED3ng, v\u1EADt nu\xF4i, c\u1EA3 thung l\u0169ng n\xE0y \u0111\u1EC1u
+      nh\u1EDD c\xF3 ch\xE1u."
+    - "T\u1EEB nay n\xF4ng tr\u1EA1i l\xE0 c\u1EE7a ch\xE1u. Ta y\xEAn t\xE2m r\u1ED3i."

@@ -153,13 +153,13 @@ public class PlayerRecipeManager : MonoBehaviour
 
                 if (hasDiscoveredAll)
                 {
-                    UnlockRecipe(recipe);
+                    UnlockRecipe(recipe, false);
                 }
             }
         }
     }
 
-    public void UnlockRecipe(CraftingRecipe newRecipe)
+    public void UnlockRecipe(CraftingRecipe newRecipe, bool showPopup = true)
     {
         if (newRecipe != null && !unlockedRecipes.Contains(newRecipe))
         {
@@ -168,9 +168,13 @@ public class PlayerRecipeManager : MonoBehaviour
 
             Debug.Log($"<color=green>Unlocked new recipe: {newRecipe.resultItem.ItemName}</color>");
             OnRecipeUnlocked?.Invoke();
-            OnShowUnlockNotification?.Invoke(newRecipe);
+            if (showPopup)
+            {
+                OnShowUnlockNotification?.Invoke(newRecipe);
+            }
 
             OnUnseenRecipesChanged?.Invoke();
+            ActManager.instance.Action(QuestType.UnlockRecipe, newRecipe.resultItem.ItemID);
         }
     }
 

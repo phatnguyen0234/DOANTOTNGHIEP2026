@@ -35,6 +35,9 @@ public class Rock : MonoBehaviour, IDropSource
         );
 
         DropSystem.TriggerDrop(this, context);
+        
+        ActManager.instance.Action(QuestType.BreakRock);
+
         Destroy(gameObject);
     }
 

@@ -243,7 +243,10 @@ public class CraftingSystem : MonoBehaviour
 
         // 1. Give result to player
         playerInventory.TryAddItem(currentValidRecipe.resultItem, totalYield);
-
+        for(int i = 0; i < craftsToPerform; i++)
+        {
+            ActManager.instance.Action(QuestType.Craft, currentValidRecipe.resultItem.ItemID);
+        }
         // 2. Consume ingredients based on their mapped positions
         GetRecipeBounds(currentValidRecipe, out int rMinX, out int rMaxX, out int rMinY, out int rMaxY);
         GetGridBounds(out int gMinX, out int gMaxX, out int gMinY, out int gMaxY);

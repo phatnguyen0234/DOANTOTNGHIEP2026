@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6d252f3e6dfab4bb286d7d26960e15, type: 3}
+  m_Name: victor_dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogueData
+  npcId: victor
+  npcName: "\xD4ng Victor"
+  dialogueEntries:
+  - questData: {fileID: 11400000, guid: 0f224951c93d3284cb0d08878099106f, type: 2}
+    questStatus: 1
+    lines:
+    - "\xC0, c\u1EADu l\xE0 ch\u1EE7 m\u1EA3nh \u0111\u1EA5t n\xE0y \xE0? Ta l\xE0
+      Victor."
+    - "M\u1ED9t n\xF4ng tr\u1EA1i kh\xF4ng v\u1EADt nu\xF4i, kh\xF4ng thu nh\u1EADp
+      th\xEC gi\u1EEF l\xE0m g\xEC?"
+    - "B\xE1n cho ta \u0111i, ta tr\u1EA3 gi\xE1 h\u1EDDi \u0111\u1EA5y."
+    - "Kh\xF4ng mu\u1ED1n \xE0? V\u1EADy ch\u1EE9ng minh \u0111i: nu\xF4i v\u1EADt
+      nu\xF4i, thu s\u1EA3n ph\u1EA9m v\xE0 b\xE1n \u0111\u1EE7 10 m\xF3n h\xE0ng."
+    - "L\xE0m \u0111\u01B0\u1EE3c th\xEC ta s\u1EBD r\xFAt lui."
+  - questData: {fileID: 11400000, guid: afe324e536776e048a3a40d8f8541cb0, type: 2}
+    questStatus: 1
+    lines:
+    - "H\u1EEBm... chu\u1ED3ng c\xF3 v\u1EADt nu\xF4i, th\xF9ng h\xE0ng \u0111\u1EA7y
+      \u1EAFp."
+    - "Ta th\u1EEBa nh\u1EADn \u0111\xE3 \u0111\xE1nh gi\xE1 sai m\u1EA3nh \u0111\u1EA5t
+      n\xE0y."
+    - "M\u1ED9t n\xF4ng tr\u1EA1i c\xF3 ng\u01B0\u1EDDi ch\u0103m s\xF3c th\xEC kh\xF4ng
+      c\xF3 gi\xE1 \u0111\u1EC3 b\xE1n."
+    - "Ta \u0111i \u0111\xE2y. Ch\xFAc c\u1EADu l\xE0m \u0103n ph\xE1t \u0111\u1EA1t."

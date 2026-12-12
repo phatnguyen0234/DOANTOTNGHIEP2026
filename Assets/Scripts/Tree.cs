@@ -72,10 +72,11 @@ public class Tree : MonoBehaviour, IDropSource
             dropMultiplier: 1f,
             luck: 0f
         );
-
+        
         // Kích hoạt hệ thống rơi vật phẩm
         DropSystem.TriggerDrop(this, context);
 
+        ActManager.instance.Action(QuestType.ChopTree);
         // Hủy GameObject cây sau một khoảnh khắc nhỏ để hoàn tất frame
         Destroy(gameObject, 0.1f);
     }

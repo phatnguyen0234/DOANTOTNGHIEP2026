@@ -1,7 +1,10 @@
+using NUnit.Framework;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ActBannerUI : MonoBehaviour
 {
@@ -11,26 +14,68 @@ public class ActBannerUI : MonoBehaviour
     [SerializeField] private TMP_Text subTitle;
     [SerializeField] private float fadeDuration = 1f;
     [SerializeField] private float duration = 2.5f;
+    [SerializeField] private Button questAlertButton;
+    [SerializeField] private GameObject questPanel;
+    [SerializeField] private Transform questListContent;
+    [SerializeField] private TMP_Text questEntryPrefab;
+    [SerializeField] private Button closeButton;
+    private bool isPlayingBanner;
+    private bool hasPendingQuest;
+    
     //1 biến button
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     void OnEnable()
     {
         ActManager.OnActStarted += PassAct;
-        //TODO: đki hàm khi quét hoàn thành
+        ActManager.OnNewQuestAvailable += NotifyQuest;
+        questAlertButton.onClick.AddListener(OnQuestAlertClick);
+        closeButton.onClick.AddListener(CloseQuestPanel);
     }
 
     void OnDisable()
     {
         ActManager.OnActStarted -= PassAct;
-        //TODO: hủy hàm quét hhoanf thành
+        ActManager.OnNewQuestAvailable -= NotifyQuest;
+        questAlertButton.onClick.RemoveListener(OnQuestAlertClick);
+        closeButton.onClick.RemoveListener(CloseQuestPanel);
     }
 
     public void NotifyQuest()
     {
-        //TODO: Button.SetActive(true)
-        //TODO: Sau khi click vào thì Buttton.SetActive(false)
+        if (isPlayingBanner) hasPendingQuest = true;
+        else ShowQuestAlert();
     }
+
+    private void ShowQuestAlert()
+    {
+        questAlertButton.gameObject.SetActive(true);
+    }
+
+    private void OnQuestAlertClick()
+    {
+        questAlertButton.gameObject.SetActive(false);
+        foreach(Transform child in questListContent)
+        {
+            Destroy(child.gameObject);
+        }
+        List<QuestData> quests = ActManager.instance.TakeNewQuests();
+        foreach(QuestData quest in quests)
+        {
+            TMP_Text entry = Instantiate(questEntryPrefab, questListContent);
+            entry.text = quest.subTitle;
+        }
+        questPanel.SetActive(true);
+        PlayerMovement.instance.isCutSceneLoaded = true;
+    }
+
+    private void CloseQuestPanel()
+    {
+        questPanel.SetActive(false);
+        PlayerMovement.instance.isCutSceneLoaded = false;
+    }
+
+
     public void PassAct(ActData data)
     {
         StartCoroutine(Chuyenman(data));
@@ -38,6 +83,7 @@ public class ActBannerUI : MonoBehaviour
 
     private IEnumerator Chuyenman(ActData data)
     {
+        isPlayingBanner = true;
         PlayerMovement.instance.isCutSceneLoaded = true;
         yield return FadeGroup(introBlackScreen, 1f, 0f, duration);
        // yield return new WaitForSecondsRealtime(data.DisplayDuration);
@@ -47,7 +93,14 @@ public class ActBannerUI : MonoBehaviour
         yield return new WaitForSecondsRealtime(data.DisplayDuration);
         yield return FadeGroup(screenFade, 1f, 0f, fadeDuration);
         PlayerMovement.instance.isCutSceneLoaded = false;
+        isPlayingBanner = false;
+        if(hasPendingQuest)
+        {
+            hasPendingQuest = false;
+            ShowQuestAlert();
+        }
     }
+
 
     private IEnumerator FadeGroup(CanvasGroup targetGroup, float from, float to, float duration)
     {
