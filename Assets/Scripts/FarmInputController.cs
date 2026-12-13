@@ -512,9 +512,11 @@ public class FarmInputController : MonoBehaviour
         Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
         Vector3Int distance = mouseCell - playerCell;
-        targetCellShovel = CheckDistance(distance) ? mouseCell : playerCell + Offset(playerMovement.FacingDirection);
-        Vector2 direction = CheckDistance(distance) ? (Vector2) (mouseWorld - player.position) : playerMovement.FacingDirection;
-        if(CanShovel(targetCellShovel))
+        if (!CheckDistance(distance)) return;
+
+        targetCellShovel = mouseCell;
+        Vector2 direction = (Vector2)(mouseWorld - player.position);
+        if (CanShovel(targetCellShovel))
         {
             _rippleFootprintBuffer.Clear();
             _rippleFootprintBuffer.Add(targetCellShovel);
@@ -534,7 +536,7 @@ public class FarmInputController : MonoBehaviour
     {
         if (playerMovement.isUsingSickle) return;
 
-        GetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection);
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
         TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
         ResolveToolCells(toolConfig, originCell, swingDirection, targetCellsSickle);
 
@@ -735,7 +737,7 @@ public class FarmInputController : MonoBehaviour
         return true;
     }
 
-    private void GetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)
+    private bool TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)
     {
         Vector3 posWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         posWorld.z = 0f;
@@ -743,11 +745,16 @@ public class FarmInputController : MonoBehaviour
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = posCell - playerCell;
 
-        bool isAdjacentClick = CheckDistance(distance);
-        originCell = isAdjacentClick ? posCell : playerCell + Offset(playerMovement.FacingDirection);
-        swingDirection = isAdjacentClick
-            ? (Vector2)(posWorld - player.transform.position)
-            : playerMovement.FacingDirection;
+        if (!CheckDistance(distance))
+        {
+            originCell = default;
+            swingDirection = Vector2.zero;
+            return false;
+        }
+
+        originCell = posCell;
+        swingDirection = (Vector2)(posWorld - player.transform.position);
+        return true;
     }
 
     private static void ResolveToolCells(
@@ -770,7 +777,7 @@ public class FarmInputController : MonoBehaviour
     {
         if (playerMovement.isUsingHoe) return;
 
-        GetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection);
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
         TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
         ResolveToolCells(toolConfig, originCell, swingDirection, targetCellsHoe);
 
@@ -885,7 +892,7 @@ public class FarmInputController : MonoBehaviour
         if (!CanProcessLocalInput()) return;
         if (isWatering) return;
 
-        GetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection);
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
         TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
         ResolveToolCells(toolConfig, originCell, swingDirection, targetCellsWater);
 
@@ -1032,7 +1039,7 @@ public class FarmInputController : MonoBehaviour
         if (!CanProcessLocalInput()) return;
         if (playerMovement.isUsingAxe) return;
 
-        GetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection);
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
         TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
         ResolveToolCells(toolConfig, originCell, swingDirection, _areaCellsBuffer);
 
@@ -1060,7 +1067,10 @@ public class FarmInputController : MonoBehaviour
                 Collider2D[] hits = Physics2D.OverlapBoxAll(cellCenter, boxSize, 0f, treeMask);
                 for (int h = 0; h < hits.Length; h++)
                 {
-                    Tree hitTree = hits[h] != null ? hits[h].GetComponentInParent<Tree>() : null;
+                    Collider2D col = hits[h];
+                    if (col == null || col.isTrigger) continue;
+
+                    Tree hitTree = col.GetComponentInParent<Tree>();
                     if (hitTree != null && !hitTree.IsFelled)
                     {
                         _rippleValidBuffer.Add(cell);
@@ -1111,7 +1121,7 @@ public class FarmInputController : MonoBehaviour
             return;
         }
 
-        GetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection);
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
         TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
         ResolveToolCells(toolConfig, originCell, swingDirection, _areaCellsBuffer);
 
