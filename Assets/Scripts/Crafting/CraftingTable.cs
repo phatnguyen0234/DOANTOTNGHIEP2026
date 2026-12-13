@@ -9,6 +9,7 @@ public class CraftingTable : MonoBehaviour, IInteractable
     [Header("Settings")]
     [SerializeField] private float autoCloseDistance = 3.5f;
 
+    private static CraftingTable _activeTable;
     private Transform playerTransform;
     //private bool isOpen = false;
 
@@ -42,6 +43,11 @@ public class CraftingTable : MonoBehaviour, IInteractable
 
         if (IsOpen)
         {
+            if (_activeTable != null && _activeTable != this)
+            {
+                _activeTable = this;
+                return;
+            }
             CloseCraftingTable();
         }
         else
@@ -52,6 +58,8 @@ public class CraftingTable : MonoBehaviour, IInteractable
 
     public void OpenCraftingTable()
     {
+        _activeTable = this;
+
         if (BlitzyUI.UIManager.Instance != null)
         {
             BlitzyUI.UIManager.Instance.QueuePush(BlitzyUI.ScreenIds.Crafting);
@@ -78,6 +86,12 @@ public class CraftingTable : MonoBehaviour, IInteractable
 
     public void CloseCraftingTable()
     {
+        if (_activeTable == this)
+        {
+            _activeTable = null;
+        }
+        playerTransform = null;
+
         if (BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.GetScreen(BlitzyUI.ScreenIds.Crafting) != null)
         {
             BlitzyUI.UIManager.Instance.QueuePopTo(BlitzyUI.ScreenIds.Crafting, include: true);
@@ -105,13 +119,31 @@ public class CraftingTable : MonoBehaviour, IInteractable
 
     private void Update()
     {
-        if (IsOpen && playerTransform != null)
+        if (!IsOpen)
+        {
+            if (_activeTable == this)
+            {
+                _activeTable = null;
+                playerTransform = null;
+            }
+            return;
+        }
+
+        if (_activeTable == this && playerTransform != null)
         {
             float distance = Vector2.Distance(transform.position, playerTransform.position);
             if (distance > autoCloseDistance)
             {
                 CloseCraftingTable();
             }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (_activeTable == this)
+        {
+            _activeTable = null;
         }
     }
 

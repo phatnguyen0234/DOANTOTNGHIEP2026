@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1eaefa8ee49a1f341990b2b327cfa749, type: 3}
+  m_Name: AxeConfigDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::ToolConfigDatabase
+  configTag: AxeConfigDatabase
+  tools:
+  - itemData: {fileID: 11400000, guid: eea64d23448c4d3ae0faf76b7aeaf0c9, type: 2}
+    staminaCost: 8
+    creatureDamage: 5
+    resourceDamage: 25
+    actionCooldown: 2
+    areaMatrix:
+      cols: 1
+      rows: 1
+      matrixRows:
+      - 1
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: 4367635b629e46d429c8462a34fac0de, type: 2}
+    staminaCost: 7
+    creatureDamage: 6
+    resourceDamage: 30
+    actionCooldown: 1.8
+    areaMatrix:
+      cols: 1
+      rows: 1
+      matrixRows:
+      - 1
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: 1489d2871e233553dacc9e4945c137a8, type: 2}
+    staminaCost: 6
+    creatureDamage: 7
+    resourceDamage: 35
+    actionCooldown: 1.6
+    areaMatrix:
+      cols: 1
+      rows: 1
+      matrixRows:
+      - 1
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: 4df1e6108bf640f421bdfa5563fbbf34, type: 2}
+    staminaCost: 5
+    creatureDamage: 9
+    resourceDamage: 40
+    actionCooldown: 1.5
+    areaMatrix:
+      cols: 3
+      rows: 3
+      matrixRows:
+      - 1 1 1
+      - 1 1 1
+      - 1 1 1
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: 327ff4b3cb8dc7e75395b1d7a13d2ad7, type: 2}
+    staminaCost: 4
+    creatureDamage: 12
+    resourceDamage: 50
+    actionCooldown: 1.5
+    areaMatrix:
+      cols: 3
+      rows: 3
+      matrixRows:
+      - 1 1 1
+      - 1 1 1
+      - 1 1 1
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: ff2e42dcb05816abb0c51de69d7a5a6d, type: 2}
+    staminaCost: 4
+    creatureDamage: 13
+    resourceDamage: 60
+    actionCooldown: 1.3
+    areaMatrix:
+      cols: 5
+      rows: 5
+      matrixRows:
+      - 0 1 1 1 0
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 0 1 1 1 0
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: f35695791bbc991dcf7760f541cee5c6, type: 2}
+    staminaCost: 3
+    creatureDamage: 15
+    resourceDamage: 70
+    actionCooldown: 1.1
+    areaMatrix:
+      cols: 5
+      rows: 5
+      matrixRows:
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: c8b41ecfdeca5e40bfffaaf822e92703, type: 2}
+    staminaCost: 2
+    creatureDamage: 17
+    resourceDamage: 80
+    actionCooldown: 1
+    areaMatrix:
+      cols: 7
+      rows: 7
+      matrixRows:
+      - 0 1 1 1 1 1 0
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 0 1 1 1 1 1 0
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: fe81242281ca400f42246771336cd2f2, type: 2}
+    staminaCost: 1
+    creatureDamage: 18
+    resourceDamage: 100
+    actionCooldown: 0.8
+    areaMatrix:
+      cols: 7
+      rows: 7
+      matrixRows:
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+    ripplePatternOverride: 1
+  - itemData: {fileID: 11400000, guid: 72d9087a2e910dd2c518b1cd59765f91, type: 2}
+    staminaCost: 1
+    creatureDamage: 20
+    resourceDamage: 100
+    actionCooldown: 0.5
+    areaMatrix:
+      cols: 7
+      rows: 7
+      matrixRows:
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+    ripplePatternOverride: 1

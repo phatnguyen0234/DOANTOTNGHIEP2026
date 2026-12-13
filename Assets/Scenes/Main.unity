@@ -46607,6 +46607,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShopSensor
       objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_text
+      value: "\xD4ng H\xF9ng - Trang Tr\u1EA1i Ch\u0103n Nu\xF4i"
+      objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_fontSize
+      value: 22.05
+      objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcId
       value: npc_rancher
@@ -47130,7 +47138,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5576177337262148388, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
 --- !u!1001 &227813959
 PrefabInstance:
@@ -78996,6 +79007,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _autoPassOutHour: 2
   _clockSyncInterval: 0.1
+  _sleepFadeOutSeconds: 2.5
 --- !u!114 &504058530
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -386075,6 +386087,7 @@ GameObject:
   m_Component:
   - component: {fileID: 746601131}
   - component: {fileID: 746601130}
+  - component: {fileID: 746601132}
   m_Layer: 0
   m_Name: FarmInputController
   m_TagString: Untagged
@@ -386096,8 +386109,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmInputController
   groundTileMap: {fileID: 2144305081}
   highlightTileMap: {fileID: 1604075186}
+  waterTileMap: {fileID: 0}
   greenTile: {fileID: 11400000, guid: 5ade1ed00a064e049b0aeac0035bfa11, type: 2}
   redTile: {fileID: 11400000, guid: ca0af4b08b17e6c42b851748ebf90abb, type: 2}
+  areaRippleEffect: {fileID: 746601132}
   mainCamera: {fileID: 519420031}
   playerMovement: {fileID: 0}
   player: {fileID: 1202959759}
@@ -386109,6 +386124,17 @@ MonoBehaviour:
   treeMask:
     serializedVersion: 2
     m_Bits: 64
+  bushMask:
+    serializedVersion: 2
+    m_Bits: 0
+  waterMask:
+    serializedVersion: 2
+    m_Bits: 0
+  toolConfigDatabases:
+  - {fileID: 11400000, guid: 781be48006ddb0140a7a5dfc034b1718, type: 2}
+  - {fileID: 11400000, guid: a20a881ceacad4244aeed88c99c39297, type: 2}
+  - {fileID: 11400000, guid: 422bd72a7e78bd246a778155215579b7, type: 2}
+  - {fileID: 11400000, guid: fd564343ee98ec3429eacbdc5acd30d8, type: 2}
   isWatering: 0
 --- !u!4 &746601131
 Transform:
@@ -386125,6 +386151,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &746601132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 746601129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c50d22c8a1710914dbdd25cdf7a6a58a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToolAreaRippleEffect
+  rippleTileMap: {fileID: 0}
+  rippleTile: {fileID: 11400000, guid: 8973d38f6689ecd4799cd70885b63472, type: 2}
+  highlightColor: {r: 1, g: 1, b: 1, a: 0.5882353}
+  spreadSpeed: 12
+  fadeDuration: 0.25
 --- !u!1001 &747022150
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -524972,6 +525015,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShopSensor
       objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_text
+      value: "L\xE3o R\xE8n Khang - L\xF2 R\xE8n & Kho\xE1ng S\u1EA3n"
+      objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_fontSize
+      value: 22.05
+      objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcId
       value: npc_blacksmith
@@ -525703,7 +525754,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5576177337262148388, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
 --- !u!1 &1361985205
 GameObject:
@@ -669320,6 +669374,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShopSensor
       objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_text
+      value: "C\xF4 Mai Ph\xE1p S\u01B0 - Qu\xE1n Tr\u1ECD & Gi\u1EA3 Kim"
+      objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_fontSize
+      value: 22.05
+      objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcId
       value: npc_alchemist_tavern
@@ -669991,7 +670053,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5576177337262148388, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
 --- !u!4 &1437015698 stripped
 Transform:
@@ -680219,6 +680284,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShopSensor
       objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_text
+      value: "B\xE0 Th\u1EA3o - T\u1EA1p H\xF3a & H\u1EA1t Gi\u1ED1ng"
+      objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_fontSize
+      value: 22.05
+      objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcId
       value: npc_seed_merchant
@@ -681618,7 +681691,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5576177337262148388, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
 --- !u!4 &1525106103 stripped
 Transform:
@@ -695777,6 +695853,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShopSensor
       objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_text
+      value: "Trang tr\u1EA1i"
+      objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcName
       value: "Trang tr\u1EA1i"
@@ -695884,7 +695964,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5576177337262148388, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
 --- !u!4 &1653525588 stripped
 Transform:
@@ -1030264,6 +1030347,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShopSensor
       objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_text
+      value: "L\xE3o Ng\u01B0 H\u1EA3i - B\u1EBFn C\u1EA3ng Ng\u01B0 Ph\u1EE7"
+      objectReference: {fileID: 0}
+    - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      propertyPath: m_fontSize
+      value: 22.05
+      objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcId
       value: npc_fisherman
@@ -1030743,7 +1030834,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5576177337262148388, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
 --- !u!114 &1960321228428968496
 MonoBehaviour:

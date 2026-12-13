@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1eaefa8ee49a1f341990b2b327cfa749, type: 3}
+  m_Name: SickleConfigDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::ToolConfigDatabase
+  configTag: SickleConfigDatabase
+  ripplePattern: 1
+  spiralDirection: 0
+  tools:
+  - itemData: {fileID: 11400000, guid: 0ff1eaa5fc1dfcdcc0a137301cef5c35, type: 2}
+    staminaCost: 6
+    creatureDamage: 3
+    resourceDamage: 35
+    actionCooldown: 2
+    areaMatrix:
+      cols: 1
+      rows: 1
+      matrixRows:
+      - 1
+  - itemData: {fileID: 11400000, guid: f198e6c41b981604aa0ff92fe67b45f6, type: 2}
+    staminaCost: 5
+    creatureDamage: 4
+    resourceDamage: 40
+    actionCooldown: 1.8
+    areaMatrix:
+      cols: 1
+      rows: 1
+      matrixRows:
+      - 1
+  - itemData: {fileID: 11400000, guid: ac7ce6af978a45d157c9a2c0226c1ff7, type: 2}
+    staminaCost: 4
+    creatureDamage: 5
+    resourceDamage: 50
+    actionCooldown: 1.6
+    areaMatrix:
+      cols: 1
+      rows: 1
+      matrixRows:
+      - 1
+  - itemData: {fileID: 11400000, guid: ca554773aa08c7ce386af09274a2d113, type: 2}
+    staminaCost: 4
+    creatureDamage: 6
+    resourceDamage: 50
+    actionCooldown: 1.5
+    areaMatrix:
+      cols: 3
+      rows: 3
+      matrixRows:
+      - 1 1 1
+      - 1 1 1
+      - 1 1 1
+  - itemData: {fileID: 11400000, guid: e1bb43925cf439d86317bccf59497307, type: 2}
+    staminaCost: 3
+    creatureDamage: 9
+    resourceDamage: 100
+    actionCooldown: 1.5
+    areaMatrix:
+      cols: 3
+      rows: 3
+      matrixRows:
+      - 1 1 1
+      - 1 1 1
+      - 1 1 1
+  - itemData: {fileID: 11400000, guid: 8029dacf7279ecc3f59046689c9d1833, type: 2}
+    staminaCost: 3
+    creatureDamage: 10
+    resourceDamage: 60
+    actionCooldown: 1.3
+    areaMatrix:
+      cols: 5
+      rows: 5
+      matrixRows:
+      - 0 1 1 1 0
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 0 1 1 1 0
+  - itemData: {fileID: 11400000, guid: 22307fc14dca05c353c201eed547bf4b, type: 2}
+    staminaCost: 2
+    creatureDamage: 12
+    resourceDamage: 100
+    actionCooldown: 1.1
+    areaMatrix:
+      cols: 5
+      rows: 5
+      matrixRows:
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+      - 1 1 1 1 1
+  - itemData: {fileID: 11400000, guid: 8bca890c17736835ebcea137659ddfca, type: 2}
+    staminaCost: 2
+    creatureDamage: 13
+    resourceDamage: 100
+    actionCooldown: 1
+    areaMatrix:
+      cols: 7
+      rows: 7
+      matrixRows:
+      - 0 1 1 1 1 1 0
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 0 1 1 1 1 1 0
+  - itemData: {fileID: 11400000, guid: 951dd05840bc2c2f99641d06f38ff363, type: 2}
+    staminaCost: 1
+    creatureDamage: 15
+    resourceDamage: 100
+    actionCooldown: 0.8
+    areaMatrix:
+      cols: 7
+      rows: 7
+      matrixRows:
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+  - itemData: {fileID: 11400000, guid: 51bd0992fa1500d9d183d44dc15b2042, type: 2}
+    staminaCost: 1
+    creatureDamage: 16
+    resourceDamage: 100
+    actionCooldown: 0.5
+    areaMatrix:
+      cols: 7
+      rows: 7
+      matrixRows:
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
+      - 1 1 1 1 1 1 1
