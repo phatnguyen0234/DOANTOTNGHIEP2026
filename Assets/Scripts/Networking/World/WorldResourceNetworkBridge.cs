@@ -142,30 +142,30 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
 
     // ==================== PUBLIC CLIENT REQUEST API ====================
 
-    public void RequestHitTree(Vector3Int treeCell)
+    public void RequestHitTree(Vector3Int treeCell, int damage = 35)
     {
         if (!IsSpawned)
         {
             Debug.LogWarning("[WorldResourceNetworkBridge] RequestHitTree ignored because bridge is not spawned.");
             return;
         }
-        HitTreeServerRpc(treeCell.x, treeCell.y);
+        HitTreeServerRpc(treeCell.x, treeCell.y, Mathf.Max(1, damage));
     }
 
-    public void RequestHitRock(Vector3Int rockCell)
+    public void RequestHitRock(Vector3Int rockCell, int damage = 1)
     {
         if (!IsSpawned)
         {
             Debug.LogWarning("[WorldResourceNetworkBridge] RequestHitRock ignored because bridge is not spawned.");
             return;
         }
-        HitRockServerRpc(rockCell.x, rockCell.y);
+        HitRockServerRpc(rockCell.x, rockCell.y, Mathf.Max(1, damage));
     }
 
     // ==================== SERVER RPCS ====================
 
     [ServerRpc(RequireOwnership = false)]
-    private void HitTreeServerRpc(int x, int y, ServerRpcParams rpcParams = default)
+    private void HitTreeServerRpc(int x, int y, int damage = 35, ServerRpcParams rpcParams = default)
     {
         ResolveSoilManager();
         EnsureNodesRegistered();
@@ -178,7 +178,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         }
 
         GameObject playerObj = ResolveSenderPlayerObject(rpcParams.Receive.SenderClientId);
-        tree.Hit(playerObj);
+        tree.Hit(playerObj, damage);
         _soilManager.OnHit(pos, tree);
 
         if (tree.IsFelled)
@@ -194,7 +194,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
     }
 
     [ServerRpc(RequireOwnership = false)]
-    private void HitRockServerRpc(int x, int y, ServerRpcParams rpcParams = default)
+    private void HitRockServerRpc(int x, int y, int damage = 1, ServerRpcParams rpcParams = default)
     {
         ResolveSoilManager();
         EnsureNodesRegistered();
@@ -207,7 +207,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         }
 
         GameObject playerObj = ResolveSenderPlayerObject(rpcParams.Receive.SenderClientId);
-        rock.Hit(playerObj);
+        rock.Hit(playerObj, null, 1, Mathf.Max(1, damage));
         // Multi-hit rocks (mine ores) stay registered until the final hit breaks them.
         if (!rock.IsBroken) return;
         _soilManager.OnHitRock(pos);

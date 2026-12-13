@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Platinum Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: platinum_sickle
-  itemName: "Li\u1EC1m B\u1EA1ch Kim (Platinum Sickle)"
+  itemName: "Li\u1EC1m B\u1EA1ch Kim (Sickle Platinum)"
   description: "Li\u1EC1m B\u1EA1ch Kim b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3 g\u1EB7t
     l\xFAa v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: bc2cc09438710cf439ade90856acaee8, type: 3}
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 760
-  sellPrice: 410
+  buyPrice: 1470
+  sellPrice: 810
   canSell: 1

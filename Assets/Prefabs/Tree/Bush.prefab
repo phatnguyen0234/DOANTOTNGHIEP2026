@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7168327050495558253}
   - component: {fileID: 2169654406681372635}
   - component: {fileID: 7427180550764425974}
+  - component: {fileID: -6168703109057850827}
   m_Layer: 9
   m_Name: Bush
   m_TagString: Untagged
@@ -209,3 +210,18 @@ MonoBehaviour:
   - {fileID: -1313249329, guid: c937b593006b7f34ba23de3c93d8338d, type: 3}
   - {fileID: -1179276791, guid: c937b593006b7f34ba23de3c93d8338d, type: 3}
   - {fileID: -1957096466, guid: c937b593006b7f34ba23de3c93d8338d, type: 3}
+--- !u!114 &-6168703109057850827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1013570247244679568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e8bac4c585fb08468fc629b13326d4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Bush
+  dropTable: {fileID: 11400000, guid: d89e49887f84e2d0b63024e4494628e0, type: 2}
+  maxHp: 100
+  leafParticles: {fileID: 0}

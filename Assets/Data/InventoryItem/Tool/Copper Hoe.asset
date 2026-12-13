@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Copper Hoe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: copper_hoe
-  itemName: "Cu\u1ED1c \u0110\u1ED3ng (Copper Hoe)"
+  itemName: "Cu\u1ED1c \u0110\u1ED3ng (Hoe Copper)"
   description: "Cu\u1ED1c \u0110\u1ED3ng d\xF9ng \u0111\u1EC3 x\u1EDBi \u0111\u1EA5t
     chu\u1EA9n b\u1ECB gieo tr\u1ED3ng m\xF9a v\u1EE5."
   icon: {fileID: -3190335049457495340, guid: 45fd9ae7cf983cd43833aff921213384, type: 3}
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 75
-  sellPrice: 40
+  buyPrice: 200
+  sellPrice: 110
   canSell: 1

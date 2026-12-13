@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Crimson Sickle
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: crimson_sickle
-  itemName: "Li\u1EC1m Huy\u1EBFt Nguy\u1EC7t (Crimson Sickle)"
+  itemName: "Li\u1EC1m Huy\u1EBFt Nguy\u1EC7t (Sickle Crimson)"
   description: "Li\u1EC1m Huy\u1EBFt Nguy\u1EC7t b\xE9n ng\xF3t d\xF9ng \u0111\u1EC3
     g\u1EB7t l\xFAa v\xE0 c\u1EAFt c\u1ECF d\u1EA1i."
   icon: {fileID: -1700892053915081011, guid: 6eb9cf70d56b3de42b749f790853e039, type: 3}
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 1080
-  sellPrice: 580
+  buyPrice: 2080
+  sellPrice: 1140
   canSell: 1
