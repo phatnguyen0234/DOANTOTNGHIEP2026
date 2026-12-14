@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "freesound": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@mushan_bit/freesound-mcp"
+      ],
+      "env": {
+        "FREESOUND_API_KEY": "Bjzs2s2khKu0sIPMvzMWSQWu1dqWRDOFBMxQd8KW"
+      }
+    },
+    "earshot": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "uvx",
+        "earshot-mcp"
+      ],
+      "env": {}
+    }
+  }
+}
