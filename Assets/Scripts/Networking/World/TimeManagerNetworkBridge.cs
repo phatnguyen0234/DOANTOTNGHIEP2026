@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -19,6 +20,9 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
     [Tooltip("Interval in seconds between server clock NetworkVariable sync updates.")]
     [SerializeField, Min(0.05f)] private float _clockSyncInterval = 0.1f;
 
+    [Tooltip("Seconds the server waits after every player is in bed before changing the day, so all screens can fade to black first (Bed fade + black screen = 1 + 1.5).")]
+    [SerializeField, Min(0f)] private float _sleepFadeOutSeconds = 2.5f;
+
     private readonly NetworkVariable<float> _syncedHour = new NetworkVariable<float>(
         6f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
@@ -34,11 +38,22 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
     private readonly HashSet<ulong> _votedClientIds = new();
     private float _clockSyncTimer;
     private bool _isAdvancingSleep;
+    private Coroutine _pendingSleepRoutine;
 
     /// <summary>
     /// Fired on Server and Clients whenever the sleep vote counts change: (readyCount, requiredCount).
     /// </summary>
     public static event Action<int, int> OnSleepVoteChanged;
+
+    /// <summary>
+    /// Fired on every client when all players are in bed: start fading the screen to black (BF-12).
+    /// </summary>
+    public static event Action OnSleepStarted;
+
+    /// <summary>
+    /// Fired on every client after the server moved the world to the next morning (vote or 02:00 AM pass-out) (BF-12).
+    /// </summary>
+    public static event Action OnSleepCompleted;
 
     public int SleepVoteReadyCount => _sleepVoteReadyCount.Value;
     public int SleepVoteRequiredCount => _sleepVoteRequiredCount.Value;
@@ -109,6 +124,11 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
 
         _votedClientIds.Clear();
         _isAdvancingSleep = false;
+        if (_pendingSleepRoutine != null)
+        {
+            StopCoroutine(_pendingSleepRoutine);
+            _pendingSleepRoutine = null;
+        }
     }
 
     private void OnDestroy()
@@ -141,7 +161,7 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         }
 
         // Auto-pass-out at 02:00 AM (after midnight, before wake-up hour)
-        if (!_isAdvancingSleep && tm.currentHour >= _autoPassOutHour && tm.currentHour < tm.wakeUpHour)
+        if (!_isAdvancingSleep && _pendingSleepRoutine == null && tm.currentHour >= _autoPassOutHour && tm.currentHour < tm.wakeUpHour)
         {
             Debug.Log("[TimeManagerNetworkBridge] 02:00 AM reached — triggering server auto-pass-out to next morning.");
             ExecuteServerSleepToMorning();
@@ -170,15 +190,39 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         SubmitSleepVoteServerRpc();
     }
 
+    /// <summary>
+    /// Withdraws the local player's sleep vote (the player got out of bed before everyone was ready). BF-12.
+    /// </summary>
+    public void CancelSleepVote()
+    {
+        if (!IsSpawned) return;
+        CancelSleepVoteServerRpc();
+    }
+
     [ServerRpc(RequireOwnership = false)]
     public void SubmitSleepVoteServerRpc(ServerRpcParams rpcParams = default)
     {
-        if (!IsServer || _isAdvancingSleep) return;
+        if (!IsServer || _isAdvancingSleep || _pendingSleepRoutine != null) return;
 
         ulong senderClientId = rpcParams.Receive.SenderClientId;
         if (_votedClientIds.Add(senderClientId))
         {
             Debug.Log($"[TimeManagerNetworkBridge] Client {senderClientId} voted to sleep.");
+        }
+
+        EvaluateSleepVoteOnServer();
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void CancelSleepVoteServerRpc(ServerRpcParams rpcParams = default)
+    {
+        // Too late once everyone is in bed: the fade has already started on every client.
+        if (!IsServer || _isAdvancingSleep || _pendingSleepRoutine != null) return;
+
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+        if (_votedClientIds.Remove(senderClientId))
+        {
+            Debug.Log($"[TimeManagerNetworkBridge] Client {senderClientId} got out of bed (vote cancelled).");
         }
 
         EvaluateSleepVoteOnServer();
@@ -203,10 +247,26 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         _sleepVoteRequiredCount.Value = required;
         _sleepVoteReadyCount.Value = _votedClientIds.Count;
 
-        if (_votedClientIds.Count > 0 && _votedClientIds.Count >= required)
+        if (_pendingSleepRoutine == null && _votedClientIds.Count > 0 && _votedClientIds.Count >= required)
         {
-            ExecuteServerSleepToMorning();
+            _pendingSleepRoutine = StartCoroutine(SleepAfterFadeOutRoutine());
         }
+    }
+
+    // BF-12: every client fades to black first, then the server changes the day (like the house Bed sequence).
+    private IEnumerator SleepAfterFadeOutRoutine()
+    {
+        Debug.Log("[TimeManagerNetworkBridge] All players are in bed — fading out before the next morning.");
+        BeginSleepClientRpc();
+        yield return new WaitForSecondsRealtime(_sleepFadeOutSeconds);
+        _pendingSleepRoutine = null;
+        ExecuteServerSleepToMorning();
+    }
+
+    [ClientRpc]
+    private void BeginSleepClientRpc()
+    {
+        OnSleepStarted?.Invoke();
     }
 
     private void ExecuteServerSleepToMorning()
@@ -244,6 +304,8 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         {
             PlayerStamina.Instance.ResetStamina();
         }
+
+        OnSleepCompleted?.Invoke();
     }
 
     private void HandleSyncedHourChanged(float previous, float current)

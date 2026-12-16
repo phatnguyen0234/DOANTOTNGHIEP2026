@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: bag_bomb
   itemName: "T\xFAi Bom (Bag Bomb)"
-  description: "Qu\u1EA3 bom nh\u1ECF d\xF9ng ph\xE1 \u0111\xE1 v\xE0 d\u1ECDn s\u1EA1ch
-    ch\u01B0\u1EDBng ng\u1EA1i v\u1EADt trong m\u1ECF."
+  description: "T\xFAi thu\u1ED1c n\u1ED5 m\u1EA1nh d\xF9ng \u0111\u1EC3 ph\xE1 \u0111\xE1
+    nhanh trong h\u1EA7m m\u1ECF."
   icon: {fileID: -4725872483281334863, guid: 9710d4542b2962b4aa97cb1109a8083e, type: 3}
   itemType: 5
   toolType: 0
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
-  maxStack: 20
-  buyPrice: 1600
-  sellPrice: 840
+  maxStack: 99
+  buyPrice: 1150
+  sellPrice: 620
   canSell: 1

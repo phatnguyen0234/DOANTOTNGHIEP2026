@@ -10,23 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ee93d97646142e47ada4245ac9c76bc, type: 3}
-  m_Name: Wooden Fishing Rod
+  m_Name: Stone Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemID: wood_fishing_rod
-  itemName: "C\u1EA7n C\xE2u G\u1ED7 (Wood Fishing Rod)"
-  description: "C\u1EA7n c\xE2u c\xE1 G\u1ED7 d\u1EBBo dai gi\xFAp b\u1EAFt \u0111\u01B0\u1EE3c
-    nhi\u1EC1u lo\u1EA1i c\xE1 qu\xFD hi\u1EBFm."
-  icon: {fileID: -2858176563081021727, guid: a278bb310afba8c4f9fc77b57934ff46, type: 3}
+  itemID: stone_pickaxe
+  itemName: "B\xFAa \u0110\xE1 (Stone Pickaxe)"
+  description: "D\xF9ng \u0111\u1EC3 \u0111\u1EADp \u0111\xE1"
+  icon: {fileID: 5807921338739458136, guid: e0512ae188e7391449b658100c860697, type: 3}
   itemType: 5
-  toolType: 8
+  toolType: 4
   cropId: 
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 11400000, guid: 840adb29d534b414883db3455f2f110f, type: 2}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 85
-  sellPrice: 45
+  buyPrice: 60
+  sellPrice: 30
   canSell: 1

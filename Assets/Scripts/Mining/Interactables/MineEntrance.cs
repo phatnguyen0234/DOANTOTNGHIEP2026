@@ -59,6 +59,8 @@ public class MineEntrance : MonoBehaviour, IInteractable
     public void Interact(GameObject interactor)
     {
         if (!CanInteract(interactor)) return;
+        // [MP-HOOK] BF-11: do not open the mine menu when this session cannot change scenes.
+        if (IsSceneChangeBlocked()) return;
 
         // Ưu tiên mở MineEntranceScreen qua BlitzyUI.UIManager nếu đã có Screen prefab
         if (BlitzyUI.UIManager.Instance != null &&
@@ -80,6 +82,8 @@ public class MineEntrance : MonoBehaviour, IInteractable
     public void EnterMine(int startFloor)
     {
         if (isEntering) return;
+        // [MP-HOOK] BF-11: check before saving; co-op sessions cannot change scenes until S5-T1.
+        if (IsSceneChangeBlocked()) return;
         isEntering = true;
 
         MineTransitionContext.PendingStartFloor = Mathf.Max(1, startFloor);
@@ -94,7 +98,22 @@ public class MineEntrance : MonoBehaviour, IInteractable
             SaveManager.Instance.SaveGame();
         }
 
-        SceneManager.LoadScene(mineSceneName);
+        // [MP-HOOK] BF-11: networked sessions must load through NetworkSceneManager, otherwise the player avatar is destroyed.
+        if (!NetworkSceneTransition.LoadScene(mineSceneName))
+        {
+            isEntering = false;
+        }
+    }
+
+    // [MP-HOOK] BF-11: same warning as AreaSwitch when the session cannot change scenes (clients / co-op until S5-T1).
+    private bool IsSceneChangeBlocked()
+    {
+        if (NetworkSceneTransition.CanLoadScene(out string blockedReason)) return false;
+
+        Vector3 feedbackPos = PlayerMovement.instance != null ? PlayerMovement.instance.transform.position : transform.position;
+        RanchFeedback.Text(feedbackPos + new Vector3(0f, 0.6f, 0f), "Chưa vào được khi đang chơi nhiều người", RanchFeedback.Warn);
+        Debug.LogWarning($"[MineEntrance] Cannot load '{mineSceneName}': {blockedReason}");
+        return true;
     }
 
     public void SetReturnSpawnPoint(Transform point)

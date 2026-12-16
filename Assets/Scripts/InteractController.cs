@@ -32,7 +32,8 @@ public class InteractController : MonoBehaviour
 
         if (Input.GetMouseButtonDown(1))
         {
-            // [MP-HOOK] Defer Right-Click when the player is holding a placeable structure item.
+            // [MP-HOOK] Block same-frame interaction after structure placement and defer while holding a placeable.
+            if (Time.frameCount == FarmInputController.LastPlacementFrame) return;
             FarmInputController farmInput = GetComponentInParent<FarmInputController>();
             if (farmInput != null && farmInput.IsHoldingPlaceableItem()) return;
             TryInteract();
@@ -56,13 +57,14 @@ public class InteractController : MonoBehaviour
         Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mouseWorldPos.z = 0;
 
-        RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero, Mathf.Infinity, interactableMask);
-        if (hit.collider != null)
+        Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorldPos, interactableMask);
+        for (int i = 0; i < hits.Length; i++)
         {
-            var interactable = hit.collider.GetComponent<IInteractable>();
+            IInteractable interactable = hits[i].GetComponent<IInteractable>() ?? hits[i].GetComponentInParent<IInteractable>();
             if (interactable != null && interactable.CanInteract(gameObject))
             {
                 interactable.Interact(gameObject);
+                break;
             }
         }
     }
@@ -75,7 +77,7 @@ public class InteractController : MonoBehaviour
 
         for (int i = 0; i < hits.Length; i++)
         {
-            IInteractable candidate = hits[i].GetComponent<IInteractable>();
+            IInteractable candidate = hits[i].GetComponent<IInteractable>() ?? hits[i].GetComponentInParent<IInteractable>();
             if (candidate == null || !candidate.CanInteract(gameObject)) continue;
 
             float distSq = (hits[i].transform.position - transform.position).sqrMagnitude;

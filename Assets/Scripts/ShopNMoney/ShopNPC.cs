@@ -1,4 +1,5 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -9,6 +10,29 @@ public class ShopNPC : MonoBehaviour
     [SerializeField] private string npcId;
 
     [SerializeField] private string npcName;
+
+    [Header("World-Space UI References")]
+    [Tooltip("TMP_Text component floating above the NPC head to display NpcName.")]
+    [SerializeField] private TMP_Text overheadNameText;
+
+    [Tooltip("Default animated icon/bubble GameObject shown above the NPC when player is outside interaction range.")]
+    [SerializeField] private GameObject defaultBubbleRoot;
+
+    [Tooltip("Root GameObject of the text speech bubble shown for interaction prompts or new-stock alerts.")]
+    [SerializeField] private GameObject speechBubbleRoot;
+
+    [Tooltip("TMP_Text component inside the speech bubble.")]
+    [SerializeField] private TMP_Text speechBubbleText;
+
+    [Tooltip("Dialogue text shown when the local player enters the NPC interaction collider.")]
+    [SerializeField] private string interactPromptDialogue = "Ấn F để mở shop";
+
+    [Tooltip("Dialogue text shown when any new item unlocks in this shop.")]
+    [SerializeField] private string newStockDialogue = "Có mặt hàng mới bạn có muốn xem thử không ?";
+
+    [Tooltip("Auto-hide new-stock speech bubble after N seconds when player is outside range (set <= 0 to keep visible).")]
+    [Min(0f)]
+    [SerializeField] private float speechBubbleAutoHideSeconds = 8f;
 
     [Header("JSON Configuration (Editor Import)")]
     [Tooltip("Optional JSON TextAsset used by ShopNPCEditor to populate this NPC's stock.")]
@@ -43,6 +67,7 @@ public class ShopNPC : MonoBehaviour
     private readonly List<ShopItem> currentDailyStock = new();
     private readonly List<ShopItem> combinedDisplayStock = new();
     private readonly HashSet<string> activeHolidayIds = new();
+    private readonly HashSet<string> knownUnlockedItemKeys = new();
 
     private Season currentSeason = Season.Spring;
     private int currentRotationSeed;
@@ -52,12 +77,20 @@ public class ShopNPC : MonoBehaviour
     private bool isSubscribedToSeasonEvent;
     private bool isSubscribedToHolidayEvent;
     private bool isSubscribedToInventoryEvent;
+    private bool hasInitializedUnlockSnapshot;
+    private float speechBubbleHideTimer;
 
     public string NpcId => string.IsNullOrEmpty(npcId) ? NpcName : npcId;
     public string NpcName => string.IsNullOrEmpty(npcName) ? gameObject.name : npcName;
     public int CurrentRotationSeed => currentRotationSeed;
     public Season CurrentSeason => currentSeason;
     public int DaysSinceLastRefresh => daysSinceLastRefresh;
+
+    private void Awake()
+    {
+        RefreshOverheadNameUI();
+        ResetToDefaultBubbleState();
+    }
 
     private void OnEnable()
     {
@@ -66,6 +99,8 @@ public class ShopNPC : MonoBehaviour
 
     private void Start()
     {
+        RefreshOverheadNameUI();
+
         // Fallback subscription in case Managers initialized after ShopNPC.OnEnable()
         TrySubscribeToExternalEvents();
 
@@ -92,7 +127,9 @@ public class ShopNPC : MonoBehaviour
         {
             InitializeAllBuckets(initialSeason);
         }
-        SyncObtainedMaterialsFromInventory();
+
+        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: false);
+        CaptureInitialUnlockSnapshot();
     }
 
     private void OnDisable()
@@ -115,9 +152,13 @@ public class ShopNPC : MonoBehaviour
             isSubscribedToDayEvent = false;
         }
 
-        if (isSubscribedToInventoryEvent && Inventory.Instance != null)
+        if (isSubscribedToInventoryEvent)
         {
-            Inventory.Instance.OnInventoryChanged -= HandleInventoryChanged;
+            Inventory localInv = ResolveLocalInventory();
+            if (localInv != null)
+            {
+                localInv.OnInventoryChanged -= HandleInventoryChanged;
+            }
             isSubscribedToInventoryEvent = false;
         }
     }
@@ -142,15 +183,35 @@ public class ShopNPC : MonoBehaviour
             isSubscribedToDayEvent = true;
         }
 
-        if (!isSubscribedToInventoryEvent && Inventory.Instance != null)
+        if (!isSubscribedToInventoryEvent)
         {
-            Inventory.Instance.OnInventoryChanged += HandleInventoryChanged;
-            isSubscribedToInventoryEvent = true;
+            Inventory localInv = ResolveLocalInventory();
+            if (localInv != null)
+            {
+                localInv.OnInventoryChanged += HandleInventoryChanged;
+                isSubscribedToInventoryEvent = true;
+            }
         }
     }
 
     private void Update()
     {
+        if (speechBubbleHideTimer > 0f)
+        {
+            speechBubbleHideTimer -= Time.deltaTime;
+            if (speechBubbleHideTimer <= 0f)
+            {
+                if (isPlayerInRange)
+                {
+                    ShowInteractPromptBubble();
+                }
+                else
+                {
+                    ResetToDefaultBubbleState();
+                }
+            }
+        }
+
         if (!isPlayerInRange)
             return;
 
@@ -165,9 +226,11 @@ public class ShopNPC : MonoBehaviour
             if (shopManager.IsShopOpen && shopManager.CurrentShopNpc == this)
             {
                 shopManager.CloseShop();
+                ShowInteractPromptBubble();
             }
             else
             {
+                HideSpeechBubbleOnly();
                 shopManager.OpenShop(this, GetCombinedShopStock());
             }
         }
@@ -181,7 +244,7 @@ public class ShopNPC : MonoBehaviour
         currentSeason = startSeason;
         BuildPermanentStock();
         BuildSeasonalStock(currentSeason);
-        ServerGenerateNewRotation();
+        ServerGenerateNewRotation(notifyOnNewUnlock: false);
     }
 
     /// <summary>
@@ -192,7 +255,7 @@ public class ShopNPC : MonoBehaviour
     {
         currentSeason = newSeason;
         BuildSeasonalStock(newSeason);
-        ApplyRotationFromSeed(currentRotationSeed, newSeason);
+        ApplyRotationFromSeed(currentRotationSeed, newSeason, notifyOnNewUnlock: true);
     }
 
     /// <summary>
@@ -206,7 +269,7 @@ public class ShopNPC : MonoBehaviour
         activeHolidayIds.Add(holiday.eventId);
 
         // Re-apply current daily rotation seed so holiday-restricted daily pool items become eligible today
-        ApplyRotationFromSeed(currentRotationSeed, currentSeason);
+        ApplyRotationFromSeed(currentRotationSeed, currentSeason, notifyOnNewUnlock: true);
     }
 
     /// <summary>
@@ -219,6 +282,7 @@ public class ShopNPC : MonoBehaviour
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer)
         {
             activeHolidayIds.Clear();
+            CheckAndNotifyNewlyUnlockedItems();
             return;
         }
 
@@ -227,17 +291,19 @@ public class ShopNPC : MonoBehaviour
 
         if (daysSinceLastRefresh >= daysBetweenRefresh)
         {
-            ServerGenerateNewRotation();
+            ServerGenerateNewRotation(notifyOnNewUnlock: true);
         }
         else
         {
+            // Re-check MinDaysPlayed conditions on existing Permanent/Seasonal/Daily items
+            CheckAndNotifyNewlyUnlockedItems();
             RefreshOpenShopUIIfNeeded();
         }
     }
 
     private void HandleInventoryChanged()
     {
-        SyncObtainedMaterialsFromInventory();
+        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: true);
     }
 
     private void BuildPermanentStock()
@@ -278,12 +344,17 @@ public class ShopNPC : MonoBehaviour
     [ContextMenu("Force Refresh Daily Shop Stock")]
     public void ServerGenerateNewRotation()
     {
-        SyncObtainedMaterialsFromInventory();
+        ServerGenerateNewRotation(notifyOnNewUnlock: true);
+    }
+
+    private void ServerGenerateNewRotation(bool notifyOnNewUnlock)
+    {
+        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: false);
 
         daysSinceLastRefresh = 0;
         currentRotationSeed = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
 
-        ApplyRotationFromSeed(currentRotationSeed, currentSeason);
+        ApplyRotationFromSeed(currentRotationSeed, currentSeason, notifyOnNewUnlock);
 
         // [MP-HOOK] Replicate the newly generated rotation seed & season to all Clients.
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && NetworkManager.Singleton.IsServer)
@@ -302,13 +373,18 @@ public class ShopNPC : MonoBehaviour
             currentSeason = season;
             BuildSeasonalStock(season);
         }
-        ApplyRotationFromSeed(seed, season);
+        ApplyRotationFromSeed(seed, season, notifyOnNewUnlock: hasInitializedUnlockSnapshot);
     }
 
     /// <summary>
     /// [DETERMINISTIC CLIENT/SERVER LOGIC] Reconstructs the exact same daily items given the same seed and season.
     /// </summary>
     public void ApplyRotationFromSeed(int seed, Season season)
+    {
+        ApplyRotationFromSeed(seed, season, notifyOnNewUnlock: hasInitializedUnlockSnapshot);
+    }
+
+    private void ApplyRotationFromSeed(int seed, Season season, bool notifyOnNewUnlock)
     {
         currentDailyStock.Clear();
 
@@ -342,6 +418,11 @@ public class ShopNPC : MonoBehaviour
                 int selectedPoolIndex = validIndices[i];
                 currentDailyStock.Add(new ShopItem(dailyPoolItems[selectedPoolIndex], StockCycleType.Daily));
             }
+        }
+
+        if (notifyOnNewUnlock)
+        {
+            CheckAndNotifyNewlyUnlockedItems();
         }
 
         RefreshOpenShopUIIfNeeded();
@@ -402,7 +483,7 @@ public class ShopNPC : MonoBehaviour
         if (obtainedMaterialIds.Contains(key))
             return true;
 
-        Inventory playerInv = PlayerNetworkAvatar.GetLocalPlayerInventory() ?? Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        Inventory playerInv = ResolveLocalInventory();
         if (playerInv != null && playerInv.HasItem(requiredMaterial, 1))
         {
             obtainedMaterialIds.Add(key);
@@ -418,7 +499,12 @@ public class ShopNPC : MonoBehaviour
     /// </summary>
     public void SyncObtainedMaterialsFromInventory()
     {
-        Inventory playerInv = PlayerNetworkAvatar.GetLocalPlayerInventory() ?? Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: hasInitializedUnlockSnapshot);
+    }
+
+    private void SyncObtainedMaterialsFromInventory(bool notifyOnNewUnlock)
+    {
+        Inventory playerInv = ResolveLocalInventory();
         if (playerInv == null)
             return;
 
@@ -429,6 +515,10 @@ public class ShopNPC : MonoBehaviour
 
         if (unlockedNewMaterial)
         {
+            if (notifyOnNewUnlock)
+            {
+                CheckAndNotifyNewlyUnlockedItems();
+            }
             RefreshOpenShopUIIfNeeded();
         }
     }
@@ -463,6 +553,13 @@ public class ShopNPC : MonoBehaviour
         return foundNew;
     }
 
+    private static Inventory ResolveLocalInventory()
+    {
+        return PlayerNetworkAvatar.GetLocalPlayerInventory()
+            ?? Inventory.Instance
+            ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
+    }
+
     private static string GetMaterialTrackingKey(ItemData item)
     {
         return !string.IsNullOrEmpty(item.ItemID) ? item.ItemID : item.name;
@@ -477,6 +574,7 @@ public class ShopNPC : MonoBehaviour
             return;
 
         obtainedMaterialIds.Add(materialItemId);
+        CheckAndNotifyNewlyUnlockedItems();
         RefreshOpenShopUIIfNeeded();
     }
 
@@ -497,7 +595,7 @@ public class ShopNPC : MonoBehaviour
     /// </summary>
     public List<ShopItem> GetCombinedShopStock()
     {
-        SyncObtainedMaterialsFromInventory();
+        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: false);
         combinedDisplayStock.Clear();
 
         AppendUnlockedItems(permanentStock, combinedDisplayStock);
@@ -528,6 +626,162 @@ public class ShopNPC : MonoBehaviour
         }
     }
 
+    #region World-Space Name & Bubble State Machine
+
+    private void RefreshOverheadNameUI()
+    {
+        if (overheadNameText != null)
+        {
+            overheadNameText.text = NpcName;
+        }
+    }
+
+    private void CaptureInitialUnlockSnapshot()
+    {
+        knownUnlockedItemKeys.Clear();
+        CollectUnlockedKeysFromBucket(permanentStock, StockCycleType.Permanent);
+        CollectUnlockedKeysFromBucket(seasonalStock, StockCycleType.Seasonal);
+        CollectUnlockedKeysFromBucket(currentDailyStock, StockCycleType.Daily);
+        hasInitializedUnlockSnapshot = true;
+    }
+
+    private void CollectUnlockedKeysFromBucket(List<ShopItem> bucket, StockCycleType cycle)
+    {
+        if (bucket == null) return;
+
+        for (int i = 0; i < bucket.Count; i++)
+        {
+            ShopItem item = bucket[i];
+            if (IsItemUnlocked(item))
+            {
+                knownUnlockedItemKeys.Add(BuildUnlockSnapshotKey(item, cycle));
+            }
+        }
+    }
+
+    private void CheckAndNotifyNewlyUnlockedItems()
+    {
+        if (!hasInitializedUnlockSnapshot)
+        {
+            CaptureInitialUnlockSnapshot();
+            return;
+        }
+
+        bool hasAnyNewItem = false;
+        hasAnyNewItem |= ScanBucketForNewUnlocks(permanentStock, StockCycleType.Permanent);
+        hasAnyNewItem |= ScanBucketForNewUnlocks(seasonalStock, StockCycleType.Seasonal);
+        hasAnyNewItem |= ScanBucketForNewUnlocks(currentDailyStock, StockCycleType.Daily);
+
+        if (hasAnyNewItem)
+        {
+            ShowNewStockSpeechBubble();
+        }
+    }
+
+    private bool ScanBucketForNewUnlocks(List<ShopItem> bucket, StockCycleType cycle)
+    {
+        if (bucket == null) return false;
+
+        bool foundNew = false;
+        for (int i = 0; i < bucket.Count; i++)
+        {
+            ShopItem item = bucket[i];
+            if (!IsItemUnlocked(item))
+                continue;
+
+            string key = BuildUnlockSnapshotKey(item, cycle);
+            if (knownUnlockedItemKeys.Add(key))
+            {
+                foundNew = true;
+            }
+        }
+        return foundNew;
+    }
+
+    private static string BuildUnlockSnapshotKey(ShopItem item, StockCycleType cycle)
+    {
+        string id = !string.IsNullOrEmpty(item.itemData.ItemID) ? item.itemData.ItemID : item.itemData.name;
+        return $"{cycle}:{id}";
+    }
+
+    /// <summary>
+    /// Default idle state when player is outside range: shows animated default icon bubble and hides text speech bubble.
+    /// </summary>
+    public void ResetToDefaultBubbleState()
+    {
+        speechBubbleHideTimer = 0f;
+
+        if (speechBubbleRoot != null)
+        {
+            speechBubbleRoot.SetActive(false);
+        }
+
+        if (defaultBubbleRoot != null)
+        {
+            defaultBubbleRoot.SetActive(true);
+        }
+    }
+
+    /// <summary>
+    /// Player-in-range state: hides default animated icon bubble and shows "Ấn F để mở shop".
+    /// </summary>
+    public void ShowInteractPromptBubble()
+    {
+        speechBubbleHideTimer = 0f;
+
+        if (defaultBubbleRoot != null)
+        {
+            defaultBubbleRoot.SetActive(false);
+        }
+
+        if (speechBubbleText != null)
+        {
+            speechBubbleText.text = interactPromptDialogue;
+        }
+
+        if (speechBubbleRoot != null)
+        {
+            speechBubbleRoot.SetActive(true);
+        }
+    }
+
+    /// <summary>
+    /// New-stock alert state: hides default icon bubble and shows new-stock dialogue temporarily.
+    /// </summary>
+    public void ShowNewStockSpeechBubble()
+    {
+        if (defaultBubbleRoot != null)
+        {
+            defaultBubbleRoot.SetActive(false);
+        }
+
+        if (speechBubbleText != null)
+        {
+            speechBubbleText.text = newStockDialogue;
+        }
+
+        if (speechBubbleRoot != null)
+        {
+            speechBubbleRoot.SetActive(true);
+        }
+
+        speechBubbleHideTimer = speechBubbleAutoHideSeconds;
+    }
+
+    /// <summary>
+    /// Hides the text speech bubble without re-enabling the default bubble (used while the shop screen is actively open).
+    /// </summary>
+    private void HideSpeechBubbleOnly()
+    {
+        speechBubbleHideTimer = 0f;
+        if (speechBubbleRoot != null)
+        {
+            speechBubbleRoot.SetActive(false);
+        }
+    }
+
+    #endregion
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         // [MP-HOOK] Only trigger shop prompt for the local owning player in multiplayer.
@@ -541,6 +795,8 @@ public class ShopNPC : MonoBehaviour
 
         isPlayerInRange = true;
         TrySubscribeToExternalEvents();
+        SyncObtainedMaterialsFromInventory(notifyOnNewUnlock: false);
+        ShowInteractPromptBubble();
         Debug.Log($"Press F to buy from {NpcName}");
     }
 
@@ -556,6 +812,7 @@ public class ShopNPC : MonoBehaviour
             return;
 
         isPlayerInRange = false;
+        ResetToDefaultBubbleState();
 
         ShopManager shopManager = ShopManager.instance;
         if (shopManager != null && shopManager.CurrentShopNpc == this)
@@ -565,6 +822,14 @@ public class ShopNPC : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (overheadNameText != null)
+        {
+            overheadNameText.text = NpcName;
+        }
+    }
+
     public TextAsset EditorShopConfigJson
     {
         get => shopConfigJson;
@@ -601,6 +866,8 @@ public class ShopNPC : MonoBehaviour
         permanentItems = importedPermanent ?? new List<ShopItem>();
         seasonalItems = importedSeasonal ?? new List<ShopItem>();
         dailyPoolItems = importedDailyPool ?? new List<ShopItem>();
+
+        RefreshOverheadNameUI();
     }
 #endif
 }

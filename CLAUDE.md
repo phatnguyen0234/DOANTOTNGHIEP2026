@@ -24,15 +24,53 @@
 
 ---
 
+### SOURCE PRIORITY HIERARCHY
+1. **`MULTIPLAYER_PROGRESS.md`** - Live task tracker and modification log
+2. **`MULTIPLAYER_AUDIT_AND_ARCHITECTURE.md`** - Official codebase audit
+3. **Graphify outputs** (`GRAPH_REPORT.md`, `graph.json`) - Architectural references
+4. **Source code files** - Final authority for implementation
+5. **AI assumptions** - Lowest priority
+
+**Rule:** Never override higher-priority sources with lower-priority inferences.
+
+---
+
 ### TECHNICAL & ANTI-HALLUCINATION RULES (MANDATORY)
 
 #### 1. Reference Existing Audit
 - **Do NOT re-scan the whole project.** Read only the specific `.cs` files you are about to modify.
 - `MULTIPLAYER_AUDIT_AND_ARCHITECTURE.md` already contains the complete codebase map.
 
+#### 1.1 Graphify-First Analysis
+- If `graphify-out` exists, use Graphify outputs as the primary architectural reference.
+- Use `GRAPH_REPORT.md` and `graph.json` before opening multiple source files.
+- Do not regenerate Graphify unless:
+  - outputs are missing
+  - significant code changes occurred
+  - user explicitly requests a rebuild
+- Use Graphify for:
+  - dependency tracing
+  - impact analysis
+  - architecture reviews
+  - coupling analysis
+
+#### 1.2 Graphify Source Policy
+- Graphify outputs are architectural references only.
+- Source code remains the final authority for implementation details.
+- If Graphify conflicts with source code, verify the actual files before making changes.
+
 #### 2. Read Before Edit
 - **Always `Read` the full target `.cs` file before editing it.**
 - Never guess method signatures, field names, or line numbers.
+
+#### 2.1 Scope Control
+- Never scan the entire repository unless explicitly requested.
+- Restrict analysis to:
+  - active task
+  - affected files
+  - direct dependencies
+- Prefer module-level analysis over project-wide analysis.
+- Avoid opening large numbers of files when Graphify already provides the required architectural context.
 
 #### 3. Unity 6000.5.4f1 & NGO 2.x Rules
 - **NEVER use `NetworkVariable<string>`** or pass `ScriptableObject` references in `NetworkVariable` or `ServerRpc`/`ClientRpc`.
@@ -52,11 +90,39 @@
 
 ---
 
+### WORKLOAD MANAGEMENT
+Before starting any task:
+- Estimate complexity:
+  - Small
+  - Medium
+  - Large
+  - Very Large
+
+For Large or Very Large tasks:
+- Break work into phases.
+- Complete one phase at a time.
+- Save progress before continuing.
+- Prefer incremental execution.
+
+Rules:
+- Never perform repository-wide migration work in a single execution.
+- Never attempt large-scale architecture reviews in a single execution.
+- Prefer multiple completed phases over one unfinished large task.
+
+---
+
 ### ATOMIC CHECKPOINT PROTOCOL (MANDATORY FOR EVERY SUB-TASK)
 1. **Mark `[DOING]`:** Before reading/editing code for a sub-task, update its status to `[DOING]` in `MULTIPLAYER_PROGRESS.md` and update the `RESUME POINTER` block.
 2. **Execute & Verify:** Read target files, write clean code, and verify syntax/references.
 3. **Mark `[DONE]` Immediately:** As soon as that single file/sub-task is written, immediately update `MULTIPLAYER_PROGRESS.md` (`[DOING]` -> `[DONE]`), log the created/modified file path, and advance `RESUME POINTER` to the next `[TODO]` task **BEFORE** starting the next file.
 4. **Never Batch Without Saving Progress:** Never complete 3–4 files before updating `MULTIPLAYER_PROGRESS.md`. If context fills up or the session disconnects, the file on disk must reflect the exact last completed file.
+5. **Maintain task states:**
+   - Completed
+   - Current
+   - Remaining
+6. **Safe checkpoint if limits approach:**
+   - Update progress.
+   - Leave resumption instructions.
 
 ---
 
@@ -64,7 +130,22 @@
 **At the start of every session:**
 1. Read `MULTIPLAYER_PROGRESS.md` first.
 2. Check the `RESUME POINTER` block.
-3. Immediately continue from the active `[DOING]` or next `[TODO]` task.
+3. Review Graphify outputs if architecture context is required.
+4. Immediately continue from the active `[DOING]` or next `[TODO]` task.
+
+---
+
+### LONG-RUNNING TASK PROTOCOL
+Rules:
+- Reuse existing Graphify outputs whenever possible.
+- Do not rebuild Graphify unless necessary.
+- Prefer small completed milestones.
+- Update progress after every completed sub-task.
+- Leave resumable checkpoints before context exhaustion.
+- Preserve progress over completion speed.
+
+Goal:
+Never lose project progress due to session limits, context limits, runtime limits, or interrupted execution.
 
 ---
 

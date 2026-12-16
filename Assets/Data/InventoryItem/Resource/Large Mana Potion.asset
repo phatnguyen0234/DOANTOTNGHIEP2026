@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: large_mana_potion
   itemName: "B\xECnh N\u0103ng L\u01B0\u1EE3ng L\u1EDBn (Large Mana Potion)"
-  description: "H\u1ED3i ph\u1EE5c t\u1ED1i \u0111a n\u0103ng l\u01B0\u1EE3ng ph\xE9p
-    thu\u1EADt d\u1ED3i d\xE0o."
+  description: "Thu\u1ED1c h\u1ED3i ph\u1EE5c l\u01B0\u1EE3ng l\u1EDBn ma l\u1EF1c
+    t\u1EE9c th\xEC."
   icon: {fileID: -1972361127685065434, guid: 150c5ac60fa2e7e4ba772f94da11b996, type: 3}
   itemType: 4
   toolType: 0
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
-  maxStack: 20
-  buyPrice: 6450
-  sellPrice: 3750
+  maxStack: 99
+  buyPrice: 860
+  sellPrice: 460
   canSell: 1

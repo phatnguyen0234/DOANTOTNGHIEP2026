@@ -414,8 +414,10 @@ public class PlayerMovement : NetworkBehaviour
     {
         if (!isUsingHoe) return;
         isUsingHoe = false;
-        GetFarmController()?.OnHoeAnimationComplete();
-        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
+        FarmInputController farmController = GetFarmController();
+        float staminaCost = farmController != null ? farmController.PendingHoeStaminaCost : 2f;
+        farmController?.OnHoeAnimationComplete();
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(staminaCost);
     }
 
     public void TryUseShovel(Vector2 requestFaceDirection)
@@ -459,8 +461,10 @@ public class PlayerMovement : NetworkBehaviour
     public void OnWaterAnimationComplete()
     {
         isUsingWater = false;
-        GetFarmController()?.OnWaterAnimationComplete();
-        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
+        FarmInputController farmController = GetFarmController();
+        float staminaCost = farmController != null ? farmController.PendingWaterStaminaCost : 2f;
+        farmController?.OnWaterAnimationComplete();
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(staminaCost);
     }
 
     public void UsingAxe(Vector2 requestFaceDirect, Vector3 treePosition)
@@ -482,7 +486,9 @@ public class PlayerMovement : NetworkBehaviour
     public void OnAxeAnimationComplete()
     {
         isUsingAxe = false;
-        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(4f);
+        FarmInputController farmController = GetFarmController();
+        float staminaCost = farmController != null ? farmController.PendingAxeStaminaCost : 4f;
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(staminaCost);
     }
 
     public void UsingPickaxe(Vector2 requestDirection, Vector3 rockPosition, float animSpeed = 1f)
@@ -522,15 +528,19 @@ public class PlayerMovement : NetworkBehaviour
     public void OnSickleAnimationComplete()
     {
         isUsingSickle = false;
-        GetFarmController()?.OnCompleteSickle();
-        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
+        FarmInputController farmController = GetFarmController();
+        float staminaCost = farmController != null ? farmController.PendingSickleStaminaCost : 2f;
+        farmController?.OnCompleteSickle();
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(staminaCost);
     }
 
     public void OnCompletePickaxe()
     {
         isUsingPickaxe = false;
         pickaxeSafetyTimer = 0f;
-        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(4f);
+        FarmInputController farmController = GetFarmController();
+        float staminaCost = farmController != null ? farmController.PendingPickaxeStaminaCost : 4f;
+        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(staminaCost);
     }
 
     public void UsingSword(Vector2 requestDirection, float animSpeed = 1f)

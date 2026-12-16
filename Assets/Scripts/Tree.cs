@@ -11,8 +11,8 @@ public class Tree : MonoBehaviour, IDropSource
     [SerializeField] private DropTable dropTable;
 
     [Header("Chopping Settings")]
-    [Tooltip("Số nhát chặt cần thiết để đốn hạ cây.")]
-    [SerializeField, Min(1)] private int maxHits = 3;
+    [Tooltip("Maximum HP of this tree (default 100).")]
+    [SerializeField, Min(1)] private int maxHp = 100;
 
     [Tooltip("Hiệu ứng hạt lá rụng khi bị chặt (tùy chọn).")]
     [SerializeField] private ParticleSystem leafParticles;
@@ -22,7 +22,9 @@ public class Tree : MonoBehaviour, IDropSource
     private bool isFelled = false;
     private Coroutine shakeCoroutine;
 
-    public int RemainingHits => Mathf.Max(0, maxHits - currentHits);
+    public int MaxHp => maxHp;
+    public int CurrentHp => Mathf.Max(0, maxHp - currentHits);
+    public int RemainingHits => Mathf.Max(0, maxHp - currentHits);
     public bool IsFelled => isFelled;
 
     public void Init(int hits, bool isFelled)
@@ -36,17 +38,17 @@ public class Tree : MonoBehaviour, IDropSource
     }
 
     // Xử lý khi cây nhận một nhát chém từ Rìu
-    public void Hit(GameObject player = null)
+    public void Hit(GameObject player = null, int damage = 35)
     {
         // [MP-HOOK] In multiplayer, only the Server processes authoritative tree damage & drops.
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer) return;
         if (isFelled) return;
 
-        currentHits++;
+        currentHits += Mathf.Max(1, damage);
         PlayHitFeedback();
 
-        // Nếu đã đủ số nhát chặt -> Đốn hạ cây và kích hoạt rơi vật phẩm
-        if (currentHits >= maxHits)
+        // Nếu đã đủ sát thương -> Đốn hạ cây và kích hoạt rơi vật phẩm
+        if (currentHits >= maxHp)
         {
             FellTree(player);
         }

@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Bed
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: bed
-  itemName: "Bed (Gi\u01B0\u1EDDng)"
-  description: 
+  itemName: "Gi\u01B0\u1EDDng Ng\u1EE7 (Bed)"
+  description: "Chi\u1EBFc gi\u01B0\u1EDDng g\u1ED7 \xEAm \xE1i gi\xFAp ngh\u1EC9
+    ng\u01A1i qua ng\xE0y m\u1EDBi."
   icon: {fileID: 546763503605980624, guid: 83ef758cf50617b419ad112929b7dbe1, type: 3}
   itemType: 5
   toolType: 0
@@ -22,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 1
   placeablePrefab: {fileID: 3072512344728041099, guid: 3a44f1322ea10534db41b1a24f10da52, type: 3}
   maxStack: 1
-  buyPrice: 100
-  sellPrice: 45
+  buyPrice: 800
+  sellPrice: 450
   canSell: 1

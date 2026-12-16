@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemID: bug_net
   itemName: "V\u1EE3t B\u1EAFt B\u01B0\u1EDBm (Bug Net)"
-  description: "Chi\u1EBFc v\u1EE3t l\u01B0\u1EDBi d\xF9ng \u0111\u1EC3 b\u1EAFt
-    c\xE1c lo\u1EA1i c\xF4n tr\xF9ng v\xE0 b\u01B0\u1EDBm."
+  description: "V\u1EE3t l\u01B0\u1EDBi nh\u1EB9 d\xF9ng \u0111\u1EC3 b\u1EAFt c\xE1c
+    lo\xE0i b\u01B0\u1EDBm v\xE0 c\xF4n tr\xF9ng."
   icon: {fileID: 7994693896950641354, guid: 190e6da5299dc294982f52d544970321, type: 3}
   itemType: 5
   toolType: 0
@@ -23,10 +23,13 @@ MonoBehaviour:
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
-  maxStack: 1
-  buyPrice: 970
-  sellPrice: 520
+  maxStack: 99
+  buyPrice: 720
+  sellPrice: 390
   canSell: 1

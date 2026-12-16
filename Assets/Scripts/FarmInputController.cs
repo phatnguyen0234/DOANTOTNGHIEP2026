@@ -5,13 +5,21 @@ using UnityEngine.EventSystems;
 using System;
 using Unity.Netcode;
 
+[RequireComponent(typeof(ToolAreaRippleEffect))]
 public class FarmInputController : MonoBehaviour
 {
+    public static int LastPlacementFrame { get; private set; } = -1;
+
+    private bool _wasShowingHighlight;
     [Header("Tilemaps & Grid")]
     [SerializeField] private Tilemap groundTileMap;
     [SerializeField] private Tilemap highlightTileMap;
+    [Tooltip("Optional water Tilemap used to prevent tilling water tiles.")]
+    [SerializeField] private Tilemap waterTileMap;
     [SerializeField] private TileBase greenTile;
     [SerializeField] private TileBase redTile;
+    [Tooltip("Post-click Tilemap ripple highlight component (auto-added if unassigned).")]
+    [SerializeField] private ToolAreaRippleEffect areaRippleEffect;
 
     [Header("Entities & Camera")]
     [SerializeField] private Camera mainCamera;
@@ -27,12 +35,32 @@ public class FarmInputController : MonoBehaviour
     [SerializeField] private Inventory inventory;
     [SerializeField] private HotbarController hotbarController;
     [SerializeField] private LayerMask treeMask;
+    [Tooltip("Layer mask for bushes cuttable by the Sickle (defaults to 'Bush' layer if 0).")]
+    [SerializeField] private LayerMask bushMask;
+    [Tooltip("Layer mask for water surfaces that cannot be tilled (defaults to 'Water' layer if 0).")]
+    [SerializeField] private LayerMask waterMask;
+    [Tooltip("List of tool configuration databases (e.g. HoeConfigDatabase, AxeConfigDatabase).")]
+    [SerializeField] private List<ToolConfigDatabase> toolConfigDatabases = new List<ToolConfigDatabase>();
 
-    private Vector3Int targetCellHoe;
-    private Vector3Int targetCellWater;
-    private Vector3Int targetCellSickle;
+    private readonly List<Vector3Int> targetCellsHoe = new List<Vector3Int>();
+    private readonly List<Vector3Int> targetCellsWater = new List<Vector3Int>();
+    private readonly List<Vector3Int> targetCellsSickle = new List<Vector3Int>();
+    private readonly List<Vector3Int> _areaCellsBuffer = new List<Vector3Int>();
+    private readonly List<Vector3Int> _rippleFootprintBuffer = new List<Vector3Int>();
+    private readonly HashSet<Vector3Int> _rippleValidBuffer = new HashSet<Vector3Int>();
+    private float pendingHoeStaminaCost = 2f;
+    private float pendingWaterStaminaCost = 2f;
+    private float pendingAxeStaminaCost = 4f;
+    private float pendingPickaxeStaminaCost = 4f;
+    private float pendingSickleStaminaCost = 2f;
+    private int pendingSickleDamage = 50;
     private Vector3Int targetCellShovel;
     public bool isWatering = false;
+    public float PendingHoeStaminaCost => pendingHoeStaminaCost;
+    public float PendingWaterStaminaCost => pendingWaterStaminaCost;
+    public float PendingAxeStaminaCost => pendingAxeStaminaCost;
+    public float PendingPickaxeStaminaCost => pendingPickaxeStaminaCost;
+    public float PendingSickleStaminaCost => pendingSickleStaminaCost;
 
 
     public FarmTool CurrentTool { get; private set; } = FarmTool.None;
@@ -42,9 +70,58 @@ public class FarmInputController : MonoBehaviour
 
     #region Unity Lifecycle
 
+    private void Reset()
+    {
+        if (areaRippleEffect == null)
+        {
+            areaRippleEffect = GetComponent<ToolAreaRippleEffect>();
+        }
+    }
+
+    private void OnValidate()
+    {
+        if (areaRippleEffect == null)
+        {
+            areaRippleEffect = GetComponent<ToolAreaRippleEffect>();
+        }
+    }
+
     private void Awake()
     {
         ResolveDependencies();
+        EnsureAreaRippleEffect();
+    }
+
+    private void EnsureAreaRippleEffect()
+    {
+        if (areaRippleEffect == null)
+        {
+            areaRippleEffect = GetComponent<ToolAreaRippleEffect>();
+            if (areaRippleEffect == null)
+            {
+                areaRippleEffect = gameObject.AddComponent<ToolAreaRippleEffect>();
+            }
+        }
+        areaRippleEffect.Initialize(highlightTileMap, greenTile);
+    }
+
+    private void TriggerToolRipple(
+        ToolConfigDatabase matchedDatabase,
+        Vector3Int originCell,
+        IReadOnlyList<Vector3Int> matrixCells,
+        Vector2 swingDirection,
+        HashSet<Vector3Int> validCells,
+        RipplePatternMode toolTypeDefault)
+    {
+        if (areaRippleEffect == null)
+        {
+            EnsureAreaRippleEffect();
+        }
+        if (areaRippleEffect == null || matrixCells == null || matrixCells.Count == 0) return;
+
+        RipplePatternMode pattern = matchedDatabase != null ? matchedDatabase.RipplePattern : toolTypeDefault;
+        SweepDirection direction = matchedDatabase != null ? matchedDatabase.SpiralDirection : SweepDirection.CounterClockwise;
+        areaRippleEffect.PlayRipple(originCell, matrixCells, swingDirection, pattern, direction, validCells);
     }
 
     private void Start()
@@ -85,20 +162,29 @@ public class FarmInputController : MonoBehaviour
 
         bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         bool isBagOpen = inventory != null && inventory.IsBagOpen;
+        bool showSeedHighlight = CurrentTool == FarmTool.Seed && !isPointerOverUI && !isBagOpen;
+        bool showPlaceableHighlight = IsHoldingPlaceableItem() && !isPointerOverUI && !isBagOpen;
 
-        if (CurrentTool == FarmTool.Seed && !isPointerOverUI && !isBagOpen)
+        if (showSeedHighlight)
         {
             HighLight();
+            _wasShowingHighlight = true;
         }
         // [MP-HOOK] Highlight and handle Right-Click placement when holding a placeable structure item.
-        if (IsHoldingPlaceableItem() && !isPointerOverUI && !isBagOpen)
+        if (showPlaceableHighlight)
         {
             HighlightPlaceable();
+            _wasShowingHighlight = true;
             if (Input.GetMouseButtonDown(1))
             {
                 TryPlaceStructureAtMouse();
                 return;
             }
+        }
+        if (!showSeedHighlight && !showPlaceableHighlight && _wasShowingHighlight)
+        {
+            if (highlightTileMap != null) highlightTileMap.ClearAllTiles();
+            _wasShowingHighlight = false;
         }
         if (CurrentTool == FarmTool.fishingRod || (FishingController.Instance != null && FishingController.Instance.IsFishing))
         {
@@ -426,10 +512,17 @@ public class FarmInputController : MonoBehaviour
         Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
         Vector3Int distance = mouseCell - playerCell;
-        targetCellShovel = CheckDistance(distance) ? mouseCell : playerCell + Offset(playerMovement.FacingDirection);
-        Vector2 direction = CheckDistance(distance) ? (Vector2) (mouseWorld - player.position) : playerMovement.FacingDirection;
-        if(CanShovel(targetCellShovel))
+        if (!CheckDistance(distance)) return;
+
+        targetCellShovel = mouseCell;
+        Vector2 direction = (Vector2)(mouseWorld - player.position);
+        if (CanShovel(targetCellShovel))
         {
+            _rippleFootprintBuffer.Clear();
+            _rippleFootprintBuffer.Add(targetCellShovel);
+            _rippleValidBuffer.Clear();
+            _rippleValidBuffer.Add(targetCellShovel);
+            TriggerToolRipple(null, targetCellShovel, _rippleFootprintBuffer, direction, _rippleValidBuffer, RipplePatternMode.RadialExpand);
             playerMovement.TryUseShovel(direction);
         }
     }
@@ -441,29 +534,92 @@ public class FarmInputController : MonoBehaviour
 
     private void Sickle()
     {
-        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
-        Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
-        Vector3Int distance = mouseCell - playerCell;
-        targetCellSickle = CheckDistance(distance) ? mouseCell : playerCell + Offset(playerMovement.FacingDirection);
-        Vector2 direction = CheckDistance(distance) ? (Vector2)(mouseWorld - player.position) : playerMovement.FacingDirection;
-        if (CanSickle(targetCellSickle))
+        if (playerMovement.isUsingSickle) return;
+
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
+        TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
+        ResolveToolCells(toolConfig, originCell, swingDirection, targetCellsSickle);
+
+        LayerMask resolvedBushMask = bushMask.value != 0 ? bushMask : LayerMask.GetMask("Bush");
+        _rippleValidBuffer.Clear();
+
+        for (int i = 0; i < targetCellsSickle.Count; i++)
         {
-            playerMovement.TryUseSickle(direction);
+            Vector3Int cell = targetCellsSickle[i];
+            if (CanSickle(cell) || HasBushAtCell(cell, resolvedBushMask))
+            {
+                _rippleValidBuffer.Add(cell);
+            }
         }
+
+        if (_rippleValidBuffer.Count == 0)
+        {
+            targetCellsSickle.Clear();
+            return;
+        }
+
+        pendingSickleStaminaCost = toolConfig != null ? toolConfig.StaminaCost : 2f;
+        pendingSickleDamage = toolConfig != null && toolConfig.ResourceDamage > 0 ? toolConfig.ResourceDamage : 50;
+        TriggerToolRipple(matchedDb, originCell, targetCellsSickle, swingDirection, _rippleValidBuffer, RipplePatternMode.SpiralSweep);
+        playerMovement.TryUseSickle(swingDirection);
     }
 
     public void OnCompleteSickle()
     {
         if (!CanProcessLocalInput()) return;
-        // [MP-HOOK] Route sickle crop clearing to server in multiplayer.
-        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        if (targetCellsSickle.Count == 0) return;
+
+        LayerMask resolvedBushMask = bushMask.value != 0 ? bushMask : LayerMask.GetMask("Bush");
+        HashSet<Collider2D> hitBushes = new HashSet<Collider2D>();
+
+        bool useNetworkSoil = TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge);
+        for (int i = 0; i < targetCellsSickle.Count; i++)
         {
-            bridge?.RequestClearCropTile(targetCellSickle);
-            return;
+            Vector3Int cell = targetCellsSickle[i];
+            if (CanSickle(cell))
+            {
+                if (useNetworkSoil)
+                {
+                    bridge?.RequestClearCropTile(cell);
+                }
+                else
+                {
+                    SoilManager.Instance.ClearCropTile(cell);
+                }
+            }
+
+            if (resolvedBushMask.value != 0)
+            {
+                Vector3 cellCenter = groundTileMap.GetCellCenterWorld(cell);
+                Vector2 boxSize = new Vector2(groundTileMap.cellSize.x * 0.9f, groundTileMap.cellSize.y * 0.9f);
+                Collider2D[] hits = Physics2D.OverlapBoxAll(cellCenter, boxSize, 0f, resolvedBushMask);
+                for (int h = 0; h < hits.Length; h++)
+                {
+                    Collider2D col = hits[h];
+                    if (col == null || !hitBushes.Add(col)) continue;
+
+                    Bush bush = col.GetComponentInParent<Bush>();
+                    if (bush != null)
+                    {
+                        bush.TakeDamage(pendingSickleDamage, player != null ? player.gameObject : null);
+                    }
+                    else
+                    {
+                        Destroy(col.gameObject);
+                    }
+                }
+            }
         }
-        SoilManager.Instance.ClearCropTile(targetCellSickle);
-        ActManager.instance.Action(QuestType.ClearWithered);
+
+        targetCellsSickle.Clear();
+    }
+
+    private bool HasBushAtCell(Vector3Int cell, LayerMask resolvedBushMask)
+    {
+        if (resolvedBushMask.value == 0) return false;
+        Vector3 cellCenter = groundTileMap.GetCellCenterWorld(cell);
+        Vector2 boxSize = new Vector2(groundTileMap.cellSize.x * 0.9f, groundTileMap.cellSize.y * 0.9f);
+        return Physics2D.OverlapBox(cellCenter, boxSize, 0f, resolvedBushMask) != null;
     }
     public bool CanPlant(Vector3Int cell)
     {
@@ -492,30 +648,168 @@ public class FarmInputController : MonoBehaviour
         }
     }
 
-    private void Hoe()
+    private bool TryGetActiveToolConfig(out ToolConfigEntry config, out ToolConfigDatabase matchedDatabase)
+    {
+        config = null;
+        matchedDatabase = null;
+        InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
+        ItemData activeItem = activeSlot != null && !activeSlot.IsEmpty() ? activeSlot.ItemData : null;
+        if (activeItem == null) return false;
+
+        if (toolConfigDatabases != null && toolConfigDatabases.Count > 0)
+        {
+            string expectedTag = activeItem.ToolType.ToString();
+
+            // Pass 1: Prioritize databases whose ConfigTag matches the item's ToolType.
+            for (int i = 0; i < toolConfigDatabases.Count; i++)
+            {
+                ToolConfigDatabase db = toolConfigDatabases[i];
+                if (db == null || string.IsNullOrWhiteSpace(db.ConfigTag)) continue;
+                if (!string.Equals(db.ConfigTag, expectedTag, StringComparison.OrdinalIgnoreCase)) continue;
+                if (db.TryGetConfig(activeItem, out config))
+                {
+                    matchedDatabase = db;
+                    return true;
+                }
+            }
+
+            // Pass 2: Fallback across all remaining assigned databases.
+            for (int i = 0; i < toolConfigDatabases.Count; i++)
+            {
+                ToolConfigDatabase db = toolConfigDatabases[i];
+                if (db != null && db.TryGetConfig(activeItem, out config))
+                {
+                    matchedDatabase = db;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        ToolConfigDatabase fallbackDb = ToolConfigDatabase.Instance;
+        if (fallbackDb != null && fallbackDb.TryGetConfig(activeItem, out config))
+        {
+            matchedDatabase = fallbackDb;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsWaterCell(Vector3Int cell)
+    {
+        if (groundTileMap == null) return false;
+
+        Vector3 cellCenter = groundTileMap.GetCellCenterWorld(cell);
+
+        if (waterTileMap != null && waterTileMap.HasTile(waterTileMap.WorldToCell(cellCenter)))
+        {
+            return true;
+        }
+
+        Vector2 boxSize = new Vector2(groundTileMap.cellSize.x * 0.85f, groundTileMap.cellSize.y * 0.85f);
+        LayerMask resolvedWaterMask = waterMask.value != 0 ? waterMask : LayerMask.GetMask("Water");
+        if (resolvedWaterMask.value != 0 && Physics2D.OverlapBox(cellCenter, boxSize, 0f, resolvedWaterMask) != null)
+        {
+            return true;
+        }
+
+        Collider2D[] hits = Physics2D.OverlapBoxAll(cellCenter, boxSize, 0f);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D col = hits[i];
+            if (col == null) continue;
+            if (col.CompareTag("Water") || col.gameObject.name.IndexOf("water", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool CanTillCell(Vector3Int cell)
+    {
+        if (groundTileMap == null || groundTileMap.GetTile(cell) == null) return false;
+        if (PlaceableNetworkBridge.IsStructureAtCell(cell)) return false;
+        if (IsWaterCell(cell)) return false;
+        return true;
+    }
+
+    private bool TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)
     {
         Vector3 posWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         posWorld.z = 0f;
         Vector3Int posCell = groundTileMap.WorldToCell(posWorld);
         Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
         Vector3Int distance = posCell - playerCell;
-        Vector2 disWorld = (Vector2)(posWorld - player.transform.position);
 
-        if (CheckDistance(distance))
+        if (!CheckDistance(distance))
         {
-            targetCellHoe = posCell;
-            if (!PlaceableNetworkBridge.IsStructureAtCell(targetCellHoe))
+            originCell = default;
+            swingDirection = Vector2.zero;
+            return false;
+        }
+
+        originCell = posCell;
+        swingDirection = (Vector2)(posWorld - player.transform.position);
+        return true;
+    }
+
+    private static void ResolveToolCells(
+        ToolConfigEntry toolConfig,
+        Vector3Int originCell,
+        Vector2 swingDirection,
+        List<Vector3Int> results)
+    {
+        if (toolConfig == null || toolConfig.IsSingleCenterTile())
+        {
+            results.Clear();
+            results.Add(originCell);
+            return;
+        }
+
+        toolConfig.GetTargetCells(originCell, swingDirection, results);
+    }
+
+    private void Hoe()
+    {
+        if (playerMovement.isUsingHoe) return;
+
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
+        TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
+        ResolveToolCells(toolConfig, originCell, swingDirection, targetCellsHoe);
+
+        _rippleFootprintBuffer.Clear();
+        _rippleFootprintBuffer.AddRange(targetCellsHoe);
+        _rippleValidBuffer.Clear();
+
+        // Exclude cells that have no ground tile, are water, or are occupied by structures.
+        for (int i = targetCellsHoe.Count - 1; i >= 0; i--)
+        {
+            Vector3Int cell = targetCellsHoe[i];
+            if (!CanTillCell(cell))
             {
-                playerMovement.TryUseHoe(disWorld);
+                targetCellsHoe.RemoveAt(i);
             }
+            else
+            {
+                _rippleValidBuffer.Add(cell);
+            }
+        }
+
+        if (targetCellsHoe.Count == 0) return;
+
+        float staminaCost = toolConfig != null ? toolConfig.StaminaCost : 2f;
+        if (playerMovement.TryUseHoe(swingDirection))
+        {
+            pendingHoeStaminaCost = staminaCost;
+            TriggerToolRipple(matchedDb, originCell, _rippleFootprintBuffer, swingDirection, _rippleValidBuffer, RipplePatternMode.RadialExpand);
         }
         else
         {
-            targetCellHoe = playerCell + Offset(playerMovement.FacingDirection); 
-            if (!PlaceableNetworkBridge.IsStructureAtCell(targetCellHoe))
-            {
-                playerMovement.TryUseHoe(playerMovement.FacingDirection);
-            }
+            targetCellsHoe.Clear();
         }
     }
 
@@ -597,29 +891,34 @@ public class FarmInputController : MonoBehaviour
     {
         if (!CanProcessLocalInput()) return;
         if (isWatering) return;
-        Vector3 posWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-        posWorld.z = 0f;
-        Vector3Int posCell = groundTileMap.WorldToCell(posWorld);
-        Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
-        Vector3Int distance = posCell - playerCell;
-        Vector2 disWorld = (Vector2)(posWorld - player.transform.position);
-        Vector3 targetWorldWater;
-        if (CheckDistance(distance))
+
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
+        TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
+        ResolveToolCells(toolConfig, originCell, swingDirection, targetCellsWater);
+
+        _rippleFootprintBuffer.Clear();
+        _rippleFootprintBuffer.AddRange(targetCellsWater);
+        _rippleValidBuffer.Clear();
+
+        for (int i = targetCellsWater.Count - 1; i >= 0; i--)
         {
-            targetCellWater = posCell;
-            targetWorldWater = groundTileMap.GetCellCenterWorld(targetCellWater);
+            Vector3Int cell = targetCellsWater[i];
+            if (!SoilManager.Instance.CanWater(cell))
+            {
+                targetCellsWater.RemoveAt(i);
+            }
+            else
+            {
+                _rippleValidBuffer.Add(cell);
+            }
         }
-        else
-        {
-            targetCellWater = playerCell + Offset(playerMovement.FacingDirection);
-            targetWorldWater = groundTileMap.GetCellCenterWorld(targetCellWater);
-        }
-        if (SoilManager.Instance.CanWater(targetCellWater))
-        {
-            isWatering = true;
-            if (CheckDistance(distance)) playerMovement.UsingWater(disWorld);
-            else playerMovement.UsingWater(playerMovement.FacingDirection);
-        }
+
+        if (targetCellsWater.Count == 0) return;
+
+        isWatering = true;
+        pendingWaterStaminaCost = toolConfig != null ? toolConfig.StaminaCost : 2f;
+        TriggerToolRipple(matchedDb, originCell, _rippleFootprintBuffer, swingDirection, _rippleValidBuffer, RipplePatternMode.RadialExpand);
+        playerMovement.UsingWater(swingDirection);
     }
 
     public void Harvest()
@@ -746,27 +1045,74 @@ public class FarmInputController : MonoBehaviour
     public void Axe()
     {
         if (!CanProcessLocalInput()) return;
-        Vector3 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-        mousePos.z = 0;
-        Vector3Int mouseCell = groundTileMap.WorldToCell(mousePos);
-        Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
-        Vector3Int distance = mouseCell - playerCell;
-        bool isRange = CheckDistance(distance);
-        Collider2D hit = Physics2D.OverlapPoint(mousePos, treeMask);
-        if(isRange && hit != null)
+        if (playerMovement.isUsingAxe) return;
+
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
+        TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
+        ResolveToolCells(toolConfig, originCell, swingDirection, _areaCellsBuffer);
+
+        List<Tree> matchedTrees = new List<Tree>();
+        HashSet<Tree> seenTrees = new HashSet<Tree>();
+        _rippleValidBuffer.Clear();
+        Vector2 boxSize = new Vector2(groundTileMap.cellSize.x * 0.9f, groundTileMap.cellSize.y * 0.9f);
+
+        for (int i = 0; i < _areaCellsBuffer.Count; i++)
         {
-                playerMovement.UsingAxe((Vector2)(mousePos - player.transform.position), hit.transform.position);
-                Tree tree = hit.GetComponent<Tree>();
-                if(tree == null) return;
-                Vector3Int treecell = groundTileMap.WorldToCell(tree.transform.position);
-                // [MP-HOOK] Route tree chopping to server in multiplayer.
-                if (TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge))
+            Vector3Int cell = _areaCellsBuffer[i];
+            if (SoilManager.Instance.treeCells.TryGetValue(cell, out Tree registeredTree) &&
+                registeredTree != null && !registeredTree.IsFelled)
+            {
+                _rippleValidBuffer.Add(cell);
+                if (seenTrees.Add(registeredTree))
                 {
-                    bridge?.RequestHitTree(treecell);
-                    return;
+                    matchedTrees.Add(registeredTree);
                 }
-                tree.Hit();
+            }
+
+            if (treeMask.value != 0)
+            {
+                Vector3 cellCenter = groundTileMap.GetCellCenterWorld(cell);
+                Collider2D[] hits = Physics2D.OverlapBoxAll(cellCenter, boxSize, 0f, treeMask);
+                for (int h = 0; h < hits.Length; h++)
+                {
+                    Collider2D col = hits[h];
+                    if (col == null || col.isTrigger) continue;
+
+                    Tree hitTree = col.GetComponentInParent<Tree>();
+                    if (hitTree != null && !hitTree.IsFelled)
+                    {
+                        _rippleValidBuffer.Add(cell);
+                        if (seenTrees.Add(hitTree))
+                        {
+                            matchedTrees.Add(hitTree);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (matchedTrees.Count == 0) return;
+
+        pendingAxeStaminaCost = toolConfig != null ? toolConfig.StaminaCost : 4f;
+        int axeDamage = toolConfig != null && toolConfig.ResourceDamage > 0 ? toolConfig.ResourceDamage : 35;
+
+        TriggerToolRipple(matchedDb, originCell, _areaCellsBuffer, swingDirection, _rippleValidBuffer, RipplePatternMode.RadialExpand);
+        playerMovement.UsingAxe(swingDirection, matchedTrees[0].transform.position);
+
+        bool useNetwork = TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge);
+        for (int i = 0; i < matchedTrees.Count; i++)
+        {
+            Tree tree = matchedTrees[i];
+            Vector3Int treecell = groundTileMap.WorldToCell(tree.transform.position);
+            if (useNetwork)
+            {
+                bridge?.RequestHitTree(treecell, axeDamage);
+            }
+            else
+            {
+                tree.Hit(player.gameObject, axeDamage);
                 SoilManager.Instance.OnHit(treecell, tree);
+            }
         }
     }
 
@@ -783,85 +1129,147 @@ public class FarmInputController : MonoBehaviour
             return;
         }
 
-        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-        mouseWorld.z = 0f;
-        Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
-        Vector3Int playerCell = groundTileMap.WorldToCell(player.transform.position);
-        Vector3Int distance = mouseCell - playerCell;
-        bool isRange = CheckDistance(distance);
-        if (isRange)
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
+        TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
+        ResolveToolCells(toolConfig, originCell, swingDirection, _areaCellsBuffer);
+
+        List<Rock> matchedRocks = new List<Rock>();
+        HashSet<Rock> seenRocks = new HashSet<Rock>();
+        _rippleValidBuffer.Clear();
+
+        for (int i = 0; i < _areaCellsBuffer.Count; i++)
         {
-            if (SoilManager.Instance.rockCells.TryGetValue(mouseCell, out Rock rock))
+            Vector3Int cell = _areaCellsBuffer[i];
+            if (SoilManager.Instance.rockCells.TryGetValue(cell, out Rock rock))
             {
                 if (rock == null || rock.IsBroken)
                 {
-                    SoilManager.Instance.rockCells.Remove(mouseCell);
-                    return;
+                    SoilManager.Instance.rockCells.Remove(cell);
+                    continue;
                 }
 
-                Vector3 rockPos = rock.transform.position;
-                Vector3Int rockcell = groundTileMap.WorldToCell(rockPos);
-                ItemData pickaxeItem = hotbarController != null && hotbarController.SelectedSlot != null && !hotbarController.SelectedSlot.IsEmpty()
-                    ? hotbarController.SelectedSlot.ItemData
-                    : null;
-                ResolvedMiningProfile miningProfile = MiningStatResolver.Resolve(pickaxeItem, CharacterStats.Instance);
-
-                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), rockPos, miningProfile.AnimationSpeed);
-                // [MP-HOOK] Route rock mining to server in multiplayer.
-                if (TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge))
+                _rippleValidBuffer.Add(cell);
+                if (seenRocks.Add(rock))
                 {
-                    bridge?.RequestHitRock(rockcell);
-                    return;
-                }
-                rock.Hit(
-                    player.gameObject,
-                    pickaxeItem,
-                    miningProfile.ToolTier,
-                    miningProfile.MiningDamage,
-                    miningProfile.Luck,
-                    miningProfile.MiningYieldBonus);
-                if (rock == null || rock.IsBroken)
-                {
-                    SoilManager.Instance.OnHitRock(rockcell);
+                    matchedRocks.Add(rock);
                 }
             }
-            // [MP-HOOK] Allow Pickaxe to remove placed structures back into item drops.
-            else if (PlaceableNetworkBridge.IsStructureAtCell(mouseCell))
+        }
+
+        if (matchedRocks.Count > 0)
+        {
+            ItemData pickaxeItem = hotbarController != null && hotbarController.SelectedSlot != null && !hotbarController.SelectedSlot.IsEmpty()
+                ? hotbarController.SelectedSlot.ItemData
+                : null;
+            ResolvedMiningProfile miningProfile = MiningStatResolver.Resolve(pickaxeItem, CharacterStats.Instance);
+
+            pendingPickaxeStaminaCost = toolConfig != null ? toolConfig.StaminaCost : 4f;
+            int pickaxeDamage = toolConfig != null && toolConfig.ResourceDamage > 0
+                ? toolConfig.ResourceDamage
+                : miningProfile.MiningDamage;
+
+            TriggerToolRipple(matchedDb, originCell, _areaCellsBuffer, swingDirection, _rippleValidBuffer, RipplePatternMode.RadialExpand);
+            playerMovement.UsingPickaxe(swingDirection, matchedRocks[0].transform.position, miningProfile.AnimationSpeed);
+
+            bool useNetwork = TryUseNetworkResourceBridge(out WorldResourceNetworkBridge bridge);
+            for (int i = 0; i < matchedRocks.Count; i++)
             {
-                Vector3 cellCenter = groundTileMap.GetCellCenterWorld(mouseCell);
-                playerMovement.UsingPickaxe((Vector2)(mouseWorld - player.transform.position), cellCenter);
-                PlaceableNetworkBridge bridge = PlaceableNetworkBridge.Instance != null
-                    ? PlaceableNetworkBridge.Instance
-                    : FindFirstObjectByType<PlaceableNetworkBridge>();
-                bridge?.RequestRemoveStructure(mouseCell);
+                Rock rock = matchedRocks[i];
+                Vector3Int rockcell = groundTileMap.WorldToCell(rock.transform.position);
+                if (useNetwork)
+                {
+                    bridge?.RequestHitRock(rockcell, pickaxeDamage);
+                }
+                else
+                {
+                    rock.Hit(
+                        player.gameObject,
+                        pickaxeItem,
+                        miningProfile.ToolTier,
+                        pickaxeDamage,
+                        miningProfile.Luck,
+                        miningProfile.MiningYieldBonus);
+                    if (rock == null || rock.IsBroken)
+                    {
+                        SoilManager.Instance.OnHitRock(rockcell);
+                    }
+                }
             }
+        }
+        // [MP-HOOK] Allow Pickaxe to remove placed structures back into item drops.
+        else if (PlaceableNetworkBridge.IsStructureAtCell(originCell))
+        {
+            Vector3 cellCenter = groundTileMap.GetCellCenterWorld(originCell);
+            pendingPickaxeStaminaCost = toolConfig != null ? toolConfig.StaminaCost : 4f;
+            _rippleValidBuffer.Clear();
+            _rippleValidBuffer.Add(originCell);
+            TriggerToolRipple(matchedDb, originCell, _areaCellsBuffer, swingDirection, _rippleValidBuffer, RipplePatternMode.RadialExpand);
+            playerMovement.UsingPickaxe(swingDirection, cellCenter);
+            PlaceableNetworkBridge bridge = PlaceableNetworkBridge.Instance != null
+                ? PlaceableNetworkBridge.Instance
+                : FindFirstObjectByType<PlaceableNetworkBridge>();
+            bridge?.RequestRemoveStructure(originCell);
         }
     }
 
     public void OnWaterAnimationComplete()
     {
         if (!CanProcessLocalInput()) return;
-        // [MP-HOOK] Route watering to server in multiplayer.
-        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        if (targetCellsWater.Count == 0)
         {
-            bridge?.RequestWater(targetCellWater);
             isWatering = false;
             return;
         }
-        SoilManager.Instance.WaterSoil(targetCellWater);
+
+        // [MP-HOOK] Route watering to server in multiplayer.
+        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        {
+            for (int i = 0; i < targetCellsWater.Count; i++)
+            {
+                bridge?.RequestWater(targetCellsWater[i]);
+            }
+            targetCellsWater.Clear();
+            isWatering = false;
+            return;
+        }
+
+        for (int i = 0; i < targetCellsWater.Count; i++)
+        {
+            SoilManager.Instance.WaterSoil(targetCellsWater[i]);
+        }
+        targetCellsWater.Clear();
         isWatering = false;
     }
 
     public void OnHoeAnimationComplete()
     {
         if (!CanProcessLocalInput()) return;
+        if (targetCellsHoe.Count == 0) return;
+
         // [MP-HOOK] Route tilling to server in multiplayer.
         if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
         {
-            bridge?.RequestTill(targetCellHoe);
+            for (int i = 0; i < targetCellsHoe.Count; i++)
+            {
+                Vector3Int cell = targetCellsHoe[i];
+                if (CanTillCell(cell))
+                {
+                    bridge?.RequestTill(cell);
+                }
+            }
+            targetCellsHoe.Clear();
             return;
         }
-        SoilManager.Instance.Tilled(targetCellHoe);
+
+        for (int i = 0; i < targetCellsHoe.Count; i++)
+        {
+            Vector3Int cell = targetCellsHoe[i];
+            if (CanTillCell(cell))
+            {
+                SoilManager.Instance.Tilled(cell);
+            }
+        }
+        targetCellsHoe.Clear();
     }
 
     private Vector3Int Offset(Vector2 direction)
@@ -990,12 +1398,16 @@ public class FarmInputController : MonoBehaviour
                 Debug.LogWarning("[FarmInputController] Multiplayer is active, but PlaceableNetworkBridge is missing or not spawned! Attach PlaceableNetworkBridge to WorldNetworkBridges in Main.unity.");
                 return;
             }
+            LastPlacementFrame = Time.frameCount;
             bridge.RequestPlaceStructure(mouseCell, activeSlot.ItemData, groundTileMap);
+            if (highlightTileMap != null) highlightTileMap.ClearAllTiles();
+            _wasShowingHighlight = false;
             return;
         }
 
         if (bridge != null && bridge.RequestPlaceStructure(mouseCell, activeSlot.ItemData, groundTileMap))
         {
+            LastPlacementFrame = Time.frameCount;
             if (inventory != null && hotbarController != null)
             {
                 inventory.RemoveItemFromSlot(hotbarController.SelectedSlotIndex, 1);
@@ -1006,6 +1418,7 @@ public class FarmInputController : MonoBehaviour
             }
             UpdateCurrentTool();
             if (highlightTileMap != null) highlightTileMap.ClearAllTiles();
+            _wasShowingHighlight = false;
         }
     }
 

@@ -10,23 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ee93d97646142e47ada4245ac9c76bc, type: 3}
-  m_Name: Shovel
+  m_Name: Golden Watering Can
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemID: shovel
-  itemName: "X\u1EBBng (Shovel)"
-  description: "X\u1EBBng S\u1EAFt \u0111\xE0o \u0111\u1EA5t, b\u1EE9ng c\xE2y v\xE0
-    d\u1ECDn d\u1EB9p n\xF4ng tr\u1EA1i."
-  icon: {fileID: 57591053551863209, guid: 28780a5d39adca4429070e713ac869f7, type: 3}
+  itemID: golden_watering_can
+  itemName: "B\xECnh T\u01B0\u1EDBi V\xE0ng (Golden Watering Can)"
+  description: "B\xECnh t\u01B0\u1EDBi n\u01B0\u1EDBc \u0111\u01B0\u1EE3c n\xE2ng
+    c\u1EA5p t\u0103ng c\u01B0\u1EDDng kh\u1EA3 n\u0103ng t\u01B0\u1EDBi n\u01B0\u1EDBc."
+  icon: {fileID: 4250081291116011537, guid: 7294d3e62d57fbc46b5e5f0434f3ba0c, type: 3}
   itemType: 5
-  toolType: 2
+  toolType: 5
   cropId: 
   cropData: {fileID: 0}
   fertilizerType: 0
   rodData: {fileID: 0}
+  weaponData: {fileID: 0}
+  miningToolData: {fileID: 0}
+  equipmentData: {fileID: 0}
   animationTrigger: 
   placeableType: 0
   placeablePrefab: {fileID: 0}
   maxStack: 1
-  buyPrice: 30
-  sellPrice: 15
+  buyPrice: 650
+  sellPrice: 500
   canSell: 1
