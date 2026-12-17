@@ -64,7 +64,9 @@ public class MineMapGenerator : MonoBehaviour
         MineMapData mapData = floorData.MapData;
         Transform parent = mapRootContainer != null ? mapRootContainer : transform;
 
-        currentMapInstance = Instantiate(mapData.MapPrefab, Vector3.zero, Quaternion.identity, parent);
+        // [MP-HOOK] BF-13: in co-op the mine scene is shifted away from the farm (zero offset in Play Solo).
+        Vector3 mapOrigin = LocalAreaTransition.GetAreaOffset(gameObject.scene);
+        currentMapInstance = Instantiate(mapData.MapPrefab, mapOrigin, Quaternion.identity, parent);
         currentMapInstance.name = $"{mapData.MapPrefab.name}_Floor{floorData.FloorNumber}";
         currentMapInstance.CollectSpawnPoints();
 

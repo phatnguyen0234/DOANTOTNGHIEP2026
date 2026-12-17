@@ -82,7 +82,7 @@ public class MineEntrance : MonoBehaviour, IInteractable
     public void EnterMine(int startFloor)
     {
         if (isEntering) return;
-        // [MP-HOOK] BF-11: check before saving; co-op sessions cannot change scenes until S5-T1.
+        // [MP-HOOK] BF-11: check before saving.
         if (IsSceneChangeBlocked()) return;
         isEntering = true;
 
@@ -98,14 +98,22 @@ public class MineEntrance : MonoBehaviour, IInteractable
             SaveManager.Instance.SaveGame();
         }
 
-        // [MP-HOOK] BF-11: networked sessions must load through NetworkSceneManager, otherwise the player avatar is destroyed.
-        if (!NetworkSceneTransition.LoadScene(mineSceneName))
+        // [MP-HOOK] BF-11 / BF-13: networked sessions must not use SceneManager.LoadScene (the avatar would be destroyed).
+        // Co-op loads the mine for this player only and returns them in front of this entrance.
+        bool isLocalArea = LocalAreaTransition.ShouldUseLocalAreas();
+        if (!NetworkSceneTransition.LoadScene(mineSceneName, GetReturnSpawnPosition()) || isLocalArea)
         {
+            // Co-op keeps Main.unity (and this entrance) loaded, so allow entering again after coming back.
             isEntering = false;
         }
     }
 
-    // [MP-HOOK] BF-11: same warning as AreaSwitch when the session cannot change scenes (clients / co-op until S5-T1).
+    private Vector3 GetReturnSpawnPosition()
+    {
+        return returnSpawnPoint != null ? returnSpawnPoint.position : transform.position + Vector3.down * 1.5f;
+    }
+
+    // [MP-HOOK] BF-11: same warning as AreaSwitch when the session cannot change scenes.
     private bool IsSceneChangeBlocked()
     {
         if (NetworkSceneTransition.CanLoadScene(out string blockedReason)) return false;

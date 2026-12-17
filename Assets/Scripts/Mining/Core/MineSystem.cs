@@ -322,8 +322,20 @@ public class MineSystem : MonoBehaviour
             ? "Main"
             : MineTransitionContext.ReturnSceneName;
 
-        // [MP-HOOK] BF-11: networked sessions must load through NetworkSceneManager, otherwise the player avatar is destroyed.
+        // [MP-HOOK] BF-11 / BF-13: networked sessions must not use SceneManager.LoadScene (the avatar would be destroyed).
+        bool leavesLocalArea = LocalAreaTransition.IsInArea;
         NetworkSceneTransition.LoadScene(returnScene);
+        if (leavesLocalArea)
+        {
+            // Co-op does not reload Main.unity, so MineEntrance.Start / SaveManager.LoadGame never consume these flags,
+            // and PlayerMovement.OnSceneLoaded never clears the exit / knockout movement locks.
+            MineTransitionContext.ClearReturnFlags();
+            if (player != null)
+            {
+                player.SetFacingDirection(Vector2.down);
+                player.ResetMovementLocks();
+            }
+        }
     }
 
     private void SubscribeCurrentFloorRocks(List<Rock> rocks)
@@ -607,12 +619,13 @@ public class MineSystem : MonoBehaviour
         RanchFeedback.Text(pos, "Túi đồ đã đầy!", RanchFeedback.Warn);
     }
 
-    private static void ClearLeftoverWorldItems()
+    private void ClearLeftoverWorldItems()
     {
         WorldItem[] leftovers = FindObjectsByType<WorldItem>(FindObjectsInactive.Include);
         for (int i = 0; i < leftovers.Length; i++)
         {
-            if (leftovers[i] != null)
+            // [MP-HOOK] BF-13: in co-op Main.unity stays loaded; only clear drops of the mine scene, never farm drops.
+            if (leftovers[i] != null && leftovers[i].gameObject.scene == gameObject.scene)
             {
                 Destroy(leftovers[i].gameObject);
             }

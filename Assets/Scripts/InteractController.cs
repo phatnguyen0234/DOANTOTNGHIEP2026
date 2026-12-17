@@ -51,7 +51,8 @@ public class InteractController : MonoBehaviour
             return;
         }
 
-        if (_mainCamera == null) _mainCamera = Camera.main;
+        // [MP-HOOK] BF-13: the farm camera is switched off inside a co-op area; use the area camera instead.
+        if (_mainCamera == null || !_mainCamera.isActiveAndEnabled) _mainCamera = Camera.main;
         if (_mainCamera == null) return;
 
         Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
