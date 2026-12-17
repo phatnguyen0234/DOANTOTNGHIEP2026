@@ -95,6 +95,8 @@ public class SkillProgressionSystem : MonoBehaviour
         if (leveledUp)
         {
             OnSkillLevelChanged?.Invoke(skillType, lv);
+            // [SFX-HOOK] Play level-up chime only on genuine skill level increase.
+            SFXManager.Instance?.PlayLocal(SFXId.LevelUp);
         }
     }
 

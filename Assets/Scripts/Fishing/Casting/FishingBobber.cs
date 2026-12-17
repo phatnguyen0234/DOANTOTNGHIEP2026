@@ -130,6 +130,8 @@ public class FishingBobber : MonoBehaviour
     public void PlayBiteNibbleAnimation()
     {
         StopAllCoroutines();
+        // [SFX-HOOK] Play bite sound once per bite event (local to fishing player).
+        SFXManager.Instance?.PlayLocal(SFXId.Bite);
         StartCoroutine(BiteNibbleRoutine());
     }
 

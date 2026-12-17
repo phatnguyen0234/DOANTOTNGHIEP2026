@@ -267,6 +267,8 @@ public class TimeManager : MonoBehaviour
         {
             SaveManager.Instance.SaveGame();
         }
+        // [SFX-HOOK] Play morning day-transition jingle after genuine sleep/day advance.
+        SFXManager.Instance?.PlayLocal(SFXId.DayTransition);
     }
 
     // [MP-HOOK] Applies server-replicated time and day on remote clients.
@@ -284,6 +286,8 @@ public class TimeManager : MonoBehaviour
             {
                 onNewDay?.Invoke();
                 CheckAndTriggerHoliday();
+                // [SFX-HOOK] Play morning day-transition jingle on clients when day genuinely advances.
+                SFXManager.Instance?.PlayLocal(SFXId.DayTransition);
             }
         }
 

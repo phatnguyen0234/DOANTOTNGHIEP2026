@@ -395,7 +395,7 @@ public class MineMapGenerator : MonoBehaviour
             Vector3 worldPos = map.GetCellCenterWorld(cells[i]);
             Rock instance = Instantiate(prefab, worldPos, Quaternion.identity, map.transform);
             // Quặng: độ bền của prefab là mức tối thiểu (quặng quý cứng hơn quặng thường trên cùng tầng)
-            int finalDurability = usePrefabDurabilityAsMinimum ? Mathf.Max(durability, prefab.MaxHits) : durability;
+            int finalDurability = usePrefabDurabilityAsMinimum ? Mathf.Max(durability, prefab.MaxHp) : durability;
             instance.Configure(dropTableOverride, finalDurability);
 
             spawnedOutput?.Add(instance);

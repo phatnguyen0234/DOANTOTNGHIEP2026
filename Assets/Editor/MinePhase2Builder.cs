@@ -82,7 +82,7 @@ public static class MinePhase2Builder
             Rock rock = root.AddComponent<Rock>();
             SerializedObject so = new SerializedObject(rock);
             so.FindProperty("dropTable").objectReferenceValue = dropTable;
-            so.FindProperty("maxHits").intValue = Mathf.Max(1, durability);
+            so.FindProperty("maxHp").intValue = Mathf.Max(1, durability);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, assetPath);

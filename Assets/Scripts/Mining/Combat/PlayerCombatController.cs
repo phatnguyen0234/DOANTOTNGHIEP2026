@@ -122,6 +122,8 @@ public class PlayerCombatController : MonoBehaviour
 
         SpawnSlashVisual(playerPos + direction * (profile.Reach * 0.45f), direction, profile);
         OnAttackPerformed?.Invoke(weapon, direction);
+        // [SFX-HOOK] Play sword swing sound on attack execution.
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.SwordSwing, playerPos);
 
         Vector2 hitboxCenter = playerPos + direction * (profile.Reach * 0.65f);
         float angleDeg = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -163,6 +165,8 @@ public class PlayerCombatController : MonoBehaviour
             if (target.TakeDamage(dmgInfo))
             {
                 OnTargetHit?.Invoke(target, dmgInfo);
+                // [SFX-HOOK] Play enemy hit sound on confirmed damage.
+                SFXManager.Instance?.PlayWorld(SFXId.EnemyHit, target.Transform.position);
             }
         }
 

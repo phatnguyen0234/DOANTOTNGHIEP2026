@@ -99,11 +99,15 @@ public class ShippingBin : MonoBehaviour, IInteractable
 
                         Debug.Log($"Tossed 1x {heldItem.ItemName} into the Shipping Bin.");
                     }
+                    // [SFX-HOOK] Play bin deposit sound after item is successfully deposited.
+                    SFXManager.Instance?.PlayWorldNetworked(SFXId.BinDeposit, transform.position);
                 }
             }
             else
             {
                 Debug.LogWarning("This item cannot be shipped!");
+                // [SFX-HOOK] Play error sound when trying to ship non-sellable item.
+                SFXManager.Instance?.PlayError();
             }
         }
         else
@@ -170,6 +174,11 @@ public class ShippingBin : MonoBehaviour, IInteractable
         }
 
         playerMoney.AddMoney(dailyTotal);
+        // [SFX-HOOK] Play coin payout sound in solo mode when gold is awarded.
+        if (dailyTotal > 0)
+        {
+            SFXManager.Instance?.PlayLocal(SFXId.CoinPayout);
+        }
         Debug.Log($"TOTAL DAILY INCOME: {dailyTotal}G");
         pendingShipments.Clear();
     }

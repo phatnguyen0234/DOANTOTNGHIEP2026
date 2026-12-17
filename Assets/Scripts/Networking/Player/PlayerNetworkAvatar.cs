@@ -335,4 +335,45 @@ public class PlayerNetworkAvatar : NetworkBehaviour
         }
         return null;
     }
+
+    // [SFX-HOOK] Transient positional world SFX broadcast (owner-excluded, server-validated & rate-limited).
+    private float _nextAllowedWorldSfxServerTime;
+    private const float WorldSfxServerMinInterval = 0.04f;
+    private const float WorldSfxMaxOriginDistance = 25f;
+
+    public void BroadcastWorldSfx(SFXId id, Vector3 worldPos)
+    {
+        if (!IsOwner || !IsSpawned || id == SFXId.None) return;
+        if (SFXManager.Instance != null && !SFXManager.Instance.IsNetworkWorldAllowed(id)) return;
+        PlayWorldSfxServerRpc((byte)id, new Vector2(worldPos.x, worldPos.y));
+    }
+
+    [ServerRpc]
+    private void PlayWorldSfxServerRpc(byte sfxIdByte, Vector2 worldPos)
+    {
+        if (!Enum.IsDefined(typeof(SFXId), sfxIdByte)) return;
+        SFXId sfxId = (SFXId)sfxIdByte;
+        if (sfxId == SFXId.None) return;
+        if (SFXManager.Instance != null && !SFXManager.Instance.IsNetworkWorldAllowed(sfxId)) return;
+
+        float now = Time.unscaledTime;
+        if (now < _nextAllowedWorldSfxServerTime) return;
+        _nextAllowedWorldSfxServerTime = now + WorldSfxServerMinInterval;
+
+        if (Vector2.Distance(worldPos, transform.position) > WorldSfxMaxOriginDistance)
+        {
+            worldPos = transform.position;
+        }
+
+        PlayWorldSfxClientRpc(sfxIdByte, worldPos);
+    }
+
+    [ClientRpc]
+    private void PlayWorldSfxClientRpc(byte sfxIdByte, Vector2 worldPos)
+    {
+        if (IsOwner) return;
+        if (SFXManager.Instance == null) return;
+        if (LocalInstance != null && LocalInstance.gameObject.scene != gameObject.scene) return;
+        SFXManager.Instance.PlayWorld((SFXId)sfxIdByte, new Vector3(worldPos.x, worldPos.y, 0f));
+    }
 }
