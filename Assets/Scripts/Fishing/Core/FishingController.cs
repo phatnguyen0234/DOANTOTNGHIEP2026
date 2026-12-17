@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 // Nhạc trưởng điều phối toàn bộ hệ thống câu cá (Fishing System Coordinator)
@@ -98,7 +99,10 @@ public class FishingController : MonoBehaviour
 
     private void ResolveDependencies()
     {
-        if (PlayerMovement.instance != null) playerMovement = PlayerMovement.instance;
+        // [MP-HOOK] In multiplayer, bind to the local owner's PlayerMovement rather than static/remote instances.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && PlayerNetworkAvatar.LocalInstance != null)
+            playerMovement = PlayerNetworkAvatar.LocalInstance.PlayerMovement;
+        else if (PlayerMovement.instance != null) playerMovement = PlayerMovement.instance;
         else if (playerMovement == null) playerMovement = FindAnyObjectByType<PlayerMovement>();
         if (castingController == null) castingController = GetComponentInChildren<CastingController>();
         if (waterDetector == null) waterDetector = GetComponentInChildren<WaterDetector>();

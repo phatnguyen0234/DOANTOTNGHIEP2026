@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Unity.Netcode;
 using BlitzyUI;
 
 public class RecipeBookItemController : MonoBehaviour
@@ -15,16 +16,26 @@ public class RecipeBookItemController : MonoBehaviour
     [Tooltip("Reference to HotbarController to check the currently selected slot")]
     [SerializeField] private HotbarController hotbarController;
 
+    private PlayerNetworkAvatar _networkAvatar;
+
     private void Awake()
     {
+        _networkAvatar = GetComponentInParent<PlayerNetworkAvatar>();
         if (hotbarController == null)
         {
-            hotbarController = FindAnyObjectByType<HotbarController>();
+            hotbarController = _networkAvatar != null && _networkAvatar.HotbarController != null
+                ? _networkAvatar.HotbarController
+                : FindAnyObjectByType<HotbarController>();
         }
     }
 
     private void Update()
     {
+        // [MP-HOOK] Only the local owner's avatar should process DataBook input in co-op.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening &&
+            _networkAvatar != null && !_networkAvatar.IsOwner)
+            return;
+
         // Check for Right Mouse Button click
         if (Input.GetMouseButtonDown(1))
         {

@@ -467,6 +467,8 @@ public class SoilManager : MonoBehaviour
             {
                 groundTileMap.SetTile(pos, originTile);
             }
+            cell.originTile = null;
+            cell.originTileName = null;
             if (fertilizerTileMap != null)
             {
                 fertilizerTileMap.SetTile(pos, null);

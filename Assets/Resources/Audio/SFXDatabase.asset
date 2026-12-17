@@ -277,7 +277,7 @@ MonoBehaviour:
     clipFileName: sfx_rock_break.ogg
     clip: {fileID: 8300000, guid: 10c80f5aea54fa249bc608dca7df9be4, type: 3}
     category: 5
-    baseVolume: 0.72
+    baseVolume: 0
     pitchRange: {x: 0.95, y: 1.05}
     volumeVariationRange: {x: 0.95, y: 1}
     cooldown: 0.1
@@ -524,11 +524,11 @@ MonoBehaviour:
     clipFileName: sfx_footstep_grass.ogg
     clip: {fileID: 8300000, guid: df41d43b518fd664cb7db110d27aac75, type: 3}
     category: 9
-    baseVolume: 0
+    baseVolume: 0.095
     pitchRange: {x: 0.1, y: 0.15}
     volumeVariationRange: {x: 0.92, y: 1}
     cooldown: 0.18
-    priority: 66
+    priority: 70
     maxSimultaneousVoices: 4
     isSpatial: 1
     maxDistance: 14
@@ -550,7 +550,7 @@ MonoBehaviour:
     clipFileName: sfx_footstep_stone.ogg
     clip: {fileID: 8300000, guid: a940937de875604498a5bada55eea31f, type: 3}
     category: 9
-    baseVolume: 0
+    baseVolume: 0.42
     pitchRange: {x: 0.98, y: 1.02}
     volumeVariationRange: {x: 0.92, y: 1}
     cooldown: 0.18
