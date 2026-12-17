@@ -1,4 +1,5 @@
 using System;
+using Unity.Netcode;
 using UnityEngine;
 
 // Điều khiển logic tích lực (Charging) và ném phao (Casting)
@@ -94,6 +95,7 @@ public class CastingController : MonoBehaviour
     {
         if (!IsCharging) return;
         IsCharging = false;
+        ResolveRodTip();
 
         // Ưu tiên hướng đã ngắm lúc click; fallback theo hướng mặt nhân vật
         Vector2 dir = currentCastDirection.sqrMagnitude > 0.0001f ? currentCastDirection : facingDirection.normalized;
@@ -136,6 +138,7 @@ public class CastingController : MonoBehaviour
         currentRodData = rodData;
         IsCharging = false;
         CurrentPower = 1f;
+        ResolveRodTip();
 
         Vector2 startPos = rodTip != null ? (Vector2)rodTip.position : playerPosition;
         // [SFX-HOOK] Play cast sound when line is released.
@@ -184,6 +187,16 @@ public class CastingController : MonoBehaviour
         if (bobber != null)
         {
             bobber.Retrieve();
+        }
+    }
+
+    // [MP-HOOK] Bind rodTip to the local spawned PlayerNetworkAvatar instead of the static scene Player.
+    private void ResolveRodTip()
+    {
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && PlayerNetworkAvatar.LocalInstance != null)
+        {
+            Transform avatarTransform = PlayerNetworkAvatar.LocalInstance.transform;
+            rodTip = avatarTransform.Find("RobTip") ?? avatarTransform.Find("RodTip") ?? avatarTransform;
         }
     }
 

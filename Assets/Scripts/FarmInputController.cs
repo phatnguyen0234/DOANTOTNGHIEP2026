@@ -1137,7 +1137,7 @@ public class FarmInputController : MonoBehaviour
     public void Pickaxe()
     {
         if (!CanProcessLocalInput()) return;
-        if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null || SoilManager.Instance == null)
+        if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null)
         {
             return;
         }
@@ -1154,22 +1154,46 @@ public class FarmInputController : MonoBehaviour
         List<Rock> matchedRocks = new List<Rock>();
         HashSet<Rock> seenRocks = new HashSet<Rock>();
         _rippleValidBuffer.Clear();
+        LayerMask rockMask = LayerMask.GetMask("Rock");
+        Vector2 boxSize = new Vector2(groundTileMap.cellSize.x * 0.9f, groundTileMap.cellSize.y * 0.9f);
 
         for (int i = 0; i < _areaCellsBuffer.Count; i++)
         {
             Vector3Int cell = _areaCellsBuffer[i];
-            if (SoilManager.Instance.rockCells.TryGetValue(cell, out Rock rock))
+            if (SoilManager.Instance != null && SoilManager.Instance.rockCells.TryGetValue(cell, out Rock rock))
             {
                 if (rock == null || rock.IsBroken)
                 {
                     SoilManager.Instance.rockCells.Remove(cell);
-                    continue;
                 }
-
-                _rippleValidBuffer.Add(cell);
-                if (seenRocks.Add(rock))
+                else
                 {
-                    matchedRocks.Add(rock);
+                    _rippleValidBuffer.Add(cell);
+                    if (seenRocks.Add(rock))
+                    {
+                        matchedRocks.Add(rock);
+                    }
+                }
+            }
+
+            if (rockMask.value != 0)
+            {
+                Vector3 cellCenter = groundTileMap.GetCellCenterWorld(cell);
+                Collider2D[] hits = Physics2D.OverlapBoxAll(cellCenter, boxSize, 0f, rockMask);
+                for (int h = 0; h < hits.Length; h++)
+                {
+                    Collider2D col = hits[h];
+                    if (col == null || col.isTrigger) continue;
+
+                    Rock hitRock = col.GetComponentInParent<Rock>();
+                    if (hitRock != null && !hitRock.IsBroken)
+                    {
+                        _rippleValidBuffer.Add(cell);
+                        if (seenRocks.Add(hitRock))
+                        {
+                            matchedRocks.Add(hitRock);
+                        }
+                    }
                 }
             }
         }
@@ -1209,7 +1233,7 @@ public class FarmInputController : MonoBehaviour
                         miningProfile.MiningYieldBonus);
                     if (rock == null || rock.IsBroken)
                     {
-                        SoilManager.Instance.OnHitRock(rockcell);
+                        SoilManager.Instance?.OnHitRock(rockcell);
                     }
                 }
             }

@@ -377,13 +377,15 @@ public class SoilManagerNetworkBridge : NetworkBehaviour
         FarmCell cell = _soilManager.currentFarmData.GetCell(pos);
         if (cell == null) return;
 
+        // [MP-HOOK] Capture originTileName before ClearSoil clears it so clients can restore the ground tile.
+        string originTileName = cell.originTileName;
         _soilManager.ClearSoil(pos);
-        UpsertCell(pos);
+        UpsertCell(pos, originTileName);
     }
 
     // ==================== SERVER NETWORKLIST HELPERS ====================
 
-    private void UpsertCell(Vector3Int pos)
+    private void UpsertCell(Vector3Int pos, string originTileNameOverride = null)
     {
         if (!IsServer || _soilManager == null || _soilManager.currentFarmData == null) return;
 
@@ -391,6 +393,10 @@ public class SoilManagerNetworkBridge : NetworkBehaviour
         if (cell == null) return;
 
         NetworkSoilTileData netData = CreateNetworkData(cell);
+        if (!string.IsNullOrEmpty(originTileNameOverride))
+        {
+            netData.originTileName = new FixedString64Bytes(originTileNameOverride);
+        }
         for (int i = 0; i < _soilTiles.Count; i++)
         {
             if (_soilTiles[i].x == pos.x && _soilTiles[i].y == pos.y)
