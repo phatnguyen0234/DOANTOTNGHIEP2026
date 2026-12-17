@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -231,7 +232,49 @@ public class PlayerNetworkAvatar : NetworkBehaviour
         if (!IsOwner)
         {
             UpdateAnimatorFromSyncedDirection();
+            UpdateInstancedAreaVisibility();
         }
+    }
+
+    // [MP-HOOK] BF-13: every machine builds its own mine floors (LocalAreaTransition), so a remote avatar standing in
+    // the mine region would walk over a different map here: hide it and make it non-solid until it leaves the region.
+    private readonly List<Renderer> _hiddenRenderers = new List<Renderer>();
+    private readonly List<Collider2D> _disabledColliders = new List<Collider2D>();
+    private bool _isHiddenInInstancedArea;
+
+    private void UpdateInstancedAreaVisibility()
+    {
+        bool shouldHide = LocalAreaTransition.IsInstancedAreaPosition(transform.position);
+        if (shouldHide == _isHiddenInInstancedArea) return;
+        _isHiddenInInstancedArea = shouldHide;
+
+        if (shouldHide)
+        {
+            foreach (Renderer avatarRenderer in GetComponentsInChildren<Renderer>())
+            {
+                if (!avatarRenderer.enabled) continue;
+                avatarRenderer.enabled = false;
+                _hiddenRenderers.Add(avatarRenderer);
+            }
+            foreach (Collider2D avatarCollider in GetComponentsInChildren<Collider2D>())
+            {
+                if (!avatarCollider.enabled) continue;
+                avatarCollider.enabled = false;
+                _disabledColliders.Add(avatarCollider);
+            }
+            return;
+        }
+
+        foreach (Renderer avatarRenderer in _hiddenRenderers)
+        {
+            if (avatarRenderer != null) avatarRenderer.enabled = true;
+        }
+        foreach (Collider2D avatarCollider in _disabledColliders)
+        {
+            if (avatarCollider != null) avatarCollider.enabled = true;
+        }
+        _hiddenRenderers.Clear();
+        _disabledColliders.Clear();
     }
 
     private void UpdateAnimator()

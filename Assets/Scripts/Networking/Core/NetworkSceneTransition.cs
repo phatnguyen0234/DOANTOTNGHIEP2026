@@ -3,19 +3,19 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Single entry point for full scene changes (Main.unity &lt;-&gt; interior scenes). BF-7.
+/// Single entry point for full scene changes (Main.unity &lt;-&gt; interior scenes). BF-7, BF-13.
 /// Offline: plain <see cref="SceneManager.LoadScene(string)"/>.
-/// Networked: the server loads through <see cref="NetworkSceneManager"/> so NGO keeps the player avatars
+/// Play Solo: the server loads through <see cref="NetworkSceneManager"/> so NGO keeps the player avatar
 /// (spawned with DestroyWithScene = false) and spawns the in-scene NetworkObjects of the loaded scene
 /// (WorldNetworkBridges, NetworkPlayerRegistry). A plain SceneManager.LoadScene destroys the avatar and
 /// leaves the reloaded Main.unity bridges unspawned.
-/// Until Sprint 5 (per-player areas, S5-T1) a scene change is only allowed while the host is alone in the session,
-/// because a single-mode network scene load moves every connected client into the same scene.
+/// Co-op (any client, or a Relay / LOCAL host): a single-mode network load would move every player into the
+/// same scene, so the area is loaded for the local player only through <see cref="LocalAreaTransition"/> (BF-13).
 /// </summary>
 public static class NetworkSceneTransition
 {
     /// <summary>
-    /// Returns false (with an English reason for logs) when the current session cannot change scenes yet.
+    /// Returns false (with an English reason for logs) when the current session cannot change scenes.
     /// </summary>
     public static bool CanLoadScene(out string reason)
     {
@@ -26,15 +26,21 @@ public static class NetworkSceneTransition
             return true;
         }
 
+        // [BF-13] Co-op sessions change areas per player; nothing to block.
+        if (LocalAreaTransition.ShouldUseLocalAreas())
+        {
+            return true;
+        }
+
         if (!networkManager.IsServer)
         {
-            reason = "Clients cannot change scenes until per-player areas are implemented (S5-T1).";
+            reason = "Clients can only change scenes through local areas.";
             return false;
         }
 
         if (networkManager.ConnectedClientsIds.Count > 1)
         {
-            reason = "Scene changes are disabled while other players are connected (S5-T1).";
+            reason = "Single-mode scene changes are disabled while other players are connected.";
             return false;
         }
 
@@ -48,9 +54,11 @@ public static class NetworkSceneTransition
     }
 
     /// <summary>
-    /// Loads <paramref name="sceneName"/> in single mode. Returns true when the load has started.
+    /// Loads <paramref name="sceneName"/>. Returns true when the load has started.
+    /// <paramref name="farmReturnPosition"/> is where a co-op player reappears on the farm when leaving the area
+    /// (defaults to the current player position); Play Solo ignores it.
     /// </summary>
-    public static bool LoadScene(string sceneName)
+    public static bool LoadScene(string sceneName, Vector3? farmReturnPosition = null)
     {
         if (!CanLoadScene(out string reason))
         {
@@ -63,6 +71,19 @@ public static class NetworkSceneTransition
         {
             SceneManager.LoadScene(sceneName);
             return true;
+        }
+
+        // [BF-13] Co-op: leaving to the farm unloads the local area; any other scene is entered as a local area.
+        if (LocalAreaTransition.ShouldUseLocalAreas())
+        {
+            if (LocalAreaTransition.IsFarmScene(sceneName))
+            {
+                return LocalAreaTransition.ExitToFarm();
+            }
+
+            Vector3 returnPosition = farmReturnPosition ??
+                (PlayerMovement.instance != null ? PlayerMovement.instance.transform.position : Vector3.zero);
+            return LocalAreaTransition.EnterArea(sceneName, returnPosition);
         }
 
         SceneEventProgressStatus status = networkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);

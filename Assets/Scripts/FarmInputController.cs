@@ -157,6 +157,8 @@ public class FarmInputController : MonoBehaviour
         }
         if (!CanProcessLocalInput()) return;
         if (player == null || !player.gameObject.activeInHierarchy || mainCamera == null) return;
+        // [MP-HOOK] BF-13: farm tools do nothing inside a co-op area (house / store / mine), same as Play Solo where this scene is unloaded.
+        if (LocalAreaTransition.IsInArea) return;
 
         SelectTool();
 

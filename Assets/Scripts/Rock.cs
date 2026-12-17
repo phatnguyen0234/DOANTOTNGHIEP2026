@@ -77,7 +77,9 @@ public class Rock : MonoBehaviour, IDropSource
     public bool Hit(GameObject player, ItemData tool, int toolLevel, int damage, float luck, float yieldBonusChance)
     {
         // [MP-HOOK] In multiplayer, only the Server processes authoritative rock damage & drops.
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer) return false;
+        // BF-13: mine rocks live in this player's local area scene, so every player breaks them locally.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer &&
+            !LocalAreaTransition.IsLocalAreaObject(gameObject)) return false;
         if (isBroken) return false;
 
         if (!hasRestPosition)
