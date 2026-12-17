@@ -12,7 +12,7 @@ public class SaveData
     public FarmData farmData;
     public RanchData ranchData;
     public MineProgressSaveData mineProgressData;
-
+    public CurrentActData currentData;
     // Nội dung các rương (save cũ không có trường này -> danh sách rỗng)
     public List<ChestSaveData> chestData = new List<ChestSaveData>();
 }

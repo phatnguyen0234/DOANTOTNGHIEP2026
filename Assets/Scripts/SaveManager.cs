@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 using System.Collections.Generic;
+using Unity.U2D.Physics;
 
 // Quản lý ghi/đọc file save.json.
 // SaveManager chỉ đặt trong Main.unity (không DontDestroyOnLoad). Để vẫn lưu được khi thoát game ở scene khác
@@ -95,7 +96,15 @@ public class SaveManager : MonoBehaviour
 
         PlayerStamina stamina = player != null ? player.GetComponent<PlayerStamina>() : PlayerStamina.Instance;
         if (stamina == null) stamina = PlayerStamina.Instance;
-
+        int money = 0;
+        if(PlayerMoney.Instance != null)
+        {
+            money = PlayerMoney.Instance.CurrentMoney;
+        }
+        else if(saveData.playerData != null)
+        {
+            money = saveData.playerData.playerMoney;
+        }
         if (PlayerMovement.instance != null && stamina != null)
         {
             // Ở ngoài Main, tọa độ hiện tại không thuộc bản đồ Main -> giữ vị trí/hướng của lần lưu trước
@@ -107,7 +116,9 @@ public class SaveManager : MonoBehaviour
                 position,
                 direction,
                 stamina.CurrentStamina,
-                stamina.Max);
+                stamina.Max, 
+                money
+                );
         }
 
         CharacterStats stats = player != null ? player.GetComponent<CharacterStats>() : CharacterStats.Instance;
@@ -127,7 +138,7 @@ public class SaveManager : MonoBehaviour
             equipment,
             skills);
 
-        if(Inventory.Instance != null)
+        if (Inventory.Instance != null)
         {
             List<InventorySlotData> slotDataList = new List<InventorySlotData>();
             for(int i = 0; i < Inventory.Instance.Slots.Count; i++)
@@ -152,6 +163,11 @@ public class SaveManager : MonoBehaviour
         }
 
         if (RanchManager.Instance != null) saveData.ranchData = RanchManager.Instance.CaptureData();
+
+        if (ActManager.instance != null)
+        {
+            saveData.currentData = ActManager.instance.currentData;
+        }
 
         // Tiến độ hầm mỏ (tầng sâu nhất, mốc thang máy) sống trong dịch vụ tĩnh nên luôn capture được
         saveData.mineProgressData = MineProgressService.CaptureData();
@@ -220,7 +236,10 @@ public class SaveManager : MonoBehaviour
             {
                 PlayerMovement.instance.lastDirection = saveData.playerData.lastDirection;
             }
-
+            if(PlayerMoney.Instance != null && saveData.playerData != null)
+            {
+                PlayerMoney.Instance.LoadMoney(saveData.playerData.playerMoney);
+            }
             CharacterStats stats = player != null ? player.GetComponent<CharacterStats>() : CharacterStats.Instance;
             PlayerHealth health = player != null ? player.GetComponent<PlayerHealth>() : PlayerHealth.Instance;
             PlayerStamina stamina = player != null ? player.GetComponent<PlayerStamina>() : PlayerStamina.Instance;

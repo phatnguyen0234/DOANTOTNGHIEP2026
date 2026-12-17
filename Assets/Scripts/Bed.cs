@@ -192,7 +192,7 @@ public class Bed : MonoBehaviour
             screenText.text = "Zzz...";
             yield return Fade(screenFade.alpha, 1f);
         }
-
+        ActManager.instance.Action(QuestType.Sleep);
         yield return WakeUpRoutine(PlayerMovement.instance);
     }
 

@@ -46718,10 +46718,6 @@ PrefabInstance:
       value: npc_rancher
       objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
-      propertyPath: npcId
-      value: npc_rancher
-      objectReference: {fileID: 0}
-    - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcName
       value: "\xD4ng H\xF9ng - Trang Tr\u1EA1i Ch\u0103n Nu\xF4i"
       objectReference: {fileID: 0}
@@ -70770,6 +70766,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8506622445511760175, guid: cb24498cfd2225644bbc782c2937919c, type: 3}
   m_PrefabInstance: {fileID: 1927677789}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &432834482 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
+  m_PrefabInstance: {fileID: 8774255730544100693}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &433557452 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3294471535889189684, guid: 057788658737ea8439cd4c2743a3ef4a, type: 3}
@@ -93506,6 +93507,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2305226782583606022, guid: efd0fd9e49d5ef742a927632abd63fe3, type: 3}
+      propertyPath: interactKey
+      value: 116
+      objectReference: {fileID: 0}
     - target: {fileID: 3510301380731508848, guid: efd0fd9e49d5ef742a927632abd63fe3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -12.26
@@ -96849,6 +96854,10 @@ PrefabInstance:
     - target: {fileID: 2985477886505360589, guid: f6cbb2948011acf4382e06ea7296f8d5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4671688559091717840, guid: f6cbb2948011acf4382e06ea7296f8d5, type: 3}
+      propertyPath: nextKey
+      value: 116
       objectReference: {fileID: 0}
     - target: {fileID: 4671688559091717840, guid: f6cbb2948011acf4382e06ea7296f8d5, type: 3}
       propertyPath: nameText
@@ -464451,6 +464460,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2208155781156182968, guid: 618eaa2795c3bc445b02ae115ef7c325, type: 3}
+      propertyPath: interactKey
+      value: 116
+      objectReference: {fileID: 0}
     - target: {fileID: 3096059402480921826, guid: 618eaa2795c3bc445b02ae115ef7c325, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.99
@@ -467640,6 +467653,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 322131381301574555, guid: 4f5a8183fec8bd14db715c47269107a1, type: 3}
+      propertyPath: interactKey
+      value: 116
+      objectReference: {fileID: 0}
     - target: {fileID: 1430175561724890880, guid: 4f5a8183fec8bd14db715c47269107a1, type: 3}
       propertyPath: m_Name
       value: Victor
@@ -493506,6 +493523,7 @@ MonoBehaviour:
       lastDirection: {x: 0, y: 0}
       currentStamina: 0
       maxStamina: 0
+      playerMoney: 0
     characterStatsData:
       version: 1
       currentHealth: 100
@@ -493535,6 +493553,11 @@ MonoBehaviour:
       deepestFloorReached: 0
       highestElevatorFloor: 1
       claimedRewardFloors: 
+    currentData:
+      currentActNumber: 1
+      currentQuest: []
+      hasShownIntro: 0
+      isAllActsCompleted: 0
     chestData: []
   itemDatabase: []
 --- !u!4 &1068189016
@@ -507991,12 +508014,39 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8858651515669644399, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
   m_PrefabInstance: {fileID: 8774255730544100693}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 432834482}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f22ebfb5de87504286723cda10f7651, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMoney
+--- !u!114 &1202959773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432834482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 3331360627
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 1
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!1001 &1202963791
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -715593,6 +715643,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8070157089462834143, guid: a5b2d138e2379de49a485666cd7425ce, type: 3}
+      propertyPath: interactKey
+      value: 116
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -715821,10 +715875,9 @@ MonoBehaviour:
   hotbarController: {fileID: 1483869549}
   toolList:
   - {fileID: 11400000, guid: 86b5e1f16e15c5b4394ada11a467d783, type: 2}
-  - {fileID: 11400000, guid: 4367635b629e46d429c8462a34fac0de, type: 2}
+  - {fileID: 11400000, guid: 026cd4a796d0628748468e27d92a8e61, type: 2}
   - {fileID: 11400000, guid: 4367635b629e46d429c8462a34fac0de, type: 2}
   - {fileID: 11400000, guid: d946256cf4d87084eac2d057904d7540, type: 2}
-  - {fileID: 11400000, guid: 2a3d560a07dff90409103b9400f02e40, type: 2}
   - {fileID: 11400000, guid: f198e6c41b981604aa0ff92fe67b45f6, type: 2}
   - {fileID: 11400000, guid: 4d1157e99bb30058df4a3d417173dea0, type: 2}
   stackableItemList:
@@ -1031209,10 +1031262,6 @@ PrefabInstance:
       value: npc_fisherman
       objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
-      propertyPath: npcId
-      value: npc_fisherman
-      objectReference: {fileID: 0}
-    - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcName
       value: "L\xE3o Ng\u01B0 H\u1EA3i - B\u1EBFn C\u1EA3ng Ng\u01B0 Ph\u1EE7"
       objectReference: {fileID: 0}
@@ -1032653,7 +1032702,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
+      insertIndex: 5
+      addedObject: {fileID: 1202959773}
   m_SourcePrefab: {fileID: 100100000, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
 --- !u!222 &8975491816457211183
 CanvasRenderer:

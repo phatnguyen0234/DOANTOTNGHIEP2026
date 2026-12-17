@@ -10,11 +10,10 @@ public class ActManager : MonoBehaviour
     [SerializeField] private List<ActData> actList = new();
     private ActData data;
     [SerializeField] private CurrentActData currentActData;
-    [SerializeField] private PlayerMoney playerMoney;
     public static ActManager instance;
     public static event Action<ActData> OnActStarted;
     public static event Action OnNewQuestAvailable;
-
+    public CurrentActData currentData => currentActData;
     //TODO: [SerializeField] private Vector2 position;
     private void Awake()
     {
@@ -201,11 +200,11 @@ public class ActManager : MonoBehaviour
 
     private void GiveReward(QuestData currentQuest)
     {
-        if(currentQuest.rewardGold > 0)
+        if(currentQuest.rewardGold > 0 && PlayerMoney.Instance != null)
         {
-            playerMoney.AddMoney(currentQuest.rewardGold);
+            PlayerMoney.Instance.AddMoney(currentQuest.rewardGold);
         }
-        if(currentQuest.rewardItem != null || currentQuest.rewardItemAmount > 0)
+        if(currentQuest.rewardItem != null && currentQuest.rewardItemAmount > 0 && Inventory.Instance != null)
         {
             Inventory.Instance.AddItem(currentQuest.rewardItem, currentQuest.rewardItemAmount);
         }
@@ -224,5 +223,11 @@ public class ActManager : MonoBehaviour
             }
         }
         CheckNewQuests();
+    }
+
+    public void LoadData(CurrentActData data)
+    {
+        currentActData = data;
+        
     }
 }

@@ -941,6 +941,13 @@ public class FarmInputController : MonoBehaviour
         FarmCell cell = SoilManager.Instance.currentFarmData.GetCell(mouseCell);
         if (cell != null && cell.state == FarmCellState.ReadyToHarvest)
         {
+            ActManager.instance.Action(QuestType.Harvest);
+            CropQuality harvestQuality = QualityCalculator.DetermineQuality(cell.fertilizer);
+
+            if (harvestQuality >= CropQuality.Silver)
+            {
+                ActManager.instance.Action(QuestType.HarvestSilver);
+            }
             // [MP-HOOK] Route crop harvest and drop spawning to server in multiplayer.
             if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
             {
@@ -950,15 +957,6 @@ public class FarmInputController : MonoBehaviour
 
             if (SoilManager.Instance.farmCells.TryGetValue(mouseCell, out CropTile crop) && crop != null)
             {
-                    ActManager.instance.Action(QuestType.Harvest);
-                    CropQuality harvestQuality = QualityCalculator.DetermineQuality(cell.fertilizer);
-
-                    if(harvestQuality >= CropQuality.Silver)
-                    {
-                        ActManager.instance.Action(QuestType.HarvestSilver);
-                    }
-
-                    Debug.Log("CropQuality " + harvestQuality);
                     float luck = CharacterStats.Instance != null ? CharacterStats.Instance.GetValue(StatType.Luck) : 0f;
                     float harvestBonusChance = CharacterStats.Instance != null ? Mathf.Clamp01(CharacterStats.Instance.GetValue(StatType.HarvestBonusChance)) : 0f;
 
@@ -1299,7 +1297,6 @@ public class FarmInputController : MonoBehaviour
             return;
         }
         SoilManager.Instance.ClearSoil(targetCellShovel);
-        ActManager.instance.Action(QuestType.FillSoil);
     }
 
     // [MP-HOOK] Returns true when multiplayer is active; resolves SoilManagerNetworkBridge or logs a clear warning if missing/unspawned.
