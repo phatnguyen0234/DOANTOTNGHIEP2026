@@ -114,6 +114,8 @@ public class CastingController : MonoBehaviour
         Debug.Log($"<color=#00E5FF>[CastingController] Quăng cần! Lực: {CurrentPower * 100f:F0}%, Cự ly: {castDistance:F2}m (Giới hạn: {minDist:F1}m - {maxDist:F1}m) -> Tọa độ rơi: {targetPosition}</color>");
 
         Vector2 startPos = rodTip != null ? (Vector2)rodTip.position : playerPosition;
+        // [SFX-HOOK] Play cast sound when line is released.
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Cast, playerPosition);
 
         if (bobber != null)
         {
@@ -136,6 +138,8 @@ public class CastingController : MonoBehaviour
         CurrentPower = 1f;
 
         Vector2 startPos = rodTip != null ? (Vector2)rodTip.position : playerPosition;
+        // [SFX-HOOK] Play cast sound when line is released.
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Cast, playerPosition);
 
         if (bobber != null)
         {

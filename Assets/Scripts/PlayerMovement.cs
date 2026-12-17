@@ -22,6 +22,19 @@ public class PlayerMovement : NetworkBehaviour
     [SerializeField] private GameObject particleLeafPrefab;
     [SerializeField] private GameObject particleRockPrefab;
 
+    [Header("Footstep SFX")]
+    [Tooltip("World units traveled between footstep sounds (~2.55 units = ~0.51s at baseSpeed 5).")]
+    [SerializeField, Min(0.3f)] private float footstepDistanceInterval = 2.55f;
+    private float _footstepDistanceAccum;
+    private Vector2 _lastFootstepSamplePos;
+    private bool _hasFootstepSamplePos;
+    private static readonly System.Collections.Generic.List<Collider2D> _surfaceHitBuffer = new System.Collections.Generic.List<Collider2D>(8);
+    private static ContactFilter2D _surfaceContactFilter = ContactFilter2D.noFilter;
+    private static readonly System.Collections.Generic.List<UnityEngine.Tilemaps.Tilemap> _cachedWaterTilemaps = new System.Collections.Generic.List<UnityEngine.Tilemaps.Tilemap>(2);
+    private static readonly System.Collections.Generic.List<UnityEngine.Tilemaps.Tilemap> _cachedWoodTilemaps = new System.Collections.Generic.List<UnityEngine.Tilemaps.Tilemap>(2);
+    private static readonly System.Collections.Generic.List<UnityEngine.Tilemaps.Tilemap> _cachedStoneTilemaps = new System.Collections.Generic.List<UnityEngine.Tilemaps.Tilemap>(2);
+    private static SceneHandle _cachedSurfaceSceneHandle = SceneHandle.None;
+
     // Public state (synced via NetworkVariables in PlayerNetworkAvatar)
     public Vector2 lastDirection = Vector2.down;
     public Vector2 FacingDirection => lastDirection;
@@ -232,6 +245,9 @@ public class PlayerMovement : NetworkBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         ResetMovementLocks();
+        _hasFootstepSamplePos = false;
+        _footstepDistanceAccum = 0f;
+        _cachedSurfaceSceneHandle = SceneHandle.None;
 
         // Find FarmInputController in the new scene (owner only)
         if (IsOwner)
@@ -274,7 +290,12 @@ public class PlayerMovement : NetworkBehaviour
     private void Update()
     {
         // Only process input/logic for owner
-        if (!IsOwner) return;
+        if (!IsOwner)
+        {
+            // [SFX-HOOK] Positional footsteps for remote players without extra network RPCs.
+            UpdateFootstepCadence(isMoving: true, isRemote: true);
+            return;
+        }
 
         // Safety fallbacks in case the animation event is cut (knockout / scene change)
         if (isUsingSword)
@@ -316,6 +337,139 @@ public class PlayerMovement : NetworkBehaviour
         if (!HasManualInput) moveDirection = autoMoveDirection;
 
         UpdateAnimation();
+        // [SFX-HOOK] Displacement-based material footsteps for local player.
+        bool isActivelyMoving = (HasManualInput || autoMoveDirection.sqrMagnitude > 0.01f) && knockbackTimer <= 0f;
+        UpdateFootstepCadence(isActivelyMoving, isRemote: false);
+    }
+
+    private void UpdateFootstepCadence(bool isMoving, bool isRemote)
+    {
+        Vector2 currentPos = (!isRemote && rb != null) ? rb.position : (Vector2)transform.position;
+        if (!_hasFootstepSamplePos)
+        {
+            _lastFootstepSamplePos = currentPos;
+            _hasFootstepSamplePos = true;
+            return;
+        }
+
+        float delta = Vector2.Distance(currentPos, _lastFootstepSamplePos);
+        _lastFootstepSamplePos = currentPos;
+
+        // Ignore teleports, scene transitions, or stationary frames
+        if (!isMoving || delta <= 0.002f || delta > 1.5f)
+        {
+            if (delta > 1.5f) _footstepDistanceAccum = 0f;
+            return;
+        }
+
+        if (isSleeping) return;
+
+        _footstepDistanceAccum += delta;
+        if (_footstepDistanceAccum >= footstepDistanceInterval)
+        {
+            _footstepDistanceAccum -= footstepDistanceInterval;
+            SFXId stepSfx = ResolveSurfaceFootstepSfx(currentPos);
+            SFXManager.Instance?.PlayWorld(stepSfx, currentPos);
+        }
+    }
+
+    private static void EnsureSurfaceTilemapsCached()
+    {
+        SceneHandle activeHandle = SceneManager.GetActiveScene().handle;
+        if (_cachedSurfaceSceneHandle == activeHandle) return;
+        _cachedSurfaceSceneHandle = activeHandle;
+
+        _cachedWaterTilemaps.Clear();
+        _cachedWoodTilemaps.Clear();
+        _cachedStoneTilemaps.Clear();
+
+        UnityEngine.Tilemaps.Tilemap[] tilemaps = FindObjectsByType<UnityEngine.Tilemaps.Tilemap>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        int waterLayer = LayerMask.NameToLayer("Water");
+        for (int i = 0; i < tilemaps.Length; i++)
+        {
+            UnityEngine.Tilemaps.Tilemap tm = tilemaps[i];
+            if (tm == null) continue;
+            string n = tm.gameObject.name;
+            if ((waterLayer >= 0 && tm.gameObject.layer == waterLayer) ||
+                n.IndexOf("Water", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _cachedWaterTilemaps.Add(tm);
+            }
+            else if (n.IndexOf("Wood", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     n.IndexOf("Bridge", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _cachedWoodTilemaps.Add(tm);
+            }
+            else if (n.IndexOf("Stone", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     n.IndexOf("Cobble", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _cachedStoneTilemaps.Add(tm);
+            }
+        }
+    }
+
+    private static bool HasTileAtWorldPos(System.Collections.Generic.List<UnityEngine.Tilemaps.Tilemap> maps, Vector2 worldPos)
+    {
+        for (int i = 0; i < maps.Count; i++)
+        {
+            UnityEngine.Tilemaps.Tilemap tm = maps[i];
+            if (tm != null && tm.HasTile(tm.WorldToCell(worldPos))) return true;
+        }
+        return false;
+    }
+
+    private static SFXId ResolveSurfaceFootstepSfx(Vector2 worldPos)
+    {
+        EnsureSurfaceTilemapsCached();
+        if (HasTileAtWorldPos(_cachedWaterTilemaps, worldPos)) return SFXId.WaterWade;
+
+        _surfaceContactFilter.useTriggers = true;
+        _surfaceHitBuffer.Clear();
+        int count = Physics2D.OverlapPoint(worldPos, _surfaceContactFilter, _surfaceHitBuffer);
+
+        int waterLayer = LayerMask.NameToLayer("Water");
+        bool hasWood = HasTileAtWorldPos(_cachedWoodTilemaps, worldPos);
+        bool hasStone = HasTileAtWorldPos(_cachedStoneTilemaps, worldPos);
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D col = _surfaceHitBuffer[i];
+            if (col == null) continue;
+
+            GameObject go = col.gameObject;
+            // Read go.tag safely without CompareTag(), which throws if optional surface tags are not defined in TagManager.
+            string goTag = go.tag;
+            if ((waterLayer >= 0 && go.layer == waterLayer) ||
+                string.Equals(goTag, "Water", StringComparison.OrdinalIgnoreCase) ||
+                go.name.IndexOf("Water", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return SFXId.WaterWade;
+            }
+
+            if (string.Equals(goTag, "Wood", StringComparison.OrdinalIgnoreCase) ||
+                go.name.IndexOf("Wood", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                go.name.IndexOf("Bridge", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                hasWood = true;
+            }
+            else if (string.Equals(goTag, "Stone", StringComparison.OrdinalIgnoreCase) ||
+                     go.name.IndexOf("Stone", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     go.name.IndexOf("Cobble", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                hasStone = true;
+            }
+        }
+
+        if (hasWood) return SFXId.FootstepWood;
+        if (hasStone) return SFXId.FootstepStone;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (!string.IsNullOrEmpty(sceneName) && sceneName.IndexOf("Mine", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return SFXId.FootstepStone;
+        }
+
+        return SFXId.FootstepGrass;
     }
 
     private void FixedUpdate()
@@ -395,6 +549,8 @@ public class PlayerMovement : NetworkBehaviour
         anim.SetFloat("MoveY", lastDirection.y);
         anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UseHoe");
+        // [SFX-HOOK] Play once per valid hoe action at swing start (0.48s clip aligns with 0.50s till completion).
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Hoe, transform.position);
         return true;
     }
 
@@ -432,6 +588,8 @@ public class PlayerMovement : NetworkBehaviour
         anim.SetFloat("MoveY", lastDirection.y);
         anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UseShovel");
+        // [SFX-HOOK] Play once per valid shovel action when digging begins.
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Shovel, transform.position);
     }
 
     public void OnShovelAnimationComplete()
@@ -455,6 +613,8 @@ public class PlayerMovement : NetworkBehaviour
         anim.SetFloat("MoveY", lastDirection.y);
         anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UseWater");
+        // [SFX-HOOK] Trigger watering SFX when pouring animation starts (instead of 0.7s completion).
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Water, transform.position);
     }
 
     public void OnWaterAnimationComplete()
@@ -480,6 +640,8 @@ public class PlayerMovement : NetworkBehaviour
         anim.SetFloat("MoveY", lastDirection.y);
         anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UseAxe");
+        // [SFX-HOOK] Play once per valid axe swing aligned with LeafEffect (t=0).
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Axe, _currentTreePosition);
     }
 
     public void OnAxeAnimationComplete()
@@ -507,6 +669,8 @@ public class PlayerMovement : NetworkBehaviour
         }
         anim.SetTrigger("UsePickaxe");
         pickaxeSafetyTimer = Mathf.Clamp(0.65f / clampedSpeed, 0.20f, 1.10f);
+        // [SFX-HOOK] Play once per valid pickaxe hit aligned with RockEffect (t=0).
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Pickaxe, _currentRockPosition);
     }
 
     public void TryUseSickle(Vector2 requestDirection)
@@ -522,6 +686,8 @@ public class PlayerMovement : NetworkBehaviour
         anim.SetFloat("MoveY", lastDirection.y);
         anim.SetFloat("Speed", 0f);
         anim.SetTrigger("UseSickle");
+        // [SFX-HOOK] Play once per valid sickle swing immediately instead of waiting 0.50s for idle return.
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.Sickle, transform.position);
     }
 
     public void OnSickleAnimationComplete()

@@ -34,8 +34,8 @@ public class FishingQuickTester : MonoBehaviour
     [SerializeField, Min(1)] private int rewardQuantity = 1;
 
     [Header("Debug Shortcut")]
-    [Tooltip("Phím tắt để test câu cá nhanh bất cứ lúc nào (Mặc định: F).")]
-    [SerializeField] private KeyCode testFishingKey = KeyCode.F;
+    [Tooltip("Phím tắt để test câu cá nhanh bất cứ lúc nào (Mặc định: F7).")]
+    [SerializeField] private KeyCode testFishingKey = KeyCode.F7;
 
     public bool IsFishing { get; private set; } = false;
 

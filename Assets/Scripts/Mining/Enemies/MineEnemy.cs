@@ -520,6 +520,8 @@ public class MineEnemy : MonoBehaviour, IDamageable, IDropSource
 
         Vector3 deathPos = transform.position;
         OnDied?.Invoke(this, deathPos);
+        // [SFX-HOOK] Play enemy death sound once at enemy position.
+        SFXManager.Instance?.PlayWorld(SFXId.EnemyDie, deathPos);
 
         StartCoroutine(DeathCleanupRoutine());
     }

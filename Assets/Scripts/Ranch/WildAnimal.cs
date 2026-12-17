@@ -114,6 +114,8 @@ public class WildAnimal : MonoBehaviour, IInteractable
 
         if (ranch.AdoptWild(Species, Variant))   // vừa được cho ăn nên về chuồng là đã no hôm nay
         {
+            // [SFX-HOOK] Play tame success fanfare when wild animal is adopted.
+            SFXManager.Instance?.PlayLocal(SFXId.TameSuccess);
             RanchFeedback.Text(transform.position, $"Đã thuần hoá {Species.displayName}! Nó đã về chuồng", RanchFeedback.Good);
             if (Spawner != null) Spawner.NotifyRemoved(this);
             Destroy(gameObject, 0.1f);

@@ -18,18 +18,17 @@ public class Tree : MonoBehaviour, IDropSource
     [SerializeField] private ParticleSystem leafParticles;
     public string treeId;
 
-    public int currentHits = 0;
+    public int currentDamage = 0;
     private bool isFelled = false;
     private Coroutine shakeCoroutine;
 
     public int MaxHp => maxHp;
-    public int CurrentHp => Mathf.Max(0, maxHp - currentHits);
-    public int RemainingHits => Mathf.Max(0, maxHp - currentHits);
+    public int CurrentHp => Mathf.Max(0, maxHp - currentDamage);
     public bool IsFelled => isFelled;
 
-    public void Init(int hits, bool isFelled)
+    public void Init(int damage, bool isFelled)
     {
-        currentHits = hits;
+        currentDamage = damage;
         this.isFelled = isFelled;
         if (isFelled)
         {
@@ -44,11 +43,11 @@ public class Tree : MonoBehaviour, IDropSource
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer) return;
         if (isFelled) return;
 
-        currentHits += Mathf.Max(1, damage);
+        currentDamage += Mathf.Max(1, damage);
         PlayHitFeedback();
 
         // Nếu đã đủ sát thương -> Đốn hạ cây và kích hoạt rơi vật phẩm
-        if (currentHits >= maxHp)
+        if (currentDamage >= maxHp)
         {
             FellTree(player);
         }
@@ -72,6 +71,8 @@ public class Tree : MonoBehaviour, IDropSource
     private void FellTree(GameObject player)
     {
         isFelled = true;
+        // [SFX-HOOK] Play tree fall sound once when tree enters felled state.
+        SFXManager.Instance?.PlayWorld(SFXId.TreeFall, transform.position);
 
         // Xây dựng ngữ cảnh rơi
         DropContext context = new DropContext(

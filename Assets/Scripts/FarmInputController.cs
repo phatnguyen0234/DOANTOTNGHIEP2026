@@ -868,6 +868,8 @@ public class FarmInputController : MonoBehaviour
 
                 SoilManager.Instance.PlantCrop(mouCell, toPlant, tile);
             }
+            // [SFX-HOOK] Play planting sound after valid seed placement.
+            SFXManager.Instance?.PlayWorldNetworked(SFXId.Plant, groundTileMap.GetCellCenterWorld(mouCell));
             // Trừ 1 hạt giống từ ô Hotbar đang chọn
             if (inventory != null && hotbarController != null)
             {
@@ -944,8 +946,14 @@ public class FarmInputController : MonoBehaviour
             // [MP-HOOK] Route crop harvest and drop spawning to server in multiplayer.
             if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
             {
-                bridge?.RequestHarvest(mouseCell);
-                return bridge != null;
+                if (bridge != null)
+                {
+                    bridge.RequestHarvest(mouseCell);
+                    // [SFX-HOOK] Play harvest feedback for confirmed ready-to-harvest cell.
+                    SFXManager.Instance?.PlayWorldNetworked(SFXId.Harvest, groundTileMap.GetCellCenterWorld(mouseCell));
+                    return true;
+                }
+                return false;
             }
 
             if (SoilManager.Instance.farmCells.TryGetValue(mouseCell, out CropTile crop) && crop != null)
@@ -1007,6 +1015,8 @@ public class FarmInputController : MonoBehaviour
                         Destroy(crop.gameObject);
                     }
 
+                    // [SFX-HOOK] Play harvest sound after crop is successfully harvested.
+                    SFXManager.Instance?.PlayWorldNetworked(SFXId.Harvest, groundTileMap.GetCellCenterWorld(mouseCell));
                     return true;
             }
         } 
@@ -1024,13 +1034,27 @@ public class FarmInputController : MonoBehaviour
         // TODO(merge): consume the fertilizer item in multiplayer once the server confirms the application.
         if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
         {
-            bridge?.RequestApplyFertilizer(mouseCell, fertilizer);
+            if (bridge != null)
+            {
+                bridge.RequestApplyFertilizer(mouseCell, fertilizer);
+                // [SFX-HOOK] Play fertilizer sound when valid tilled cell receives fertilizer.
+                FarmCell targetCell = SoilManager.Instance?.currentFarmData?.GetCell(mouseCell);
+                if (targetCell != null && targetCell.state == FarmCellState.Tilled && targetCell.fertilizer == FertilizerType.None)
+                {
+                    SFXManager.Instance?.PlayWorldNetworked(SFXId.Fertilizer, groundTileMap.GetCellCenterWorld(mouseCell));
+                }
+            }
             return;
         }
         // Only consume 1 fertilizer from the selected hotbar slot when applied successfully (tilled cell without fertilizer)
-        if (SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer) && hotbarController != null)
+        if (SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer))
         {
-            hotbarController.ConsumeSelected(1);
+            // [SFX-HOOK] Play fertilizer sound after successful application.
+            SFXManager.Instance?.PlayWorldNetworked(SFXId.Fertilizer, groundTileMap.GetCellCenterWorld(mouseCell));
+            if (hotbarController != null)
+            {
+                hotbarController.ConsumeSelected(1);
+            }
         }
     }
 
@@ -1369,11 +1393,15 @@ public class FarmInputController : MonoBehaviour
         if (!CheckDistance(mouseCell - playerCell))
         {
             Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: out of reach from {playerCell}.");
+            // [SFX-HOOK] Play error sound on out-of-reach placement attempt.
+            SFXManager.Instance?.PlayError();
             return;
         }
         if (!PlaceableNetworkBridge.CanPlaceAtCell(mouseCell))
         {
             Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: cell is occupied.");
+            // [SFX-HOOK] Play error sound on invalid/occupied placement attempt.
+            SFXManager.Instance?.PlayError();
             return;
         }
 
