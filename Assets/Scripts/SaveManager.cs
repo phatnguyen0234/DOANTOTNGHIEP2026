@@ -175,6 +175,7 @@ public class SaveManager : MonoBehaviour
 
         // Rương: ChestStorage giữ dữ liệu mọi rương kể cả khi đang ở scene khác nên luôn capture được
         saveData.chestData = ChestStorage.CaptureAll();
+        saveData.shippingLedgerEntries = ShippingLedger.Capture();
 
         string json = JsonUtility.ToJson(saveData, true);
         File.WriteAllText(SavePath, json);
@@ -218,7 +219,7 @@ public class SaveManager : MonoBehaviour
         // Rương là đối tượng của scene (không đi theo Player) nên nạp cả khi vừa rời hầm mỏ.
         // Chỉ có tác dụng ở lần Load đầu tiên của phiên; Chest.Start() (order 50) sẽ tự lấy dữ liệu ra.
         ChestStorage.LoadFromSave(saveData.chestData);
-
+        ShippingLedger.Load(saveData.shippingLedgerEntries);
         // Khi vừa rời Mine.unity quay về Main.unity, giữ nguyên trạng thái Player runtime (Inventory, Equipment, Stats, HP, Stamina)
         // Chỉ tiêu thụ cờ PendingPreserveMineSessionOnLoad để MineEntrance.Start() vẫn nhận được cờ đặt vị trí trước cửa hầm.
         bool preserveMineSession = MineTransitionContext.ConsumePreserveMineSessionOnLoad();

@@ -265,6 +265,7 @@ public class TimeManager : MonoBehaviour
 
         if (SaveManager.Instance != null)
         {
+            ShippingSettlement.SettleDay();
             SaveManager.Instance.SaveGame();
         }
         // [SFX-HOOK] Play morning day-transition jingle after genuine sleep/day advance.

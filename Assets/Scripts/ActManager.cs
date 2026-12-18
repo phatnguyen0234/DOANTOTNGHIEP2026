@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using UnityEngine;
@@ -15,6 +16,7 @@ public class ActManager : MonoBehaviour
     public static event Action OnNewQuestAvailable;
     public bool hasLoaded = false;
     public CurrentActData currentData => currentActData;
+    bool isReady = false;   
     //TODO: [SerializeField] private Vector2 position;
     private void Awake()
     {
@@ -37,6 +39,7 @@ public class ActManager : MonoBehaviour
     private void OnSceneLoaded(Scene arg0, LoadSceneMode arg1)
     {
         if (instance != this) return;
+        if (isReady == false) return;
         if (!currentActData.hasShownIntro) Init();
         else CheckNewQuests();
     }
@@ -45,9 +48,11 @@ public class ActManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
-    private void Start()
+    private IEnumerator Start()
     {
-        if(instance != this) return;    
+        if(instance != this) yield break;
+        yield return new WaitUntil(() => PlayerMovement.Instance != null);
+        isReady = true;
         Init();
     }
 

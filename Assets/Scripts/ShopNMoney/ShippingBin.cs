@@ -83,6 +83,7 @@ public class ShippingBin : MonoBehaviour, IInteractable
                 // Trừ 1 vật phẩm ngay tại ô hotbar đang cầm (không trừ nhầm ô khác cùng loại)
                 if (hotbar.ConsumeSelected(1) == 1)
                 {
+                    ShippingLedger.Add(heldItem.ItemID, 1);
                     // [MP-HOOK] Redirect deposit through server when networked
                     if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening && _networkBridge != null && _networkBridge.IsSpawned)
                     {

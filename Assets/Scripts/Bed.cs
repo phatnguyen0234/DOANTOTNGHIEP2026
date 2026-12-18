@@ -192,6 +192,8 @@ public class Bed : MonoBehaviour
             screenText.text = "Zzz...";
             yield return Fade(screenFade.alpha, 1f);
         }
+        ShippingSettlement.SettleDay();
+        yield return new WaitUntil (() => !ShippingSummaryUI.IsShowing);
         ActManager.instance.Action(QuestType.Sleep);
         yield return WakeUpRoutine(PlayerMovement.instance);
     }
@@ -210,6 +212,8 @@ public class Bed : MonoBehaviour
 
         //    PlayerStamina.Instance.ResetStamina();
         ActManager.instance.Action(QuestType.Sleep);
+        ShippingSettlement.SettleDay();
+        yield return new WaitUntil(() => !ShippingSummaryUI.IsShowing);
         TimeManager.GoToSleep();
         yield return WakeUpRoutine(player);
     }
