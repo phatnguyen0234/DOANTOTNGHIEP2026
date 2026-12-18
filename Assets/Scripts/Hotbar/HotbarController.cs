@@ -115,7 +115,8 @@ public class HotbarController : MonoBehaviour
     private void Update()
     {
         // Đang mở màn hình UI khác (túi đồ, rương, shop, câu cá...) thì hotbar bị ẩn -> không nhận phím số/cuộn chuột
-        if (IsInputBlockedByUI()) return;
+        // [MP-HOOK] Guard polled hotbar shortcuts while preserving UI selection and state sync.
+        if (!GameplayInputGate.CanRead || IsInputBlockedByUI()) return;
 
         HandleKeyboardInput();
         HandleScrollInput();

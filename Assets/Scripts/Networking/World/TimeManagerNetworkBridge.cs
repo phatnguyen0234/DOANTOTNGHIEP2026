@@ -96,11 +96,8 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         }
         else
         {
-            TimeManager tm = TimeManager.Instance;
-            if (tm != null)
-            {
-                tm.ApplyNetworkTime(_syncedTotalDays.Value, _syncedHour.Value, invokeNewDayEvent: false);
-            }
+            NetworkSessionService.OnLocalClientConnected += HandleLocalClientConnected;
+            ApplyClientTime(invokeNewDayEvent: false);
         }
 
         OnSleepVoteChanged?.Invoke(_sleepVoteReadyCount.Value, _sleepVoteRequiredCount.Value);
@@ -108,6 +105,7 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        NetworkSessionService.OnLocalClientConnected -= HandleLocalClientConnected;
         _syncedHour.OnValueChanged -= HandleSyncedHourChanged;
         _syncedTotalDays.OnValueChanged -= HandleSyncedTotalDaysChanged;
         _sleepVoteReadyCount.OnValueChanged -= HandleSleepVoteCountChanged;
@@ -161,7 +159,8 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         }
 
         // Auto-pass-out at 02:00 AM (after midnight, before wake-up hour)
-        if (!_isAdvancingSleep && _pendingSleepRoutine == null && tm.currentHour >= _autoPassOutHour && tm.currentHour < tm.wakeUpHour)
+        if (NetworkSessionService.CanAdvanceWorldTime && !_isAdvancingSleep && _pendingSleepRoutine == null &&
+            tm.currentHour >= _autoPassOutHour && tm.currentHour < tm.wakeUpHour)
         {
             Debug.Log("[TimeManagerNetworkBridge] 02:00 AM reached — triggering server auto-pass-out to next morning.");
             ExecuteServerSleepToMorning();
@@ -174,12 +173,7 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
     /// </summary>
     public void RequestSleepVote()
     {
-        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
-        if (!isNetworked)
-        {
-            TimeManager.GoToSleep();
-            return;
-        }
+        if (NetworkSessionService.Instance?.IsSessionReady != true) return;
 
         if (!IsSpawned)
         {
@@ -202,7 +196,7 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
     [ServerRpc(RequireOwnership = false)]
     public void SubmitSleepVoteServerRpc(ServerRpcParams rpcParams = default)
     {
-        if (!IsServer || _isAdvancingSleep || _pendingSleepRoutine != null) return;
+        if (!IsServer || !NetworkSessionService.CanAdvanceWorldTime || _isAdvancingSleep || _pendingSleepRoutine != null) return;
 
         ulong senderClientId = rpcParams.Receive.SenderClientId;
         if (_votedClientIds.Add(senderClientId))
@@ -247,7 +241,8 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         _sleepVoteRequiredCount.Value = required;
         _sleepVoteReadyCount.Value = _votedClientIds.Count;
 
-        if (_pendingSleepRoutine == null && _votedClientIds.Count > 0 && _votedClientIds.Count >= required)
+        if (NetworkSessionService.CanAdvanceWorldTime && _pendingSleepRoutine == null &&
+            _votedClientIds.Count > 0 && _votedClientIds.Count >= required)
         {
             _pendingSleepRoutine = StartCoroutine(SleepAfterFadeOutRoutine());
         }
@@ -271,7 +266,7 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
 
     private void ExecuteServerSleepToMorning()
     {
-        if (!IsServer || _isAdvancingSleep) return;
+        if (!IsServer || !NetworkSessionService.CanAdvanceWorldTime || _isAdvancingSleep) return;
 
         _isAdvancingSleep = true;
         try
@@ -308,24 +303,16 @@ public class TimeManagerNetworkBridge : NetworkBehaviour
         OnSleepCompleted?.Invoke();
     }
 
-    private void HandleSyncedHourChanged(float previous, float current)
-    {
-        if (IsServer) return;
-        TimeManager tm = TimeManager.Instance;
-        if (tm != null)
-        {
-            tm.ApplyNetworkTime(_syncedTotalDays.Value, current, invokeNewDayEvent: false);
-        }
-    }
+    private void HandleLocalClientConnected(ulong clientId) => ApplyClientTime(invokeNewDayEvent: false);
 
-    private void HandleSyncedTotalDaysChanged(int previous, int current)
+    private void HandleSyncedHourChanged(float previous, float current) => ApplyClientTime(invokeNewDayEvent: false);
+
+    private void HandleSyncedTotalDaysChanged(int previous, int current) => ApplyClientTime(invokeNewDayEvent: current > previous);
+
+    private void ApplyClientTime(bool invokeNewDayEvent)
     {
-        if (IsServer) return;
-        TimeManager tm = TimeManager.Instance;
-        if (tm != null)
-        {
-            tm.ApplyNetworkTime(current, _syncedHour.Value, invokeNewDayEvent: current > previous);
-        }
+        if (IsServer || NetworkSessionService.Instance?.IsSessionReady != true) return;
+        TimeManager.Instance?.ApplyNetworkTime(_syncedTotalDays.Value, _syncedHour.Value, invokeNewDayEvent);
     }
 
     private void HandleSleepVoteCountChanged(int previous, int current)

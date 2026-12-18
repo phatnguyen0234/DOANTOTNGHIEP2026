@@ -131,6 +131,9 @@ public class InventoryTester : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Gate inventory debug shortcuts.
+        if (!GameplayInputGate.CanRead) return;
+
         // Nhấn phím Q: Thêm hạt giống Carrot (hoặc vật phẩm stackable đầu tiên)
         if (Input.GetKeyDown(KeyCode.Q))
         {

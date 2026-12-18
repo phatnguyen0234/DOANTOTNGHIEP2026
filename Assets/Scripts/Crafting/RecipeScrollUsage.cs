@@ -15,6 +15,9 @@ public class RecipeScrollUsage : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Only use the held scroll when gameplay input is eligible.
+        if (!GameplayInputGate.CanRead) return;
+
         // On Right Click
         if (Input.GetMouseButtonDown(1))
         {

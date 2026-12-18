@@ -55,7 +55,20 @@ public class NetworkSessionService : MonoBehaviour
     public bool IsSolo => CurrentMode == SessionMode.Solo;
     public bool IsConnected => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
 
+    public bool IsSessionReady => CurrentMode != SessionMode.Offline &&
+                                  _networkManager != null && _networkManager.IsListening &&
+                                  _networkManager.IsConnectedClient && !_networkManager.ShutdownInProgress;
+    internal int ReadyFrame { get; private set; }
+    public static bool CanAdvanceWorldTime => Instance != null && Instance.IsSessionReady &&
+                                              Instance._networkManager.IsServer;
+
     private NetworkManager _networkManager;
+    private TaskCompletionSource<bool> _localConnection;
+    private bool _starting;
+    private bool _startCancelled;
+    private AsyncOperation _mainSceneLoad;
+    private bool _quitting;
+    private bool _reloadLobbyScene;
     private UnityTransport _transport;
     private static Task _servicesInitializationTask;
     private static Task _signInTask;
@@ -100,7 +113,11 @@ public class NetworkSessionService : MonoBehaviour
         // Client callbacks
         _networkManager.OnClientConnectedCallback += OnClientConnected;
         _networkManager.OnClientDisconnectCallback += OnClientDisconnected;
+        _networkManager.OnClientStopped += OnClientStopped;
     }
+
+    // Sample before normal UI updates so an Escape or submit can end focus without exposing that frame to gameplay.
+    private void Update() => GameplayInputGate.ObserveTextFocus();
 
     private void ApplyWindowsStabilitySettings()
     {
@@ -150,139 +167,146 @@ public class NetworkSessionService : MonoBehaviour
 
     private void OnClientConnected(ulong clientId)
     {
-        if (clientId == NetworkManager.Singleton.LocalClientId)
+        if (clientId == _networkManager.LocalClientId)
         {
-            OnLocalClientConnected?.Invoke(clientId);
-            Debug.Log($"[NetworkSession] Local client connected: {clientId} (Mode: {CurrentMode})");
+            _localConnection?.TrySetResult(true);
         }
     }
 
     private void OnClientDisconnected(ulong clientId)
     {
-        if (clientId == NetworkManager.Singleton.LocalClientId)
+        if (clientId != _networkManager.LocalClientId) return;
+
+        _localConnection?.TrySetResult(false);
+        if (CurrentMode == SessionMode.Offline) return;
+
+        ResetSession();
+        OnLocalClientDisconnected?.Invoke(clientId);
+    }
+
+    private async void OnClientStopped(bool _)
+    {
+        _localConnection?.TrySetResult(false);
+        ResetSession();
+
+        if (_reloadLobbyScene)
         {
-            OnLocalClientDisconnected?.Invoke(clientId);
-            Debug.Log($"[NetworkSession] Local client disconnected: {clientId}");
+            // Let NGO finish its stop callbacks before replacing the scene.
+            await Task.Yield();
+            if (this != null && !_quitting) await EnsureGameplaySceneLoaded();
         }
     }
 
-    /// <summary>
-    /// Start Play Solo mode (127.0.0.1 listen server). No internet required.
-    /// </summary>
-    public async Task<bool> StartSoloAsync()
+    public Task<bool> StartSoloAsync() => StartSessionAsync(SessionMode.Solo);
+
+    public Task<bool> StartHostAsync() => StartSessionAsync(SessionMode.Host);
+
+    public Task<bool> StartClientAsync(string joinCode)
     {
-        if (IsConnected) await ShutdownAsync();
-
-        CurrentMode = SessionMode.Solo;
-        OnSessionModeChanged?.Invoke(CurrentMode);
-
-        // Bind to localhost only
-        _transport.SetConnectionData("127.0.0.1", 7777, "127.0.0.1");
-
-        _networkManager.StartHost();
-        Debug.Log("[NetworkSession] Started Solo mode (127.0.0.1:7777)");
-
-        // Load main gameplay scene if not already loaded
-        await EnsureGameplaySceneLoaded();
-        return true;
-    }
-
-    /// <summary>
-    /// Start Host Co-op mode via Unity Relay. Generates a 6-character Join Code.
-    /// </summary>
-    public async Task<bool> StartHostAsync()
-    {
-        if (IsConnected) await ShutdownAsync();
-
-        try
-        {
-            await EnsureSignedInAsync();
-
-            // Allocate Relay allocation for maxPlayers - 1 (host doesn't count as connection)
-            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayers - 1);
-            string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-
-            // Configure transport with Relay data (modern UTP 2.x API)
-            _transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
-
-            CurrentMode = SessionMode.Host;
-            CurrentJoinCode = joinCode;
-            OnSessionModeChanged?.Invoke(CurrentMode);
-            OnJoinCodeGenerated?.Invoke(joinCode);
-
-            _networkManager.StartHost();
-            Debug.Log($"[NetworkSession] Started Host mode via Relay. Join Code: {joinCode}");
-
-            await EnsureGameplaySceneLoaded();
-            return true;
-        }
-        catch (Exception e)
-        {
-            if (e is ServicesInitializationException ||
-                e is AuthenticationException ||
-                e is RelayServiceException ||
-                e is RequestFailedException)
-            {
-                Debug.LogWarning($"[NetworkSession] Relay host unavailable; starting local host instead: {e.Message}");
-                return await FallbackToLocalHostAsync();
-            }
-
-            Debug.LogError($"[NetworkSession] Failed to start Host: {e.Message}");
-            CurrentMode = SessionMode.Offline;
-            CurrentJoinCode = null;
-            OnSessionModeChanged?.Invoke(CurrentMode);
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// Starts a local or Relay client session.
-    /// </summary>
-    public async Task<bool> StartClientAsync(string joinCode)
-    {
-        if (IsConnected) await ShutdownAsync();
-
-        joinCode = joinCode?.Trim();
-        if (string.Equals(joinCode, "LOCAL", StringComparison.OrdinalIgnoreCase))
-        {
-            _transport.SetConnectionData("127.0.0.1", 7777);
-            CurrentMode = SessionMode.Client;
-            CurrentJoinCode = "LOCAL";
-            OnSessionModeChanged?.Invoke(CurrentMode);
-            _networkManager.StartClient();
-            Debug.Log("[NetworkSession] Started LOCAL client");
-            await EnsureGameplaySceneLoaded();
-            return true;
-        }
-
-        if (string.IsNullOrWhiteSpace(joinCode) || joinCode.Length != 6)
+        joinCode = joinCode?.Trim().ToUpperInvariant();
+        if (joinCode != "LOCAL" && (joinCode == null || joinCode.Length != 6))
         {
             Debug.LogError("[NetworkSession] Invalid Join Code (must be 6 characters)");
+            return Task.FromResult(false);
+        }
+
+        return StartSessionAsync(SessionMode.Client, joinCode);
+    }
+
+    private async Task<bool> StartSessionAsync(SessionMode mode, string joinCode = null)
+    {
+        if (_starting) return false;
+        _starting = true;
+        _startCancelled = false;
+        try
+        {
+            if (IsConnected || _networkManager.ShutdownInProgress)
+            {
+                await StopSessionAsync(save: true);
+            }
+
+            await EnsureGameplaySceneLoaded();
+            if (_startCancelled) return false;
+            joinCode = await ConfigureTransportAsync(mode, joinCode);
+            if (_startCancelled) return false;
+
+            // Host connects inside StartHost. Remote clients connect after NGO scene synchronization.
+            _localConnection = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            bool listening = mode == SessionMode.Client ? _networkManager.StartClient() : _networkManager.StartHost();
+            if (!listening || !await _localConnection.Task || _startCancelled ||
+                !_networkManager.IsConnectedClient || _networkManager.ShutdownInProgress)
+            {
+                await StopSessionAsync(save: false);
+                return false;
+            }
+
+            CurrentJoinCode = joinCode;
+            ReadyFrame = Time.frameCount;
+            CurrentMode = mode;
+            OnSessionModeChanged?.Invoke(mode);
+            if (mode == SessionMode.Host) OnJoinCodeGenerated?.Invoke(joinCode);
+            OnLocalClientConnected?.Invoke(_networkManager.LocalClientId);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[NetworkSession] Failed to start {mode}: {e.Message}");
+            await StopSessionAsync(save: false);
             return false;
+        }
+        finally
+        {
+            _localConnection = null;
+            _starting = false;
+        }
+    }
+
+    private async Task<string> ConfigureTransportAsync(SessionMode mode, string joinCode)
+    {
+        if (mode == SessionMode.Solo)
+        {
+            _transport.SetConnectionData(true, "127.0.0.1", 7777, "127.0.0.1");
+            return null;
+        }
+
+        if (joinCode == "LOCAL")
+        {
+            _transport.SetConnectionData("127.0.0.1", 7777);
+            return joinCode;
         }
 
         try
         {
             await EnsureSignedInAsync();
+            if (_startCancelled) return null;
 
-            JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(joinCode.ToUpperInvariant());
-            _transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
+            if (mode == SessionMode.Host)
+            {
+                Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayers - 1);
+                if (_startCancelled) return null;
+                joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+                if (_startCancelled) return null;
 
-            CurrentMode = SessionMode.Client;
-            CurrentJoinCode = joinCode.ToUpperInvariant();
-            OnSessionModeChanged?.Invoke(CurrentMode);
+                _transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
+            }
+            else
+            {
+                JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
+                if (_startCancelled) return null;
 
-            _networkManager.StartClient();
-            Debug.Log($"[NetworkSession] Joining session with Join Code: {joinCode}");
-            await EnsureGameplaySceneLoaded();
-            return true;
+                _transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
+            }
+
+            return joinCode;
         }
-        catch (Exception e)
+        catch (Exception e) when (mode == SessionMode.Host &&
+            (e is ServicesInitializationException || e is AuthenticationException ||
+             e is RelayServiceException || e is RequestFailedException))
         {
-            Debug.LogError($"[NetworkSession] Failed to join: {e.Message}");
-            CurrentMode = SessionMode.Offline;
-            OnSessionModeChanged?.Invoke(CurrentMode);
-            return false;
+            if (_startCancelled) return null;
+            Debug.LogWarning($"[NetworkSession] Relay host unavailable; starting local host instead: {e.Message}");
+            _transport.SetConnectionData("127.0.0.1", 7777);
+            return "LOCAL";
         }
     }
 
@@ -335,70 +359,78 @@ public class NetworkSessionService : MonoBehaviour
         }
     }
 
-    private async Task<bool> FallbackToLocalHostAsync()
+    /// <summary>Stops the current session or cancels its startup and returns to the lobby.</summary>
+    public Task ShutdownAsync()
     {
+        _startCancelled = true;
+        _localConnection?.TrySetResult(false);
+        return StopSessionAsync(save: true);
+    }
+
+    private async Task StopSessionAsync(bool save)
+    {
+        bool saveHost = save && CanAdvanceWorldTime && SaveManager.Instance != null;
         try
         {
-            _transport.SetConnectionData("127.0.0.1", 7777);
-            CurrentMode = SessionMode.Host;
-            CurrentJoinCode = "LOCAL";
-            OnSessionModeChanged?.Invoke(CurrentMode);
-            OnJoinCodeGenerated?.Invoke("LOCAL");
-            _networkManager.StartHost();
-            await EnsureGameplaySceneLoaded();
-            return true;
+            if (saveHost) SaveManager.Instance.SaveGame();
         }
-        catch (Exception e)
+        finally
         {
-            Debug.LogError($"[NetworkSession] Failed to start local fallback host: {e.Message}");
-            CurrentMode = SessionMode.Offline;
-            CurrentJoinCode = null;
-            OnSessionModeChanged?.Invoke(CurrentMode);
-            return false;
+            ResetSession();
+            if (_networkManager != null && _networkManager.IsListening && !_networkManager.ShutdownInProgress)
+            {
+                _networkManager.Shutdown();
+            }
+
+            while (_networkManager != null && (_networkManager.IsListening || _networkManager.ShutdownInProgress))
+            {
+                await Task.Yield();
+            }
+
+            if (this != null) await EnsureGameplaySceneLoaded();
         }
     }
 
-    /// <summary>
-    /// Shutdown current session and return to offline.
-    /// </summary>
-    public async Task ShutdownAsync()
+    private void ResetSession()
     {
-        // [MP-HOOK] Save game state BEFORE NetworkManager.Shutdown() despawns Player_Network.
-        if (IsHost && SaveManager.Instance != null)
-        {
-            SaveManager.Instance.SaveGame();
-        }
-
-        if (_networkManager != null && _networkManager.IsListening)
-        {
-            _networkManager.Shutdown();
-        }
-
-        CurrentMode = SessionMode.Offline;
         CurrentJoinCode = null;
-        OnSessionModeChanged?.Invoke(CurrentMode);
+        if (CurrentMode == SessionMode.Offline) return;
 
-        // Wait a frame for cleanup
-        await Task.Yield();
-        Debug.Log("[NetworkSession] Session shutdown complete");
+        // Reload Main after teardown so the next lobby uses load values and old scene coroutines are discarded.
+        _reloadLobbyScene = true;
+        CurrentMode = SessionMode.Offline;
+        OnSessionModeChanged?.Invoke(CurrentMode);
     }
 
     private async Task EnsureGameplaySceneLoaded()
     {
-        // Main scene is index 0 in build settings
-        if (!SceneManager.GetSceneByBuildIndex(0).isLoaded)
+        // Main scene is index 0 in build settings.
+        if (_mainSceneLoad != null && !_mainSceneLoad.isDone)
         {
-            await SceneManager.LoadSceneAsync(0, LoadSceneMode.Single);
+            await _mainSceneLoad;
+            return;
+        }
+        if (_reloadLobbyScene || !SceneManager.GetSceneByBuildIndex(0).isLoaded)
+        {
+            _reloadLobbyScene = false;
+            _mainSceneLoad = SceneManager.LoadSceneAsync(0, LoadSceneMode.Single);
+            await _mainSceneLoad;
         }
     }
 
+    private void OnApplicationQuit() => _quitting = true;
+
     private void OnDestroy()
     {
+        if (Instance == this) Instance = null;
+        _startCancelled = true;
+        _localConnection?.TrySetResult(false);
         if (_networkManager != null)
         {
             _networkManager.ConnectionApprovalCallback -= HandleConnectionApproval;
             _networkManager.OnClientConnectedCallback -= OnClientConnected;
             _networkManager.OnClientDisconnectCallback -= OnClientDisconnected;
+            _networkManager.OnClientStopped -= OnClientStopped;
         }
     }
 }

@@ -41,6 +41,8 @@ public class NetworkBootstrapUI : MonoBehaviour
 
     private NetworkSessionService _sessionService;
     private Coroutine _statusClearRoutine;
+    private bool _joining;
+    private bool _joinCancelled;
 
     private void Awake()
     {
@@ -104,7 +106,7 @@ public class NetworkBootstrapUI : MonoBehaviour
 
         BindButtonListeners();
 
-        if (_sessionService == null || !_sessionService.IsConnected)
+        if (_sessionService == null || !_sessionService.IsSessionReady)
         {
             ShowMainMenu();
             return;
@@ -432,11 +434,18 @@ public class NetworkBootstrapUI : MonoBehaviour
             return;
         }
 
+        _joining = true;
+        _joinCancelled = false;
         SetSessionButtonsInteractable(false);
         ShowLoading($"Joining session {code}...");
+        if (backFromJoinInputButton != null)
+        {
+            backFromJoinInputButton.gameObject.SetActive(true);
+            backFromJoinInputButton.interactable = true;
+        }
         try
         {
-            if (!await _sessionService.StartClientAsync(code))
+            if (!await _sessionService.StartClientAsync(code) && !_joinCancelled)
             {
                 ShowJoinCodeInput();
                 SetStatus("Failed to join (invalid code or host offline)", Color.red);
@@ -445,18 +454,33 @@ public class NetworkBootstrapUI : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogError($"[NetworkBootstrapUI] Failed to join session: {e.Message}");
-            ShowJoinCodeInput();
-            SetStatus("Failed to join (invalid code or host offline)", Color.red);
+            if (!_joinCancelled)
+            {
+                ShowJoinCodeInput();
+                SetStatus("Failed to join (invalid code or host offline)", Color.red);
+            }
         }
         finally
         {
+            _joining = false;
             SetSessionButtonsInteractable(true);
         }
     }
 
-    private void OnBackFromJoinInputClicked()
+    private async void OnBackFromJoinInputClicked()
     {
         ShowMainMenu();
+        if (!_joining) return;
+
+        _joinCancelled = true;
+        try
+        {
+            await _sessionService.ShutdownAsync();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[NetworkBootstrapUI] Failed to cancel join: {e.Message}");
+        }
     }
 
     private void OnCopyCodeClicked()
@@ -494,32 +518,7 @@ public class NetworkBootstrapUI : MonoBehaviour
     private void OnSessionModeChanged(NetworkSessionService.SessionMode mode)
     {
         Debug.Log($"[NetworkBootstrapUI] Session mode changed: {mode}");
-        switch (mode)
-        {
-            case NetworkSessionService.SessionMode.Solo:
-                ShowSoloSessionHud();
-                break;
-            case NetworkSessionService.SessionMode.Host:
-                break;
-            case NetworkSessionService.SessionMode.Client:
-                if (_sessionService.CurrentJoinCode == "LOCAL")
-                {
-                    SetJoinInputActive(false);
-                    SetJoinCodeDisplayActive(true);
-                    SetLoadingActive(false);
-                    if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(false);
-                    if (joinCodeText != null) joinCodeText.text = "LOCAL (127.0.0.1:7777)";
-                    SetStatus("Connecting to local host...", Color.yellow);
-                }
-                else
-                {
-                    ShowLoading("Connecting to host...");
-                }
-                break;
-            case NetworkSessionService.SessionMode.Offline:
-                ShowMainMenu();
-                break;
-        }
+        if (mode == NetworkSessionService.SessionMode.Offline) ShowMainMenu();
     }
 
     private void OnJoinCodeGenerated(string joinCode)

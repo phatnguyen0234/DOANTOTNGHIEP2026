@@ -31,6 +31,9 @@ public class RecipeBookItemController : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Only read the book item's world shortcut when gameplay input is eligible.
+        if (!GameplayInputGate.CanRead) return;
+
         // [MP-HOOK] Only the local owner's avatar should process DataBook input in co-op.
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening &&
             _networkAvatar != null && !_networkAvatar.IsOwner)

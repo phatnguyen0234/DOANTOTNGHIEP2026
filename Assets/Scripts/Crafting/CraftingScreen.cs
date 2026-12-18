@@ -50,7 +50,8 @@ public class CraftingScreen : BlitzyUI.Screen
         if (UIManager.Instance != null && UIManager.Instance.handleEscapeKey)
             return;
 
-        if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
+        // [MP-HOOK] Gate the local close shortcut and keep UI button events available.
+        if (IsOpen && GameplayInputGate.CanRead && Input.GetKeyDown(KeyCode.Escape))
         {
             CloseScreen();
         }

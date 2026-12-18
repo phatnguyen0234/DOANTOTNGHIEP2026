@@ -71,6 +71,9 @@ public class Bed : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Only read local sleep controls when gameplay input is eligible.
+        if (!GameplayInputGate.CanRead) return;
+
         // [MP-HOOK] BF-12: get out of bed (cancel the vote) before every player is ready.
         if (state == State.Waiting)
         {

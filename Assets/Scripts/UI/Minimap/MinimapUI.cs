@@ -55,7 +55,8 @@ public class MinimapUI : MonoBehaviour
 
     private void Update()
     {
-        if (worldMapPanel != null && Input.GetKeyDown(worldMapKey))
+        // [MP-HOOK] Only allow the gameplay map shortcut when input is eligible.
+        if (worldMapPanel != null && GameplayInputGate.CanRead && Input.GetKeyDown(worldMapKey))
         {
             worldMapPanel.SetActive(!worldMapPanel.activeSelf);
         }

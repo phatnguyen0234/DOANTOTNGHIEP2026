@@ -84,7 +84,8 @@ public class RanchManager : MonoBehaviour
 
     private void Update()
     {
-        if (!initialized) return;
+        // [MP-HOOK] Gate ranch gameplay input independently of simulation callbacks.
+        if (!initialized || !GameplayInputGate.CanRead) return;
 
         if ((Application.isEditor || Debug.isDebugBuild) && Input.GetKeyDown(testFoodKey)) GiveTestFood();
         if (Input.GetMouseButtonDown(1)) TryPlaceHeldAnimal();

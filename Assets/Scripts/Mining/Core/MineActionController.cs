@@ -41,7 +41,8 @@ public class MineActionController : MonoBehaviour
 
     private void Update()
     {
-        if (!Input.GetMouseButtonDown(0)) return;
+        // [MP-HOOK] Gate mining and combat mouse input.
+        if (!GameplayInputGate.CanRead || !Input.GetMouseButtonDown(0)) return;
         if (IsBlockedByUIOrState()) return;
 
         ResolveDependencies();

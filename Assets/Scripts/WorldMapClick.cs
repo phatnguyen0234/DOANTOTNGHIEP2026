@@ -47,6 +47,8 @@ public class WorldMapClick : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        // [MP-HOOK] Selecting a map destination is a gameplay action.
+        if (!GameplayInputGate.CanRead) return;
         if (eventData.button == PointerEventData.InputButton.Right)
         {
             ClearSelection();
