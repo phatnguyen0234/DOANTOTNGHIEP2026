@@ -301,6 +301,10 @@ public class SaveManager : MonoBehaviour
             RanchManager.Instance.RestoreData(saveData.ranchData);
         }
 
+        if(ActManager.instance != null && saveData.currentData != null)
+        {
+            ActManager.instance.LoadData(saveData.currentData);
+        }   
         // Gộp theo Max nên an toàn cả khi vừa rời hầm mỏ (preserveMineSession) và save cũ thiếu khối này
         MineProgressService.RestoreData(saveData.mineProgressData);
     }

@@ -13,6 +13,7 @@ public class ActManager : MonoBehaviour
     public static ActManager instance;
     public static event Action<ActData> OnActStarted;
     public static event Action OnNewQuestAvailable;
+    public bool hasLoaded = false;
     public CurrentActData currentData => currentActData;
     //TODO: [SerializeField] private Vector2 position;
     private void Awake()
@@ -227,7 +228,15 @@ public class ActManager : MonoBehaviour
 
     public void LoadData(CurrentActData data)
     {
+        if (hasLoaded == true) return;
+        hasLoaded = true;
         currentActData = data;
-        
+        foreach(QuestProgressData progress in currentActData.currentQuest)
+        {
+            if(progress.status == QuestProgressData.QuestStatus.InProgress)
+            {
+                progress.hasNotifiedUI = false;
+            }
+        }
     }
 }
