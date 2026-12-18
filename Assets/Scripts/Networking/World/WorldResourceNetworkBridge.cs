@@ -9,7 +9,7 @@ public struct NetworkTreeNodeData : INetworkSerializable, IEquatable<NetworkTree
 {
     public int x;
     public int y;
-    public int currentHits;
+    public int currentDamage;
     public bool isFelled;
 
     public Vector3Int Position => new Vector3Int(x, y, 0);
@@ -18,17 +18,17 @@ public struct NetworkTreeNodeData : INetworkSerializable, IEquatable<NetworkTree
     {
         serializer.SerializeValue(ref x);
         serializer.SerializeValue(ref y);
-        serializer.SerializeValue(ref currentHits);
+        serializer.SerializeValue(ref currentDamage);
         serializer.SerializeValue(ref isFelled);
     }
 
     public bool Equals(NetworkTreeNodeData other)
     {
-        return x == other.x && y == other.y && currentHits == other.currentHits && isFelled == other.isFelled;
+        return x == other.x && y == other.y && currentDamage == other.currentDamage && isFelled == other.isFelled;
     }
 
     public override bool Equals(object obj) => obj is NetworkTreeNodeData other && Equals(other);
-    public override int GetHashCode() => HashCode.Combine(x, y, currentHits, isFelled);
+    public override int GetHashCode() => HashCode.Combine(x, y, currentDamage, isFelled);
     public static bool operator ==(NetworkTreeNodeData left, NetworkTreeNodeData right) => left.Equals(right);
     public static bool operator !=(NetworkTreeNodeData left, NetworkTreeNodeData right) => !left.Equals(right);
 }
@@ -190,7 +190,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
             PlayTreeHitClientRpc(x, y);
         }
 
-        UpsertTreeNode(pos, tree.currentHits, tree.IsFelled);
+        UpsertTreeNode(pos, tree.currentDamage, tree.IsFelled);
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -255,7 +255,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
             {
                 x = cell.position.x,
                 y = cell.position.y,
-                currentHits = cell.currentHits,
+                currentDamage = cell.currentDamage,
                 isFelled = cell.isFelled
             });
         }
@@ -273,13 +273,13 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         }
     }
 
-    private void UpsertTreeNode(Vector3Int pos, int currentHits, bool isFelled)
+    private void UpsertTreeNode(Vector3Int pos, int currentDamage, bool isFelled)
     {
         NetworkTreeNodeData data = new NetworkTreeNodeData
         {
             x = pos.x,
             y = pos.y,
-            currentHits = currentHits,
+            currentDamage = currentDamage,
             isFelled = isFelled
         };
 
@@ -323,7 +323,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
             changeEvent.Type == NetworkListEvent<NetworkTreeNodeData>.EventType.Insert ||
             changeEvent.Type == NetworkListEvent<NetworkTreeNodeData>.EventType.Value)
         {
-            ApplyTreeNodeToLocal(changeEvent.Value);
+            ApplyTreeNodeToLocal(changeEvent.Value, playSfx: true);
         }
         else if (changeEvent.Type == NetworkListEvent<NetworkTreeNodeData>.EventType.Full)
         {
@@ -338,7 +338,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
             changeEvent.Type == NetworkListEvent<NetworkRockNodeData>.EventType.Insert ||
             changeEvent.Type == NetworkListEvent<NetworkRockNodeData>.EventType.Value)
         {
-            ApplyRockNodeToLocal(changeEvent.Value);
+            ApplyRockNodeToLocal(changeEvent.Value, playSfx: true);
         }
         else if (changeEvent.Type == NetworkListEvent<NetworkRockNodeData>.EventType.Full)
         {
@@ -352,15 +352,15 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
 
         for (int i = 0; i < _treeNodes.Count; i++)
         {
-            ApplyTreeNodeToLocal(_treeNodes[i]);
+            ApplyTreeNodeToLocal(_treeNodes[i], playSfx: false);
         }
         for (int i = 0; i < _rockNodes.Count; i++)
         {
-            ApplyRockNodeToLocal(_rockNodes[i]);
+            ApplyRockNodeToLocal(_rockNodes[i], playSfx: false);
         }
     }
 
-    private void ApplyTreeNodeToLocal(NetworkTreeNodeData node)
+    private void ApplyTreeNodeToLocal(NetworkTreeNodeData node, bool playSfx = false)
     {
         ResolveSoilManager();
         EnsureNodesRegistered();
@@ -369,16 +369,22 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         Vector3Int pos = node.Position;
         if (_soilManager.treeCells.TryGetValue(pos, out Tree tree) && tree != null)
         {
-            tree.Init(node.currentHits, node.isFelled);
+            bool newlyFelled = node.isFelled && !tree.IsFelled;
+            tree.Init(node.currentDamage, node.isFelled);
             _soilManager.OnHit(pos, tree);
             if (node.isFelled)
             {
+                if (playSfx && newlyFelled)
+                {
+                    // [SFX-HOOK] Client playback for replicated tree fall.
+                    SFXManager.Instance?.PlayWorld(SFXId.TreeFall, tree.transform.position);
+                }
                 _soilManager.treeCells.Remove(pos);
             }
         }
     }
 
-    private void ApplyRockNodeToLocal(NetworkRockNodeData node)
+    private void ApplyRockNodeToLocal(NetworkRockNodeData node, bool playSfx = false)
     {
         ResolveSoilManager();
         EnsureNodesRegistered();
@@ -387,6 +393,12 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         Vector3Int pos = node.Position;
         if (node.isDestroyed && _soilManager.rockCells.TryGetValue(pos, out Rock rock) && rock != null)
         {
+            bool newlyBroken = !rock.IsBroken;
+            if (playSfx && newlyBroken)
+            {
+                // [SFX-HOOK] Client playback for replicated rock break.
+                SFXManager.Instance?.PlayWorld(SFXId.RockBreak, rock.transform.position);
+            }
             rock.Init(true);
             _soilManager.OnHitRock(pos);
             _soilManager.rockCells.Remove(pos);

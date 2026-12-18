@@ -12,8 +12,8 @@ public class Rock : MonoBehaviour, IDropSource
     [SerializeField] private DropTable dropTable;
 
     [Header("Durability & Feedback")]
-    [Tooltip("Số nhát đập cần thiết để phá vỡ (mặc định 1 để tương thích đá trên nông trại).")]
-    [SerializeField, Min(1)] private int maxHits = 1;
+    [Tooltip("Maximum HP of this rock (default 100).")]
+    [SerializeField, Min(1)] private int maxHp = 100;
 
     [Tooltip("Biên độ rung khi đập nhưng đá chưa vỡ.")]
     [SerializeField] private float shakeOffset = 0.08f;
@@ -24,27 +24,26 @@ public class Rock : MonoBehaviour, IDropSource
     public event Action<Rock> OnRockDamaged;
     public event Action<Rock> OnRockBroken;
 
-    private int currentHits = 0;
+    private int currentDamage = 0;
     private bool isBroken = false;
     private Coroutine shakeCoroutine;
     private Vector3 restPosition;
     private bool hasRestPosition = false;
 
     public bool IsBroken => isBroken;
-    public int CurrentHits => currentHits;
-    public int MaxHits => maxHits;
-    public int RemainingHits => Mathf.Max(0, maxHits - currentHits);
+    public int MaxHp => maxHp;
+    public int CurrentHp => Mathf.Max(0, maxHp - currentDamage);
 
     // Cấu hình runtime cho đá/quặng sinh ra trong hầm mỏ
-    public void Configure(DropTable overrideDropTable, int durability)
+    public void Configure(DropTable overrideDropTable, int hp)
     {
         if (overrideDropTable != null)
         {
             dropTable = overrideDropTable;
         }
 
-        maxHits = Mathf.Max(1, durability);
-        currentHits = 0;
+        maxHp = Mathf.Max(1, hp);
+        currentDamage = 0;
         isBroken = false;
         restPosition = transform.position;
         hasRestPosition = true;
@@ -78,7 +77,9 @@ public class Rock : MonoBehaviour, IDropSource
     public bool Hit(GameObject player, ItemData tool, int toolLevel, int damage, float luck, float yieldBonusChance)
     {
         // [MP-HOOK] In multiplayer, only the Server processes authoritative rock damage & drops.
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer) return false;
+        // BF-13: mine rocks live in this player's local area scene, so every player breaks them locally.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer &&
+            !LocalAreaTransition.IsLocalAreaObject(gameObject)) return false;
         if (isBroken) return false;
 
         if (!hasRestPosition)
@@ -87,9 +88,9 @@ public class Rock : MonoBehaviour, IDropSource
             hasRestPosition = true;
         }
 
-        currentHits += Mathf.Max(1, damage);
+        currentDamage += Mathf.Max(1, damage);
 
-        if (currentHits < maxHits)
+        if (currentDamage < maxHp)
         {
             PlayHitShake();
             OnRockDamaged?.Invoke(this);
@@ -113,6 +114,8 @@ public class Rock : MonoBehaviour, IDropSource
         ActManager.instance.Action(QuestType.BreakRock);
 
         OnRockBroken?.Invoke(this);
+        // [SFX-HOOK] Play rock break sound once at the rock's position on final hit.
+        SFXManager.Instance?.PlayWorld(SFXId.RockBreak, transform.position);
         Destroy(gameObject);
         return true;
     }

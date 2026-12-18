@@ -220,6 +220,13 @@ public class MineActionController : MonoBehaviour
             hotbarController = FindAnyObjectByType<HotbarController>(FindObjectsInactive.Include);
         }
 
+        // [MP-HOOK] BF-13: in co-op the mine HUD hotbar is hidden (the Main.unity hotbar stays on screen); read the visible one.
+        if (hotbarController != null && !hotbarController.isActiveAndEnabled)
+        {
+            HotbarController activeHotbar = FindAnyObjectByType<HotbarController>(FindObjectsInactive.Exclude);
+            if (activeHotbar != null) hotbarController = activeHotbar;
+        }
+
         if (combatController == null)
         {
             combatController = GetComponent<PlayerCombatController>();

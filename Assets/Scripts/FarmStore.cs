@@ -39,8 +39,15 @@ public class FarmStore : MonoBehaviour
         }
     }
 
+    // [MP-HOOK] BF-13: players share the store in co-op; only the local player's avatar opens / closes this machine's shop UI.
+    private static bool IsLocalPlayer(Collision2D collision)
+    {
+        return PlayerMovement.instance == null || collision.gameObject.GetComponentInParent<PlayerMovement>() == PlayerMovement.instance;
+    }
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        if (!IsLocalPlayer(collision)) return;
         if(collision.gameObject.CompareTag("Player") && !isMessage)
         {
             isMessage = true;
@@ -51,6 +58,7 @@ public class FarmStore : MonoBehaviour
 
     private void OnCollisionExit2D(Collision2D collision)
     {
+        if (!IsLocalPlayer(collision)) return;
         if (collision.gameObject.CompareTag("Player"))
         {
             messagePanel.SetActive(false);

@@ -129,7 +129,7 @@ public class SoilManager : MonoBehaviour
         {
             cell = currentFarmData.SetTreeCell(pos, tree.treeId);
         }
-        cell.currentHits = tree.currentHits;
+        cell.currentDamage = tree.currentDamage;
         cell.isFelled = tree.IsFelled;
     }
 
@@ -371,7 +371,7 @@ public class SoilManager : MonoBehaviour
         {
             if(treeCells.TryGetValue(cell.position, out Tree tree) && tree != null)
             {
-                tree.Init(cell.currentHits, cell.isFelled);
+                tree.Init(cell.currentDamage, cell.isFelled);
                 if(cell.isFelled)
                 {
                     treeCells.Remove(cell.position);
@@ -476,6 +476,8 @@ public class SoilManager : MonoBehaviour
             {
                 groundTileMap.SetTile(pos, originTile);
             }
+            cell.originTile = null;
+            cell.originTileName = null;
             if (fertilizerTileMap != null)
             {
                 fertilizerTileMap.SetTile(pos, null);

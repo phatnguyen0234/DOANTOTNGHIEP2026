@@ -295,6 +295,11 @@ public class ItemCollector : MonoBehaviour
                 AudioSource.PlayClipAtPoint(pickupSound, transform.position);
             }
         }
+        else
+        {
+            // [SFX-HOOK] Fallback to centralized SFXManager when no per-prefab pickupSound is assigned.
+            SFXManager.Instance?.PlayLocal(SFXId.ItemPickup);
+        }
     }
 
     private void OnDrawGizmosSelected()

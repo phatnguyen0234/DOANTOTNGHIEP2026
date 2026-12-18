@@ -194,6 +194,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
 
         OnDamaged?.Invoke(mitigatedInfo);
+        // [SFX-HOOK] Play player hurt sound on actual damage taken.
+        SFXManager.Instance?.PlayLocal(SFXId.PlayerHurt);
         OnHealthChanged?.Invoke(currentHp, MaxHp);
 
         if (currentHp <= 0)
@@ -301,6 +303,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             : "Bạn đã bị quái vật hạ gục trong hầm mỏ!";
 
         OnKnockedOut?.Invoke(reason);
+        // [SFX-HOOK] Play knockout sound once when player enters knockout state.
+        SFXManager.Instance?.PlayLocal(SFXId.Knockout);
     }
 
     private void StartInvincibility()

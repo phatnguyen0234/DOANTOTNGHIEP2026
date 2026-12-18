@@ -91,7 +91,7 @@ public static class MineBalanceReport
                 for (int i = 0; i < ores.Length; i++)
                 {
                     if (ores[i] == null) continue;
-                    int swings = CeilDiv(Mathf.Max(floor.OreDurability, ores[i].MaxHits), lo.PickaxePower);
+                    int swings = CeilDiv(Mathf.Max(floor.OreDurability, ores[i].MaxHp), lo.PickaxePower);
                     maxOreSwings = Mathf.Max(maxOreSwings, swings);
                     avgOreSwings += swings;
                 }

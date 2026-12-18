@@ -49,8 +49,15 @@ public class FishingMinigame : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        // [SFX-HOOK] Ensure reel loop always stops if minigame GameObject is disabled.
+        SFXManager.Instance?.StopLoop(SFXId.Reel, this);
+    }
+
     private void OnDestroy()
     {
+        SFXManager.Instance?.StopLoop(SFXId.Reel, this);
         if (progress != null)
         {
             progress.OnCompleted -= HandleProgressCompleted;
@@ -89,6 +96,8 @@ public class FishingMinigame : MonoBehaviour
             float barHeight = barPhysics != null ? barPhysics.BarHeight : 0.2f;
             minigameUI.Setup(fish, barHeight);
         }
+        // [SFX-HOOK] Start controlled reel loop during active fishing minigame.
+        SFXManager.Instance?.StartLoop(SFXId.Reel, this);
     }
 
     private void Update()
@@ -142,6 +151,8 @@ public class FishingMinigame : MonoBehaviour
     {
         if (!IsActive) return;
         IsActive = false;
+        // [SFX-HOOK] Stop reel loop immediately when minigame completes.
+        SFXManager.Instance?.StopLoop(SFXId.Reel, this);
 
         if (minigameUI != null)
         {
@@ -176,6 +187,8 @@ public class FishingMinigame : MonoBehaviour
     public void StopMinigame()
     {
         IsActive = false;
+        // [SFX-HOOK] Stop reel loop when minigame is cancelled or stopped.
+        SFXManager.Instance?.StopLoop(SFXId.Reel, this);
         if (minigameUI != null) minigameUI.Hide();
         gameObject.SetActive(false);
     }

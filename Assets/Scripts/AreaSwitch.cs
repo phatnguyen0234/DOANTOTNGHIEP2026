@@ -13,6 +13,10 @@ public class AreaSwitch : MonoBehaviour
 
     public static string currentScene;
 
+    // [MP-HOOK] BF-13: read by LocalAreaTransition to place the player at the paired door of a co-op area.
+    public string TransitionScene => transitionScene;
+    public Transform StartPoint => startPoint;
+
     // Enter Play Mode không reload domain -> xoá cửa vừa đi qua của lần Play trước.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetCurrentScene()
@@ -36,7 +40,7 @@ public class AreaSwitch : MonoBehaviour
         // [MP-HOOK] BF-6: remote avatars also carry the Player tag; only the local player's avatar uses the door.
         if (PlayerMovement.instance != null && collision.GetComponentInParent<PlayerMovement>() != PlayerMovement.instance) return;
 
-        // [MP-HOOK] BF-7: check before saving; co-op sessions cannot change scenes until S5-T1.
+        // [MP-HOOK] BF-7: check before saving.
         if (!NetworkSceneTransition.CanLoadScene(out string blockedReason))
         {
             RanchFeedback.Text(collision.transform.position + new Vector3(0f, 0.6f, 0f), "Chưa vào được khi đang chơi nhiều người", RanchFeedback.Warn);
@@ -57,7 +61,8 @@ public class AreaSwitch : MonoBehaviour
 
         currentScene = transitionScene;
 
-        // [MP-HOOK] BF-7: networked sessions must load through NetworkSceneManager, otherwise the player avatar is destroyed.
-        NetworkSceneTransition.LoadScene(sceneToLoad);
+        // [MP-HOOK] BF-7 / BF-13: networked sessions must not use SceneManager.LoadScene (the avatar would be destroyed).
+        // In co-op this door's startPoint is where the player reappears on the farm when leaving the area.
+        NetworkSceneTransition.LoadScene(sceneToLoad, startPoint != null ? startPoint.position : (Vector3?)null);
     }
 }

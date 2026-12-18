@@ -157,6 +157,8 @@ public class FarmInputController : MonoBehaviour
         }
         if (!CanProcessLocalInput()) return;
         if (player == null || !player.gameObject.activeInHierarchy || mainCamera == null) return;
+        // [MP-HOOK] BF-13: farm tools do nothing inside a co-op area (house / store / mine), same as Play Solo where this scene is unloaded.
+        if (LocalAreaTransition.IsInArea) return;
 
         SelectTool();
 
@@ -868,6 +870,8 @@ public class FarmInputController : MonoBehaviour
 
                 SoilManager.Instance.PlantCrop(mouCell, toPlant, tile);
             }
+            // [SFX-HOOK] Play planting sound after valid seed placement.
+            SFXManager.Instance?.PlayWorldNetworked(SFXId.Plant, groundTileMap.GetCellCenterWorld(mouCell));
             // Trừ 1 hạt giống từ ô Hotbar đang chọn
             if (inventory != null && hotbarController != null)
             {
@@ -951,8 +955,14 @@ public class FarmInputController : MonoBehaviour
             // [MP-HOOK] Route crop harvest and drop spawning to server in multiplayer.
             if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
             {
-                bridge?.RequestHarvest(mouseCell);
-                return bridge != null;
+                if (bridge != null)
+                {
+                    bridge.RequestHarvest(mouseCell);
+                    // [SFX-HOOK] Play harvest feedback for confirmed ready-to-harvest cell.
+                    SFXManager.Instance?.PlayWorldNetworked(SFXId.Harvest, groundTileMap.GetCellCenterWorld(mouseCell));
+                    return true;
+                }
+                return false;
             }
 
             if (SoilManager.Instance.farmCells.TryGetValue(mouseCell, out CropTile crop) && crop != null)
@@ -1013,6 +1023,8 @@ public class FarmInputController : MonoBehaviour
                         Destroy(crop.gameObject);
                     }
 
+                    // [SFX-HOOK] Play harvest sound after crop is successfully harvested.
+                    SFXManager.Instance?.PlayWorldNetworked(SFXId.Harvest, groundTileMap.GetCellCenterWorld(mouseCell));
                     return true;
             }
         } 
@@ -1030,13 +1042,27 @@ public class FarmInputController : MonoBehaviour
         // TODO(merge): consume the fertilizer item in multiplayer once the server confirms the application.
         if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
         {
-            bridge?.RequestApplyFertilizer(mouseCell, fertilizer);
+            if (bridge != null)
+            {
+                bridge.RequestApplyFertilizer(mouseCell, fertilizer);
+                // [SFX-HOOK] Play fertilizer sound when valid tilled cell receives fertilizer.
+                FarmCell targetCell = SoilManager.Instance?.currentFarmData?.GetCell(mouseCell);
+                if (targetCell != null && targetCell.state == FarmCellState.Tilled && targetCell.fertilizer == FertilizerType.None)
+                {
+                    SFXManager.Instance?.PlayWorldNetworked(SFXId.Fertilizer, groundTileMap.GetCellCenterWorld(mouseCell));
+                }
+            }
             return;
         }
         // Only consume 1 fertilizer from the selected hotbar slot when applied successfully (tilled cell without fertilizer)
-        if (SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer) && hotbarController != null)
+        if (SoilManager.Instance.ApplyFertilizer(mouseCell, fertilizer))
         {
-            hotbarController.ConsumeSelected(1);
+            // [SFX-HOOK] Play fertilizer sound after successful application.
+            SFXManager.Instance?.PlayWorldNetworked(SFXId.Fertilizer, groundTileMap.GetCellCenterWorld(mouseCell));
+            if (hotbarController != null)
+            {
+                hotbarController.ConsumeSelected(1);
+            }
         }
     }
 
@@ -1117,7 +1143,7 @@ public class FarmInputController : MonoBehaviour
     public void Pickaxe()
     {
         if (!CanProcessLocalInput()) return;
-        if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null || SoilManager.Instance == null)
+        if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null)
         {
             return;
         }
@@ -1134,22 +1160,46 @@ public class FarmInputController : MonoBehaviour
         List<Rock> matchedRocks = new List<Rock>();
         HashSet<Rock> seenRocks = new HashSet<Rock>();
         _rippleValidBuffer.Clear();
+        LayerMask rockMask = LayerMask.GetMask("Rock");
+        Vector2 boxSize = new Vector2(groundTileMap.cellSize.x * 0.9f, groundTileMap.cellSize.y * 0.9f);
 
         for (int i = 0; i < _areaCellsBuffer.Count; i++)
         {
             Vector3Int cell = _areaCellsBuffer[i];
-            if (SoilManager.Instance.rockCells.TryGetValue(cell, out Rock rock))
+            if (SoilManager.Instance != null && SoilManager.Instance.rockCells.TryGetValue(cell, out Rock rock))
             {
                 if (rock == null || rock.IsBroken)
                 {
                     SoilManager.Instance.rockCells.Remove(cell);
-                    continue;
                 }
-
-                _rippleValidBuffer.Add(cell);
-                if (seenRocks.Add(rock))
+                else
                 {
-                    matchedRocks.Add(rock);
+                    _rippleValidBuffer.Add(cell);
+                    if (seenRocks.Add(rock))
+                    {
+                        matchedRocks.Add(rock);
+                    }
+                }
+            }
+
+            if (rockMask.value != 0)
+            {
+                Vector3 cellCenter = groundTileMap.GetCellCenterWorld(cell);
+                Collider2D[] hits = Physics2D.OverlapBoxAll(cellCenter, boxSize, 0f, rockMask);
+                for (int h = 0; h < hits.Length; h++)
+                {
+                    Collider2D col = hits[h];
+                    if (col == null || col.isTrigger) continue;
+
+                    Rock hitRock = col.GetComponentInParent<Rock>();
+                    if (hitRock != null && !hitRock.IsBroken)
+                    {
+                        _rippleValidBuffer.Add(cell);
+                        if (seenRocks.Add(hitRock))
+                        {
+                            matchedRocks.Add(hitRock);
+                        }
+                    }
                 }
             }
         }
@@ -1189,7 +1239,7 @@ public class FarmInputController : MonoBehaviour
                         miningProfile.MiningYieldBonus);
                     if (rock == null || rock.IsBroken)
                     {
-                        SoilManager.Instance.OnHitRock(rockcell);
+                        SoilManager.Instance?.OnHitRock(rockcell);
                     }
                 }
             }
@@ -1375,11 +1425,15 @@ public class FarmInputController : MonoBehaviour
         if (!CheckDistance(mouseCell - playerCell))
         {
             Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: out of reach from {playerCell}.");
+            // [SFX-HOOK] Play error sound on out-of-reach placement attempt.
+            SFXManager.Instance?.PlayError();
             return;
         }
         if (!PlaceableNetworkBridge.CanPlaceAtCell(mouseCell))
         {
             Debug.LogWarning($"[FarmInputController] Cannot place '{activeSlot.ItemData.ItemID}' at {mouseCell}: cell is occupied.");
+            // [SFX-HOOK] Play error sound on invalid/occupied placement attempt.
+            SFXManager.Instance?.PlayError();
             return;
         }
 

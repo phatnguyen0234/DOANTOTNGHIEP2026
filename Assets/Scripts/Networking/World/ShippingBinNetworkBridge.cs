@@ -188,8 +188,26 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
             if (playerMoney != null)
             {
                 playerMoney.AddMoneyOnServer(amount);
+                // [SFX-HOOK] Notify only the receiving client to play coin payout SFX.
+                if (amount > 0)
+                {
+                    ClientRpcParams rpcParams = new ClientRpcParams
+                    {
+                        Send = new ClientRpcSendParams
+                        {
+                            TargetClientIds = new[] { targetClientId }
+                        }
+                    };
+                    NotifyCoinPayoutClientRpc(rpcParams);
+                }
             }
         }
+    }
+
+    [ClientRpc]
+    private void NotifyCoinPayoutClientRpc(ClientRpcParams clientRpcParams = default)
+    {
+        SFXManager.Instance?.PlayLocal(SFXId.CoinPayout);
     }
 
     private void OnClientDisconnected(ulong clientId)

@@ -169,6 +169,8 @@ public class Chest : MonoBehaviour, IInteractable
         isOpen = true;
 
         UpdateVisual(true);
+        // [SFX-HOOK] Play chest open sound once on transition to open.
+        SFXManager.Instance?.PlayWorld(SFXId.ChestOpen, transform.position);
 
         if (BlitzyUI.UIManager.Instance != null)
         {
@@ -191,10 +193,16 @@ public class Chest : MonoBehaviour, IInteractable
     // Được gọi bởi ChestUI khi người chơi đóng rương
     public void OnChestClosed()
     {
+        bool wasOpen = isOpen;
         ChestStorage.Store(this);
         isOpen = false;
         currentInteractor = null;
         UpdateVisual(false);
+        // [SFX-HOOK] Play chest close sound only if transitioning from open to closed.
+        if (wasOpen)
+        {
+            SFXManager.Instance?.PlayWorldNetworked(SFXId.ChestClose, transform.position);
+        }
 
         // [MP-HOOK] Release server anti-race lock when chest UI closes in multiplayer
         if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening && _networkBehaviour != null && _networkBehaviour.IsSpawned)
@@ -220,9 +228,15 @@ public class Chest : MonoBehaviour, IInteractable
     // [MP-HOOK] Opens the chest UI after server approves the anti-race lock
     public void OpenChestFromNetwork(GameObject interactor)
     {
+        bool wasOpen = isOpen;
         currentInteractor = interactor;
         isOpen = true;
         UpdateVisual(true);
+        // [SFX-HOOK] Play chest open sound once when server approves open.
+        if (!wasOpen)
+        {
+            SFXManager.Instance?.PlayWorldNetworked(SFXId.ChestOpen, transform.position);
+        }
 
         if (BlitzyUI.UIManager.Instance != null)
         {

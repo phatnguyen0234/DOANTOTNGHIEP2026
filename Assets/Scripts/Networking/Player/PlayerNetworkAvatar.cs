@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -231,7 +232,49 @@ public class PlayerNetworkAvatar : NetworkBehaviour
         if (!IsOwner)
         {
             UpdateAnimatorFromSyncedDirection();
+            UpdateInstancedAreaVisibility();
         }
+    }
+
+    // [MP-HOOK] BF-13: every machine builds its own mine floors (LocalAreaTransition), so a remote avatar standing in
+    // the mine region would walk over a different map here: hide it and make it non-solid until it leaves the region.
+    private readonly List<Renderer> _hiddenRenderers = new List<Renderer>();
+    private readonly List<Collider2D> _disabledColliders = new List<Collider2D>();
+    private bool _isHiddenInInstancedArea;
+
+    private void UpdateInstancedAreaVisibility()
+    {
+        bool shouldHide = LocalAreaTransition.IsInstancedAreaPosition(transform.position);
+        if (shouldHide == _isHiddenInInstancedArea) return;
+        _isHiddenInInstancedArea = shouldHide;
+
+        if (shouldHide)
+        {
+            foreach (Renderer avatarRenderer in GetComponentsInChildren<Renderer>())
+            {
+                if (!avatarRenderer.enabled) continue;
+                avatarRenderer.enabled = false;
+                _hiddenRenderers.Add(avatarRenderer);
+            }
+            foreach (Collider2D avatarCollider in GetComponentsInChildren<Collider2D>())
+            {
+                if (!avatarCollider.enabled) continue;
+                avatarCollider.enabled = false;
+                _disabledColliders.Add(avatarCollider);
+            }
+            return;
+        }
+
+        foreach (Renderer avatarRenderer in _hiddenRenderers)
+        {
+            if (avatarRenderer != null) avatarRenderer.enabled = true;
+        }
+        foreach (Collider2D avatarCollider in _disabledColliders)
+        {
+            if (avatarCollider != null) avatarCollider.enabled = true;
+        }
+        _hiddenRenderers.Clear();
+        _disabledColliders.Clear();
     }
 
     private void UpdateAnimator()
@@ -334,5 +377,46 @@ public class PlayerNetworkAvatar : NetworkBehaviour
             return LocalInstance._inventoryNetworkBridge.LocalInventory;
         }
         return null;
+    }
+
+    // [SFX-HOOK] Transient positional world SFX broadcast (owner-excluded, server-validated & rate-limited).
+    private float _nextAllowedWorldSfxServerTime;
+    private const float WorldSfxServerMinInterval = 0.04f;
+    private const float WorldSfxMaxOriginDistance = 25f;
+
+    public void BroadcastWorldSfx(SFXId id, Vector3 worldPos)
+    {
+        if (!IsOwner || !IsSpawned || id == SFXId.None) return;
+        if (SFXManager.Instance != null && !SFXManager.Instance.IsNetworkWorldAllowed(id)) return;
+        PlayWorldSfxServerRpc((byte)id, new Vector2(worldPos.x, worldPos.y));
+    }
+
+    [ServerRpc]
+    private void PlayWorldSfxServerRpc(byte sfxIdByte, Vector2 worldPos)
+    {
+        if (!Enum.IsDefined(typeof(SFXId), sfxIdByte)) return;
+        SFXId sfxId = (SFXId)sfxIdByte;
+        if (sfxId == SFXId.None) return;
+        if (SFXManager.Instance != null && !SFXManager.Instance.IsNetworkWorldAllowed(sfxId)) return;
+
+        float now = Time.unscaledTime;
+        if (now < _nextAllowedWorldSfxServerTime) return;
+        _nextAllowedWorldSfxServerTime = now + WorldSfxServerMinInterval;
+
+        if (Vector2.Distance(worldPos, transform.position) > WorldSfxMaxOriginDistance)
+        {
+            worldPos = transform.position;
+        }
+
+        PlayWorldSfxClientRpc(sfxIdByte, worldPos);
+    }
+
+    [ClientRpc]
+    private void PlayWorldSfxClientRpc(byte sfxIdByte, Vector2 worldPos)
+    {
+        if (IsOwner) return;
+        if (SFXManager.Instance == null) return;
+        if (LocalInstance != null && LocalInstance.gameObject.scene != gameObject.scene) return;
+        SFXManager.Instance.PlayWorld((SFXId)sfxIdByte, new Vector3(worldPos.x, worldPos.y, 0f));
     }
 }

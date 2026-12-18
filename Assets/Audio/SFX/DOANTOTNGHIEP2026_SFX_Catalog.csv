@@ -1,0 +1,46 @@
+﻿Tên file,Nhóm sử dụng,Mô tả âm thanh,Thời lượng (s),Điều kiện dùng
+sfx_shop_buy.ogg,Cửa hàng & kinh tế,Hai tiếng đồng xu va nhẹ.,0.36,"ShopManager / ShopNPC: phát sau khi mua thành công, đã trừ tiền và nhận vật phẩm; chỉ người mua nghe."
+sfx_coin_payout.ogg,Cửa hàng & kinh tế,Chuỗi đồng xu leng keng.,0.72,ShippingBin: khi khoản tiền bán hàng được cộng thành công (kể cả bán nhanh bằng P); chỉ người nhận tiền nghe.
+sfx_bin_deposit.ogg,Cửa hàng & kinh tế,Vật phẩm rơi vào thùng gỗ.,0.35,ShippingBin: khi vật phẩm thực sự được gửi vào thùng; không phát nếu gửi thất bại hoặc chỉ mở UI.
+sfx_chest_open.ogg,Rương & công trình,Bật chốt và nắp gỗ mở nhẹ (V2).,0.54,Chest / ChestNetworkBehaviour: khi mở rương thành công; phát một lần lúc rương chuyển sang trạng thái mở.
+sfx_chest_close.ogg,Rương & công trình,Nắp rương đóng và gài chốt.,0.36,Chest / ChestNetworkBehaviour: khi đóng rương đang mở hoặc kết thúc tương tác; không phát lặp khi UI đã đóng.
+sfx_place_structure.ogg,Rương & công trình,"Tiếng gỗ nặng, trầm khi tiếp đất (V2).",0.36,"PlaceableNetworkBridge / PlaceableStructure: khi Bed, Chest, CraftingTable hoặc công trình hợp lệ đã được đặt thành công."
+sfx_reclaim_structure.ogg,Rương & công trình,"Gỗ nứt, gãy và rơi xuống.",0.48,PlaceableStructure / PlaceableNetworkBridge: khi dùng công cụ thu hồi hoặc tháo công trình thành công; không phát cùng wood_break cho một lần thu hồi.
+sfx_item_pickup.ogg,Túi đồ & UI,Pop nhẹ kết hợp tiếng ngân.,0.27,ItemCollector / Inventory: khi người chơi nhặt thành công vật phẩm trên mặt đất; không phát nếu túi đầy hoặc vật phẩm chưa được nhận.
+sfx_ui_click.ogg,Túi đồ & UI,Click mềm và ngắn.,0.105,"UI: khi bấm nút khả dụng hoặc chọn mục hợp lệ; chỉ phát local, không phát lại mỗi frame."
+sfx_ui_error.ogg,Túi đồ & UI,"Buzz ngắn, hạ cao độ.",0.235,"UI / gameplay: khi thao tác bị từ chối (thiếu tiền, thiếu vật phẩm, túi đầy, ngoài tầm hoặc đặt sai vị trí); chỉ phát local."
+sfx_hoe.ogg,Nông nghiệp,"Vung cuốc kim loại, chạm đất.",0.48,"PlayerMovement.TryUseHoe / animation event: khi cuốc hợp lệ chạm đất; một lần mỗi lượt cuốc, không theo từng ô AOE."
+sfx_water.ogg,Nông nghiệp,Tiếng nước tưới và giọt nước nhỏ.,0.67,"PlayerMovement.UsingWater / OnWaterAnimationComplete: khi hành động tưới hợp lệ đến thời điểm tưới; một lần mỗi lượt tưới, không theo từng ô."
+sfx_plant.ogg,Nông nghiệp,Hạt rơi và bụi đất nhẹ.,0.43,FarmInputController.Seed: sau khi kiểm tra hợp lệ và gieo hạt thành công.
+sfx_harvest.ogg,Nông nghiệp,"Lá xào xạc, ngắt cây và ding nhẹ.",0.56,FarmInputController.Harvest / CropTile.Harvest: khi thu hoạch cây đã chín thành công; không phát khi cây chưa sẵn sàng.
+sfx_fertilizer.ogg,Nông nghiệp,Rắc bột phân bón nhẹ.,0.56,FarmInputController.Fertilizer: khi bón phân thành công vào ô đất/cây hợp lệ; một lần mỗi lượt sử dụng.
+sfx_shovel.ogg,Nông nghiệp,"Xẻng xúc đất, đất rơi xuống.",0.62,PlayerMovement.TryUseShovel / OnShovelAnimationComplete: khi xẻng tác động đất hợp lệ; một lần mỗi lượt đào.
+sfx_sickle.ogg,Nông nghiệp,Lưỡi liềm lướt nhanh qua lá.,0.43,PlayerMovement.TryUseSickle / OnCompleteSickle: khi vung liềm cắt cỏ/bụi hợp lệ; một lần mỗi lượt cắt.
+sfx_axe.ogg,Gỗ & khai khoáng,"Vung rìu, lưỡi rìu chạm gỗ.",0.46,PlayerMovement.UsingAxe / OnAxeAnimationComplete: khi rìu đánh trúng thân cây hoặc mục tiêu gỗ hợp lệ; một lần mỗi lượt đánh.
+sfx_tree_fall.ogg,Gỗ & khai khoáng,"Gỗ nứt, tán lá lay và thân cây đổ.",1.72,"Tree.FellTree: khi cây bị đốn ngã sau đòn cuối; một lần khi chuyển sang trạng thái đổ, phát tại cây."
+sfx_pickaxe.ogg,Gỗ & khai khoáng,"Kim loại va vào đá, đá nứt.",0.49,PlayerMovement.UsingPickaxe / OnCompletePickaxe: khi cuốc chim đánh trúng đá hợp lệ; một lần mỗi lượt đánh.
+sfx_rock_break.ogg,Gỗ & khai khoáng,"Đá vỡ, các mảnh đá rơi xuống.",0.91,Rock.Hit: khi đòn cuối khiến IsBroken chuyển sang true; phát một lần tại đá.
+sfx_bush_cut.ogg,Gỗ & khai khoáng,Lá xào xạc và cành cây gãy.,0.55,Bush.TakeDamage: khi đòn cuối khiến isCut chuyển sang true; phát một lần tại bụi cây.
+sfx_wood_break.ogg,Gỗ & khai khoáng,Gỗ nứt khô và vỡ vụn.,0.51,"Khi vật thể gỗ bị phá hủy hoàn toàn; với công trình được thu hồi, chọn file này hoặc reclaim_structure, không phát cả hai."
+sfx_cast.ogg,Câu cá,Vung cần và dây câu lướt đi.,0.58,CastingController.ReleaseCast: khi thả cần hợp lệ và bắt đầu quăng dây/phao.
+sfx_bite.ogg,Câu cá,"Phao bị kéo, tiếng nước pop.",0.32,FishingBobber.PlayBiteNibbleAnimation: khi cá cắn câu và phao báo hiệu; phát một lần mỗi tín hiệu cắn.
+sfx_hook.ogg,Câu cá,"Giật cần, dây câu căng đột ngột.",0.27,FishingController.HookFish: khi giật cần đúng thời điểm và móc cá thành công.
+sfx_reel.ogg,Câu cá,Tiếng quay guồng cần câu liên tục.,1.8,"FishingMinigame: phát loop trong lúc đang kéo/quay cần; dừng khi ngừng kéo, cá thoát hoặc minigame kết thúc."
+sfx_fish_caught.ogg,Câu cá,Nước bắn và chime thành công.,1.12,FishingController.AwardRewards: khi câu thành công và phần thưởng được cấp; chỉ phát một lần.
+sfx_fish_escape.ogg,Câu cá,Bọt nước và âm hạ cao độ.,0.63,FishingController.HandleMinigameFinished: khi minigame thất bại hoặc cá thoát; không phát khi câu thành công.
+sfx_sword_swing.ogg,Chiến đấu,Kiếm vung nhanh trong không khí.,0.32,PlayerCombatController.TryMeleeAttack / PlayerMovement.UsingSword: khi bắt đầu hoặc tới nhịp vung kiếm hợp lệ; kể cả đánh hụt.
+sfx_enemy_hit.ogg,Chiến đấu,"Va chạm mềm, tiếng đánh trúng.",0.29,PlayerCombatController.OnTargetHit: khi đòn đánh thực sự gây sát thương cho quái; không phát khi đánh hụt.
+sfx_enemy_die.ogg,Chiến đấu,Tiếng quái vật cách điệu và ngã xuống.,0.83,MineEnemy.OnDied / MineAudioFeedback: khi quái vật chết; phát một lần tại vị trí quái.
+sfx_player_hurt.ogg,Chiến đấu,Tiếng rên ngắn khi bị thương.,0.39,PlayerHealth.OnDamaged / MineAudioFeedback: khi người chơi thực sự mất máu; không phát nếu sát thương bị chặn.
+sfx_knockout.ogg,Chiến đấu,Ngã nặng và âm trầm giảm dần.,1.15,PlayerHealth.TriggerKnockout / MineAudioFeedback: khi người chơi chuyển sang trạng thái bất tỉnh; phát một lần.
+sfx_animal_eat.ogg,Chăn nuôi,Nhai thức ăn theo nhịp.,1.22,FarmAnimal.Feed: khi con vật thực sự được cho ăn thành công; không phát nếu đã ăn hoặc thiếu thức ăn.
+sfx_animal_harvest.ogg,Chăn nuôi,Pop nhẹ và ding nhận sản phẩm.,0.47,"FarmAnimal.Harvest: khi thu trứng, sữa hoặc sản phẩm thành công; không phát khi chưa sẵn sàng."
+sfx_animal_pet.ogg,Chăn nuôi,Âm vui vẻ khi vuốt ve.,0.62,FarmAnimal.Interact: khi vuốt ve thành công; chỉ phát cho lần tương tác được chấp nhận.
+sfx_tame_success.ogg,Chăn nuôi,Chime phép thuật nhẹ nhàng.,1.23,WildAnimal.Interact: khi đạt đủ độ tin cậy và thuần hóa thành công; không phát ở các lần tăng tin cậy thông thường.
+sfx_feed_trough.ogg,Chăn nuôi,Hạt thức ăn đổ vào máng.,1.15,FeedTrough.Interact / RanchManager.FeedAll: khi đổ thức ăn vào máng hoặc cho ăn hàng loạt thành công; một lần mỗi thao tác.
+sfx_footstep_grass.ogg,Thế giới & di chuyển,Bước chân trên cỏ/đất mềm.,0.27,"PlayerMovement: theo nhịp bước chân khi đang di chuyển trên cỏ hoặc đất mềm; dùng one-shot theo animation, dừng khi đứng yên."
+sfx_footstep_wood.ogg,Thế giới & di chuyển,Bước chân trên sàn gỗ.,0.26,PlayerMovement: theo nhịp bước chân khi đang di chuyển trên sàn gỗ; không phát đồng thời với bước chân vật liệu khác.
+sfx_footstep_stone.ogg,Thế giới & di chuyển,Bước chân trên đá cứng.,0.25,PlayerMovement: theo nhịp bước chân khi đang di chuyển trên đá/đường lát đá; dừng khi đứng yên.
+sfx_water_wade.ogg,Thế giới & di chuyển,Bước chân làm nước bắn nhẹ.,0.43,PlayerMovement: theo nhịp bước khi lội nước nông; dùng thay tiếng bước chân trên đất/gỗ/đá khi đang ở nước.
+sfx_day_transition.ogg,Thế giới & di chuyển,Giai điệu buổi sáng ấm áp.,2.24,TimeManager.SleepUntilMorning / Bed.SleepRoutine: khi ngày mới thực sự bắt đầu (sau Sleep Vote nếu co-op); mỗi người nghe một lần.
+sfx_level_up.ogg,Thế giới & di chuyển,Chime lấp lánh khi tăng chỉ số.,1.16,CharacterStats: khi cấp độ hoặc chỉ số tiến triển tăng thành công; phát cho người chơi nhận tăng cấp/chỉ số.

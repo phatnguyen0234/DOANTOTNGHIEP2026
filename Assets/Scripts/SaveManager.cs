@@ -109,7 +109,8 @@ public class SaveManager : MonoBehaviour
         {
             // Ở ngoài Main, tọa độ hiện tại không thuộc bản đồ Main -> giữ vị trí/hướng của lần lưu trước
             bool keepOldPosition = !captureWorldPosition && saveData.playerData != null;
-            Vector3 position = keepOldPosition ? saveData.playerData.position : PlayerMovement.instance.transform.position;
+            // [MP-HOOK] BF-13: inside a co-op area (shifted far from the farm) save the farm position the player returns to.
+            Vector3 position = keepOldPosition ? saveData.playerData.position : LocalAreaTransition.ResolveFarmPosition(PlayerMovement.instance.transform.position);
             Vector2 direction = keepOldPosition ? saveData.playerData.lastDirection : PlayerMovement.instance.lastDirection;
 
             saveData.playerData = new PlayerData(

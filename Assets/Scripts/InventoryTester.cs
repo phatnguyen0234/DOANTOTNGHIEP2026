@@ -55,8 +55,8 @@ public class InventoryTester : MonoBehaviour
     [SerializeField] private KeyCode dropTestKey = KeyCode.G;
 
     [Header("Fertilizer Keybindings")]
-    [Tooltip("Phím nạp toàn bộ 9 loại phân bón cùng lúc vào Inventory (Mặc định: F).")]
-    [SerializeField] private KeyCode addAllFertilizersKey = KeyCode.F;
+    [Tooltip("Phím nạp toàn bộ 9 loại phân bón cùng lúc vào Inventory (Mặc định: F5).")]
+    [SerializeField] private KeyCode addAllFertilizersKey = KeyCode.F5;
 
     [Tooltip("Phím xoay vòng nạp từng loại phân bón lần lượt vào ô đang chọn (Mặc định: V).")]
     [SerializeField] private KeyCode cycleFertilizerKey = KeyCode.V;
@@ -71,8 +71,8 @@ public class InventoryTester : MonoBehaviour
     [Tooltip("Tự động đảm bảo có 1 thanh kiếm trong Hotbar/Inventory sau khi SaveManager load xong (không thêm trùng nếu đã có kiếm).")]
     [SerializeField] private bool ensureStarterSwordOnStart = true;
 
-    [Tooltip("Phím tắt thêm nhanh 1 thanh kiếm vào ô trống Hotbar/Inventory (Mặc định: K).")]
-    [SerializeField] private KeyCode addSwordKey = KeyCode.K;
+    [Tooltip("Phím tắt thêm nhanh 1 thanh kiếm vào ô trống Hotbar/Inventory (Mặc định: F6).")]
+    [SerializeField] private KeyCode addSwordKey = KeyCode.F6;
 
     #region Legacy Fields (Hỗ trợ tương thích ngược cho Scene/Prefab cũ)
     [HideInInspector] [SerializeField] private ItemData hoe;
@@ -147,7 +147,14 @@ public class InventoryTester : MonoBehaviour
         if (Input.GetKeyDown(dropTestKey))
         {
             TestSpawnDropAtPlayer();
-        }      
+        }
+
+        // Nhấn phím F5 (hoặc addAllFertilizersKey): Thêm toàn bộ 9 loại phân bón
+        if (Input.GetKeyDown(addAllFertilizersKey))
+        {
+            AddAllFertilizers();
+        }
+
 
         // Nhấn phím V (hoặc cycleFertilizerKey): Xoay vòng thêm từng loại phân bón vào ô đang chọn
         if (Input.GetKeyDown(cycleFertilizerKey))
@@ -155,7 +162,7 @@ public class InventoryTester : MonoBehaviour
             AddNextFertilizer();
         }
 
-        // Nhấn phím K (hoặc addSwordKey): Thêm nhanh 1 thanh kiếm vào Hotbar/Inventory
+        // Nhấn phím F6 (hoặc addSwordKey): Thêm nhanh 1 thanh kiếm vào Hotbar/Inventory
         if (addSwordKey != KeyCode.None && Input.GetKeyDown(addSwordKey))
         {
             AddStarterSword(ignoreExistingSword: true);

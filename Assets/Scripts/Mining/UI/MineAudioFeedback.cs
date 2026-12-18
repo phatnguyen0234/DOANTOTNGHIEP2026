@@ -211,7 +211,8 @@ public class MineAudioFeedback : MonoBehaviour
             rock.OnRockBroken -= HandleRockBroken;
             boundFloorRocks.Remove(rock);
         }
-        PlayClip(rockBreakClip);
+        // [SFX-HOOK] Avoid duplicate playback only when SFXManager has a ready clip for RockBreak.
+        if (SFXManager.Instance == null || !SFXManager.Instance.HasClip(SFXId.RockBreak)) PlayClip(rockBreakClip);
     }
 
     private void HandleExitSpawned(Vector3 pos)
@@ -221,12 +222,14 @@ public class MineAudioFeedback : MonoBehaviour
 
     private void HandleAttackPerformed(ItemData weapon, Vector2 dir)
     {
-        PlayClip(swordSwingClip);
+        // [SFX-HOOK] Avoid duplicate playback only when SFXManager has a ready clip for SwordSwing.
+        if (SFXManager.Instance == null || !SFXManager.Instance.HasClip(SFXId.SwordSwing)) PlayClip(swordSwingClip);
     }
 
     private void HandleTargetHit(IDamageable target, DamageInfo info)
     {
-        PlayClip(enemyHitClip);
+        // [SFX-HOOK] Avoid duplicate playback only when SFXManager has a ready clip for EnemyHit.
+        if (SFXManager.Instance == null || !SFXManager.Instance.HasClip(SFXId.EnemyHit)) PlayClip(enemyHitClip);
     }
 
     private void HandleEnemyDied(MineEnemy enemy, Vector3 pos)
@@ -236,16 +239,19 @@ public class MineAudioFeedback : MonoBehaviour
             enemy.OnDied -= HandleEnemyDied;
             boundFloorEnemies.Remove(enemy);
         }
-        PlayClip(enemyDieClip);
+        // [SFX-HOOK] Avoid duplicate playback only when SFXManager has a ready clip for EnemyDie.
+        if (SFXManager.Instance == null || !SFXManager.Instance.HasClip(SFXId.EnemyDie)) PlayClip(enemyDieClip);
     }
 
     private void HandlePlayerDamaged(DamageInfo info)
     {
-        PlayClip(playerHurtClip);
+        // [SFX-HOOK] Avoid duplicate playback only when SFXManager has a ready clip for PlayerHurt.
+        if (SFXManager.Instance == null || !SFXManager.Instance.HasClip(SFXId.PlayerHurt)) PlayClip(playerHurtClip);
     }
 
     private void HandlePlayerKnockedOut(string reason)
     {
-        PlayClip(knockoutClip);
+        // [SFX-HOOK] Avoid duplicate playback only when SFXManager has a ready clip for Knockout.
+        if (SFXManager.Instance == null || !SFXManager.Instance.HasClip(SFXId.Knockout)) PlayClip(knockoutClip);
     }
 }

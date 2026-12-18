@@ -248,6 +248,8 @@ public class ShopManager : MonoBehaviour
     playerMoney == null || playerMoney.CurrentMoney < itemToBuy.itemData.BuyPrice ||
     playerInventory == null || !playerInventory.CanAddItem(itemToBuy.itemData, 1))
         {
+            // [SFX-HOOK] Play error sound on rejected shop purchase.
+            SFXManager.Instance?.PlayError();
             return;
         }
 
@@ -306,6 +308,8 @@ public class ShopManager : MonoBehaviour
 
         // In Multiplayer: Broadcast updated stock to all clients via ClientRpc
         OnTransactionCompleted(index);
+        // [SFX-HOOK] Play purchase sound after confirmed transaction (local buyer only).
+        SFXManager.Instance?.PlayLocal(SFXId.ShopBuy);
 
         // Re-evaluate material-gated items in case buying this item unlocked new stock
         if (CurrentShopNpc != null)

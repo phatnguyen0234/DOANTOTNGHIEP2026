@@ -168,7 +168,7 @@ public static class MineOreContentBuilder
 
             SerializedObject so = new SerializedObject(rock);
             if (dropTable != null) so.FindProperty("dropTable").objectReferenceValue = dropTable;
-            so.FindProperty("maxHits").intValue = Mathf.Max(1, maxHits);
+            so.FindProperty("maxHp").intValue = Mathf.Max(1, maxHits);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, assetPath);

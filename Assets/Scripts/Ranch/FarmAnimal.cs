@@ -137,6 +137,8 @@ public class FarmAnimal : MonoBehaviour, IInteractable
             Record.pettedToday = true;
             Record.friendship = Mathf.Min(1000, Record.friendship + 15);
             if (bubble != null) bubble.FlashHeart();
+            // [SFX-HOOK] Play pet sound once when petting is accepted.
+            SFXManager.Instance?.PlayWorld(SFXId.AnimalPet, transform.position);
             RanchFeedback.Text(transform.position, $"{Species.displayName} vui lắm! ({Hearts()}/5 tim)", RanchFeedback.Good);
             return;
         }
@@ -173,6 +175,8 @@ public class FarmAnimal : MonoBehaviour, IInteractable
 
         motor.PlayEat(EatSeconds);
         if (bubble != null) bubble.FlashHeart();
+        // [SFX-HOOK] Play eat sound (concurrency/cooldown capped in SFXDatabase).
+        SFXManager.Instance?.PlayWorld(SFXId.AnimalEat, transform.position);
         Refresh();
         if (announce) RanchFeedback.Text(transform.position, $"{Species.displayName} ăn {RanchManager.ShortName(food)} ngon lành", RanchFeedback.Good);
     }
@@ -189,7 +193,12 @@ public class FarmAnimal : MonoBehaviour, IInteractable
         {
             RanchManager.GiveItem(item, 1, transform.position);
             Record.friendship = Mathf.Min(1000, Record.friendship + 5);
+
             ActManager.instance.Action(QuestType.CollectProduct);
+
+            // [SFX-HOOK] Play animal harvest sound when product is collected.
+            SFXManager.Instance?.PlayWorld(SFXId.AnimalHarvest, transform.position);
+
             if (announce) RanchFeedback.Text(transform.position, $"+1 {RanchManager.ShortName(item)}", RanchFeedback.Good);
         }
         Refresh();

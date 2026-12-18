@@ -251,6 +251,8 @@ public class PlaceableNetworkBridge : NetworkBehaviour
             Destroy(structure.gameObject);
 
             DropItemForStructure(itemId, dropPos);
+            // [SFX-HOOK] Play reclaim structure sound once in solo mode (without wood_break).
+            SFXManager.Instance?.PlayWorld(SFXId.ReclaimStructure, dropPos);
             return true;
         }
 
@@ -336,6 +338,8 @@ public class PlaceableNetworkBridge : NetworkBehaviour
             itemId = itemId,
             networkObjectId = netObj.NetworkObjectId
         });
+        // [SFX-HOOK] Broadcast structure placement SFX to all clients on live placement.
+        PlayStructureSfxClientRpc(true, spawnPos);
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -370,6 +374,14 @@ public class PlaceableNetworkBridge : NetworkBehaviour
         }
 
         DropItemForStructure(data.itemId.ToString(), dropPos);
+        // [SFX-HOOK] Broadcast structure reclaim SFX to all clients on live removal.
+        PlayStructureSfxClientRpc(false, dropPos);
+    }
+
+    [ClientRpc]
+    private void PlayStructureSfxClientRpc(bool isPlace, Vector3 worldPos)
+    {
+        SFXManager.Instance?.PlayWorld(isPlace ? SFXId.PlaceStructure : SFXId.ReclaimStructure, worldPos);
     }
 
     private bool PlaceStructureLocally(Vector3Int cell, ItemData itemData, Tilemap fallbackTileMap)
@@ -393,6 +405,8 @@ public class PlaceableNetworkBridge : NetworkBehaviour
         }
         structure.InitializeStructure(itemData.PlaceableType, itemData.ItemID, cell);
         _localStructures[cell] = structure;
+        // [SFX-HOOK] Play structure placement sound once in solo mode.
+        SFXManager.Instance?.PlayWorld(SFXId.PlaceStructure, spawnPos);
         return true;
     }
 

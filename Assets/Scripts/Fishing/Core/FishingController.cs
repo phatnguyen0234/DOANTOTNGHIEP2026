@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 // Nhạc trưởng điều phối toàn bộ hệ thống câu cá (Fishing System Coordinator)
@@ -98,7 +99,10 @@ public class FishingController : MonoBehaviour
 
     private void ResolveDependencies()
     {
-        if (PlayerMovement.instance != null) playerMovement = PlayerMovement.instance;
+        // [MP-HOOK] In multiplayer, bind to the local owner's PlayerMovement rather than static/remote instances.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && PlayerNetworkAvatar.LocalInstance != null)
+            playerMovement = PlayerNetworkAvatar.LocalInstance.PlayerMovement;
+        else if (PlayerMovement.instance != null) playerMovement = PlayerMovement.instance;
         else if (playerMovement == null) playerMovement = FindAnyObjectByType<PlayerMovement>();
         if (castingController == null) castingController = GetComponentInChildren<CastingController>();
         if (waterDetector == null) waterDetector = GetComponentInChildren<WaterDetector>();
@@ -343,15 +347,19 @@ public class FishingController : MonoBehaviour
                 if (castingController != null) castingController.RetrieveBobber();
                 if (powerBarUI != null) powerBarUI.Hide();
                 if (biteIndicatorUI != null) biteIndicatorUI.Hide();
+                // [SFX-HOOK] Ensure reel loop is stopped when returning to Idle.
+                SFXManager.Instance?.StopLoop(SFXId.Reel, minigame);
                 break;
 
             // Khi màn hình Fishing (UIManager) còn mở, việc về Idle do NotifyFishingScreenClosed đảm nhận
             // để khớp đúng lúc FishingResultUI đóng; chỉ dùng hẹn giờ khi không có màn hình (vd. phao rơi ngoài nước).
             case FishingState.Failed:
+                SFXManager.Instance?.StopLoop(SFXId.Reel, minigame);
                 if (!IsFishingScreenOpen()) StartCoroutine(DelayedResetToIdle(1.5f));
                 break;
 
             case FishingState.Success:
+                SFXManager.Instance?.StopLoop(SFXId.Reel, minigame);
                 if (!IsFishingScreenOpen()) StartCoroutine(DelayedResetToIdle(2.0f));
                 break;
         }
@@ -519,6 +527,8 @@ public class FishingController : MonoBehaviour
             if (biteIndicatorUI != null) biteIndicatorUI.Hide();
             if (castingController != null) castingController.RetrieveBobber();
             StateMachine.ChangeState(FishingState.Failed);
+            // [SFX-HOOK] Play fish escape sound when bite reaction window expires.
+            SFXManager.Instance?.PlayLocal(SFXId.FishEscape);
             Debug.Log("[FishingController] Giật cần quá trễ, cá đã chạy mất!");
 
             // Chỉ dùng FishingResultUI độc lập khi không có UIManager
@@ -534,6 +544,8 @@ public class FishingController : MonoBehaviour
     {
         if (biteIndicatorUI != null) biteIndicatorUI.Hide();
         StateMachine.ChangeState(FishingState.Hooked);
+        // [SFX-HOOK] Play hook sound when fish is successfully hooked.
+        SFXManager.Instance?.PlayLocal(SFXId.Hook);
         BeginMinigameAfterDelay(hookToMinigameDelay);
     }
 
@@ -561,6 +573,8 @@ public class FishingController : MonoBehaviour
         else
         {
             StateMachine.ChangeState(FishingState.Failed);
+            // [SFX-HOOK] Play fish escape sound when minigame fails.
+            SFXManager.Instance?.PlayLocal(SFXId.FishEscape);
         }
 
         if (resultUI != null && BlitzyUI.UIManager.Instance == null)
@@ -574,6 +588,8 @@ public class FishingController : MonoBehaviour
     private void AwardRewards(FishingResult result)
     {
         if (result == null || !result.IsSuccess) return;
+        // [SFX-HOOK] Play fish caught fanfare once when rewards are awarded.
+        SFXManager.Instance?.PlayLocal(SFXId.FishCaught);
 
         if (inventory == null)
         {

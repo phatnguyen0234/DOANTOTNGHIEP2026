@@ -64,7 +64,9 @@ public class MineMapGenerator : MonoBehaviour
         MineMapData mapData = floorData.MapData;
         Transform parent = mapRootContainer != null ? mapRootContainer : transform;
 
-        currentMapInstance = Instantiate(mapData.MapPrefab, Vector3.zero, Quaternion.identity, parent);
+        // [MP-HOOK] BF-13: in co-op the mine scene is shifted away from the farm (zero offset in Play Solo).
+        Vector3 mapOrigin = LocalAreaTransition.GetAreaOffset(gameObject.scene);
+        currentMapInstance = Instantiate(mapData.MapPrefab, mapOrigin, Quaternion.identity, parent);
         currentMapInstance.name = $"{mapData.MapPrefab.name}_Floor{floorData.FloorNumber}";
         currentMapInstance.CollectSpawnPoints();
 
@@ -395,7 +397,7 @@ public class MineMapGenerator : MonoBehaviour
             Vector3 worldPos = map.GetCellCenterWorld(cells[i]);
             Rock instance = Instantiate(prefab, worldPos, Quaternion.identity, map.transform);
             // Quặng: độ bền của prefab là mức tối thiểu (quặng quý cứng hơn quặng thường trên cùng tầng)
-            int finalDurability = usePrefabDurabilityAsMinimum ? Mathf.Max(durability, prefab.MaxHits) : durability;
+            int finalDurability = usePrefabDurabilityAsMinimum ? Mathf.Max(durability, prefab.MaxHp) : durability;
             instance.Configure(dropTableOverride, finalDurability);
 
             spawnedOutput?.Add(instance);

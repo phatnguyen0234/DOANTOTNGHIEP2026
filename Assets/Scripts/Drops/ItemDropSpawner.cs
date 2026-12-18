@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Unity.Netcode;
 
 // Quản lý việc khởi tạo và phân tán các vật phẩm rơi (WorldItem) trong game.
@@ -73,8 +74,12 @@ public class ItemDropSpawner : MonoBehaviour
         if (item == null || amount <= 0)
             return null;
 
+        // [MP-HOOK] BF-13: drops inside a local area (house / store / mine loaded on this machine only) stay local, on every machine.
+        Scene localAreaScene = LocalAreaTransition.GetLocalAreaSceneAt(origin);
+        bool isLocalAreaDrop = localAreaScene.IsValid();
+
         // [MP-HOOK] In multiplayer, only the Server may spawn drops.
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer)
+        if (!isLocalAreaDrop && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && !NetworkManager.Singleton.IsServer)
         {
             return null;
         }
@@ -91,6 +96,13 @@ public class ItemDropSpawner : MonoBehaviour
         WorldItem worldItemInstance = CreateWorldItemInstance(spawnOrigin);
         if (worldItemInstance == null) return null;
         worldItemInstance.Initialize(item, amount, landingPos, quality);
+
+        if (isLocalAreaDrop)
+        {
+            // Unspawned copy: ItemCollector picks it up locally, and it is unloaded together with the area.
+            SceneManager.MoveGameObjectToScene(worldItemInstance.gameObject, localAreaScene);
+            return worldItemInstance;
+        }
 
         // [MP-HOOK] Spawn as networked object if in multiplayer session
         TrySpawnNetworked(worldItemInstance, item, amount, quality, landingPos);

@@ -69,6 +69,8 @@ public class Bush : MonoBehaviour, IDropSource
     private void CutDown(GameObject player)
     {
         isCut = true;
+        // [SFX-HOOK] Play bush cut sound once when bush is destroyed.
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.BushCut, transform.position);
 
         if (dropTable != null)
         {

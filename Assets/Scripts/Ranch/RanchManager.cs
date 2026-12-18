@@ -35,7 +35,7 @@ public class RanchManager : MonoBehaviour
 
     [Header("Test (chỉ chạy trong Editor / bản Development)")]
     [Tooltip("Ấn phím này để nhận thức ăn + con giống test vào túi.")]
-    [SerializeField] private KeyCode testFoodKey = KeyCode.F8;
+    [SerializeField] private KeyCode testFoodKey = KeyCode.F9;
     [SerializeField] private string[] testFoodIds = { "carrot", "rice" };
     [SerializeField, Min(1)] private int testFoodAmount = 20;
     [SerializeField] private string[] testAnimalIds = { "animal_chicken", "animal_cow" };
@@ -311,6 +311,8 @@ public class RanchManager : MonoBehaviour
         string list = string.Join(", ", used.Select(p => $"{p.Value} {p.Key}"));
         string tail = stillHungry > 0 ? $"\nCòn {stillHungry} con đói - thiếu {missing}" : "";
         RanchFeedback.Text(textAt, $"Đã cho {fed} con ăn ({list}){tail}", stillHungry > 0 ? RanchFeedback.Warn : RanchFeedback.Good);
+        // [SFX-HOOK] Play trough/batch feed sound once when at least one animal was fed.
+        SFXManager.Instance?.PlayWorld(SFXId.FeedTrough, textAt);
         UpdateTroughs();
     }
 

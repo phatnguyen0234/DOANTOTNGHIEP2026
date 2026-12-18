@@ -1,0 +1,600 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bb4e2883380e8445beaeddc79675071, type: 3}
+  m_Name: SFXDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::SFXDatabase
+  entries:
+  - id: 1
+    clipFileName: sfx_shop_buy.ogg
+    clip: {fileID: 8300000, guid: 9d6a59ee68b981d418e553e09fa77a2c, type: 3}
+    category: 1
+    baseVolume: 0.85
+    pitchRange: {x: 0.98, y: 1.02}
+    volumeVariationRange: {x: 0.96, y: 1}
+    cooldown: 0.06
+    priority: 180
+    maxSimultaneousVoices: 2
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 2
+    clipFileName: sfx_coin_payout.ogg
+    clip: {fileID: 8300000, guid: 5e983ee0f4400c245b9910ef09337475, type: 3}
+    category: 1
+    baseVolume: 0.9
+    pitchRange: {x: 0.99, y: 1.01}
+    volumeVariationRange: {x: 0.98, y: 1}
+    cooldown: 0.25
+    priority: 220
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 3
+    clipFileName: sfx_bin_deposit.ogg
+    clip: {fileID: 8300000, guid: bd2f089813f2a7044ba0dbcb49eb7fec, type: 3}
+    category: 1
+    baseVolume: 0.85
+    pitchRange: {x: 0.96, y: 1.04}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.06
+    priority: 160
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 4
+    clipFileName: sfx_chest_open.ogg
+    clip: {fileID: 8300000, guid: 1989de9a7380044458a9c8c493256c54, type: 3}
+    category: 2
+    baseVolume: 0.85
+    pitchRange: {x: 0.97, y: 1.03}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.08
+    priority: 170
+    maxSimultaneousVoices: 2
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 5
+    clipFileName: sfx_chest_close.ogg
+    clip: {fileID: 8300000, guid: d0ff81ef37d952843a7cf2f0c075e0e6, type: 3}
+    category: 2
+    baseVolume: 0.85
+    pitchRange: {x: 0.97, y: 1.03}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.08
+    priority: 170
+    maxSimultaneousVoices: 2
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 6
+    clipFileName: sfx_place_structure.ogg
+    clip: {fileID: 8300000, guid: 83b8dc54633461749b6c4f8e64c7acd3, type: 3}
+    category: 2
+    baseVolume: 0.9
+    pitchRange: {x: 0.96, y: 1.04}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.08
+    priority: 175
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 18
+    loop: 0
+  - id: 7
+    clipFileName: sfx_reclaim_structure.ogg
+    clip: {fileID: 8300000, guid: cb3c9398a0c70b74e9a04c91c0aa1fc9, type: 3}
+    category: 2
+    baseVolume: 0.9
+    pitchRange: {x: 0.96, y: 1.04}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.08
+    priority: 175
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 18
+    loop: 0
+  - id: 8
+    clipFileName: sfx_item_pickup.ogg
+    clip: {fileID: 8300000, guid: d3445d980170b8744b0c4cab8194b887, type: 3}
+    category: 1
+    baseVolume: 0.8
+    pitchRange: {x: 0.96, y: 1.05}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.04
+    priority: 150
+    maxSimultaneousVoices: 4
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 9
+    clipFileName: sfx_ui_click.ogg
+    clip: {fileID: 8300000, guid: 0c7f3ea8c70e65b4e888420dde4c061a, type: 3}
+    category: 0
+    baseVolume: 0.75
+    pitchRange: {x: 0.98, y: 1.02}
+    volumeVariationRange: {x: 0.96, y: 1}
+    cooldown: 0.03
+    priority: 200
+    maxSimultaneousVoices: 3
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 10
+    clipFileName: sfx_ui_error.ogg
+    clip: {fileID: 8300000, guid: 00ac58b91b89da84d99613b863ff35c5, type: 3}
+    category: 0
+    baseVolume: 0.8
+    pitchRange: {x: 0.99, y: 1.01}
+    volumeVariationRange: {x: 0.98, y: 1}
+    cooldown: 0.18
+    priority: 210
+    maxSimultaneousVoices: 2
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 11
+    clipFileName: sfx_hoe.ogg
+    clip: {fileID: 8300000, guid: 4a485c447c97aa24d8464b58a5316a79, type: 3}
+    category: 3
+    baseVolume: 0.85
+    pitchRange: {x: 0.94, y: 1.06}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.06
+    priority: 140
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 12
+    clipFileName: sfx_water.ogg
+    clip: {fileID: 8300000, guid: bbd7a2f5078d48047a7861e70ef2ca16, type: 3}
+    category: 3
+    baseVolume: 0.55
+    pitchRange: {x: 0.96, y: 1.04}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.06
+    priority: 140
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 13
+    clipFileName: sfx_plant.ogg
+    clip: {fileID: 8300000, guid: e8eada53b3bbd7b438d16eaa9399bd14, type: 3}
+    category: 3
+    baseVolume: 0.8
+    pitchRange: {x: 0.95, y: 1.06}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.05
+    priority: 135
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 14
+    loop: 0
+  - id: 14
+    clipFileName: sfx_harvest.ogg
+    clip: {fileID: 8300000, guid: c44226f81f4ed544f948a8ebc06e5040, type: 3}
+    category: 3
+    baseVolume: 0.85
+    pitchRange: {x: 0.96, y: 1.05}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.05
+    priority: 150
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 15
+    clipFileName: sfx_fertilizer.ogg
+    clip: {fileID: 8300000, guid: 46c2086773ad47a4683b71da28ff3959, type: 3}
+    category: 3
+    baseVolume: 0.8
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.93, y: 1}
+    cooldown: 0.05
+    priority: 135
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 14
+    loop: 0
+  - id: 16
+    clipFileName: sfx_shovel.ogg
+    clip: {fileID: 8300000, guid: b6b757305100528459e0edcebed91e3b, type: 3}
+    category: 3
+    baseVolume: 0.85
+    pitchRange: {x: 0.94, y: 1.06}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.06
+    priority: 140
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 17
+    clipFileName: sfx_sickle.ogg
+    clip: {fileID: 8300000, guid: 508ca21780deb4849bbb6dc4b5bae8f6, type: 3}
+    category: 3
+    baseVolume: 0.78
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.06
+    priority: 140
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 18
+    clipFileName: sfx_axe.ogg
+    clip: {fileID: 8300000, guid: 33c0b290dadf9f74ab79cf41a5206e48, type: 3}
+    category: 4
+    baseVolume: 0.88
+    pitchRange: {x: 0.94, y: 1.06}
+    volumeVariationRange: {x: 0.93, y: 1}
+    cooldown: 0.06
+    priority: 150
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 18
+    loop: 0
+  - id: 19
+    clipFileName: sfx_tree_fall.ogg
+    clip: {fileID: 8300000, guid: 3f8e3f2ec5b92d74bb75fa5deb5a4bbe, type: 3}
+    category: 5
+    baseVolume: 0.58
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.12
+    priority: 185
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 22
+    loop: 0
+  - id: 20
+    clipFileName: sfx_pickaxe.ogg
+    clip: {fileID: 8300000, guid: c313eca82309cfc45af94a2b5c83d87b, type: 3}
+    category: 4
+    baseVolume: 0.75
+    pitchRange: {x: 0.94, y: 1.06}
+    volumeVariationRange: {x: 0.93, y: 1}
+    cooldown: 0.06
+    priority: 150
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 18
+    loop: 0
+  - id: 21
+    clipFileName: sfx_rock_break.ogg
+    clip: {fileID: 8300000, guid: 10c80f5aea54fa249bc608dca7df9be4, type: 3}
+    category: 5
+    baseVolume: 0
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.1
+    priority: 180
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 20
+    loop: 0
+  - id: 22
+    clipFileName: sfx_bush_cut.ogg
+    clip: {fileID: 8300000, guid: 2c05aa7f179644140be405c73d8d9e2f, type: 3}
+    category: 5
+    baseVolume: 0.78
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.08
+    priority: 165
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 23
+    clipFileName: sfx_wood_break.ogg
+    clip: {fileID: 8300000, guid: c7330dca41eceb54f8e87b386e121027, type: 3}
+    category: 5
+    baseVolume: 0.88
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.08
+    priority: 170
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 18
+    loop: 0
+  - id: 24
+    clipFileName: sfx_cast.ogg
+    clip: {fileID: 8300000, guid: 0f6127b57577f824cb71170ce6190014, type: 3}
+    category: 6
+    baseVolume: 0.85
+    pitchRange: {x: 0.96, y: 1.04}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.08
+    priority: 175
+    maxSimultaneousVoices: 2
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 25
+    clipFileName: sfx_bite.ogg
+    clip: {fileID: 8300000, guid: 96e339f91e514a44b86d104e7eb6da86, type: 3}
+    category: 6
+    baseVolume: 0.9
+    pitchRange: {x: 0.98, y: 1.02}
+    volumeVariationRange: {x: 0.96, y: 1}
+    cooldown: 0.1
+    priority: 205
+    maxSimultaneousVoices: 2
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 26
+    clipFileName: sfx_hook.ogg
+    clip: {fileID: 8300000, guid: 65c52becdd35e43418a5a890ff54fc83, type: 3}
+    category: 6
+    baseVolume: 0.9
+    pitchRange: {x: 0.98, y: 1.03}
+    volumeVariationRange: {x: 0.96, y: 1}
+    cooldown: 0.08
+    priority: 200
+    maxSimultaneousVoices: 2
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 27
+    clipFileName: sfx_reel.ogg
+    clip: {fileID: 8300000, guid: 53c5efcb9dfa4ad41aed7693b4711508, type: 3}
+    category: 6
+    baseVolume: 0.65
+    pitchRange: {x: 1, y: 1}
+    volumeVariationRange: {x: 1, y: 1}
+    cooldown: 0
+    priority: 195
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 1
+  - id: 28
+    clipFileName: sfx_fish_caught.ogg
+    clip: {fileID: 8300000, guid: 36f42b443fd4509419f58c6891fa939b, type: 3}
+    category: 6
+    baseVolume: 0.92
+    pitchRange: {x: 0.99, y: 1.01}
+    volumeVariationRange: {x: 0.98, y: 1}
+    cooldown: 0.15
+    priority: 220
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 29
+    clipFileName: sfx_fish_escape.ogg
+    clip: {fileID: 8300000, guid: 6aa2eda32f1307744bd5a54115008fb9, type: 3}
+    category: 6
+    baseVolume: 0.88
+    pitchRange: {x: 0.98, y: 1.02}
+    volumeVariationRange: {x: 0.96, y: 1}
+    cooldown: 0.15
+    priority: 205
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 30
+    clipFileName: sfx_sword_swing.ogg
+    clip: {fileID: 8300000, guid: f8d0b95d697f76b4988e9049567798f5, type: 3}
+    category: 7
+    baseVolume: 0.85
+    pitchRange: {x: 0.94, y: 1.06}
+    volumeVariationRange: {x: 0.93, y: 1}
+    cooldown: 0.05
+    priority: 170
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 31
+    clipFileName: sfx_enemy_hit.ogg
+    clip: {fileID: 8300000, guid: 23af617ee5310c74491ae72797053cae, type: 3}
+    category: 7
+    baseVolume: 0.88
+    pitchRange: {x: 0.94, y: 1.06}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.04
+    priority: 180
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 18
+    loop: 0
+  - id: 32
+    clipFileName: sfx_enemy_die.ogg
+    clip: {fileID: 8300000, guid: d1857476c91edcb4db32697a97d7d3eb, type: 3}
+    category: 7
+    baseVolume: 0.9
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.08
+    priority: 190
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 20
+    loop: 0
+  - id: 33
+    clipFileName: sfx_player_hurt.ogg
+    clip: {fileID: 8300000, guid: 678a04a7d0afc1c419af5b5e71d5f5b3, type: 3}
+    category: 7
+    baseVolume: 0.92
+    pitchRange: {x: 0.97, y: 1.03}
+    volumeVariationRange: {x: 0.96, y: 1}
+    cooldown: 0.15
+    priority: 225
+    maxSimultaneousVoices: 2
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 34
+    clipFileName: sfx_knockout.ogg
+    clip: {fileID: 8300000, guid: 573f71c7dae06f64f83d18dd571fce55, type: 3}
+    category: 7
+    baseVolume: 0.95
+    pitchRange: {x: 0.99, y: 1.01}
+    volumeVariationRange: {x: 0.98, y: 1}
+    cooldown: 0.5
+    priority: 240
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 35
+    clipFileName: sfx_animal_eat.ogg
+    clip: {fileID: 8300000, guid: 6141399b7fb511743a75934862ed1d08, type: 3}
+    category: 8
+    baseVolume: 0.82
+    pitchRange: {x: 0.95, y: 1.05}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.12
+    priority: 145
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 36
+    clipFileName: sfx_animal_harvest.ogg
+    clip: {fileID: 8300000, guid: e6cc6fcdf85e213419e285cc2489ef2a, type: 3}
+    category: 8
+    baseVolume: 0.85
+    pitchRange: {x: 0.97, y: 1.04}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.08
+    priority: 165
+    maxSimultaneousVoices: 3
+    isSpatial: 1
+    maxDistance: 16
+    loop: 0
+  - id: 37
+    clipFileName: sfx_animal_pet.ogg
+    clip: {fileID: 8300000, guid: d9e373982d282224fa33170b08a76087, type: 3}
+    category: 8
+    baseVolume: 0.85
+    pitchRange: {x: 0.96, y: 1.05}
+    volumeVariationRange: {x: 0.94, y: 1}
+    cooldown: 0.1
+    priority: 160
+    maxSimultaneousVoices: 2
+    isSpatial: 1
+    maxDistance: 14
+    loop: 0
+  - id: 38
+    clipFileName: sfx_tame_success.ogg
+    clip: {fileID: 8300000, guid: f93e2e6f703db6f4f8cfc37c95e9cc29, type: 3}
+    category: 8
+    baseVolume: 0.92
+    pitchRange: {x: 0.99, y: 1.01}
+    volumeVariationRange: {x: 0.98, y: 1}
+    cooldown: 0.25
+    priority: 215
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 39
+    clipFileName: sfx_feed_trough.ogg
+    clip: {fileID: 8300000, guid: 612ea32417b9c4d46939e044064f0bcb, type: 3}
+    category: 8
+    baseVolume: 0.88
+    pitchRange: {x: 0.96, y: 1.04}
+    volumeVariationRange: {x: 0.95, y: 1}
+    cooldown: 0.12
+    priority: 170
+    maxSimultaneousVoices: 2
+    isSpatial: 1
+    maxDistance: 18
+    loop: 0
+  - id: 40
+    clipFileName: sfx_footstep_grass.ogg
+    clip: {fileID: 8300000, guid: df41d43b518fd664cb7db110d27aac75, type: 3}
+    category: 9
+    baseVolume: 0.095
+    pitchRange: {x: 0.1, y: 0.15}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.18
+    priority: 70
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 14
+    loop: 0
+  - id: 41
+    clipFileName: sfx_footstep_wood.ogg
+    clip: {fileID: 8300000, guid: 04c8da1596187144ebd6bd859a986314, type: 3}
+    category: 9
+    baseVolume: 0.6
+    pitchRange: {x: 0.98, y: 1.02}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.18
+    priority: 60
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 14
+    loop: 0
+  - id: 42
+    clipFileName: sfx_footstep_stone.ogg
+    clip: {fileID: 8300000, guid: a940937de875604498a5bada55eea31f, type: 3}
+    category: 9
+    baseVolume: 0.42
+    pitchRange: {x: 0.98, y: 1.02}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.18
+    priority: 60
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 14
+    loop: 0
+  - id: 43
+    clipFileName: sfx_water_wade.ogg
+    clip: {fileID: 8300000, guid: f94b300d2f587eb46b9501dd7c29663c, type: 3}
+    category: 9
+    baseVolume: 0.78
+    pitchRange: {x: 0.98, y: 1.02}
+    volumeVariationRange: {x: 0.92, y: 1}
+    cooldown: 0.2
+    priority: 65
+    maxSimultaneousVoices: 4
+    isSpatial: 1
+    maxDistance: 14
+    loop: 0
+  - id: 44
+    clipFileName: sfx_day_transition.ogg
+    clip: {fileID: 8300000, guid: db4f428d57368ca42a88d0474c3f27be, type: 3}
+    category: 10
+    baseVolume: 0.9
+    pitchRange: {x: 0.99, y: 1.01}
+    volumeVariationRange: {x: 0.98, y: 1}
+    cooldown: 1
+    priority: 245
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
+  - id: 45
+    clipFileName: sfx_level_up.ogg
+    clip: {fileID: 8300000, guid: 68e6a8de40e803d4d9551e3453133d51, type: 3}
+    category: 10
+    baseVolume: 0.92
+    pitchRange: {x: 0.99, y: 1.01}
+    volumeVariationRange: {x: 0.98, y: 1}
+    cooldown: 0.25
+    priority: 235
+    maxSimultaneousVoices: 1
+    isSpatial: 0
+    maxDistance: 18
+    loop: 0
