@@ -320,7 +320,8 @@ public class PlayerMovement : NetworkBehaviour
         bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
                          (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
 
-        if (isUsingHoe || isUsingSword || isFishing || isSleeping || IsMovementLocked || isCutSceneLoaded)
+        // [MP-HOOK] Clear cached movement when local gameplay input is suppressed.
+        if (!GameplayInputGate.CanRead || isUsingHoe || isUsingSword || isFishing || isSleeping || IsMovementLocked || isCutSceneLoaded)
         {
             // Movement locked during tool use / fishing / sleep
             moveDirection = Vector2.zero;
@@ -496,7 +497,9 @@ public class PlayerMovement : NetworkBehaviour
             return;
         }
 
-        Vector2 direction = HasManualInput ? moveDirection : autoMoveDirection;
+        // [MP-HOOK] Physics can run before Update clears the previous input sample.
+        Vector2 direction = Vector2.zero;
+        if (GameplayInputGate.CanRead) direction = HasManualInput ? moveDirection : autoMoveDirection;
         Vector2 movePosition = rb.position + direction * moveSpeed * Time.fixedDeltaTime;
         rb.MovePosition(movePosition);
     }

@@ -22,7 +22,8 @@ public class FarmStore : MonoBehaviour
 
     private void Update()
     {
-        if(isMessage && Input.GetMouseButtonDown(0))
+        // [MP-HOOK] Gate clicks that advance the store interaction.
+        if (isMessage && GameplayInputGate.CanRead && Input.GetMouseButtonDown(0))
         {
             currentMessage++;
             Show();

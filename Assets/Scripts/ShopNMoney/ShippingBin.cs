@@ -124,7 +124,8 @@ public class ShippingBin : MonoBehaviour, IInteractable
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.P))
+        // [MP-HOOK] Gate the local shipping shortcut.
+        if (GameplayInputGate.CanRead && Input.GetKeyDown(KeyCode.P))
         {
             bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
             if (isNetworked)

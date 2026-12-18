@@ -3,11 +3,11 @@
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
 - **Active Sprint:** Sprint 4 - World Systems & Social Sync
-- **Current Task:** [DONE] Fix ShopNPC double item grant across Host, Remote Client, and Play Solo
-- **Last Completed File:** `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs`
-- **Next Action:** Verify diagnostics and whitespace, then report the concise File:Line diff summary.
+- **Current Task:** [DONE] AUDIO-BGM-1 implementation and local static verification
+- **Last Completed File:** `Assets/Resources/Audio/BackgroundMusicSettings.asset.meta`
+- **Next Action:** Verify AUDIO-BGM-1, BF-14, and BF-15 in Unity Play Mode and MPPM. Separate approval is required to gate central Tab/Escape handling in Assets/UIManager/UIManager.cs.
 - **Known Blockers / Unity Editor Manual Steps Pending:** Attach `PlaceableNetworkBridge`, `TimeManagerNetworkBridge`, and `ShopNetworkBridge` to `WorldNetworkBridges` in `Main.unity`; create `Bed_Network.prefab` & `CraftingTable_Network.prefab` and register in `GameNetworkPrefabs.asset`; configure `ItemData.placeableType` for Bed, Chest, and CraftingTable items.
-- **Post-Merge Bug Audit (2026-12-12):** Last done: `BF-13` (2026-12-17: per-player house / store / mine transitions in co-op via local additive areas, S5-T1 scope; awaits an MPPM Host + Client test), `BF-12` (placed Bed = house bed flow + co-op Sleep Vote UI) and `BF-11` (mine transitions); both await a Play Mode test. Bugs `BF-1`..`BF-13` are listed in `POST-MERGE BUG AUDIT` below. Check the task's **Owner** before picking it up, and log every fix in `FILE MODIFICATION LOG` with its `BF-x` ID.
+- **Post-Merge Bug Audit (2026-12-12):** Last done: `BF-13` (2026-12-17: per-player house / store / mine transitions in co-op via local additive areas, S5-T1 scope; awaits an MPPM Host + Client test), `BF-12` (placed Bed = house bed flow + co-op Sleep Vote UI) and `BF-11` (mine transitions); both await a Play Mode test. Bugs `BF-1`..`BF-15` are listed in `POST-MERGE BUG AUDIT` below. Check the task's **Owner** before picking it up, and log every fix in `FILE MODIFICATION LOG` with its `BF-x` ID.
 
 ## SPRINT OVERVIEW (5-SPRINT ROADMAP)
 - [DONE] **Sprint 1:** Packages, Core Session (Solo / Relay Host / Join Code), Player Movement, Camera, Stamina, Money, InteractController, Minimap
@@ -37,6 +37,15 @@
 - [ ] **S2-T7:** Refactor `Assets/Scripts/ShopNMoney/ShippingBin.cs` (inject [MP-HOOK] to redirect to ShippingBinNetworkBehaviour)
 - [ ] **S2-T8:** Update `Assets/Scripts/Inventory/InventoryUI.cs` & `Assets/Scripts/Inventory/ChestUI.cs` (bind to NetworkBehaviour, null-safe inspector fields per Rule D)
 - [ ] **S2-T9:** Sprint 2 compile/syntax audit + Play Solo verification
+
+## GAMEPLAY AUDIO
+- [DONE] **AUDIO-BGM-1 (Owner: Codex, approved execution, Small):** Play one local background track during ready gameplay sessions.
+  - [DONE] **AUDIO-BGM-1a:** Integrate music playback in SFXManager.
+  - [DONE] **AUDIO-BGM-1b:** Author the background music settings script.
+  - [DONE] **AUDIO-BGM-1c:** Verify or create the settings script metadata.
+  - [DONE] **AUDIO-BGM-1d:** Author the Resources settings asset.
+  - [DONE] **AUDIO-BGM-1e:** Verify or create the settings asset metadata.
+  - **Verification:** Unity Roslyn C# compilation passed for the Editor and Windows development-player settings. For the player check, the cached response file was supplemented with current runtime scripts. Each compile reported 89 warnings outside the audio changes. Unity import data confirmed the supplied clip GUID and file ID. Play Mode, MPPM, and a Windows player build are pending.
 
 ## VERIFIED RUNTIME HOTFIXES
 - [DONE] **HF-1:** Guard owner-only facing writes and bind local avatar camera in `PlayerNetworkAvatar.cs`
@@ -70,6 +79,8 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 - [DONE] **BF-13 (Owner: KienVu, S5-T1 scope):** In co-op (a client, or a Relay / LOCAL host) nobody can enter the house, the stores or the mine: the BF-7 interim rule in `NetworkSceneTransition.CanLoadScene` blocks every scene change, because an NGO `Single` scene load would move every player into the same scene. KienVu wants per-player areas (4 players: one enters the house, only their view changes; the other 3 keep playing where they are). (A first version was written on 2026-12-12 but never reached any branch; this is the re-implementation on top of the current `kien` = `tuananh/main-before-clean`.) **Fix (code done 2026-12-17, compile-checked with `dotnet build`, awaiting MPPM Play Mode test):** new `LocalAreaTransition` — in co-op each machine loads the area scene for its own player only, additively, shifted by `buildIndex * 2000` on X; `Main.unity` stays loaded and active, so avatars, time, crops and the other players keep running. While inside, the farm camera, global lights, minimap and duplicate area HUD / EventSystem are switched off, the avatar is teleported (`NetworkTransform.Teleport`) to the paired door `StartPoint`, and on exit it returns to the door / mine entrance on the farm and the area scene is unloaded. Houses / stores share one layout per scene (two players in the same house see each other); mine floors are built per machine (local rocks and drops, remote avatars in the mine region hidden). Late joiners never load the host's area scene (`VerifySceneBeforeLoading`), and a disconnect inside an area restores the farm view. Play Solo is unchanged (BF-7 single-mode path). Known limits: the mine is per machine (players in the mine do not see each other); a shop canvas inside a store may show its own money text next to the Main HUD. Test (MPPM, Host + 1 Client): Client enters the house → only the Client's view changes, the Host keeps farming; Host enters the store → both inside different areas; Client leaves → back at the house door on the farm; both enter the same store → they see each other; Client enters the mine, breaks a rock, picks up the drop, leaves by the return door and by a knockout; then repeat once in Play Solo.
 
 ### Minor
+- [DONE] **BF-14 (Owner: Codex, approved execution):** Session readiness, authoritative clock and sleep, and allowlisted gameplay input callsites are implemented. Local Unity C# compilation passed. Play Mode and MPPM are pending. The central Tab/Escape gameplay shortcut in Assets/UIManager/UIManager.cs requires separate scope approval.
+- [DONE] **BF-15 (Owner: Codex, approved execution):** The shared gameplay gate reserves input for active, focused text fields through focus loss. The DataBook fallback keeps Escape-to-unfocus behavior. Local Unity C# compilation and an isolated gate harness passed. Play Mode and MPPM are pending. Central DataBook Escape dispatch in Assets/UIManager/UIManager.cs requires separate scope approval.
 - [TODO] **BF-8 (Owner: TBD, multiplayer scope):** `private void OnDestroy()` hides `NetworkBehaviour.OnDestroy()` (CS0114) in `TimeManagerNetworkBridge` (line 114), `ShopNetworkBridge` (line 94) and `PlaceableNetworkBridge` (line 130) → NGO base cleanup is skipped.
 - [TODO] **BF-9 (Owner: TBD):** `CraftingScreen.ReturnItemsToPlayer` (line 253) uses `FindAnyObjectByType<PlayerMovement>(FindObjectsInactive.Include)` → overflow drops can spawn at the inactive legacy `Player` in `Main.unity` (or at a remote avatar) instead of the local player.
 - [TODO] **BF-10 (Owner: TBD):** The inactive legacy `Player` prefab instance is still in `Main.unity`; remove it once nothing depends on it.
@@ -80,6 +91,11 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
 |-------------|-----------|--------|-------------------------------|-------------------|
+| AUDIO-BGM-1a | `Assets/Scripts/Audio/SFXManager.cs` | MODIFIED | Music source and settings (21-23, 89); `Awake` (144-153); `OnDestroy` (160); `HandleMusicSessionModeChanged` and `StopBackgroundMusic` (174-205) | Play one dedicated local source after session readiness and stop on Offline. |
+| AUDIO-BGM-1b | `Assets/Scripts/Audio/BackgroundMusicSettings.cs` | NEW | Resource path and clip, volume, and loop settings (3-20) | Expose music settings in the Inspector. |
+| AUDIO-BGM-1c | `Assets/Scripts/Audio/BackgroundMusicSettings.cs.meta` | NEW | Script GUID (1-2) | Assign a unique Unity script GUID for the settings asset reference. |
+| AUDIO-BGM-1d | `Assets/Resources/Audio/BackgroundMusicSettings.asset` | NEW | Script and clip references, volume, and loop (12-17) | Reference the supplied imported AudioClip with volume 0.35 and looping enabled. |
+| AUDIO-BGM-1e | `Assets/Resources/Audio/BackgroundMusicSettings.asset.meta` | NEW | Asset GUID and native asset importer (1-8) | Preserve the settings asset identity and main object file ID. |
 | S1-T1 | `Packages/manifest.json` | MODIFIED | Dependencies block (lines 2-55) | Added NGO 2.0.0, Multiplayer Services 2.1.0, MPPM 1.2.0 |
 | S1-T2 | `Assets/Scripts/Networking/Core/NetworkSessionService.cs` | NEW then MODIFIED | Full file (1-280); Events block (lines 36-46); RelayServerData fix (lines 198, 241) | Session manager for Solo/Relay Host/Relay Client; 60Hz tick; Application.runInBackground; Fixed CS0592: removed [Header] from events, replaced with XML comments; Fixed CS0234/CS0266: RelayServerData → AllocationUtils.ToRelayServerData; Fixed CS0266: TickRate cast to uint |
 | S1-T3 | `Assets/Scripts/Networking/Core/NetworkPlayerRegistry.cs` | NEW then MODIFIED | Full file (1-180); Added `using System;` (line 1) | Server-authoritative clientId->slot mapping (0-3); spawn management; Fixed CS0246: added missing `using System;` for Action<> |
@@ -161,6 +177,41 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 | BF-13l | `Assets/Scripts/FarmStore.cs` | MODIFIED | New `IsLocalPlayer` (lines 42-46); `OnCollisionEnter2D` (line 50); `OnCollisionExit2D` (line 61) | `[MP-HOOK]` only the local player's avatar opens / closes this machine's shop UI (several players can share a store) |
 | BF-13m | `Assets/Scripts/SaveManager.cs` | MODIFIED | `CaptureAndWrite` (lines 103-104) | `[MP-HOOK]` saving inside a co-op area stores the farm return position, not the shifted area position |
 | BF-13n | `Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs` | MODIFIED | `using System.Collections.Generic` (line 2); `LateUpdate` (line 235); new `UpdateInstancedAreaVisibility` + fields (lines 239-278) | `[MP-HOOK]` remote avatars standing in the per-machine mine region are hidden and non-solid (each machine builds its own floors); restored when they leave |
+| BF-14 | `Assets/Scripts/Networking/Core/NetworkSessionService.cs` | MODIFIED | Readiness and fields (58-71), ConfigureNetworkManager (116), connection callbacks (168-198), StartSoloAsync through ConfigureTransportAsync (200-311), ShutdownAsync through OnDestroy (363-434) | Confirms the local NGO connection, forces solo loopback, and reloads Main after active-session teardown to restore load values and discard old scene sleep routines. |
+| BF-14 | `Assets/Scripts/TimeManager.cs` | MODIFIED | Update, GoToSleep, DebugSkipOneDay/DebugSkipThirtyDays (lines 4, 57, 107-108, 230-231, 234, 326, 331, 338) | Gates local clock and day mutations on active server authority. Removes the deferred sleep queue and preserves clock and lighting refresh. |
+| BF-14 | `Assets/Scripts/Networking/UI/NetworkBootstrapUI.cs` | MODIFIED | Join state (44-45), AdoptSceneUI (109), OnConfirmJoinClicked and OnBackFromJoinInputClicked (425-484), OnSessionModeChanged (518-522) | Ties the lobby to local readiness and lets the existing Back button cancel a pending join. |
+| BF-14 | `Assets/Scripts/Networking/World/TimeManagerNetworkBridge.cs` | MODIFIED | OnNetworkSpawn/OnNetworkDespawn, Update, RequestSleepVote, SubmitSleepVoteServerRpc, EvaluateSleepVoteOnServer, ExecuteServerSleepToMorning, clock sync callbacks (lines 99-100, 108, 162-163, 176, 199, 244-245, 269, 306-308, 310-312, 314-315) | Prevents sleep progression outside an active server session and defers the remote clock snapshot until local connection succeeds. |
+| BF-14 | `Assets/Scripts/Networking/Core/GameplayInputGate.cs` | NEW | IsSessionActive, CanRead (lines 1-16) | Shared local session gate and Unity asset registration. |
+| BF-14 | `Assets/Scripts/Networking/Core/GameplayInputGate.cs.meta` | NEW | Unity asset GUID (lines 1-2) | Shared local session gate and Unity asset registration. |
+| BF-14 | `Assets/Scripts/InteractController.cs` | MODIFIED | Update (lines 26-28) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Hotbar/HotbarController.cs` | MODIFIED | Update (lines 118-119) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Inventory/Inventory.cs` | MODIFIED | Update (lines 120-121) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/UI/Minimap/MinimapUI.cs` | MODIFIED | Update (lines 58-59) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/WorldMapClick.cs` | MODIFIED | OnPointerClick (lines 50-51) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/ShopNMoney/ShopNPC.cs` | MODIFIED | Update (lines 218-219) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/ShopNMoney/ShippingBin.cs` | MODIFIED | Update (lines 127-128) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Ranch/RanchManager.cs` | MODIFIED | Update (lines 87-88) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/SeasonMapManager.cs` | MODIFIED | Update (lines 50-51) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Bed.cs` | MODIFIED | Update (lines 74-76) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Npc.cs` | MODIFIED | Update (lines 20-21) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/DialogueUI.cs` | MODIFIED | Update (lines 40-41) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Crafting/RecipeBookItemController.cs` | MODIFIED | Update (lines 34-36) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Crafting/RecipeScrollUsage.cs` | MODIFIED | Update (lines 18-20) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/FarmStore.cs` | MODIFIED | Update (lines 25-26) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Mining/Core/MineActionController.cs` | MODIFIED | Update (lines 44-45) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/InventoryTester.cs` | MODIFIED | Update (lines 134-136) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Fishing/FishingQuickTester.cs` | MODIFIED | Update (lines 67-68) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/Mining/Debug/MineBackdoorExitTester.cs` | MODIFIED | Update (lines 152-153) | Routes the local gameplay input callsite through GameplayInputGate. |
+| BF-14 | `Assets/Scripts/PlayerMovement.cs` | MODIFIED | Update, FixedUpdate (lines 323-324, 500-502) | Zeroes owner movement input while blocked and preserves physics-driven knockback. |
+| BF-14 | `Assets/Scripts/FarmInputController.cs` | MODIFIED | Update, ClearInputHighlight, CanProcessLocalInput, Use, Seed, Water, Harvest, Axe, Pickaxe (lines 148-154, 174-176, 194-196, 210-216, 303-305, 470-471, 837-838, 914-915, 949-950, 1091-1092, 1166-1167) | Gates tool and fishing input, clears blocked highlights and lets in-session animation completion run independently of text focus. |
+| BF-14 | `Assets/Scripts/MapNavigator.cs` | MODIFIED | Update, FixedUpdate (lines 112-117, 119, 132-137) | Guards automatic navigation activation and movement and clears routes when the session ends. |
+| BF-14 | `Assets/Scripts/Crafting/CraftingScreen.cs` | MODIFIED | Update (lines 53-54) | Guards the fallback close shortcut while preserving existing UI event handlers. |
+| BF-14 | `Assets/Scripts/ShopNMoney/ShopManager.cs` | MODIFIED | Update (lines 83-84) | Guards the fallback close shortcut while preserving existing UI event handlers. |
+| BF-14 | `Assets/Scripts/ShopNMoney/ShopScreen.cs` | MODIFIED | Update (lines 62-63) | Guards the fallback close shortcut while preserving existing UI event handlers. |
+| BF-14 | `Assets/Scripts/Crafting/RecipeBookUI.cs` | MODIFIED | Update (lines 82-94) | Guards the fallback close shortcut while preserving existing UI event handlers. |
+| BF-15 | `Assets/Scripts/Networking/Core/NetworkSessionService.cs` | MODIFIED | Update (119-120) | Samples local text focus early using the existing session service execution order. |
+| BF-15 | `Assets/Scripts/Networking/Core/GameplayInputGate.cs` | MODIFIED | CanRead, IsTextInputReserved, ObserveTextFocus, Reset (lines 1-12, 23-62) | Detects active, focused text fields on the current EventSystem selection and reserves text input through focus loss. |
+| BF-15 | `Assets/Scripts/Crafting/RecipeBookUI.cs` | MODIFIED | Update (lines 82-85, 87-93) | Preserves the local Escape-to-unfocus fallback and prevents custom close keys or a focus-loss frame from closing the book while editing. |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
-using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -56,7 +55,6 @@ public class TimeManager : MonoBehaviour
     public static event Action<HolidayEventData> OnHolidayTriggered;
     public event Action onNewDay;
 
-    private static int pendingSleeps;
     private bool hasPassedOutToday = false;
 
     // Built-in Lunisolar calendar converter for perpetual Lunar holidays
@@ -106,17 +104,8 @@ public class TimeManager : MonoBehaviour
 
     private void Update()
     {
-        while (pendingSleeps > 0)
-        {
-            pendingSleeps--;
-            SleepUntilMorning();
-        }
-
-        // [MP-HOOK] Clients receive authoritative clock & day updates from TimeManagerNetworkBridge.
-        bool isClientInMultiplayer = NetworkManager.Singleton != null &&
-                                     NetworkManager.Singleton.IsListening &&
-                                     !NetworkManager.Singleton.IsServer;
-        if (!isClientInMultiplayer)
+        // [MP-HOOK] The active server advances time. Clients display its snapshots.
+        if (NetworkSessionService.CanAdvanceWorldTime)
         {
             currentHour += Time.deltaTime * timeSpeed;
 
@@ -238,14 +227,10 @@ public class TimeManager : MonoBehaviour
 
     public static void GoToSleep()
     {
-        // TODO [Multiplayer]: Replace direct call with ServerRpc sleep vote request
-        if (Instance != null)
+        // [MP-HOOK] A sleep request must belong to the active server session.
+        if (NetworkSessionService.CanAdvanceWorldTime && Instance != null)
         {
             Instance.SleepUntilMorning();
-        }
-        else
-        {
-            pendingSleeps++;
         }
     }
 
@@ -339,22 +324,18 @@ public class TimeManager : MonoBehaviour
         }
     }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetPendingSleeps()
-    {
-        pendingSleeps = 0;
-    }
-
 #if UNITY_EDITOR
     [ContextMenu("Debug: Skip 1 Day")]
     private void DebugSkipOneDay()
     {
+        if (!NetworkSessionService.CanAdvanceWorldTime) return;
         AdvanceToNextDay();
     }
 
     [ContextMenu("Debug: Skip 30 Days")]
     private void DebugSkipThirtyDays()
     {
+        if (!NetworkSessionService.CanAdvanceWorldTime) return;
         for (int i = 0; i < 30; i++) AdvanceToNextDay();
     }
 #endif

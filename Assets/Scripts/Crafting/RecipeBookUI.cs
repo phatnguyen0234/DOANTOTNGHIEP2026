@@ -79,21 +79,18 @@ public class RecipeBookUI : BlitzyUI.Screen
         if (closeKey == KeyCode.Escape && UIManager.Instance != null && UIManager.Instance.handleEscapeKey)
             return;
 
-        // Close the book when pressing closeKey (only if user is not typing in the search bar)
-        if (IsOpen && Input.GetKeyDown(closeKey))
+        // [MP-HOOK] Escape may end search editing. A custom close key stays available to the field as text.
+        if (!IsOpen || !GameplayInputGate.IsSessionActive || !Input.GetKeyDown(closeKey)) return;
+
+        if (closeKey == KeyCode.Escape && searchInput != null && searchInput.isActiveAndEnabled && searchInput.isFocused)
         {
-            if (searchInput != null && searchInput.isFocused)
-            {
-                searchInput.DeactivateInputField();
-                if (UnityEngine.EventSystems.EventSystem.current != null)
-                {
-                    UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
-                }
-            }
-            else
-            {
-                CloseBook();
-            }
+            GameplayInputGate.ObserveTextFocus();
+            searchInput.DeactivateInputField();
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+        }
+        else if (!GameplayInputGate.IsTextInputReserved)
+        {
+            CloseBook();
         }
     }
 

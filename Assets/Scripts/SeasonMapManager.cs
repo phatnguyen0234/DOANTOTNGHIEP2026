@@ -47,7 +47,8 @@ public class SeasonMapManager : MonoBehaviour
 
     private void Update()
     {
-        if (debugNextSeasonKey != KeyCode.None && Input.GetKeyDown(debugNextSeasonKey))
+        // [MP-HOOK] Gate the season debug shortcut while preserving season sync.
+        if (GameplayInputGate.CanRead && debugNextSeasonKey != KeyCode.None && Input.GetKeyDown(debugNextSeasonKey))
         {
             ApplySeason((Season)(((int)CurrentMapSeason + 1) % 4));
         }

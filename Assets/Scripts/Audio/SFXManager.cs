@@ -18,6 +18,10 @@ public class SFXManager : MonoBehaviour
     [SerializeField] private SFXDatabase database;
     [SerializeField] private AudioMixerGroup sfxMixerGroup;
 
+    [Header("Background Music")]
+    [Tooltip("Optional dedicated AudioSource on this GameObject. Leave empty to add one when gameplay starts.")]
+    [SerializeField] private AudioSource backgroundMusicSource;
+
     [Header("Master & Pool Settings")]
     [Range(0f, 1f)]
     [SerializeField] private float masterSfxVolume = 1f;
@@ -82,6 +86,7 @@ public class SFXManager : MonoBehaviour
         public override int GetHashCode() => ((int)id * 397) ^ emitterKey;
     }
 
+    private BackgroundMusicSettings _backgroundMusicSettings;
     private VoiceSlot[] _pool;
     private readonly Dictionary<CooldownKey, float> _lastPlayedTime = new Dictionary<CooldownKey, float>();
     private readonly List<LoopEntry> _activeLoops = new List<LoopEntry>();
@@ -135,12 +140,24 @@ public class SFXManager : MonoBehaviour
         InitializePool();
         SceneManager.sceneLoaded += HandleSceneLoaded;
         NetworkSessionService.OnLocalClientDisconnected += HandleNetworkDisconnected;
+
+        _backgroundMusicSettings = Resources.Load<BackgroundMusicSettings>(BackgroundMusicSettings.DefaultResourcesPath);
+        if (backgroundMusicSource != null && backgroundMusicSource.gameObject != gameObject)
+        {
+            backgroundMusicSource = null;
+        }
+        if (backgroundMusicSource != null) backgroundMusicSource.playOnAwake = false;
+        StopBackgroundMusic();
+
+        NetworkSessionService.OnSessionModeChanged += HandleMusicSessionModeChanged;
+        HandleMusicSessionModeChanged(NetworkSessionService.Instance?.CurrentMode ?? NetworkSessionService.SessionMode.Offline);
     }
 
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         NetworkSessionService.OnLocalClientDisconnected -= HandleNetworkDisconnected;
+        NetworkSessionService.OnSessionModeChanged -= HandleMusicSessionModeChanged;
         StopAllLoops();
 
         if (Instance == this)
@@ -152,6 +169,39 @@ public class SFXManager : MonoBehaviour
     private void HandleNetworkDisconnected(ulong clientId)
     {
         StopAllLoops();
+    }
+
+    private void HandleMusicSessionModeChanged(NetworkSessionService.SessionMode mode)
+    {
+        NetworkSessionService session = NetworkSessionService.Instance;
+        if (mode == NetworkSessionService.SessionMode.Offline || session == null || !session.IsSessionReady)
+        {
+            StopBackgroundMusic();
+            return;
+        }
+
+        // The assigned clip also guards playback while Unity is loading or audio is paused.
+        if (backgroundMusicSource != null && backgroundMusicSource.clip != null) return;
+
+        AudioClip clip = _backgroundMusicSettings != null ? _backgroundMusicSettings.Clip : null;
+        if (clip == null || clip.samples == 0 || clip.loadState == AudioDataLoadState.Failed) return;
+
+        if (backgroundMusicSource == null) backgroundMusicSource = gameObject.AddComponent<AudioSource>();
+        backgroundMusicSource.playOnAwake = false;
+        backgroundMusicSource.spatialBlend = 0f;
+        backgroundMusicSource.outputAudioMixerGroup = null;
+        backgroundMusicSource.volume = _backgroundMusicSettings.Volume;
+        backgroundMusicSource.loop = _backgroundMusicSettings.Loop;
+        backgroundMusicSource.clip = clip;
+        backgroundMusicSource.Play();
+    }
+
+    private void StopBackgroundMusic()
+    {
+        if (backgroundMusicSource == null || backgroundMusicSource.clip == null) return;
+
+        backgroundMusicSource.Stop();
+        backgroundMusicSource.clip = null;
     }
 
     private void PreloadDatabaseClips()

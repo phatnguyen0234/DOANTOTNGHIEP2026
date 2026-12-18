@@ -117,7 +117,8 @@ public class Inventory : MonoBehaviour
 
     private void Update()
     {
-        if (!isPlayerInventory) return;
+        // [MP-HOOK] Gate gameplay shortcuts while preserving inventory UI events.
+        if (!isPlayerInventory || !GameplayInputGate.CanRead) return;
 
         bool uiManagerHandlesEscape = BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.handleEscapeKey;
 

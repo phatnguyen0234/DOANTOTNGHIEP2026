@@ -17,7 +17,8 @@ public class Npc : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(!playerInRange || isTalking || !Input.GetKeyDown(interactKey)) return;
+        // [MP-HOOK] Gate the local dialogue interaction shortcut.
+        if (!playerInRange || isTalking || !GameplayInputGate.CanRead || !Input.GetKeyDown(interactKey)) return;
         string[] lines = ChooseLines();
         if(lines == null || lines.Length == 0) return;
         isTalking = true;

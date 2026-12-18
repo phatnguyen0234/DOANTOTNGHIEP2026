@@ -37,7 +37,8 @@ public class DialogueUI : MonoBehaviour
     private void Update()
     {
         if (!dialoguePanel.activeSelf || Time.frameCount == openedFrame) return;
-        if(Input.GetKeyDown(nextKey))
+        // [MP-HOOK] Gate the world dialogue shortcut.
+        if (GameplayInputGate.CanRead && Input.GetKeyDown(nextKey))
         {
             index++;
             if (index < lines.Length)

@@ -149,7 +149,8 @@ public class MineBackdoorExitTester : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(ToggleKey))
+        // [MP-HOOK] Gate the mine debug shortcut.
+        if (GameplayInputGate.CanRead && Input.GetKeyDown(ToggleKey))
         {
             SetEnabled(!IsEnabled, showToast: true);
         }

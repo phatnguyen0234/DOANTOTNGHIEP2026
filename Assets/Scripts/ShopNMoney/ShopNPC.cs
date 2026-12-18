@@ -215,7 +215,8 @@ public class ShopNPC : MonoBehaviour
         if (!isPlayerInRange)
             return;
 
-        if (Input.GetKeyDown(KeyCode.F))
+        // [MP-HOOK] Gate the local shop shortcut while keeping speech updates active.
+        if (GameplayInputGate.CanRead && Input.GetKeyDown(KeyCode.F))
         {
             TrySubscribeToExternalEvents();
 

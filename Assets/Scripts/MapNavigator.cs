@@ -109,8 +109,14 @@ public class MapNavigator : MonoBehaviour
     private void Update()
     {
         if (state == State.None) return;
+        // [MP-HOOK] Routes belong to the active gameplay session.
+        if (!GameplayInputGate.IsSessionActive)
+        {
+            Stop();
+            return;
+        }
 
-        if (Input.GetKeyDown(autoMoveKey))
+        if (GameplayInputGate.CanRead && Input.GetKeyDown(autoMoveKey))
         {
             if (state == State.Guiding) StartAutoMove();
             else SetState(State.Guiding);
@@ -123,6 +129,12 @@ public class MapNavigator : MonoBehaviour
     private void FixedUpdate()
     {
         if (state != State.AutoMoving) return;
+        // [MP-HOOK] Release movement and keep the route available for manual guidance.
+        if (!GameplayInputGate.CanRead)
+        {
+            SetState(State.Guiding);
+            return;
+        }
         if (!ResolvePlayer())
         {
             Stop();

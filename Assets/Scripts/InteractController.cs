@@ -23,6 +23,9 @@ public class InteractController : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Only read gameplay input in an active session.
+        if (!GameplayInputGate.CanRead) return;
+
         // [MP-HOOK] Gate interaction input to the local owning player in multiplayer.
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
         {

@@ -80,7 +80,8 @@ public class ShopManager : MonoBehaviour
         if (BlitzyUI.UIManager.Instance != null && BlitzyUI.UIManager.Instance.handleEscapeKey)
             return;
 
-        if (IsShopOpen && Input.GetKeyDown(KeyCode.Escape))
+        // [MP-HOOK] Gate the local close shortcut and keep UI button events available.
+        if (IsShopOpen && GameplayInputGate.CanRead && Input.GetKeyDown(KeyCode.Escape))
         {
             CloseShop();
         }

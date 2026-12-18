@@ -64,7 +64,8 @@ public class FishingQuickTester : MonoBehaviour
     private void Update()
     {
         // Phím tắt test nhanh
-        if (Input.GetKeyDown(testFishingKey) && !IsFishing)
+        // [MP-HOOK] Gate the fishing debug shortcut.
+        if (!IsFishing && GameplayInputGate.CanRead && Input.GetKeyDown(testFishingKey))
         {
             StartQuickFishing();
         }

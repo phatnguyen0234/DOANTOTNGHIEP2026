@@ -145,6 +145,13 @@ public class FarmInputController : MonoBehaviour
 
     private void Update()
     {
+        // [MP-HOOK] Skip input and dependency resolution while waiting for a session.
+        if (!GameplayInputGate.IsSessionActive)
+        {
+            ClearInputHighlight();
+            return;
+        }
+
         bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
             Unity.Netcode.NetworkManager.Singleton.IsListening;
         if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy ||
@@ -164,8 +171,9 @@ public class FarmInputController : MonoBehaviour
 
         bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         bool isBagOpen = inventory != null && inventory.IsBagOpen;
-        bool showSeedHighlight = CurrentTool == FarmTool.Seed && !isPointerOverUI && !isBagOpen;
-        bool showPlaceableHighlight = IsHoldingPlaceableItem() && !isPointerOverUI && !isBagOpen;
+        bool canReadInput = GameplayInputGate.CanRead;
+        bool showSeedHighlight = canReadInput && CurrentTool == FarmTool.Seed && !isPointerOverUI && !isBagOpen;
+        bool showPlaceableHighlight = canReadInput && IsHoldingPlaceableItem() && !isPointerOverUI && !isBagOpen;
 
         if (showSeedHighlight)
         {
@@ -183,11 +191,9 @@ public class FarmInputController : MonoBehaviour
                 return;
             }
         }
-        if (!showSeedHighlight && !showPlaceableHighlight && _wasShowingHighlight)
-        {
-            if (highlightTileMap != null) highlightTileMap.ClearAllTiles();
-            _wasShowingHighlight = false;
-        }
+        if (!showSeedHighlight && !showPlaceableHighlight) ClearInputHighlight();
+        if (!canReadInput) return;
+
         if (CurrentTool == FarmTool.fishingRod || (FishingController.Instance != null && FishingController.Instance.IsFishing))
         {
             HandleFishingInput(isPointerOverUI, isBagOpen);
@@ -200,6 +206,13 @@ public class FarmInputController : MonoBehaviour
 
 
     #endregion
+
+    private void ClearInputHighlight()
+    {
+        if (!_wasShowingHighlight) return;
+        if (highlightTileMap != null) highlightTileMap.ClearAllTiles();
+        _wasShowingHighlight = false;
+    }
 
     #region Dependency Resolution & Tool Selection
 
@@ -287,6 +300,9 @@ public class FarmInputController : MonoBehaviour
 
     private bool CanProcessLocalInput()
     {
+        // [MP-HOOK] Animation completions can finish in the active session while a text field has focus.
+        if (!GameplayInputGate.IsSessionActive) return false;
+
         bool isNetworked = Unity.Netcode.NetworkManager.Singleton != null &&
             Unity.Netcode.NetworkManager.Singleton.IsListening;
         if (playerMovement == null || !playerMovement.gameObject.activeInHierarchy)
@@ -451,7 +467,8 @@ public class FarmInputController : MonoBehaviour
 
     public void Use()
     {
-        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Guard direct gameplay action entry points.
+        if (!GameplayInputGate.CanRead || !CanProcessLocalInput()) return;
         if (!Input.GetMouseButtonDown(0))
         {
             //Debug.Log("CLick chuột trái không được nhấn");
@@ -817,7 +834,8 @@ public class FarmInputController : MonoBehaviour
 
     public void Seed()
     {
-        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Guard direct gameplay action entry points.
+        if (!GameplayInputGate.CanRead || !CanProcessLocalInput()) return;
         InventorySlot activeSlot = hotbarController != null ? hotbarController.SelectedSlot : null;
         if (activeSlot == null || activeSlot.IsEmpty() || activeSlot.ItemData == null)
         {
@@ -893,7 +911,8 @@ public class FarmInputController : MonoBehaviour
 
     public void Water()
     {
-        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Guard direct gameplay action entry points.
+        if (!GameplayInputGate.CanRead || !CanProcessLocalInput()) return;
         if (isWatering) return;
 
         if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
@@ -927,7 +946,8 @@ public class FarmInputController : MonoBehaviour
 
     public void Harvest()
     {
-        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Guard direct gameplay action entry points.
+        if (!GameplayInputGate.CanRead || !CanProcessLocalInput()) return;
         TryHarvestAtMouse();
     }
 
@@ -1068,7 +1088,8 @@ public class FarmInputController : MonoBehaviour
 
     public void Axe()
     {
-        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Guard direct gameplay action entry points.
+        if (!GameplayInputGate.CanRead || !CanProcessLocalInput()) return;
         if (playerMovement.isUsingAxe) return;
 
         if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
@@ -1142,7 +1163,8 @@ public class FarmInputController : MonoBehaviour
 
     public void Pickaxe()
     {
-        if (!CanProcessLocalInput()) return;
+        // [MP-HOOK] Guard direct gameplay action entry points.
+        if (!GameplayInputGate.CanRead || !CanProcessLocalInput()) return;
         if (mainCamera == null || groundTileMap == null || player == null || playerMovement == null)
         {
             return;
