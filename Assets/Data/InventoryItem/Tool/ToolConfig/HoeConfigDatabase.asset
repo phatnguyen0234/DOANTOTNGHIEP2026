@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1eaefa8ee49a1f341990b2b327cfa749, type: 3}
   m_Name: HoeConfigDatabase
   m_EditorClassIdentifier: Assembly-CSharp::ToolConfigDatabase
-  configTag: HoeConfigDatabase
+  configTag: Hoe
+  ripplePattern: 0
+  spiralDirection: 0
   tools:
   - itemData: {fileID: 11400000, guid: 952daef95dce96854224a117d5b564dd, type: 2}
     staminaCost: 7

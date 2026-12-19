@@ -177,9 +177,13 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
             return;
         }
 
-        GameObject playerObj = ResolveSenderPlayerObject(rpcParams.Receive.SenderClientId);
-        tree.Hit(playerObj, damage);
+        Vector3 target = tree.GetDropPosition();
+        if (!TryResolveResourceActor(rpcParams.Receive.SenderClientId, tree, target, ToolType.Axe, out var player, out _))
+            return;
+
+        tree.Hit(player.gameObject, Mathf.Clamp(damage, 1, tree.MaxHp));
         _soilManager.OnHit(pos, tree);
+        PlayResourceSwingClientRpc(player, true, target, 1f);
 
         if (tree.IsFelled)
         {
@@ -201,15 +205,24 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         if (_soilManager == null) return;
 
         Vector3Int pos = new Vector3Int(x, y, 0);
-        if (!_soilManager.rockCells.TryGetValue(pos, out Rock rock) || rock == null)
+        if (!_soilManager.rockCells.TryGetValue(pos, out Rock rock) || rock == null || rock.IsBroken)
         {
             return;
         }
 
-        GameObject playerObj = ResolveSenderPlayerObject(rpcParams.Receive.SenderClientId);
-        rock.Hit(playerObj, null, 1, Mathf.Max(1, damage));
+        Vector3 target = rock.GetDropPosition();
+        if (!TryResolveResourceActor(rpcParams.Receive.SenderClientId, rock, target, ToolType.Pickaxe, out var player, out var tool))
+            return;
+
+        var profile = MiningStatResolver.Resolve(tool, player.GetComponent<CharacterStats>());
+        rock.Hit(player.gameObject, tool, profile.ToolTier, Mathf.Clamp(damage, 1, rock.MaxHp), profile.Luck, profile.MiningYieldBonus);
+        PlayResourceSwingClientRpc(player, false, target, profile.AnimationSpeed);
         // Multi-hit rocks (mine ores) stay registered until the final hit breaks them.
-        if (!rock.IsBroken) return;
+        if (!rock.IsBroken)
+        {
+            PlayRockHitClientRpc(x, y);
+            return;
+        }
         _soilManager.OnHitRock(pos);
         _soilManager.rockCells.Remove(pos);
 
@@ -230,17 +243,43 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         }
     }
 
+    [ClientRpc]
+    private void PlayRockHitClientRpc(int x, int y)
+    {
+        if (IsServer || _soilManager == null) return;
+        if (_soilManager.rockCells.TryGetValue(new Vector3Int(x, y, 0), out Rock rock) && rock != null)
+            rock.PlayHitShake();
+    }
+
+    [ClientRpc]
+    private void PlayResourceSwingClientRpc(NetworkObjectReference actor, bool isAxe, Vector3 target, float speed)
+    {
+        if (actor.TryGet(out var player, NetworkManager) && player.TryGetComponent(out PlayerMovement movement))
+            movement.PlayRemoteResourceSwing(isAxe, target, speed);
+    }
+
     // ==================== SERVER HELPERS ====================
 
-    private GameObject ResolveSenderPlayerObject(ulong senderClientId)
+    private bool TryResolveResourceActor(ulong senderClientId, Component node, Vector3 target, ToolType expectedTool,
+        out NetworkObject player, out ItemData tool)
     {
-        if (NetworkManager.Singleton != null &&
-            NetworkManager.Singleton.ConnectedClients.TryGetValue(senderClientId, out var client) &&
-            client.PlayerObject != null)
-        {
-            return client.PlayerObject.gameObject;
-        }
-        return null;
+        player = null;
+        tool = null;
+        if (node.gameObject.scene != gameObject.scene ||
+            !NetworkManager.ConnectedClients.TryGetValue(senderClientId, out var client) || client.PlayerObject == null)
+            return false;
+
+        player = client.PlayerObject;
+        // The largest authored pattern covers 7 by 7 cells around an adjacent target cell.
+        const float maxSwingReach = 7f;
+        if (((Vector2)(player.transform.position - target)).sqrMagnitude > maxSwingReach * maxSwingReach ||
+            !player.TryGetComponent(out InventoryNetworkBridge inventory))
+            return false;
+
+        var slot = inventory.GetSlotData(inventory.SelectedHotbarSlot);
+        if (slot.IsEmpty) return false;
+        tool = ItemDatabase.Instance?.GetItemById(slot.itemId.ToString());
+        return tool != null && tool.ToolType == expectedTool;
     }
 
     private void SyncAllFromSoilManager()
@@ -370,7 +409,7 @@ public class WorldResourceNetworkBridge : NetworkBehaviour
         if (_soilManager.treeCells.TryGetValue(pos, out Tree tree) && tree != null)
         {
             bool newlyFelled = node.isFelled && !tree.IsFelled;
-            tree.Init(node.currentDamage, node.isFelled);
+            tree.Init(node.currentDamage, node.isFelled, playFellFeedback: playSfx && newlyFelled);
             _soilManager.OnHit(pos, tree);
             if (node.isFelled)
             {

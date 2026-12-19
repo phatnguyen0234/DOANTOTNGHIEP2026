@@ -49,6 +49,9 @@ public class RanchManager : MonoBehaviour
 
     public IReadOnlyList<AnimalHouse> Houses => houses;
     public float LargeProductChance => largeProductChance;
+    internal bool HasInitializedAnimals => initialized;
+    internal IEnumerable<AnimalRecord> TamedAnimals => data.animals.Where(record => record.wasTamed);
+    internal FarmAnimal AnimalPrefab => animalPrefab;
 
     // Đang cầm con giống trên tay -> chuột phải dùng để thả con vật (chuồng, máng, con vật khác bỏ qua cú bấm này).
     public bool IsHoldingAnimal => SpeciesForPurchase(HeldItem()) != null;
@@ -378,7 +381,8 @@ public class RanchManager : MonoBehaviour
     }
 
     // at = chỗ thả trong bãi (null = chỗ ngẫu nhiên).
-    public bool AddAnimal(AnimalSpecies sp, AnimalHouse house, bool adult, int variant = -1, bool fed = false, Vector2? at = null)
+    public bool AddAnimal(AnimalSpecies sp, AnimalHouse house, bool adult, int variant = -1, bool fed = false,
+        Vector2? at = null, bool wasTamed = false)
     {
         EnsureInitialized();
         if (sp == null || house == null || CountIn(house.HouseId) >= house.Capacity) return false;
@@ -386,10 +390,13 @@ public class RanchManager : MonoBehaviour
         if (variant < 0) variant = Random.Range(0, Mathf.Max(1, sp.variants.Length));
         AnimalRecord record = NewRecord(sp, variant, house, adult);
         record.fedToday = fed;
+        record.wasTamed = wasTamed;
         if (at.HasValue) record.position = at.Value;
         data.animals.Add(record);
         Spawn(record);
         UpdateTroughs();
+        // [MP-HOOK] Share presentation while the original animal stays in the tamer's ranch.
+        if (record.wasTamed) RanchVisibilityNetworkBridge.PublishLocalAnimal(record);
         return true;
     }
 
@@ -397,7 +404,7 @@ public class RanchManager : MonoBehaviour
     public bool AdoptWild(AnimalSpecies sp, int variant)
     {
         AnimalHouse house = houses.FirstOrDefault(h => h != null && h.Home == sp.home && CountIn(h.HouseId) < h.Capacity);
-        return house != null && AddAnimal(sp, house, true, variant, true);
+        return house != null && AddAnimal(sp, house, true, variant, true, wasTamed: true);
     }
 
     // ---------- Tiện ích ----------
@@ -478,7 +485,7 @@ public class RanchManager : MonoBehaviour
         spawned[record.id] = animal;
     }
 
-    private AnimalSpecies FindSpecies(string id) => species.FirstOrDefault(s => s != null && s.id == id);
+    internal AnimalSpecies FindSpecies(string id) => species.FirstOrDefault(s => s != null && s.id == id);
 
-    private AnimalHouse FindHouse(string id) => houses.FirstOrDefault(h => h != null && h.HouseId == id);
+    internal AnimalHouse FindHouse(string id) => houses.FirstOrDefault(h => h != null && h.HouseId == id);
 }

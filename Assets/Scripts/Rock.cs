@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // Đại diện cho đá/tảng đá/quặng trong game có thể đập vỡ bằng Cuốc chim (Pickaxe).
 // Hiện thực IDropSource để tự động kích hoạt rơi đá/quặng thông qua DropSystem khi bị đập vỡ.
@@ -13,6 +14,7 @@ public class Rock : MonoBehaviour, IDropSource
 
     [Header("Durability & Feedback")]
     [Tooltip("Maximum HP of this rock (default 100).")]
+    [FormerlySerializedAs("maxHits")]
     [SerializeField, Min(1)] private int maxHp = 100;
 
     [Tooltip("Biên độ rung khi đập nhưng đá chưa vỡ.")]
@@ -120,8 +122,15 @@ public class Rock : MonoBehaviour, IDropSource
         return true;
     }
 
-    private void PlayHitShake()
+    // [MP-HOOK] Observers play the shake without applying damage or spawning drops.
+    public void PlayHitShake()
     {
+        if (!hasRestPosition)
+        {
+            restPosition = transform.position;
+            hasRestPosition = true;
+        }
+
         if (shakeCoroutine != null)
         {
             StopCoroutine(shakeCoroutine);
