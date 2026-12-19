@@ -85,7 +85,7 @@ public class PlayerRecipeManager : MonoBehaviour
 
         foreach (var recipe in CraftingSystem.Instance.allRecipes)
         {
-            if (recipe.unlockType == RecipeUnlockType.DefaultUnlocked && !unlockedRecipes.Contains(recipe))
+            if (recipe != null && recipe.unlockType == RecipeUnlockType.DefaultUnlocked && !unlockedRecipes.Contains(recipe))
             {
                 unlockedRecipes.Add(recipe);
             }
@@ -110,7 +110,7 @@ public class PlayerRecipeManager : MonoBehaviour
 
         foreach (var recipe in CraftingSystem.Instance.allRecipes)
         {
-            if (recipe.unlockType == RecipeUnlockType.AutoByIngredients && !unlockedRecipes.Contains(recipe))
+            if (recipe != null && recipe.unlockType == RecipeUnlockType.AutoByIngredients && !unlockedRecipes.Contains(recipe))
             {
                 bool hasDiscoveredAll = true;
 
@@ -153,7 +153,7 @@ public class PlayerRecipeManager : MonoBehaviour
 
                 if (hasDiscoveredAll)
                 {
-                    UnlockRecipe(recipe, false);
+                    UnlockRecipe(recipe);
                 }
             }
         }
@@ -161,7 +161,7 @@ public class PlayerRecipeManager : MonoBehaviour
 
     public void UnlockRecipe(CraftingRecipe newRecipe, bool showPopup = true)
     {
-        if (newRecipe != null && !unlockedRecipes.Contains(newRecipe))
+        if (newRecipe != null && newRecipe.resultItem != null && !unlockedRecipes.Contains(newRecipe))
         {
             unlockedRecipes.Add(newRecipe);
             unseenRecipes.Add(newRecipe);
@@ -174,7 +174,10 @@ public class PlayerRecipeManager : MonoBehaviour
             }
 
             OnUnseenRecipesChanged?.Invoke();
-            ActManager.instance.Action(QuestType.UnlockRecipe, newRecipe.resultItem.ItemID);
+            if (ActManager.instance != null)
+            {
+                ActManager.instance.Action(QuestType.UnlockRecipe, newRecipe.resultItem.ItemID);
+            }
         }
     }
 
