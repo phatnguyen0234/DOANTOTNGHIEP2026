@@ -132,6 +132,8 @@ public class PlayerNetworkAvatar : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         _facingDirection.OnValueChanged -= OnFacingDirectionChanged;
+        UpdateInstancedAreaVisibility(false);
+        UpdateMineCollisions(false);
 
         if (IsOwner && LocalInstance == this)
         {
@@ -226,25 +228,36 @@ public class PlayerNetworkAvatar : NetworkBehaviour
         // Calling UpdateAnimator() here overwrote Speed with MoveSpeed (max speed) every frame.
     }
 
-    private void LateUpdate()
+    // [MP-HOOK] Floor presence is independent of the avatar position and local mine layout.
+    private readonly NetworkVariable<int> _mineFloor = new NetworkVariable<int>(
+        0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+    internal void SetMineFloor(int floor)
     {
-        // Remote avatars: update animator from synced facing direction
-        if (!IsOwner)
-        {
-            UpdateAnimatorFromSyncedDirection();
-            UpdateInstancedAreaVisibility();
-        }
+        if (IsSpawned && IsOwner) _mineFloor.Value = floor;
     }
 
-    // [MP-HOOK] BF-13: every machine builds its own mine floors (LocalAreaTransition), so a remote avatar standing in
-    // the mine region would walk over a different map here: hide it and make it non-solid until it leaves the region.
+    private void LateUpdate()
+    {
+        if (!IsSpawned || IsOwner) return;
+
+        int localFloor = LocalInstance != null ? LocalInstance._mineFloor.Value : 0;
+        int remoteFloor = _mineFloor.Value;
+        bool inMineRegion = LocalAreaTransition.IsInstancedAreaPosition(transform.position);
+        // The position and floor can arrive separately on entry and exit. Show only when both agree.
+        UpdateInstancedAreaVisibility(localFloor != remoteFloor || inMineRegion != (remoteFloor > 0));
+        UpdateMineCollisions(inMineRegion || remoteFloor > 0);
+        UpdateAnimatorFromSyncedDirection(localFloor > 0 && !_isHiddenInInstancedArea);
+    }
+
     private readonly List<Renderer> _hiddenRenderers = new List<Renderer>();
     private readonly List<Collider2D> _disabledColliders = new List<Collider2D>();
     private bool _isHiddenInInstancedArea;
+    private bool _mineCollisionsDisabled;
+    private Vector2 _previousRemotePosition;
 
-    private void UpdateInstancedAreaVisibility()
+    private void UpdateInstancedAreaVisibility(bool shouldHide)
     {
-        bool shouldHide = LocalAreaTransition.IsInstancedAreaPosition(transform.position);
         if (shouldHide == _isHiddenInInstancedArea) return;
         _isHiddenInInstancedArea = shouldHide;
 
@@ -256,6 +269,22 @@ public class PlayerNetworkAvatar : NetworkBehaviour
                 avatarRenderer.enabled = false;
                 _hiddenRenderers.Add(avatarRenderer);
             }
+            return;
+        }
+
+        foreach (Renderer avatarRenderer in _hiddenRenderers)
+            if (avatarRenderer != null) avatarRenderer.enabled = true;
+        _hiddenRenderers.Clear();
+    }
+
+    // Local rocks can differ between peers. Remote avatars must never affect local mine physics.
+    private void UpdateMineCollisions(bool disable)
+    {
+        if (disable == _mineCollisionsDisabled) return;
+        _mineCollisionsDisabled = disable;
+
+        if (disable)
+        {
             foreach (Collider2D avatarCollider in GetComponentsInChildren<Collider2D>())
             {
                 if (!avatarCollider.enabled) continue;
@@ -265,15 +294,8 @@ public class PlayerNetworkAvatar : NetworkBehaviour
             return;
         }
 
-        foreach (Renderer avatarRenderer in _hiddenRenderers)
-        {
-            if (avatarRenderer != null) avatarRenderer.enabled = true;
-        }
         foreach (Collider2D avatarCollider in _disabledColliders)
-        {
             if (avatarCollider != null) avatarCollider.enabled = true;
-        }
-        _hiddenRenderers.Clear();
         _disabledColliders.Clear();
     }
 
@@ -287,15 +309,19 @@ public class PlayerNetworkAvatar : NetworkBehaviour
         _animator.SetFloat("Speed", _playerMovement.MoveSpeed > 0.1f ? 1f : 0f);
     }
 
-    private void UpdateAnimatorFromSyncedDirection()
+    private void UpdateAnimatorFromSyncedDirection(bool visibleInMine)
     {
         if (_animator == null) return;
 
         Vector2 faceDir = _facingDirection.Value;
         _animator.SetFloat("MoveX", faceDir.x);
         _animator.SetFloat("MoveY", faceDir.y);
-        // Speed is 0 for remote (we don't sync velocity, just position via NetworkTransform)
-        _animator.SetFloat("Speed", 0f);
+        Vector2 position = transform.position;
+        float movement = (position - _previousRemotePosition).sqrMagnitude;
+        _previousRemotePosition = position;
+
+        // Animate actual interpolated movement. Large entry jumps are teleports.
+        _animator.SetFloat("Speed", visibleInMine && movement > 0.000001f && movement < 1f ? 1f : 0f);
     }
 
     private void OnFacingDirectionChanged(Vector2 previous, Vector2 current)
@@ -386,7 +412,8 @@ public class PlayerNetworkAvatar : NetworkBehaviour
 
     public void BroadcastWorldSfx(SFXId id, Vector3 worldPos)
     {
-        if (!IsOwner || !IsSpawned || id == SFXId.None) return;
+        // Each mine floor owns its tool and combat sounds.
+        if (!IsOwner || !IsSpawned || id == SFXId.None || _mineFloor.Value > 0) return;
         if (SFXManager.Instance != null && !SFXManager.Instance.IsNetworkWorldAllowed(id)) return;
         PlayWorldSfxServerRpc((byte)id, new Vector2(worldPos.x, worldPos.y));
     }

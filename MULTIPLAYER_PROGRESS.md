@@ -3,10 +3,10 @@
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
 - **Active Sprint:** Sprint 4 - World Systems & Social Sync
-- **Current Task:** [TODO] RECIPE-1e runtime validation in Play Solo and Host + Client
-- **Last Completed File:** `Assets/Tests/RecipePlayMode.meta`
-- **Next Action:** Run the recipe verification matrix with disposable progress in a licensed Unity Editor session.
-- **Recipe Runtime Blocker:** The disposable Unity 6000.5.4f1 batch launch could not establish Licensing Client IPC, timed out, and logged `com.unity.editor.headless` missing. Play Mode and MPPM remain pending.
+- **Current Task:** [TODO] MINE-2e Solo and Host + remote Client mine verification
+- **Last Completed File:** Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs
+- **Next Action:** Run the MINE-2e matrix with a licensed Unity 6000.5.4f1 Editor and disposable saves, then resume REG-4b.
+- **Runtime Blocker:** Unity 6000.5.4f1 batch startup connected to Licensing Client, then exited 198 with no valid Editor license and missing com.unity.editor.headless. The MINE-2e matrix remains pending.
 - **Other Pending Verification:** Verify AUDIO-BGM-1, BF-14, and BF-15 in Unity Play Mode and MPPM. Separate approval is required to gate central Tab/Escape handling in Assets/UIManager/UIManager.cs.
 - **Known Blockers / Unity Editor Manual Steps Pending:** Attach `PlaceableNetworkBridge`, `TimeManagerNetworkBridge`, and `ShopNetworkBridge` to `WorldNetworkBridges` in `Main.unity`; create `Bed_Network.prefab` & `CraftingTable_Network.prefab` and register in `GameNetworkPrefabs.asset`; configure `ItemData.placeableType` for Bed, Chest, and CraftingTable items.
 - **Post-Merge Bug Audit (2026-12-12):** Last done: `BF-13` (2026-12-17: per-player house / store / mine transitions in co-op via local additive areas, S5-T1 scope; awaits an MPPM Host + Client test), `BF-12` (placed Bed = house bed flow + co-op Sleep Vote UI) and `BF-11` (mine transitions); both await a Play Mode test. Bugs `BF-1`..`BF-15` are listed in `POST-MERGE BUG AUDIT` below. Check the task's **Owner** before picking it up, and log every fix in `FILE MODIFICATION LOG` with its `BF-x` ID.
@@ -48,6 +48,65 @@
   - [DONE] **AUDIO-BGM-1d:** Author the Resources settings asset.
   - [DONE] **AUDIO-BGM-1e:** Verify or create the settings asset metadata.
   - **Verification:** Unity Roslyn C# compilation passed for the Editor and Windows development-player settings. For the player check, the cached response file was supplemented with current runtime scripts. Each compile reported 89 warnings outside the audio changes. Unity import data confirmed the supplied clip GUID and file ID. Play Mode, MPPM, and a Windows player build are pending.
+
+## SHARED MINE FLOOR AND PICKAXE ROUTING (HISTORICAL)
+- Baseline: feature/multiplayer at a86cbebc884d94128582e012638a3ba0114e15b9. Index clean. Existing dirty gameplay scripts, tool assets, prefabs, scene and progress edits are preserved.
+- [DONE] **MINE-1a (Large):** Diagnose floor isolation, rock variants and pickup.
+- [DONE] **MINE-1b1** Assets/Scripts/Rock.cs
+- [DONE] **MINE-1b2** Assets/Scripts/Networking/Core/LocalAreaTransition.cs
+- [DONE] **MINE-1b3** Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs
+- [DONE] **MINE-1b4a** Assets/Scripts/Mining/Map/MineMapInstance.cs
+- [DONE] **MINE-1b4** Assets/Scripts/Mining/Map/MineMapGenerator.cs
+- [DONE] **MINE-1b5** Assets/Scripts/Drops/ItemDropSpawner.cs
+- [DONE] **MINE-1b6** Assets/Scripts/Networking/World/WorldResourceNetworkBridge.cs
+- [DONE] **MINE-1b7** Assets/Scripts/Networking/World/WorldResourceNetworkBridge.Mine.cs
+- [DONE] **MINE-1b8** Assets/Scripts/Mining/Core/MineSystem.cs
+- [DONE] **MINE-1b9** Assets/Scripts/Mining/Core/MineActionController.cs
+- [DONE] **MINE-1b10** Assets/Scripts/PlayerMovement.cs
+- [DONE] **MINE-1b11** Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs
+- [DONE] **MINE-1c:** Unity Roslyn compiled Editor and Windows development-player settings with 0 errors and 87 warnings each. Standalone NGO NetworkBehaviour IL post-processing emitted both assemblies with 0 errors. Ten serialized linkage and profile checks and coordinate round-trips at 1,080 mine positions plus two non-mine areas passed. Git whitespace and baseline preservation checks passed.
+- **MINE-1d (Superseded by MINE-2e):** Play Solo, Host + remote Client and Unity import verification. Disposable batch startup exited 198 with no valid Unity Editor license and missing com.unity.editor.headless. Play Mode and MPPM did not run.
+  - Solo: enter, use Wood and Copper Pickaxes on normal rock and copper ore, collect drops, and return. Repeat from an elevator checkpoint with gold or another harder ore.
+  - Co-op: enter the same floor with Host first and with Client first. Check both avatars, movement, swing and impact. Keep the other player on the farm, then on a different mine floor, and check isolation. Exit and reenter a partially mined floor and confirm rock health, breaks, ladder, and uncollected drops.
+  - Co-op: use both pickaxes on a shared rock, race the last hit and race collection. Check one drop roll, one inventory grant for each picked-up stack, and farm pickup after returning.
+- Scope notes: BF-13's additive presentation and independent return stay in use. Shared layouts, rock health, the break order and uncollected rock drops live for the network session. Enemy combat and reward chests retain their existing local behavior.
+- Diagnosis: generated Ground stones use the floor's rock durability (1 on floor 1). MineOre_Copper and MineOre_Gold were authored with maxHits 2 and 4. The missing serialized alias caused ore selection to use the Rock.maxHp default of 100 as a minimum. The mine uses MiningToolData for pickaxe power, tier, range, cooldown and stamina. The farm loads PickaxeConfigDatabase resource damage and area matrices. The pre-existing gameplay hunks in PlayerMovement, Rock, and WorldResourceNetworkBridge match the captured baseline after excluding the mine changes. Eighteen pre-existing dirty paths outside the fixes matched their baseline Git hashes.
+
+## MINE GAMEPLAY RESTORATION
+- Baseline: feature/multiplayer at a86cbebc884d94128582e012638a3ba0114e15b9. Index clean, 29 modified tracked paths, and five untracked paths at job start.
+- [DONE] **MINE-2a (Large):** Attributed mine hunks against the prior job report and REG-2 ledger. Checked Mine.unity and its floor, map, tilemap, marker, and rock references.
+- [DONE] **MINE-2b:** Restore original local generation, mining, and pickup.
+  - [DONE] **MINE-2b1:** Assets/Scripts/Mining/Map/MineMapInstance.cs
+  - [DONE] **MINE-2b2:** Assets/Scripts/Mining/Map/MineMapGenerator.cs
+  - [DONE] **MINE-2b3:** Assets/Scripts/Mining/Core/MineActionController.cs
+  - [DONE] **MINE-2b4:** Assets/Scripts/Drops/ItemDropSpawner.cs
+  - [DONE] **MINE-2b5:** Assets/Scripts/Rock.cs
+  - [DONE] **MINE-2b6:** Assets/Scripts/PlayerMovement.cs
+  - [DONE] **MINE-2b7:** Assets/Scripts/Networking/World/WorldResourceNetworkBridge.cs
+  - [DONE] **MINE-2b8:** Assets/Scripts/Networking/World/WorldResourceNetworkBridge.Mine.cs
+- [DONE] **MINE-2c:** Retain same-floor avatar presence with authored coordinates.
+  - [DONE] **MINE-2c1:** Assets/Scripts/Networking/Core/LocalAreaTransition.cs
+  - [DONE] **MINE-2c2:** Assets/Scripts/Mining/Core/MineSystem.cs
+  - [DONE] **MINE-2c3:** Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs
+- [DONE] **MINE-2d:** Unity Roslyn used current sources and cached Editor and Windows development-player settings. Both compiled with 0 errors and 84 warnings. Standalone NGO IL post-processing emitted both assemblies with 0 errors. Serialized links, static transition and visibility checks, Git whitespace, and 21 pre-existing out-of-scope file hashes were verified.
+- Entry evidence: Mine.unity loads MineFloor_01 through MineFloorDatabase. MineMap_OpenChamber has EntryPoint at (-0.5, 10.5, 0) immediately below MineExitLadderOut at (-0.5, 11.5, 0). The prior shared branch used its prefab plan's EntryCell and added 512 units of Y per floor. The fixed path uses the instantiated marker and original BF-13 X offset only. Floor 1 expects (-0.5, 10.5, 0) in Solo and (7999.5, 10.5, 0) in co-op. The previous co-op offset would put the same cell at (7999.5, 522.5, 0) before any fallback.
+- Rock evidence: The prior GenerateSharedFloor validated a plan from the prefab asset and built an empty rock list when validation fell back. It bypassed planning on the loaded tilemap. The floor 1 asset has 38 eligible rock cells, 12 eligible ore cells, four reachable exit markers, and targets of 18-24 rocks and 2-4 ore. Both modes now use GenerateFloor on the loaded instance. The particular native validation failure in the reported session and the observed runtime counts remain unverified.
+- Kept BF-11 Solo, BF-13 local additive camera and input, the owner-authoritative NetworkTransform, and the existing maxHits serialization compatibility for authored ore. Kept REG-2 farm validation, pickup and observer shake and swing. Reverted the prior job's seeded generation, hit and snapshot RPCs, shared HP and drops, ladder seeding, hit selection and stamina changes. Mine sounds and remote collider effects stay local to each view.
+- [TODO] **MINE-2e:** Licensed runtime verification. The previous disposable startup exited 198 with no valid Editor license and missing com.unity.editor.headless. Import and all gameplay checks remain pending.
+  - Fresh Play Solo: enter at EntryPoint and record avatar and door coordinates and rock/ore counts. Mine one rock and one ore with the authored Wood/Copper profiles, pick up the drops, descend, exit and reenter.
+  - Play co-op twice with disposable saves, Host first and Client first. Record each entry position and each view's rock/ore counts, then verify both observe the other's movement on the same floor.
+  - Advance one player to another floor and verify collision, avatar visibility and gameplay independence. Exit and reenter, confirm the original farm return and reacquired visibility, and check that neither owner is moved by the other's transitions.
+
+## GAMEPLAY REGRESSIONS
+- Baseline: feature/multiplayer at a86cbebc884d94128582e012638a3ba0114e15b9. Index clean. Main scene, five tool configuration assets, and a font asset already modified. Untracked agent content is outside the job.
+- [DONE] **REG-1:** Persist recipe progress and restore inventory silently. Runtime verification is pending.
+- [DONE] **REG-2:** Wire shared drops, relay accepted resource effects, and validate collector reach. Runtime verification is pending.
+- [DONE] **REG-3:** Replicate tamed animal views through each tamer avatar. Runtime verification is pending.
+- [DONE] **REG-4a:** Current sources compiled with Unity Roslyn and cached Editor and Windows development-player settings. Each reported 0 errors and 84 warnings. Recipe Play Mode test source compiled with 0 errors and 0 warnings. An isolated harness with Unity stand-ins passed 10 recipe checks, including legacy migration, a save round-trip, live discovery, and owner-only scroll use. Seven serialized scene and prefab linkage checks passed. Git whitespace checks passed and the original dirty-path diff summary matched the baseline.
+- [TODO] **REG-4b:** Run Solo and Host + remote Client gameplay verification. The disposable Unity 6000.5.4f1 Editor process exited 198 before Play Mode. It connected to the Licensing Client but reported the missing com.unity.editor.headless entitlement and no valid Unity Editor license. Unity import, NGO post-processing, and the gameplay test matrix did not run.
+  - Solo and co-op: learn an ingredient recipe and a scroll, enter the house, sleep, and return. Verify no repeat popup, then learn a new recipe and check the owner's popup once.
+  - Co-op axe and pickaxe separately: remote player hits and breaks a shared farm node. Verify the host and client see the swing, impact, and one shared drop. Alternate collectors, then race pickup and check only the winner receives inventory.
+  - Co-op ranch: tame with each role while the other player is away. Enter Barn or Coop and verify one visual per animal and owner-only interaction.
 
 ## LOCAL RECIPE PROGRESSION
 - [DOING] **RECIPE-1 (Owner: Codex, approved execution, Large):** Notify the recipient once per newly learned recipe from a pickup or scroll.
@@ -115,6 +174,45 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
 |-------------|-----------|--------|-------------------------------|-------------------|
+| MINE-2b1 | Assets/Scripts/Mining/Map/MineMapInstance.cs | Modified | CollectSpawnPoints (59-99); removed IsActiveInMap (old 107-115) | Collect active markers on the instantiated floor only. |
+| MINE-2b2 | Assets/Scripts/Mining/Map/MineMapGenerator.cs | Modified | ClearCurrentMap (42-49), GenerateFloor (51-169), SpawnRocksForCells (384-410) | Restore original per-floor retry and generation on the live Grid and use the authored entry transform. |
+| MINE-2b3 | Assets/Scripts/Mining/Core/MineActionController.cs | Modified | TryMineRockAtMouse (105-145), FindRockAtPoint (181-207) | Restore local single-target MiningToolData selection and hit processing. |
+| MINE-2b4 | Assets/Scripts/Drops/ItemDropSpawner.cs | Modified | SpawnDrop (72-111); removed SpawnSharedMineDrops (old 118-131) | Restore BF-13 mine-scene drop ownership and pickup. |
+| MINE-2b5 | Assets/Scripts/Rock.cs | Modified | Hit (79-123); removed ApplySharedMineHealth (old 127-149) | Restore local rock HP and drops, preserving authored maxHits compatibility and REG-2 observer shake. |
+| MINE-2b6 | Assets/Scripts/PlayerMovement.cs | Modified | UsingPickaxe (661-680), OnCompletePickaxe (708-716) | Restore pre-job stamina handling while preserving the REG-2 owner guard and resource swing effects. |
+| MINE-2b7 | Assets/Scripts/Networking/World/WorldResourceNetworkBridge.cs | Modified | WorldResourceNetworkBridge (70), OnNetworkSpawn (105-118) | Remove mine seed initialization and keep REG-2 farm authority and feedback. |
+| MINE-2b8 | Assets/Scripts/Networking/World/WorldResourceNetworkBridge.Mine.cs and .meta | Removed | Removed file (1-127) and companion .meta (1-2) | Remove the prior job mine snapshot, hit and drop RPC partial. |
+| MINE-2c1 | Assets/Scripts/Networking/Core/LocalAreaTransition.cs | Modified | ExitToFarm (143-177), EnterMineFloor (210-214), HandleSceneLoaded (222-243), TeleportLocalPlayer (358-374) | Retain the BF-13 X offset and presentation, teleport only the owner to the generated entry, and clear presence on farm return. |
+| MINE-2c2 | Assets/Scripts/Mining/Core/MineSystem.cs | Modified | LoadFloor (100-206), HandleRockBroken (371-385), removed ApplySharedMineSnapshot and ApplySharedMineRock (old 363-386) | Generate every floor locally, then publish co-op avatar presence and keep the original Solo path. |
+| MINE-2c3 | Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs | Modified | OnNetworkDespawn (132-142), SetMineFloor and LateUpdate (235-251), UpdateInstancedAreaVisibility and UpdateMineCollisions (259-300), UpdateAnimatorFromSyncedDirection (312-325), BroadcastWorldSfx (413-419) | Use owner-written floor presence, render same-floor peers from NetworkTransform, and keep mine observers non-solid and mine sound local. |
+| MINE-1b11 | Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs | Modified | PlayWorldSfxClientRpc (428-429) | Keep relayed pickaxe and combat audio on the originating mine floor. |
+| MINE-1b10 | Assets/Scripts/PlayerMovement.cs | Modified | UsingPickaxe, OnCompletePickaxe (61, 667, 715-716) | Avoid charging the farm stamina cost after a mine swing. |
+| MINE-1b9 | Assets/Scripts/Mining/Core/MineActionController.cs | Modified | TryMineRockAtMouse, FindRockAtPoint, FindMineRock (123-124, 127-139, 144, 150-163, 204-205, 213-214, 216, 227-233) | Keep the mine pickaxe profile and route eligible same-scene collider hits through the shared rock index. |
+| MINE-1b8 | Assets/Scripts/Mining/Core/MineSystem.cs | Modified | LoadFloor, ApplySharedMineRock, HandleRockBroken (32, 40, 125-133, 142, 151-159, 178-179, 209, 363-386, 423-432, 434, 437-440) | Load, teleport and hydrate the local floor view, preserving ladder progression across entries. |
+| MINE-1b7 | Assets/Scripts/Networking/World/WorldResourceNetworkBridge.Mine.cs | New | SharedMineSeed, GetMineFloorState, RequestMineSnapshot, HitMineRockServerRpc, MineSnapshotClientRpc, ApplyMineHitClientRpc (1-127) | Serialize rock damage and breaks on the server and send snapshots to later entrants. Added companion .cs.meta (1-2). |
+| MINE-1b6 | Assets/Scripts/Networking/World/WorldResourceNetworkBridge.cs | Modified | OnNetworkSpawn (70, 112, 114) | Initialize session-scoped mine state in the existing Main scene bridge. |
+| MINE-1b5 | Assets/Scripts/Drops/ItemDropSpawner.cs | Modified | SpawnDrop, SpawnSharedMineDrops, TrySpawnNetworked (73-77, 82-83, 118-131) | Use the existing server-authoritative WorldItem spawn and pickup path for shared mine rock drops. |
+| MINE-1b4 | Assets/Scripts/Mining/Map/MineMapGenerator.cs | Modified | GenerateFloor, GenerateSharedFloor, GetSharedRockLayout, SelectPlan, SelectRockSpawns, SpawnRocksForCells (24-43, 66, 73-91, 118-121, 123, 125, 127-128, 147-148, 171-228, 301, 441, 443-452, 454, 459-463, 465-472) | Build a common seeded layout and stable rock indices from existing floor assets. |
+| MINE-1b4a | Assets/Scripts/Mining/Map/MineMapInstance.cs | Modified | CollectSpawnPoints, IsActiveInMap (60-64, 76-77, 81, 107-115) | Read authored spawn points from the map prefab on a server that is outside the mine. |
+| MINE-1b3 | Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs | Modified | UpdateInstancedAreaVisibility, UpdateAnimatorFromSyncedDirection (235, 239, 243, 247-249, 299-306) | Show remote avatars and movement only when their mine floor matches the local floor. |
+| MINE-1b2 | Assets/Scripts/Networking/Core/LocalAreaTransition.cs | Modified | GetAreaOffset, GetLocalAreaSceneAt, GetMineFloor, GetMineFloorOffset, SetMineFloor, HandleSceneLoaded, ClearState, TeleportLocalPlayer (17-18, 29-32, 43, 58, 182, 195-197, 201, 204-213, 215-222, 249-250, 367, 469, 471-472, 479) | Give each mine floor separate coordinates and keep additive entry, camera and farm return local. |
+| MINE-1b1 | Assets/Scripts/Rock.cs | Modified | maxHp, Hit, ApplySharedMineHealth (5, 17, 81-84, 127-149) | Restore serialized mine ore durability and apply shared health without duplicate drops. |
+| REG-1 | Assets/Tests/RecipePlayMode/RecipeProgressionTests.cs | Modified | RestoringSavedRecipeProgressDoesNotQueueUnlocks (129-165) | Cover legacy migration, JSON round-trip, silent hydration, and a subsequent new notification. |
+| REG-3 | Assets/Prefabs/Player/Player_Network.prefab | Modified | Added component and reference (74-76, 239-250) | Register the ranch bridge on the player network variant. |
+| REG-3 | Assets/Scripts/Networking/World/RanchVisibilityNetworkBridge.cs.meta | New | Script GUID (1-2) | Register the ranch visibility script. |
+| REG-3 | Assets/Scripts/Networking/World/RanchVisibilityNetworkBridge.cs | New | AnimalView, publication, replica lifecycle (1-147) | Replicate one read-only view per tamer record to current and joining peers. |
+| REG-3 | Assets/Scripts/Ranch/WildAnimal.cs | Modified | adopted, CanInteract, Interact (16, 74-78, 115-125) | Prevent a second adoption before the wild object is destroyed. |
+| REG-3 | Assets/Scripts/Ranch/RanchManager.cs | Modified | Ranch accessors, AddAnimal, AdoptWild, FindSpecies, FindHouse (52-54, 384-408, 488-490) | Keep tamed ownership local and publish only successful tames. |
+| REG-3 | Assets/Scripts/Ranch/RanchData.cs | Modified | AnimalRecord.wasTamed (20) | Keep a backward-compatible origin marker for tamed animals. |
+| REG-2 | Assets/Scripts/Networking/World/WorldItemNetworkBehaviour.cs | Modified | RequestPickupServerRpc, IsCollectorInRange (113-186) | Validate the ready drop and sender proximity before a single recipient gets inventory credit. |
+| REG-2 | Assets/Scripts/Networking/World/WorldResourceNetworkBridge.cs | Modified | HitTreeServerRpc, HitRockServerRpc, PlayRockHitClientRpc, PlayResourceSwingClientRpc, TryResolveResourceActor, ApplyTreeNodeToLocal (168-282, 402-428) | Validate the resource actor, relay presentation, and keep damage and drop generation on the server. |
+| REG-2 | Assets/Scripts/PlayerMovement.cs | Modified | OnAxeAnimationComplete, OnCompletePickaxe, PlayRemoteResourceSwing, LeafEffect, RockEffect, PlayResourceEffect (652-659, 708-716, 771-811) | Reuse authored tool clips without charging an observing player stamina. |
+| REG-2 | Assets/Scripts/Rock.cs | Modified | PlayHitShake (123-139) | Play observer shake around the rock rest position. |
+| REG-2 | Assets/Scripts/Tree.cs | Modified | Init, PlayHitFeedback, Shake, GetDropPosition (31-47, 67-85, 111-118, 138-141) | Replicate final-hit feedback and anchor tree drops at the original node. |
+| REG-2 | Assets/Prefabs/COT TRUYEN/ItemDropSpawner.prefab | Modified | worldItemPrefab (47) | Use the registered network drop variant. |
+| REG-1 | Assets/Scripts/SaveManager.cs | Modified | CaptureAndWrite (156-160), LoadGame (230-232, 279-290) | Preserve recipe progress through existing save entry points and hydrate inventory without discovery. |
+| REG-1 | Assets/Scripts/SaveData.cs | Modified | recipeProgressData and RecipeProgressData (11, 22-28) | Add optional recipe progress to existing saves. |
+| REG-1 | Assets/Scripts/Crafting/PlayerRecipeManager.cs | Modified | CheckForAutoUnlocks, CaptureProgress, RestoreProgress, CaptureRecipeKeys, GetRecipeKey (107-233) | Capture learned and discovered progress and restore without discovery notifications. |
 | RECIPE-1c | `Assets/Tests/RecipePlayMode.meta` | NEW | Folder GUID (1-3) | Register the test folder asset. |
 | RECIPE-1c | `Assets/Tests/RecipePlayMode/RecipeProgressionTests.cs.meta` | NEW | Asset GUID (1-2) | Register the test script asset. |
 | RECIPE-1c | `Assets/Tests/RecipePlayMode/Game.Recipes.Tests.PlayMode.asmdef.meta` | NEW | Asset GUID (1-2) | Register the test assembly asset. |

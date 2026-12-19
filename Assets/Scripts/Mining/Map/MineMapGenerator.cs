@@ -109,7 +109,11 @@ public class MineMapGenerator : MonoBehaviour
 
         result.AppliedPlan = selectedPlan;
         result.ValidationResult = lastValidation;
-        result.EntryWorldPosition = currentMapInstance.GetCellCenterWorld(selectedPlan.EntryCell);
+        // Spawn at the authored doorway. Keep the validated cell fallback for invalid markers.
+        MineSpawnPoint entry = currentMapInstance.EntryPoint;
+        result.EntryWorldPosition = entry != null && currentMapInstance.WorldToCell(entry.transform.position) == selectedPlan.EntryCell
+            ? entry.transform.position
+            : currentMapInstance.GetCellCenterWorld(selectedPlan.EntryCell);
 
         if (lastValidation != null && lastValidation.ValidExitCells.Count > 0)
         {

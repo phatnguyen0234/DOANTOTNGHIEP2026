@@ -155,7 +155,11 @@ public class MineSystem : MonoBehaviour
 
             if (player != null)
             {
-                player.transform.position = generated.EntryWorldPosition;
+                // [MP-HOOK] Publish local mine presence only after the floor has loaded.
+                if (LocalAreaTransition.IsLocalAreaObject(gameObject))
+                    LocalAreaTransition.EnterMineFloor(floorNumber, generated.EntryWorldPosition);
+                else
+                    player.transform.position = generated.EntryWorldPosition;
                 player.SetFacingDirection(Vector2.down);
             }
 

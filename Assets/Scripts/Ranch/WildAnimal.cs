@@ -13,6 +13,7 @@ public class WildAnimal : MonoBehaviour, IInteractable
     private AnimalMotor motor;
     private HotbarController hotbar;
     private int trust;
+    private bool adopted;
     private float nextFleeCheck;
 
     public AnimalSpecies Species { get; private set; }
@@ -72,7 +73,7 @@ public class WildAnimal : MonoBehaviour, IInteractable
 
     public bool CanInteract(GameObject interactor)
     {
-        return interactor != null && Species != null
+        return !adopted && interactor != null && Species != null
             && Vector2.Distance(interactor.transform.position, transform.position) <= maxInteractDistance;
     }
 
@@ -114,6 +115,7 @@ public class WildAnimal : MonoBehaviour, IInteractable
 
         if (ranch.AdoptWild(Species, Variant))   // vừa được cho ăn nên về chuồng là đã no hôm nay
         {
+            adopted = true;
             // [SFX-HOOK] Play tame success fanfare when wild animal is adopted.
             SFXManager.Instance?.PlayLocal(SFXId.TameSuccess);
             RanchFeedback.Text(transform.position, $"Đã thuần hoá {Species.displayName}! Nó đã về chuồng", RanchFeedback.Good);
