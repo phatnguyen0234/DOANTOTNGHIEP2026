@@ -102,7 +102,8 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
         if (localAvatar == null || localAvatar.ItemCollector == null) return false;
 
         // The ItemCollector handles the actual trigger; we just ensure we're not a remote avatar
-        return localAvatar.IsOwner;
+        return localAvatar.IsOwner && localAvatar.InventoryNetworkBridge != null &&
+            localAvatar.InventoryNetworkBridge.IsLocalInventoryBound;
     }
 
     /// <summary>
@@ -145,6 +146,7 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
 
                 if (added)
                 {
+                    inventoryBridge.CreditWorldPickup(_itemData.Value.itemId);
                     Debug.Log($"[WorldItemNetworkBehaviour] Client {senderClientId} picked up {_itemData.Value.itemId} x{_itemData.Value.count}");
                     // Server despawns the NetworkObject so all clients remove it cleanly.
                     DespawnOnServer();

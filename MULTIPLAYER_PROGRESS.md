@@ -3,9 +3,11 @@
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
 - **Active Sprint:** Sprint 4 - World Systems & Social Sync
-- **Current Task:** [DONE] AUDIO-BGM-1 implementation and local static verification
-- **Last Completed File:** `Assets/Resources/Audio/BackgroundMusicSettings.asset.meta`
-- **Next Action:** Verify AUDIO-BGM-1, BF-14, and BF-15 in Unity Play Mode and MPPM. Separate approval is required to gate central Tab/Escape handling in Assets/UIManager/UIManager.cs.
+- **Current Task:** [TODO] RECIPE-1e runtime validation in Play Solo and Host + Client
+- **Last Completed File:** `Assets/Tests/RecipePlayMode.meta`
+- **Next Action:** Run the recipe verification matrix with disposable progress in a licensed Unity Editor session.
+- **Recipe Runtime Blocker:** The disposable Unity 6000.5.4f1 batch launch could not establish Licensing Client IPC, timed out, and logged `com.unity.editor.headless` missing. Play Mode and MPPM remain pending.
+- **Other Pending Verification:** Verify AUDIO-BGM-1, BF-14, and BF-15 in Unity Play Mode and MPPM. Separate approval is required to gate central Tab/Escape handling in Assets/UIManager/UIManager.cs.
 - **Known Blockers / Unity Editor Manual Steps Pending:** Attach `PlaceableNetworkBridge`, `TimeManagerNetworkBridge`, and `ShopNetworkBridge` to `WorldNetworkBridges` in `Main.unity`; create `Bed_Network.prefab` & `CraftingTable_Network.prefab` and register in `GameNetworkPrefabs.asset`; configure `ItemData.placeableType` for Bed, Chest, and CraftingTable items.
 - **Post-Merge Bug Audit (2026-12-12):** Last done: `BF-13` (2026-12-17: per-player house / store / mine transitions in co-op via local additive areas, S5-T1 scope; awaits an MPPM Host + Client test), `BF-12` (placed Bed = house bed flow + co-op Sleep Vote UI) and `BF-11` (mine transitions); both await a Play Mode test. Bugs `BF-1`..`BF-15` are listed in `POST-MERGE BUG AUDIT` below. Check the task's **Owner** before picking it up, and log every fix in `FILE MODIFICATION LOG` with its `BF-x` ID.
 
@@ -46,6 +48,28 @@
   - [DONE] **AUDIO-BGM-1d:** Author the Resources settings asset.
   - [DONE] **AUDIO-BGM-1e:** Verify or create the settings asset metadata.
   - **Verification:** Unity Roslyn C# compilation passed for the Editor and Windows development-player settings. For the player check, the cached response file was supplemented with current runtime scripts. Each compile reported 89 warnings outside the audio changes. Unity import data confirmed the supplied clip GUID and file ID. Play Mode, MPPM, and a Windows player build are pending.
+
+## LOCAL RECIPE PROGRESSION
+- [DOING] **RECIPE-1 (Owner: Codex, approved execution, Large):** Notify the recipient once per newly learned recipe from a pickup or scroll.
+  - [DONE] **RECIPE-1a:** Confirmed Play Solo starts a listen host. Spawned pickup uses the player's `InventoryNetworkBridge`. Main uses `Assets/Prefabs/COT TRUYEN/RecipeNotification.prefab`; `Player_Network` inherits `RecipeScrollUsage` and binds the scene hotbar through the owner bridge.
+  - [DONE] **RECIPE-1b:** Implement and checkpoint each affected source file.
+    - [DONE] **RECIPE-1b1:** Enable notifications for new ingredient unlocks.
+    - [DONE] **RECIPE-1b2:** Credit successful world pickups through the owner inventory bridge.
+    - [DONE] **RECIPE-1b3:** Call the credit path from the successful world pickup branch.
+    - [DONE] **RECIPE-1b4:** Read and consume the local owner's selected scroll.
+    - [DONE] **RECIPE-1b5:** Preserve notification batches and subscription lifecycle.
+  - [DONE] **RECIPE-1c:** Add focused regression tests and Unity metadata.
+  - [DONE] **RECIPE-1d:** Unity Roslyn compilation passed for the Editor and Windows development-player settings with 0 errors and 90 warnings each. The focused test source also compiled against cached Unity and NUnit references. A standalone harness using the production recipe, scroll, and popup code with Unity and Netcode stand-ins passed 7 assertions. It exercised silent initialization, alternative ingredients, two-recipe batching, queueing, replay, remote scroll rejection, and one selected scroll consumed with one notification. Unity import, Netcode post-processing, the Unity test runner, and rendered UI verification remain pending.
+  - [TODO] **RECIPE-1e:** Validate Play Solo and Host + Client with disposable progress.
+
+| Runtime case | Expected result | Play Solo | Co-op Host acts | Co-op Client acts |
+|--------------|-----------------|-----------|------------------|-------------------|
+| Last ingredient from spawned drop | Recipient adds one recipe and sees one panel entry. Other peer gets zero. | NOT RUN | NOT RUN | NOT RUN |
+| New selected scroll | Recipient adds one recipe and sees one panel entry. Selected stack goes from 2 to 1. Other slot and peer counts stay the same. | NOT RUN | NOT RUN | NOT RUN |
+| Re-pickup and known scroll | Zero new book entries and notifications. Known scroll stays at 1. | NOT RUN | NOT RUN | NOT RUN |
+| Full inventory denies pickup | Drop remains and both books and panels stay unchanged. | NOT RUN | NOT RUN | NOT RUN |
+| Two unlocks together | Recipient gets two book entries and two entries in one panel. Other peer gets zero. | NOT RUN | NOT RUN | NOT RUN |
+| Both players learn the same recipe independently | Each learns it once and sees only their own entry. | N/A | NOT RUN | NOT RUN |
 
 ## VERIFIED RUNTIME HOTFIXES
 - [DONE] **HF-1:** Guard owner-only facing writes and bind local avatar camera in `PlayerNetworkAvatar.cs`
@@ -91,6 +115,16 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
 |-------------|-----------|--------|-------------------------------|-------------------|
+| RECIPE-1c | `Assets/Tests/RecipePlayMode.meta` | NEW | Folder GUID (1-3) | Register the test folder asset. |
+| RECIPE-1c | `Assets/Tests/RecipePlayMode/RecipeProgressionTests.cs.meta` | NEW | Asset GUID (1-2) | Register the test script asset. |
+| RECIPE-1c | `Assets/Tests/RecipePlayMode/Game.Recipes.Tests.PlayMode.asmdef.meta` | NEW | Asset GUID (1-2) | Register the test assembly asset. |
+| RECIPE-1c | `Assets/Tests/RecipePlayMode/Game.Recipes.Tests.PlayMode.asmdef` | NEW | Assembly configuration (1-14) | Register the focused Play Mode test assembly. |
+| RECIPE-1c | `Assets/Tests/RecipePlayMode/RecipeProgressionTests.cs` | NEW | `SetUp` (26-40), `TearDown` (43-51), `DiscoveryBatchesAlternativeIngredientsAndQueuesTheNextUnlock` (54-93), `SelectedScrollIsConsumedOnceAndKnownScrollStaysInItsSlot` (96-127) | Exercise recipe discovery and selected scroll consumption with the notification prefab used in Main. |
+| RECIPE-1b1 | `Assets/Scripts/Crafting/PlayerRecipeManager.cs` | MODIFIED | `InitializeDefaultRecipes` (82-94), `CheckForAutoUnlocks` (107-160), `UnlockRecipe` (162-182) | Notify once when ingredient discovery adds a recipe. Preserve silent default initialization and the ingredient group rule. |
+| RECIPE-1b2 | `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs` | MODIFIED | `IsLocalInventoryBound` (90), `TryBindLocalSystems` (126-177), `OnSlotsChanged` (201-243), `CreditWorldPickup` (585-599), `CreditWorldPickupClientRpc` (602-605), `DiscoverReceivedItem` (607-614) | Deliver accepted pickup credit to the host owner directly or to the remote owner by targeted RPC. Keep inventory snapshots silent and avoid echoing slot replication back. |
+| RECIPE-1b3 | `Assets/Scripts/Networking/World/WorldItemNetworkBehaviour.cs` | MODIFIED | `CanPickupLocally` (93-107), `RequestPickupServerRpc` (113-175) | Wait for the local inventory bind and credit the accepted pickup before despawning the drop. |
+| RECIPE-1b4 | `Assets/Scripts/Crafting/RecipeScrollUsage.cs` | MODIFIED | `Awake` (13-16), `TryUseScroll` (33-74) | Use the owner-bound selected slot, remove one scroll before unlocking, and keep known scrolls. |
+| RECIPE-1b5 | `Assets/Scripts/Crafting/RecipeUnlockPopupUI.cs` | MODIFIED | `OnEnable` (29-36), `Start` (38-41), `SubscribeToLocalRecipes` (43-49), `OnDisable` (51-63), `HandleUnlockNotification` (65-74), `DisplayPendingBatches` (76-83), `GatherAndDisplayBatch` (85-170) | Maintain one subscription and drain queued unlocks after the visible batch fades. |
 | AUDIO-BGM-1a | `Assets/Scripts/Audio/SFXManager.cs` | MODIFIED | Music source and settings (21-23, 89); `Awake` (144-153); `OnDestroy` (160); `HandleMusicSessionModeChanged` and `StopBackgroundMusic` (174-205) | Play one dedicated local source after session readiness and stop on Offline. |
 | AUDIO-BGM-1b | `Assets/Scripts/Audio/BackgroundMusicSettings.cs` | NEW | Resource path and clip, volume, and loop settings (3-20) | Expose music settings in the Inspector. |
 | AUDIO-BGM-1c | `Assets/Scripts/Audio/BackgroundMusicSettings.cs.meta` | NEW | Script GUID (1-2) | Assign a unique Unity script GUID for the settings asset reference. |

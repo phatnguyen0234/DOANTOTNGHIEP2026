@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -22,9 +21,9 @@ public class RecipeUnlockPopupUI : MonoBehaviour
     public float fadeSpeed = 5f;
 
     // Buffer to collect all recipes unlocked in the same frame/action
-    private List<CraftingRecipe> currentBatch = new List<CraftingRecipe>();
-    private bool isGathering = false;
-    private bool isDisplaying = false;
+    private readonly List<CraftingRecipe> currentBatch = new List<CraftingRecipe>();
+    private PlayerRecipeManager subscribedManager;
+    private Coroutine displayRoutine;
     [SerializeField] private TMP_Text descriptionText;
 
     private void OnEnable()
@@ -33,42 +32,60 @@ public class RecipeUnlockPopupUI : MonoBehaviour
         popupCanvasGroup.interactable = false;
         popupCanvasGroup.blocksRaycasts = false;
 
-        StartCoroutine(RegisterEventRoutine());
+        SubscribeToLocalRecipes();
     }
-    private System.Collections.IEnumerator RegisterEventRoutine()
+
+    private void Start()
     {
-        yield return new WaitUntil(() => PlayerRecipeManager.Instance != null);
-        PlayerRecipeManager.Instance.OnShowUnlockNotification += HandleUnlockNotification;
+        SubscribeToLocalRecipes();
+    }
+
+    private void SubscribeToLocalRecipes()
+    {
+        if (subscribedManager != null || PlayerRecipeManager.Instance == null) return;
+
+        subscribedManager = PlayerRecipeManager.Instance;
+        subscribedManager.OnShowUnlockNotification += HandleUnlockNotification;
     }
 
     private void OnDisable()
     {
-        if (PlayerRecipeManager.Instance != null)
+        if (subscribedManager != null)
         {
-            PlayerRecipeManager.Instance.OnShowUnlockNotification -= HandleUnlockNotification;
+            subscribedManager.OnShowUnlockNotification -= HandleUnlockNotification;
         }
+        subscribedManager = null;
+
+        if (displayRoutine != null) StopCoroutine(displayRoutine);
+        displayRoutine = null;
+        currentBatch.Clear();
+        popupCanvasGroup.alpha = 0;
     }
 
     private void HandleUnlockNotification(CraftingRecipe recipe)
     {
-        currentBatch.Add(recipe);
+        if (recipe == null || currentBatch.Contains(recipe)) return;
 
-        // If we aren't already waiting to display a batch, start the coroutine
-        if (!isGathering && !isDisplaying)
+        currentBatch.Add(recipe);
+        if (displayRoutine == null)
         {
-            StartCoroutine(GatherAndDisplayBatch());
+            displayRoutine = StartCoroutine(DisplayPendingBatches());
         }
+    }
+
+    private IEnumerator DisplayPendingBatches()
+    {
+        while (currentBatch.Count > 0)
+        {
+            yield return GatherAndDisplayBatch();
+        }
+        displayRoutine = null;
     }
 
     private IEnumerator GatherAndDisplayBatch()
     {
-        isGathering = true;
-
         // Wait 0.1 seconds to allow all simultaneous unlocks to be added to the batch
         yield return new WaitForSeconds(0.1f);
-
-        isGathering = false;
-        isDisplaying = true;
 
         // 1. Clear any old icons from previous notifications
         foreach (Transform child in iconGridContainer)
@@ -150,13 +167,5 @@ public class RecipeUnlockPopupUI : MonoBehaviour
             yield return null;
         }
         popupCanvasGroup.alpha = 0f;
-
-        isDisplaying = false;
-
-        // If new unlocks came in while we were fading out, process the next batch
-        if (currentBatch.Count > 0)
-        {
-            StartCoroutine(GatherAndDisplayBatch());
-        }
     }
 }

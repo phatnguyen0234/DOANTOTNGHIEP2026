@@ -87,6 +87,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
     public int SelectedHotbarSlot => _selectedHotbarSlot.Value;
     public Inventory LocalInventory => _localInventory;
     public HotbarController HotbarController => _hotbarController;
+    public bool IsLocalInventoryBound => IsSpawned && IsOwner && _isBound;
 
     private void Awake()
     {
@@ -149,7 +150,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
 
         HotbarController hotbar = _hotbarController != null
             ? _hotbarController
-            : FindFirstObjectByType<HotbarController>(FindObjectsInactive.Include);
+            : FindFirstObjectByType<HotbarController>();
 
         if (inventory != null && hotbar != null)
         {
@@ -231,14 +232,14 @@ public class InventoryNetworkBridge : NetworkBehaviour
                     }
                 }
             }
+
+            // Refresh the UI without echoing replicated inventory back to the server.
+            _localInventory.NotifyInventoryChanged();
         }
         finally
         {
             _isApplyingNetworkSync = false;
         }
-
-        // [MP-HOOK] Notify HotbarUI and InventoryUI after applying network slot updates.
-        _localInventory.NotifyInventoryChanged();
     }
 
     private void OnSelectedHotbarSlotChanged(int previous, int current)
@@ -578,6 +579,38 @@ public class InventoryNetworkBridge : NetworkBehaviour
         }
 
         return remaining == 0;
+    }
+
+    // Send discovery only for an accepted pickup. Slot snapshots also carry loads and moves.
+    public void CreditWorldPickup(FixedString64Bytes itemId)
+    {
+        if (!IsSpawned || !IsServer || itemId.IsEmpty) return;
+
+        if (IsOwner)
+        {
+            DiscoverReceivedItem(itemId);
+            return;
+        }
+
+        CreditWorldPickupClientRpc(itemId, new ClientRpcParams
+        {
+            Send = new ClientRpcSendParams { TargetClientIds = new[] { OwnerClientId } }
+        });
+    }
+
+    [ClientRpc]
+    private void CreditWorldPickupClientRpc(FixedString64Bytes itemId, ClientRpcParams clientRpcParams = default)
+    {
+        if (IsOwner) DiscoverReceivedItem(itemId);
+    }
+
+    private static void DiscoverReceivedItem(FixedString64Bytes itemId)
+    {
+        var recipes = PlayerRecipeManager.Instance;
+        if (recipes != null)
+        {
+            recipes.DiscoverItem(ItemDatabase.Instance?.GetItemById(itemId.ToString()));
+        }
     }
 
     /// <summary>
