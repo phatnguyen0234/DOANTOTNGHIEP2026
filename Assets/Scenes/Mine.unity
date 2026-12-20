@@ -387,7 +387,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -656,7 +656,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -1559,7 +1559,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1655,7 +1655,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -2235,6 +2235,7 @@ GameObject:
   - component: {fileID: 1918089405}
   - component: {fileID: 1918089406}
   - component: {fileID: 1918089407}
+  - component: {fileID: 1918089408}
   m_Layer: 0
   m_Name: MineSystem
   m_TagString: Untagged
@@ -2274,6 +2275,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MineMapGenerator
   mapRootContainer: {fileID: 477146265}
   maxValidationRetries: 5
+  rewardChestPrefab: {fileID: 0}
 --- !u!4 &1918089403
 Transform:
   m_ObjectHideFlags: 0
@@ -2363,6 +2365,33 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   slashEffectPrefab: {fileID: 4740859792816792268, guid: 6a4775ecd51bf83498f22d2f0f8f7ba4, type: 3}
+--- !u!114 &1918089408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1918089400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a64c1c2af704128815ace66a3c675dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToolTargetHighlighter
+  pointerCamera: {fileID: 0}
+  hotbar: {fileID: 1224127315}
+  highlightTint: {r: 3.2041886, g: 3.2041886, b: 3.2041886, a: 1}
+  farmToolConfigs: []
+  treeMask:
+    serializedVersion: 2
+    m_Bits: 64
+  bushMask:
+    serializedVersion: 2
+    m_Bits: 0
+  mineRockMask:
+    serializedVersion: 2
+    m_Bits: 128
+  maxMineRange: 1.85
+  clickSnapRadius: 0.35
 --- !u!1 &2099838036
 GameObject:
   m_ObjectHideFlags: 0

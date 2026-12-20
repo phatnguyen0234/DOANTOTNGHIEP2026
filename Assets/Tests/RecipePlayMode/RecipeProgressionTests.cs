@@ -12,6 +12,7 @@ using Object = UnityEngine.Object;
 public class RecipeProgressionTests
 {
     private const string PopupPath = "Assets/Prefabs/COT TRUYEN/RecipeNotification.prefab";
+    private const string PopupHeading = "Unlocked New Recipes";
     private const BindingFlags MemberFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
     private readonly List<Object> objects = new List<Object>();
@@ -29,14 +30,19 @@ public class RecipeProgressionTests
         book = (IList)GetField(manager, "unlockedRecipes");
         catalog = (IList)GetField(AddComponent("CraftingSystem"), "allRecipes");
 
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PopupPath);
+        CreatePopup(PopupPath);
+        yield return null;
+    }
+
+    private void CreatePopup(string path)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         Assert.That(prefab, Is.Not.Null);
         popup = Track(Object.Instantiate(prefab)).GetComponent(GameType("RecipeUnlockPopupUI"));
         panel = (CanvasGroup)GetField(popup, "popupCanvasGroup");
         icons = (Transform)GetField(popup, "iconGridContainer");
         SetField(popup, "fadeSpeed", 20f);
         SetField(popup, "displayDuration", 0.35f);
-        yield return null;
     }
 
     [UnityTearDown]
@@ -65,9 +71,9 @@ public class RecipeProgressionTests
         var defaults = MakeRecipe("Default Recipe", "DefaultUnlocked");
         var alreadyKnown = MakeRecipe("Restored Recipe", "AutoByIngredients", Ingredient(wood));
         book.Add(alreadyKnown);
-        MakeRecipe("First Recipe", "AutoByIngredients", Ingredient(wood), Ingredient(group: group));
-        MakeRecipe("Second Recipe", "AutoByIngredients", Ingredient(group: group));
-        MakeRecipe("Queued Recipe", "AutoByIngredients", Ingredient(clay));
+        var firstRecipe = MakeRecipe("First Recipe", "AutoByIngredients", Ingredient(wood), Ingredient(group: group));
+        var secondRecipe = MakeRecipe("Second Recipe", "AutoByIngredients", Ingredient(group: group));
+        var queuedRecipe = MakeRecipe("Queued Recipe", "AutoByIngredients", Ingredient(clay));
 
         Call(manager, "InitializeDefaultRecipes");
         Call(manager, "DiscoverItem", wood);
@@ -77,15 +83,14 @@ public class RecipeProgressionTests
         Call(manager, "DiscoverItem", copper);
         Call(manager, "DiscoverItem", copper);
         yield return WaitFor(() => panel.alpha == 1f, "first notification batch");
-        Assert.That(icons.childCount, Is.EqualTo(2));
-        Assert.That(Description(), Does.Contain("First Recipe").And.Contain("Second Recipe"));
-        Assert.That(Description(), Does.Not.Contain("Default Recipe").And.Not.Contain("Restored Recipe"));
+        AssertHeadingAndIcons(firstRecipe, secondRecipe);
         Assert.That(book.Count, Is.EqualTo(4));
 
         Call(manager, "DiscoverItem", clay);
         Call(manager, "DiscoverItem", stone);
-        yield return WaitFor(() => panel.alpha == 1f && Description().Contains("Queued Recipe"), "queued notification");
-        Assert.That(icons.childCount, Is.EqualTo(1));
+        yield return WaitFor(() => panel.alpha == 1f && icons.childCount == 1 &&
+            IconSprite(icons.GetChild(0)) == RecipeSprite(queuedRecipe), "queued notification");
+        AssertHeadingAndIcons(queuedRecipe);
         Assert.That(book.Count, Is.EqualTo(5));
         yield return WaitFor(() => panel.alpha == 0f, "panel fade out");
         yield return new WaitForSeconds(0.2f);
@@ -119,8 +124,7 @@ public class RecipeProgressionTests
         Assert.That(Amount(otherSlot), Is.EqualTo(2));
         Assert.That(book, Is.EquivalentTo(new[] { recipe }));
         yield return WaitFor(() => panel.alpha == 1f, "scroll notification");
-        Assert.That(icons.childCount, Is.EqualTo(1));
-        Assert.That(Description(), Does.Contain("Scroll Recipe"));
+        AssertHeadingAndIcons(recipe);
         yield return WaitFor(() => panel.alpha == 0f, "panel fade out");
         yield return new WaitForSeconds(0.2f);
         Assert.That(panel.alpha, Is.Zero);
@@ -160,8 +164,35 @@ public class RecipeProgressionTests
         Call(manager, "DiscoverItem", stone);
         yield return WaitFor(() => panel.alpha == 1f, "new discovery after restore");
         Assert.That(book, Is.EquivalentTo(new[] { autoRecipe, scrollRecipe, newRecipe }));
-        Assert.That(icons.childCount, Is.EqualTo(1));
-        Assert.That(Description(), Does.Contain("Stone Recipe"));
+        AssertHeadingAndIcons(newRecipe);
+    }
+
+    [UnityTest]
+    public IEnumerator OtherPopupPrefabsShowOneHeadingForSingleAndBatchedUnlocks()
+    {
+        string[] paths =
+        {
+            "Assets/Prefabs/UI/RecipeNotification.prefab",
+            "Assets/Resources/Prefabs/UI/Screens/RecipeNotificationScreen.prefab"
+        };
+        foreach (string path in paths)
+        {
+            popup.gameObject.SetActive(false);
+            Object.Destroy(popup.gameObject);
+            CreatePopup(path);
+
+            var single = MakeRecipe("Single Recipe", "ManualViaScroll");
+            Call(manager, "UnlockRecipe", single, true);
+            yield return WaitFor(() => panel.alpha == 1f, "single notification");
+            AssertHeadingAndIcons(single);
+
+            var first = MakeRecipe("First Batch Recipe", "ManualViaScroll");
+            var second = MakeRecipe("Second Batch Recipe", "ManualViaScroll");
+            Call(manager, "UnlockRecipe", first, true);
+            Call(manager, "UnlockRecipe", second, true);
+            yield return WaitFor(() => panel.alpha == 1f && icons.childCount == 2, "batched notification");
+            AssertHeadingAndIcons(first, second);
+        }
     }
 
     private ScriptableObject MakeItem(string label, string type = "ItemData")
@@ -175,7 +206,9 @@ public class RecipeProgressionTests
     private ScriptableObject MakeRecipe(string label, string unlockType, params object[] ingredients)
     {
         var recipe = Track(ScriptableObject.CreateInstance(GameType("CraftingRecipe")));
-        SetField(recipe, "resultItem", MakeItem(label));
+        var resultItem = MakeItem(label);
+        SetField(resultItem, "icon", Track(Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero)));
+        SetField(recipe, "resultItem", resultItem);
         SetField(recipe, "unlockType", Enum.Parse(GameType("RecipeUnlockType"), unlockType));
         var requirements = Array.CreateInstance(GameType("CraftingIngredient"), ingredients.Length);
         for (int i = 0; i < ingredients.Length; i++) requirements.SetValue(ingredients[i], i);
@@ -193,10 +226,53 @@ public class RecipeProgressionTests
         return ingredient;
     }
 
-    private string Description()
+    private void AssertHeadingAndIcons(params ScriptableObject[] recipes)
     {
-        object text = GetField(popup, "descriptionText");
-        return (string)text.GetType().GetProperty("text").GetValue(text);
+        Canvas.ForceUpdateCanvases();
+        Type textType = Type.GetType("TMPro.TMP_Text, Unity.TextMeshPro", throwOnError: true);
+        Transform heading = panel.transform.Find("UnlockText");
+        Assert.That(heading, Is.Not.Null);
+        var headingLabel = (Behaviour)heading.GetComponent(textType);
+        Assert.That(headingLabel, Is.Not.Null);
+        Assert.That(headingLabel.isActiveAndEnabled, Is.True);
+        Assert.That(textType.GetProperty("text").GetValue(headingLabel), Is.EqualTo(PopupHeading));
+        foreach (Behaviour label in panel.GetComponentsInChildren(textType, true))
+        {
+            if (label != headingLabel)
+            {
+                Assert.That(label.isActiveAndEnabled, Is.False, label.gameObject.name);
+            }
+        }
+
+        var headingRect = (RectTransform)heading;
+        var panelRect = ((RectTransform)panel.transform).rect;
+        Bounds headingBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panel.transform, heading);
+        Assert.That(headingBounds.min.x, Is.GreaterThanOrEqualTo(panelRect.xMin));
+        Assert.That(headingBounds.max.x, Is.LessThanOrEqualTo(panelRect.xMax));
+        Assert.That(headingBounds.min.y, Is.GreaterThanOrEqualTo(panelRect.yMin));
+        Assert.That(headingBounds.max.y, Is.LessThanOrEqualTo(panelRect.yMax));
+        Assert.That((float)textType.GetProperty("preferredWidth").GetValue(headingLabel),
+            Is.LessThanOrEqualTo(headingRect.rect.width));
+        Assert.That((float)textType.GetProperty("preferredHeight").GetValue(headingLabel),
+            Is.LessThanOrEqualTo(headingRect.rect.height));
+
+        Assert.That(icons.childCount, Is.EqualTo(recipes.Length));
+        for (int i = 0; i < recipes.Length; i++)
+        {
+            Transform icon = icons.GetChild(i);
+            Assert.That(IconSprite(icon), Is.SameAs(RecipeSprite(recipes[i])));
+            Bounds iconBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panel.transform, icon);
+            Assert.That(iconBounds.max.y, Is.LessThan(headingBounds.min.y));
+        }
+    }
+
+    private static Sprite RecipeSprite(ScriptableObject recipe) =>
+        (Sprite)GetField(GetField(recipe, "resultItem"), "icon");
+
+    private static Sprite IconSprite(Transform icon)
+    {
+        Type imageType = Type.GetType("UnityEngine.UI.Image, UnityEngine.UI", throwOnError: true);
+        return (Sprite)imageType.GetProperty("sprite").GetValue(icon.GetComponent(imageType));
     }
 
     private static int Amount(object slot) => (int)slot.GetType().GetProperty("Amount").GetValue(slot);
