@@ -350,6 +350,8 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 | UI-CHAR-1 | `Assets/Scripts/Editor/CharacterStatsSetupBuilder.cs` | MODIFIED | BuildCharacterScreenPrefab; CreateTabButton -> CreateHeaderBar | Rebuilding the prefab no longer recreates the detail tab. |
 | UI-CHAR-1 | `Assets/Scripts/Editor/CharacterStatsVerificationRunner.cs` | MODIFIED | Test_PHASE5_CharacterInventoryPanelUI | Remove the assertions for the deleted tab. |
 | UI-TOOLTIP-1 | `Assets/Scripts/Tooltips/ItemTooltipTrigger.cs` | MODIFIED | RefreshTooltip | Item tooltips show the item name only (removed weapon, mining tool and equipment stat lines). |
+| UI-FISH-1 | `Assets/Resources/Prefabs/UI/Screens/FishingScreen.prefab` | MODIFIED | Sprites, sizes and colors of Bg, TrackArea, PlayerBar, FishIcon, ProgressBarBackground, ProgressFill, Background; added TrackFrame, ContentPlate, TitlePlate | Replace flat placeholder colors with Farm RPG pack art. No script changes. |
+| UI-FISH-1 | `Assets/Sprites/UI/Fishing/*.png` | NEW | fishing_panel, fishing_slot, fishing_catch_bar, fishing_progress_frame, fishing_progress_fill | Pieces cropped from the Farm RPG UI sheets with 9-slice borders. |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 

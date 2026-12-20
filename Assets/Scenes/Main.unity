@@ -475522,6 +475522,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RecipeNotification (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 3856185689391645220, guid: 0c00dd27f36a9434188fba5ee0713c5e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -493542,6 +493546,10 @@ MonoBehaviour:
     inventoryData:
       capacity: 0
       slots: []
+    recipeProgressData:
+      discoveredItemIDs: []
+      unlockedRecipeKeys: []
+      unseenRecipeKeys: []
     gameTimeData:
       currentHour: 0
       currentDay: 0
