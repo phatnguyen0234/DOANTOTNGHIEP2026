@@ -104,7 +104,7 @@ public class PlayerRecipeManager : MonoBehaviour
         }
     }
 
-    private void CheckForAutoUnlocks()
+    private void CheckForAutoUnlocks(bool restoring = false)
     {
         if (CraftingSystem.Instance == null) return;
 
@@ -153,10 +153,83 @@ public class PlayerRecipeManager : MonoBehaviour
 
                 if (hasDiscoveredAll)
                 {
-                    UnlockRecipe(recipe);
+                    if (restoring)
+                        unlockedRecipes.Add(recipe);
+                    else
+                        UnlockRecipe(recipe);
                 }
             }
         }
+    }
+
+    public RecipeProgressData CaptureProgress()
+    {
+        return new RecipeProgressData
+        {
+            discoveredItemIDs = new List<string>(discoveredItemIDs),
+            unlockedRecipeKeys = CaptureRecipeKeys(unlockedRecipes),
+            unseenRecipeKeys = CaptureRecipeKeys(unseenRecipes)
+        };
+    }
+
+    public void RestoreProgress(RecipeProgressData progress, InventoryData legacyInventory)
+    {
+        if (progress != null)
+        {
+            discoveredItemIDs.Clear();
+            if (progress.discoveredItemIDs != null)
+                discoveredItemIDs.AddRange(progress.discoveredItemIDs);
+
+            var knownKeys = new HashSet<string>(progress.unlockedRecipeKeys ?? new List<string>());
+            var unseenKeys = new HashSet<string>(progress.unseenRecipeKeys ?? new List<string>());
+            unlockedRecipes.Clear();
+            unseenRecipes.Clear();
+            if (CraftingSystem.Instance != null)
+            {
+                foreach (var recipe in CraftingSystem.Instance.allRecipes)
+                {
+                    string key = GetRecipeKey(recipe);
+                    if (key == null || !knownKeys.Contains(key) || unlockedRecipes.Contains(recipe)) continue;
+                    unlockedRecipes.Add(recipe);
+                    if (unseenKeys.Contains(key)) unseenRecipes.Add(recipe);
+                }
+            }
+        }
+        else if (legacyInventory?.slots != null)
+        {
+            // Older saves recorded only the items still in the inventory.
+            foreach (var slot in legacyInventory.slots)
+            {
+                if (slot != null && slot.amount > 0 && !string.IsNullOrEmpty(slot.itemId) &&
+                    !discoveredItemIDs.Contains(slot.itemId))
+                {
+                    discoveredItemIDs.Add(slot.itemId);
+                }
+            }
+            CheckForAutoUnlocks(restoring: true);
+        }
+
+        InitializeDefaultRecipes();
+        OnUnseenRecipesChanged?.Invoke();
+    }
+
+    private static List<string> CaptureRecipeKeys(List<CraftingRecipe> recipes)
+    {
+        var keys = new List<string>();
+        foreach (var recipe in recipes)
+        {
+            string key = GetRecipeKey(recipe);
+            if (key != null) keys.Add(key);
+        }
+        return keys;
+    }
+
+    private static string GetRecipeKey(CraftingRecipe recipe)
+    {
+        // Some distinct recipes craft the same item.
+        return recipe != null && recipe.resultItem != null
+            ? recipe.resultItem.ItemID + "/" + recipe.name
+            : null;
     }
 
     public void UnlockRecipe(CraftingRecipe newRecipe, bool showPopup = true)

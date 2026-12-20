@@ -149,6 +149,7 @@ public static class LocalAreaTransition
         }
 
         TeleportLocalPlayer(_farmReturnPosition);
+        PlayerNetworkAvatar.LocalInstance?.SetMineFloor(0);
         RestoreFarm();
 
         Scene areaScene = _areaScene;
@@ -205,6 +206,13 @@ public static class LocalAreaTransition
         return _instancedBuildIndices.Contains(index);
     }
 
+    // [MP-HOOK] Only the owner moves to the authored entry; floor identity is separate from position.
+    internal static void EnterMineFloor(int floor, Vector3 entryPosition)
+    {
+        TeleportLocalPlayer(entryPosition);
+        PlayerNetworkAvatar.LocalInstance?.SetMineFloor(floor);
+    }
+
     /// <summary>Position to store in the save file: the farm return position while inside an area.</summary>
     public static Vector3 ResolveFarmPosition(Vector3 currentPosition)
     {
@@ -229,7 +237,8 @@ public static class LocalAreaTransition
         }
 
         SwitchToAreaPresentation(roots);
-        TeleportLocalPlayer(FindAreaStartPosition(roots, offset));
+        // MineSystem enters at the generated map marker when its floor is ready.
+        if (scene.name != "Mine") TeleportLocalPlayer(FindAreaStartPosition(roots, offset));
         if (PlayerMovement.instance != null) PlayerMovement.instance.SetMovementLocked(false);
     }
 

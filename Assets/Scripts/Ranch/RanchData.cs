@@ -17,6 +17,7 @@ public class AnimalRecord
     public int id;
     public string speciesId;
     public int variant;
+    public bool wasTamed;
     public string houseId;            // chuồng đang ở ("Coop", "Barn")
     public int friendship;            // 0..1000, 200 = 1 tim
     public int ageDays;               // chỉ tăng vào những ngày được cho ăn

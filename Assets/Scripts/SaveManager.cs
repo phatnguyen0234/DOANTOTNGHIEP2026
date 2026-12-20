@@ -153,6 +153,11 @@ public class SaveManager : MonoBehaviour
             saveData.inventoryData = new InventoryData(Inventory.Instance.Capacity, slotDataList);
         }
         
+        if (PlayerRecipeManager.Instance != null)
+        {
+            saveData.recipeProgressData = PlayerRecipeManager.Instance.CaptureProgress();
+        }
+
         if(TimeManager.Instance != null)
         {
             saveData.gameTimeData = new GameTimeData(TimeManager.Instance.currentHour, TimeManager.Instance.currentDay, TimeManager.Instance.currentSeason);
@@ -223,6 +228,8 @@ public class SaveManager : MonoBehaviour
         // Khi vừa rời Mine.unity quay về Main.unity, giữ nguyên trạng thái Player runtime (Inventory, Equipment, Stats, HP, Stamina)
         // Chỉ tiêu thụ cờ PendingPreserveMineSessionOnLoad để MineEntrance.Start() vẫn nhận được cờ đặt vị trí trước cửa hầm.
         bool preserveMineSession = MineTransitionContext.ConsumePreserveMineSessionOnLoad();
+        if (PlayerRecipeManager.Instance != null)
+            PlayerRecipeManager.Instance.RestoreProgress(saveData.recipeProgressData, saveData.inventoryData);
 
         GameObject player = PlayerMovement.instance != null
             ? PlayerMovement.instance.gameObject
@@ -277,9 +284,10 @@ public class SaveManager : MonoBehaviour
                     ItemData itemData = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItemById(slotData.itemId) : null;
                     if (itemData != null)
                     {
-                        Inventory.Instance.AddItemToSlot(slotData.slotIndex, itemData, slotData.amount);
+                        Inventory.Instance.GetSlot(slotData.slotIndex)?.SetItem(itemData, slotData.amount);
                     }
                 }
+                Inventory.Instance.NotifyInventoryChanged();
             }
         }
 

@@ -69,6 +69,7 @@ public class PlayerMovement : NetworkBehaviour
     private FarmInputController _controller;
     private Vector3 _currentTreePosition;
     private Vector3 _currentRockPosition;
+    private float _nextRemoteResourceSwing;
     private NetworkObject _networkObject;
 
     // Legacy singleton bridge (non-destructive, per-player)
@@ -650,6 +651,7 @@ public class PlayerMovement : NetworkBehaviour
 
     public void OnAxeAnimationComplete()
     {
+        if (IsSpawned && !IsOwner) return;
         isUsingAxe = false;
         FarmInputController farmController = GetFarmController();
         float staminaCost = farmController != null ? farmController.PendingAxeStaminaCost : 4f;
@@ -705,6 +707,7 @@ public class PlayerMovement : NetworkBehaviour
 
     public void OnCompletePickaxe()
     {
+        if (IsSpawned && !IsOwner) return;
         isUsingPickaxe = false;
         pickaxeSafetyTimer = 0f;
         FarmInputController farmController = GetFarmController();
@@ -765,22 +768,46 @@ public class PlayerMovement : NetworkBehaviour
         return false;
     }
 
+    // [MP-HOOK] Play the authored animation and particles on the observer's avatar.
+    public void PlayRemoteResourceSwing(bool isAxe, Vector3 target, float speed)
+    {
+        if (IsOwner || anim == null || Time.unscaledTime < _nextRemoteResourceSwing) return;
+
+        // One area swing can hit several nodes in the same network tick.
+        _nextRemoteResourceSwing = Time.unscaledTime + 0.08f;
+        Vector2 direction = (target - transform.position).normalized;
+        anim.SetFloat("MoveX", direction.x);
+        anim.SetFloat("MoveY", direction.y);
+        anim.SetFloat("Speed", 0f);
+        if (isAxe)
+        {
+            anim.SetTrigger("UseAxe");
+            PlayResourceEffect(particleLeafPrefab, target);
+        }
+        else
+        {
+            if (HasAnimatorParameter("PickaxeSpeed", AnimatorControllerParameterType.Float))
+                anim.SetFloat("PickaxeSpeed", speed);
+            anim.SetTrigger("UsePickaxe");
+            PlayResourceEffect(particleRockPrefab, target);
+        }
+    }
+
     public void LeafEffect()
     {
-        if (particleLeafPrefab != null)
-        {
-            GameObject effect = Instantiate(particleLeafPrefab, _currentTreePosition, Quaternion.identity);
-            Destroy(effect, 2f);
-        }
+        if (!IsSpawned || IsOwner) PlayResourceEffect(particleLeafPrefab, _currentTreePosition);
     }
 
     public void RockEffect()
     {
-        if (particleRockPrefab != null)
-        {
-            GameObject effect = Instantiate(particleRockPrefab, _currentRockPosition, Quaternion.identity);
-            Destroy(effect, 2f);
-        }
+        if (!IsSpawned || IsOwner) PlayResourceEffect(particleRockPrefab, _currentRockPosition);
+    }
+
+    private static void PlayResourceEffect(GameObject prefab, Vector3 position)
+    {
+        if (prefab == null) return;
+        GameObject effect = Instantiate(prefab, position, Quaternion.identity);
+        Destroy(effect, 2f);
     }
 
     public void SetFacingDirection(Vector2 direction)

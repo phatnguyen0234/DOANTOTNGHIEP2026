@@ -21,18 +21,28 @@ public class Tree : MonoBehaviour, IDropSource
     public int currentDamage = 0;
     private bool isFelled = false;
     private Coroutine shakeCoroutine;
+    private Vector3 restPosition;
+    private bool hasRestPosition;
 
     public int MaxHp => maxHp;
     public int CurrentHp => Mathf.Max(0, maxHp - currentDamage);
     public bool IsFelled => isFelled;
 
-    public void Init(int damage, bool isFelled)
+    public void Init(int damage, bool isFelled, bool playFellFeedback = false)
     {
         currentDamage = damage;
         this.isFelled = isFelled;
         if (isFelled)
         {
-            Destroy(gameObject);
+            if (playFellFeedback)
+            {
+                PlayHitFeedback();
+                Destroy(gameObject, 0.1f);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     }
 
@@ -56,6 +66,12 @@ public class Tree : MonoBehaviour, IDropSource
     // [MP-HOOK] Shared visual feedback for both Server and Clients.
     public void PlayHitFeedback()
     {
+        if (!hasRestPosition)
+        {
+            restPosition = transform.position;
+            hasRestPosition = true;
+        }
+
         if (leafParticles != null)
         {
             leafParticles.Play();
@@ -94,12 +110,11 @@ public class Tree : MonoBehaviour, IDropSource
 
     public IEnumerator Shake()
     {
-        Vector3 pos = transform.position;
-        transform.position += new Vector3(0.15f, 0f, 0f);
+        transform.position = restPosition + new Vector3(0.15f, 0f, 0f);
         yield return new WaitForSeconds(0.05f);
-        transform.position -= new Vector3(0.3f, 0f, 0f);
+        transform.position = restPosition - new Vector3(0.15f, 0f, 0f);
         yield return new WaitForSeconds(0.05f);
-        transform.position = pos;
+        transform.position = restPosition;
     }
 
     #region IDropSource Implementation
@@ -122,7 +137,7 @@ public class Tree : MonoBehaviour, IDropSource
 
     public Vector3 GetDropPosition()
     {
-        return transform.position;
+        return hasRestPosition ? restPosition : transform.position;
     }
 
     public DropContext GetDropContext()

@@ -115,7 +115,7 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
         ulong senderClientId = rpcParams.Receive.SenderClientId;
 
         // Anti-duplication: only allow one pickup
-        if (_isCollectedOnServer)
+        if (_isCollectedOnServer || _worldItem == null || !_worldItem.CanPickup)
         {
             Debug.Log($"[WorldItemNetworkBehaviour] Pickup denied - already collected on server.");
             return;
@@ -133,7 +133,7 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
 
         if (NetworkManager.Singleton != null &&
             NetworkManager.Singleton.ConnectedClients.TryGetValue(senderClientId, out var client) &&
-            client.PlayerObject != null)
+            client.PlayerObject != null && IsCollectorInRange(client.PlayerObject))
         {
             InventoryNetworkBridge inventoryBridge =
                 client.PlayerObject.GetComponent<InventoryNetworkBridge>() ??
@@ -172,6 +172,17 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
         {
             _isCollectedOnServer = false;
         }
+    }
+
+    private bool IsCollectorInRange(NetworkObject player)
+    {
+        var collector = player.GetComponentInChildren<ItemCollector>();
+        if (collector == null) return false;
+
+        // Owners animate magnet movement locally. The shared landing point is the server's reference.
+        Vector2 landing = _hasLandingPosition.Value ? _landingPosition.Value : (Vector2)transform.position;
+        float reach = collector.EffectiveMagnetRadius + 0.75f;
+        return (landing - (Vector2)collector.transform.position).sqrMagnitude <= reach * reach;
     }
 
     private void DespawnOnServer()

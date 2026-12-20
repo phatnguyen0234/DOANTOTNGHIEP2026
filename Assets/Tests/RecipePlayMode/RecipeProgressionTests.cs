@@ -126,6 +126,44 @@ public class RecipeProgressionTests
         Assert.That(panel.alpha, Is.Zero);
     }
 
+    [UnityTest]
+    public IEnumerator RestoringSavedRecipeProgressDoesNotQueueUnlocks()
+    {
+        var wood = MakeItem("Wood");
+        var stone = MakeItem("Stone");
+        var autoRecipe = MakeRecipe("Wood Recipe", "AutoByIngredients", Ingredient(wood));
+        var scrollRecipe = MakeRecipe("Learned Scroll Recipe", "ManualViaScroll");
+        var newRecipe = MakeRecipe("Stone Recipe", "AutoByIngredients", Ingredient(stone));
+
+        Type slotType = GameType("InventorySlotData");
+        var slots = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(slotType));
+        slots.Add(Activator.CreateInstance(slotType, 0, "Wood", 1));
+        object legacyInventory = Activator.CreateInstance(GameType("InventoryData"), 20, slots);
+        Call(manager, "RestoreProgress", null, legacyInventory);
+        Assert.That(book, Is.EquivalentTo(new[] { autoRecipe }));
+
+        Call(manager, "UnlockRecipe", scrollRecipe, false);
+        object save = Activator.CreateInstance(GameType("SaveData"));
+        SetField(save, "recipeProgressData", Call(manager, "CaptureProgress"));
+        object loadedSave = JsonUtility.FromJson(JsonUtility.ToJson(save), save.GetType());
+
+        book.Clear();
+        ((IList)GetField(manager, "unseenRecipes")).Clear();
+        ((IList)GetField(manager, "discoveredItemIDs")).Clear();
+        Call(manager, "RestoreProgress", GetField(loadedSave, "recipeProgressData"), null);
+        Call(manager, "DiscoverItem", wood);
+        yield return new WaitForSeconds(0.25f);
+        Assert.That(book, Is.EquivalentTo(new[] { autoRecipe, scrollRecipe }));
+        Assert.That(panel.alpha, Is.Zero);
+
+        Call(manager, "DiscoverItem", stone);
+        Call(manager, "DiscoverItem", stone);
+        yield return WaitFor(() => panel.alpha == 1f, "new discovery after restore");
+        Assert.That(book, Is.EquivalentTo(new[] { autoRecipe, scrollRecipe, newRecipe }));
+        Assert.That(icons.childCount, Is.EqualTo(1));
+        Assert.That(Description(), Does.Contain("Stone Recipe"));
+    }
+
     private ScriptableObject MakeItem(string label, string type = "ItemData")
     {
         var item = Track(ScriptableObject.CreateInstance(GameType(type)));
