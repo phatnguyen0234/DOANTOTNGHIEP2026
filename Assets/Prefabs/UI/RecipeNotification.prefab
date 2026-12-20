@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 100004}
   - component: {fileID: 100005}
   m_Layer: 5
-  m_Name: RecipeNotificationScreen
+  m_Name: RecipeNotification
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57,6 +57,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -91,14 +92,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06d60847239f52c4385580a65781e41d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RecipeUnlockPopupUI
-  keepCached: 1
-  overrideManagedSorting: 1
-  overrideSortValue: 100
   popupCanvasGroup: {fileID: 200005}
   iconGridContainer: {fileID: 300002}
   iconPrefab: {fileID: 1749624205713326230, guid: 95351c30483ac444797e883dc45608fe, type: 3}
   displayDuration: 4
   fadeSpeed: 5
+  descriptionText: {fileID: 0}
 --- !u!1 &200001
 GameObject:
   m_ObjectHideFlags: 0
@@ -136,8 +135,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -450}
-  m_SizeDelta: {x: 1600, y: 900}
+  m_AnchoredPosition: {x: 0.0075073, y: -291.5}
+  m_SizeDelta: {x: 1036.8, y: 583}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &200003
 CanvasRenderer:
@@ -283,7 +282,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -200}
+  m_AnchoredPosition: {x: 0, y: -60}
   m_SizeDelta: {x: 800, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &400003

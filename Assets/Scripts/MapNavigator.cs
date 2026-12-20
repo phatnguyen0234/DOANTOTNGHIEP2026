@@ -142,7 +142,7 @@ public class MapNavigator : MonoBehaviour
         }
 
         // Người chơi tự bấm phím -> thôi tự đi nhưng vẫn giữ đường để chỉ đường.
-        if (player.HasManualInput)
+        if (player.HasManualInput || player.isSleeping)
         {
             SetState(State.Guiding);
             return;
@@ -273,9 +273,9 @@ public class MapNavigator : MonoBehaviour
 
     private void CheckStuck(Vector2 foot, float step, Vector2 delta)
     {
-        if (player.isUsingHoe)
+        if (player.IsMovementSuppressed())
         {
-            stuckTimer = 0f;   // đang cuốc đất thì đứng yên là bình thường
+            stuckTimer = 0f;
             lastFootPosition = foot;
             return;
         }

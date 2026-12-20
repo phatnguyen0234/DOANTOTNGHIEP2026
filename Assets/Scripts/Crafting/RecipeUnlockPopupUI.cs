@@ -16,6 +16,9 @@ public class RecipeUnlockPopupUI : MonoBehaviour
     [Tooltip("A simple Image UI prefab to display the recipe result")]
     public GameObject iconPrefab;
 
+    [Tooltip("Optional legacy recipe details label to hide in the notification.")]
+    [SerializeField] private TMP_Text descriptionText;
+
     [Header("Settings")]
     public float displayDuration = 4f;
     public float fadeSpeed = 5f;
@@ -24,13 +27,17 @@ public class RecipeUnlockPopupUI : MonoBehaviour
     private readonly List<CraftingRecipe> currentBatch = new List<CraftingRecipe>();
     private PlayerRecipeManager subscribedManager;
     private Coroutine displayRoutine;
-    [SerializeField] private TMP_Text descriptionText;
 
     private void OnEnable()
     {
         popupCanvasGroup.alpha = 0;
         popupCanvasGroup.interactable = false;
         popupCanvasGroup.blocksRaycasts = false;
+
+        if (descriptionText != null)
+        {
+            descriptionText.enabled = false;
+        }
 
         SubscribeToLocalRecipes();
     }
@@ -107,35 +114,6 @@ public class RecipeUnlockPopupUI : MonoBehaviour
             }
         }
 
-        string description = "";
-        foreach (var recipe in currentBatch)
-        {
-            if (recipe == null || recipe.resultItem == null) continue;
-
-            // 1. Tên món vừa học
-            description += "Đã học: " + recipe.resultItem.ItemName + "\n";
-
-            // 2. Mô tả của món (lấy từ ItemData)
-            if (!string.IsNullOrEmpty(recipe.resultItem.Description))
-            {
-                description += recipe.resultItem.Description + "\n";
-            }
-
-            // 3. Nguyên liệu (bỏ qua các ô trống trong lưới 3x3)
-            description += "Nguyên liệu: ";
-            foreach (var ingredient in recipe.requiredIngredients)
-            {
-                if (!ingredient.HasRequirement) continue;
-                description += ingredient.GetTooltipLabel(0) + " x" + ingredient.amount + "  ";
-            }
-            description += "\n\n";
-        }
-
-        // 4. Gán vào ô chữ
-        if (descriptionText != null)
-        {
-            descriptionText.text = description;
-        }
         // Clear the batch buffer for future unlocks
         currentBatch.Clear();
 
