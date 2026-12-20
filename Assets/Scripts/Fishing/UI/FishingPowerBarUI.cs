@@ -47,7 +47,9 @@ public class FishingPowerBarUI : MonoBehaviour
             powerGradient.SetKeys(colorKeys, alphaKeys);
         }
 
-        Hide();
+        // When the object starts inactive in the scene, Awake runs inside the first Show() call.
+        // Show() has already set targetFollow by then, so do not hide the bar it is opening.
+        if (targetFollow == null) Hide();
     }
 
     private void EnsureCanvas()
