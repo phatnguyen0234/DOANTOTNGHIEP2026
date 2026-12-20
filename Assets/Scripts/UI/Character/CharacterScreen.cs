@@ -11,7 +11,7 @@ public class CharacterScreen : BlitzyUI.Screen
     [Tooltip("Panel gốc hiển thị nội dung CharacterTopPanel (nếu để trống sẽ dùng chính GameObject này).")]
     [SerializeField] private GameObject panelRoot;
 
-    [Tooltip("Component CharacterInventoryPanel quản lý 2 tab Trang bị & Chỉ số.")]
+    [Tooltip("Component CharacterInventoryPanel quản lý 6 ô Trang bị & tóm tắt chỉ số nhanh.")]
     [SerializeField] private CharacterInventoryPanel characterPanel;
 
     public static CharacterScreen Instance { get; private set; }

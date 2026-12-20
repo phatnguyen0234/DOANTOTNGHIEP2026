@@ -474,7 +474,7 @@ public static class CharacterStatsSetupBuilder
             panelLayout.childForceExpandWidth = true;
             panelLayout.childForceExpandHeight = false;
 
-            // 1. Thanh Tab Header
+            // 1. Thanh tiêu đề
             GameObject tabBar = new GameObject("TopTabBar", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             tabBar.transform.SetParent(panelObj.transform, false);
             LayoutElement tabBarLe = tabBar.GetComponent<LayoutElement>();
@@ -487,10 +487,9 @@ public static class CharacterStatsSetupBuilder
             tabBarLayout.childForceExpandWidth = true;
             tabBarLayout.childForceExpandHeight = true;
 
-            Button eqTabBtn = CreateTabButton(tabBar.transform, "Tab_Equipment", "Trang bị (6 ô) & Tóm tắt", out Image eqTabImg);
-            Button stTabBtn = CreateTabButton(tabBar.transform, "Tab_Stats", "Chi tiết chỉ số nhân vật", out Image stTabImg);
+            CreateHeaderBar(tabBar.transform, "Tab_Equipment", "Trang bị (6 ô) & Tóm tắt");
 
-            // 2. Nội dung Tab Trang bị (Trái: 6 EquipmentSlotUI | Phải: Tóm tắt chỉ số)
+            // 2. Nội dung Trang bị (Trái: 6 EquipmentSlotUI | Phải: Tóm tắt chỉ số)
             GameObject eqContent = new GameObject("EquipmentTabContent", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             eqContent.transform.SetParent(panelObj.transform, false);
             LayoutElement eqContentLe = eqContent.GetComponent<LayoutElement>();
@@ -548,56 +547,12 @@ public static class CharacterStatsSetupBuilder
             quickGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             quickGrid.constraintCount = 2;
 
-            // 3. Nội dung Tab Chi tiết chỉ số (ScrollRect 2 cột)
-            GameObject statsContent = new GameObject("StatsDetailTabContent", typeof(RectTransform), typeof(ScrollRect), typeof(Image), typeof(Mask), typeof(LayoutElement));
-            statsContent.transform.SetParent(panelObj.transform, false);
-            LayoutElement statsContentLe = statsContent.GetComponent<LayoutElement>();
-            statsContentLe.preferredHeight = 180f;
-            statsContentLe.flexibleHeight = 1f;
-            Image maskImg = statsContent.GetComponent<Image>();
-            maskImg.color = new Color(0.08f, 0.06f, 0.05f, 0.65f);
-            statsContent.GetComponent<Mask>().showMaskGraphic = true;
-
-            GameObject detailContainerObj = new GameObject("DetailStatsGrid", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
-            detailContainerObj.transform.SetParent(statsContent.transform, false);
-            RectTransform detailRect = detailContainerObj.GetComponent<RectTransform>();
-            detailRect.anchorMin = new Vector2(0f, 1f);
-            detailRect.anchorMax = new Vector2(1f, 1f);
-            detailRect.pivot = new Vector2(0.5f, 1f);
-            detailRect.anchoredPosition = Vector2.zero;
-            detailRect.sizeDelta = new Vector2(0f, 0f);
-
-            GridLayoutGroup detailGrid = detailContainerObj.GetComponent<GridLayoutGroup>();
-            detailGrid.cellSize = new Vector2(330f, 26f);
-            detailGrid.spacing = new Vector2(8f, 4f);
-            detailGrid.padding = new RectOffset(6, 6, 6, 6);
-            detailGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            detailGrid.constraintCount = 2;
-
-            ContentSizeFitter fitter = detailContainerObj.GetComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            ScrollRect scroll = statsContent.GetComponent<ScrollRect>();
-            scroll.content = detailRect;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.scrollSensitivity = 25f;
-
-            statsContent.SetActive(false);
-
             CharacterInventoryPanel panelComponent = panelObj.GetComponent<CharacterInventoryPanel>();
             panelComponent.ConfigureReferences(
-                eqTabBtn,
-                stTabBtn,
-                eqTabImg,
-                stTabImg,
-                eqContent,
-                statsContent,
                 createdSlots,
                 resourceSummaryText,
                 weaponSummaryText,
-                quickGridObj.transform,
-                detailContainerObj.transform);
+                quickGridObj.transform);
 
             CharacterScreen characterScreen = screenRoot.GetComponent<CharacterScreen>();
             characterScreen.keepCached = true;
@@ -714,12 +669,12 @@ public static class CharacterStatsSetupBuilder
         Debug.Log($"[CharacterStatsSetup] Hoàn tất Phase 5 Main.unity sync: đã gỡ {removedLegacyBags} BagInventory cũ, đồng bộ {syncedItemCount} ItemData vào ItemDatabase.");
     }
 
-    private static Button CreateTabButton(Transform parent, string name, string title, out Image bg)
+    private static void CreateHeaderBar(Transform parent, string name, string title)
     {
-        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Image));
         obj.transform.SetParent(parent, false);
-        bg = obj.GetComponent<Image>();
-        bg.color = new Color(0.24f, 0.19f, 0.14f, 0.95f);
+        Image bg = obj.GetComponent<Image>();
+        bg.color = new Color(0.28f, 0.22f, 0.16f, 0.98f);
 
         GameObject txtObj = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
         txtObj.transform.SetParent(obj.transform, false);
@@ -736,8 +691,6 @@ public static class CharacterStatsSetupBuilder
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = Color.white;
         tmp.raycastTarget = false;
-
-        return obj.GetComponent<Button>();
     }
 
     private static EquipmentSlotUI CreateEquipmentSlot(Transform parent, EquipmentSlotType slotType)

@@ -815,13 +815,6 @@ public static class CharacterStatsVerificationRunner
             AssertEqual(125f, hpBreakdown.FinalValue, 0.001f, "HP FinalValue");
             string tooltip = hpBreakdown.BuildTooltipText(stats.GetDefinition(StatType.MaxHealth));
             AssertTrue(tooltip.Contains("Trang bị") && tooltip.Contains("Tổng cộng"), "Breakdown tooltip must include Equipment and Total lines");
-
-            panel.SelectTab(CharacterInventoryPanel.ActiveTab.StatsDetail);
-            AssertTrue(panel.CurrentTab == CharacterInventoryPanel.ActiveTab.StatsDetail, "Should switch to StatsDetail tab");
-            AssertEqual(24, panel.DetailRowCount, 0.001f, "StatsDetail tab must populate all 24 stats");
-
-            panel.SelectTab(CharacterInventoryPanel.ActiveTab.Equipment);
-            AssertTrue(panel.CurrentTab == CharacterInventoryPanel.ActiveTab.Equipment, "Should switch back to Equipment tab");
         }
         finally
         {

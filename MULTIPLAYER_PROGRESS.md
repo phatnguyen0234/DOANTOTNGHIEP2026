@@ -344,6 +344,12 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 | BF-15 | `Assets/Scripts/Networking/Core/NetworkSessionService.cs` | MODIFIED | Update (119-120) | Samples local text focus early using the existing session service execution order. |
 | BF-15 | `Assets/Scripts/Networking/Core/GameplayInputGate.cs` | MODIFIED | CanRead, IsTextInputReserved, ObserveTextFocus, Reset (lines 1-12, 23-62) | Detects active, focused text fields on the current EventSystem selection and reserves text input through focus loss. |
 | BF-15 | `Assets/Scripts/Crafting/RecipeBookUI.cs` | MODIFIED | Update (lines 82-85, 87-93) | Preserves the local Escape-to-unfocus fallback and prevents custom close keys or a focus-loss frame from closing the book while editing. |
+| UI-CHAR-1 | `Assets/Resources/Prefabs/UI/Screens/CharacterScreen.prefab` | MODIFIED | Removed Tab_Stats and StatsDetailTabContent; Tab_Equipment is now a static header | Remove the detailed character stats view; equipment slots and quick summary stay. |
+| UI-CHAR-1 | `Assets/Scripts/UI/Character/CharacterInventoryPanel.cs` | MODIFIED | ConfigureReferences, OnEnable, RefreshAll; removed SelectTab, BindTabButtons, RefreshDetailStats | Drop tab switching and the 24-row detail list. |
+| UI-CHAR-1 | `Assets/Scripts/UI/Character/CharacterScreen.cs` | MODIFIED | characterPanel tooltip | Update the description only. |
+| UI-CHAR-1 | `Assets/Scripts/Editor/CharacterStatsSetupBuilder.cs` | MODIFIED | BuildCharacterScreenPrefab; CreateTabButton -> CreateHeaderBar | Rebuilding the prefab no longer recreates the detail tab. |
+| UI-CHAR-1 | `Assets/Scripts/Editor/CharacterStatsVerificationRunner.cs` | MODIFIED | Test_PHASE5_CharacterInventoryPanelUI | Remove the assertions for the deleted tab. |
+| UI-TOOLTIP-1 | `Assets/Scripts/Tooltips/ItemTooltipTrigger.cs` | MODIFIED | RefreshTooltip | Item tooltips show the item name only (removed weapon, mining tool and equipment stat lines). |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 
