@@ -58,6 +58,7 @@ public class PlayerMovement : NetworkBehaviour
     private float knockbackTotalDuration = 0.14f;
     private float swordSafetyTimer = 0f;
     private float pickaxeSafetyTimer = 0f;
+    private bool movementWasSuppressed;
     public bool HasManualInput { get; private set; }
     public bool IsMovementLocked => movementLockCount > 0;
     public bool IsInKnockback => knockbackTimer > 0f;
@@ -318,11 +319,8 @@ public class PlayerMovement : NetworkBehaviour
             }
         }
 
-        bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
-                         (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
-
         // [MP-HOOK] Clear cached movement when local gameplay input is suppressed.
-        if (!GameplayInputGate.CanRead || isUsingHoe || isUsingSword || isFishing || isSleeping || IsMovementLocked || isCutSceneLoaded)
+        if (!GameplayInputGate.CanRead || IsMovementSuppressed())
         {
             // Movement locked during tool use / fishing / sleep
             moveDirection = Vector2.zero;
@@ -475,15 +473,32 @@ public class PlayerMovement : NetworkBehaviour
         return SFXId.FootstepGrass;
     }
 
+    internal bool IsMovementSuppressed()
+    {
+        return isUsingHoe || isUsingWater || isUsingAxe || isUsingPickaxe || isUsingSickle ||
+               isUsingShovel || isUsingSword || isSleeping || IsMovementLocked || isCutSceneLoaded ||
+               (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
+               (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
+    }
+
     private void FixedUpdate()
     {
         // Only owner moves the Rigidbody (NetworkTransform syncs to others)
         if (!IsOwner) return;
 
-        bool isFishing = (FishingController.Instance != null && FishingController.Instance.IsFishing) ||
-                         (FishingQuickTester.Instance != null && FishingQuickTester.Instance.IsFishing);
-
-        if (isUsingHoe || isUsingSword || isFishing || isSleeping || IsMovementLocked || isCutSceneLoaded) return;
+        if (IsMovementSuppressed())
+        {
+            if (!movementWasSuppressed)
+            {
+                // FixedUpdate can observe the lock before Update clears the last input sample.
+                moveDirection = Vector2.zero;
+                HasManualInput = false;
+                rb.linearVelocity = Vector2.zero;
+                movementWasSuppressed = true;
+            }
+            return;
+        }
+        movementWasSuppressed = false;
 
         if (knockbackTimer > 0f)
         {

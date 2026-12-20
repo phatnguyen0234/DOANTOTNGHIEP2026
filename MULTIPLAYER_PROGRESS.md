@@ -3,13 +3,23 @@
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
 - **Active Sprint:** Sprint 4 - World Systems & Social Sync
-- **Current Task:** [TODO] MINE-2e Solo and Host + remote Client mine verification
-- **Last Completed File:** Assets/Scripts/Networking/Player/PlayerNetworkAvatar.cs
-- **Next Action:** Run the MINE-2e matrix with a licensed Unity 6000.5.4f1 Editor and disposable saves, then resume REG-4b.
+- **Current Task:** [TODO] PLAY-TOOLS-4g Play Mode and MPPM verification
+- **Last Completed File:** GAMEPLAY_POINTER_SETUP.md
+- **Next Action:** Attach both local components using the guide and run the disposable Solo and Host plus Client matrix in a licensed Unity Editor. Then resume MINE-2e.
 - **Runtime Blocker:** Unity 6000.5.4f1 batch startup connected to Licensing Client, then exited 198 with no valid Editor license and missing com.unity.editor.headless. The MINE-2e matrix remains pending.
+- **Recipe Popup Follow-up:** [TODO] RECIPE-UI-1d Rendered Play Solo and Host plus remote Client verification.
 - **Other Pending Verification:** Verify AUDIO-BGM-1, BF-14, and BF-15 in Unity Play Mode and MPPM. Separate approval is required to gate central Tab/Escape handling in Assets/UIManager/UIManager.cs.
 - **Known Blockers / Unity Editor Manual Steps Pending:** Attach `PlaceableNetworkBridge`, `TimeManagerNetworkBridge`, and `ShopNetworkBridge` to `WorldNetworkBridges` in `Main.unity`; create `Bed_Network.prefab` & `CraftingTable_Network.prefab` and register in `GameNetworkPrefabs.asset`; configure `ItemData.placeableType` for Bed, Chest, and CraftingTable items.
 - **Post-Merge Bug Audit (2026-12-12):** Last done: `BF-13` (2026-12-17: per-player house / store / mine transitions in co-op via local additive areas, S5-T1 scope; awaits an MPPM Host + Client test), `BF-12` (placed Bed = house bed flow + co-op Sleep Vote UI) and `BF-11` (mine transitions); both await a Play Mode test. Bugs `BF-1`..`BF-15` are listed in `POST-MERGE BUG AUDIT` below. Check the task's **Owner** before picking it up, and log every fix in `FILE MODIFICATION LOG` with its `BF-x` ID.
+
+## LOCAL PLAYER TOOLS AND CURSOR
+- Baseline: feature/multiplayer at 507f26fa0b053744131c85f636d27fbee372ee51. Index clean, seven tracked paths modified, and untracked local agent content preserved. All eight pre-existing dirty or untracked file hashes matched at verification.
+- [DONE] **PLAY-TOOLS-1 (Large):** Matched owner input and physics lock conditions and stopped carried velocity once at lock entry. The old physics return and incomplete swing gating are confirmed in source. Unity gameplay causality remains unverified. Map navigation pauses its stall timer while motion is locked and returns to route guidance on sleep.
+- [DONE] **PLAY-TOOLS-2:** Added a configurable local cursor and Unity metadata.
+- [DONE] **PLAY-TOOLS-3:** Added a standalone farm and mine tool target highlighter and Unity metadata. It uses an HDR material property block to coexist with existing sprite colors and fades.
+- [DONE] **PLAY-TOOLS-3s:** Documented exact Inspector setup in GAMEPLAY_POINTER_SETUP.md.
+- [DONE] **PLAY-TOOLS-4f:** Unity Roslyn compiled current sources for Editor and Windows development-player settings, each with 0 errors and 90 warnings. An isolated C# harness passed 41 assertions using stand-ins for Unity input, physics, rendering, and Netcode ownership. Checked Git whitespace for job files and verified prior dirty file hashes. Two disposable batch startup probes timed out after 50 and 110 seconds. The retry logged that licensing had not initialized.
+- [TODO] **PLAY-TOOLS-4g:** Wire both components and run the Play Mode and MPPM matrix from the setup guide. Native physics, remote interpolation, rendered tint, and OS cursor behavior have not been exercised.
 
 ## SPRINT OVERVIEW (5-SPRINT ROADMAP)
 - [DONE] **Sprint 1:** Packages, Core Session (Solo / Relay Host / Join Code), Player Movement, Camera, Stamina, Money, InteractController, Minimap
@@ -109,6 +119,11 @@
   - Co-op ranch: tame with each role while the other player is away. Enter Barn or Coop and verify one visual per animal and owner-only interaction.
 
 ## LOCAL RECIPE PROGRESSION
+- [DONE] **RECIPE-UI-1a (Medium):** Traced the Main prefab labels, shared renderer, and the separate live discovery and silent restore changes.
+- [DONE] **RECIPE-UI-1b1:** Disable authored labels only within the popup canvas and remove per-recipe description formatting.
+- [DONE] **RECIPE-UI-1b2:** Updated the existing batch, queued, scroll, and restore assertions to check output sprites and disabled popup labels.
+- [DONE] **RECIPE-UI-1c:** Unity Roslyn compiled Editor and Windows development-player settings with 0 errors and 90 warnings each. The recipe test source compiled. An isolated production-code harness passed 9 assertions and 12 serialized and source checks passed. Previous gameplay file hashes matched.
+- [TODO] **RECIPE-UI-1d:** Run the rendered Play Solo and Host plus remote Client cases, including sleep and recipe-book detail. The disposable Editor startup stayed in licensing and timed out after 45 seconds.
 - [DOING] **RECIPE-1 (Owner: Codex, approved execution, Large):** Notify the recipient once per newly learned recipe from a pickup or scroll.
   - [DONE] **RECIPE-1a:** Confirmed Play Solo starts a listen host. Spawned pickup uses the player's `InventoryNetworkBridge`. Main uses `Assets/Prefabs/COT TRUYEN/RecipeNotification.prefab`; `Player_Network` inherits `RecipeScrollUsage` and binds the scene hotbar through the owner bridge.
   - [DONE] **RECIPE-1b:** Implement and checkpoint each affected source file.
@@ -174,6 +189,19 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
 |-------------|-----------|--------|-------------------------------|-------------------|
+| RECIPE-UI-1b2 | Assets/Tests/RecipePlayMode/RecipeProgressionTests.cs | Modified | Batch, scroll, and restore cases (54-161), MakeRecipe and icon assertion helpers (172-217) | Check output sprites and inactive notification labels while retaining progression assertions. |
+| RECIPE-UI-1b1 | Assets/Scripts/Crafting/RecipeUnlockPopupUI.cs | Modified | OnEnable (28-41), GatherAndDisplayBatch (90-116) | Disable notification labels within the popup and keep only output icon rendering. |
+| PLAY-TOOLS-4e | GAMEPLAY_POINTER_SETUP.md | Modified | 14 | Match the verified Main scene database order. |
+| PLAY-TOOLS-4d | Assets/Scripts/MapNavigator.cs | Modified | FixedUpdate (145-150), CheckStuck (274-282) | Retain manual route guidance on sleep and pause stuck detection during intentional movement locks. |
+| PLAY-TOOLS-4c | Assets/Scripts/PlayerMovement.cs | Modified | IsMovementSuppressed (476-482) | Expose the same lock check to local map navigation. |
+| PLAY-TOOLS-4b | Assets/Scripts/ToolTargetHighlighter.cs | Modified | FindFarmTarget and IsRegisteredTarget (243-267) | Use the same stable resource position as server reach validation. |
+| PLAY-TOOLS-4a | Assets/Scripts/ToolTargetHighlighter.cs | Modified | FindTarget (107-111) | Check the sprite renderer's enabled state and GameObject activity using supported APIs. |
+| PLAY-TOOLS-3s | GAMEPLAY_POINTER_SETUP.md | Created | 1-24 | Document Inspector wiring, cursor import and reset, and the gameplay verification matrix. |
+| PLAY-TOOLS-3m | Assets/Scripts/ToolTargetHighlighter.cs.meta | Created | 1-2 | Record the Unity script asset GUID. |
+| PLAY-TOOLS-3 | Assets/Scripts/ToolTargetHighlighter.cs | Created | Awake and lifecycle (56-77), FindTarget and IsBlocked (79-127), FindMineRock (154-191), FindFarmTarget and footprint validation (192-306), SetHighlight (308-332) | Resolve local hovered resources and apply a reversible sprite tint. |
+| PLAY-TOOLS-2m | Assets/Scripts/GameCursorController.cs.meta | Created | 1-2 | Record the Unity script asset GUID. |
+| PLAY-TOOLS-2 | Assets/Scripts/GameCursorController.cs | Created | Update (17-35), OnDisable and RestoreDefault (37-45) | Apply the configured cursor for the ready local avatar and restore the default on exit. |
+| PLAY-TOOLS-1 | Assets/Scripts/PlayerMovement.cs | Modified | Update (293-341), IsMovementSuppressed (476-482), FixedUpdate (484-521) | Share movement lock checks and discard carried velocity once when the owner enters a lock. |
 | MINE-2b1 | Assets/Scripts/Mining/Map/MineMapInstance.cs | Modified | CollectSpawnPoints (59-99); removed IsActiveInMap (old 107-115) | Collect active markers on the instantiated floor only. |
 | MINE-2b2 | Assets/Scripts/Mining/Map/MineMapGenerator.cs | Modified | ClearCurrentMap (42-49), GenerateFloor (51-169), SpawnRocksForCells (384-410) | Restore original per-floor retry and generation on the live Grid and use the authored entry transform. |
 | MINE-2b3 | Assets/Scripts/Mining/Core/MineActionController.cs | Modified | TryMineRockAtMouse (105-145), FindRockAtPoint (181-207) | Restore local single-target MiningToolData selection and hit processing. |
@@ -352,6 +380,9 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 | UI-TOOLTIP-1 | `Assets/Scripts/Tooltips/ItemTooltipTrigger.cs` | MODIFIED | RefreshTooltip | Item tooltips show the item name only (removed weapon, mining tool and equipment stat lines). |
 | UI-FISH-1 | `Assets/Resources/Prefabs/UI/Screens/FishingScreen.prefab` | MODIFIED | Sprites, sizes and colors of Bg, TrackArea, PlayerBar, FishIcon, ProgressBarBackground, ProgressFill, Background; added TrackFrame, ContentPlate, TitlePlate | Replace flat placeholder colors with Farm RPG pack art. No script changes. |
 | UI-FISH-1 | `Assets/Sprites/UI/Fishing/*.png` | NEW | fishing_panel, fishing_slot, fishing_catch_bar, fishing_progress_frame, fishing_progress_fill | Pieces cropped from the Farm RPG UI sheets with 9-slice borders. |
+| MERGE-UI-1 | `Assets/Scenes/Main.unity` | MODIFIED | RecipeNotification (1) m_IsActive | Merge tuananh/main-before-clean (PR #65) into tuananh/adjust-ui; keep the recipe popup active. |
+| MERGE-UI-1 | `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset` | MODIFIED | Whole asset | Reset the dynamic fallback atlas to its empty state; TMP refills it at runtime. |
+| MERGE-UI-1 | `Assets/_Recovery/0 (7).unity` | REMOVED | Scene and .meta | Drop the Unity crash-recovery scene brought in by the merge. |
 
 ## UNITY EDITOR MANUAL SETUP CHECKLIST (POST-SPRINT 1)
 
