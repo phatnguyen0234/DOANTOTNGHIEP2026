@@ -68,7 +68,7 @@ MonoBehaviour:
   m_text: "Trang b\u1ECB (6 \xF4) & T\xF3m t\u1EAFt"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -200,14 +200,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -5119264307058764885, guid: df26ef2421ba0e24d8d85374ad3807a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -261,9 +261,11 @@ MonoBehaviour:
   slotLabelText: {fileID: 6069597771203335894}
   canvasGroup: {fileID: 9168160537108761329}
   tooltipTrigger: {fileID: 3770011231305037440}
-  normalBackgroundColor: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
-  validDropHighlightColor: {r: 0.22, g: 0.45, b: 0.25, a: 0.98}
-  invalidDropHighlightColor: {r: 0.48, g: 0.18, b: 0.18, a: 0.98}
+  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  validDropHighlightColor: {r: 0.6, g: 1, b: 0.6, a: 1}
+  invalidDropHighlightColor: {r: 1, g: 0.5, b: 0.5, a: 1}
+  emptySlotSprite: {fileID: -6164698108995111509, guid: b6819af968c44c64dbcd0b24fbc47957, type: 3}
+  emptySlotSpriteColor: {r: 0.25, g: 0.12, b: 0.08, a: 0.55}
 --- !u!1 &426044239233571313
 GameObject:
   m_ObjectHideFlags: 0
@@ -345,7 +347,7 @@ MonoBehaviour:
   m_MinWidth: -1
   m_MinHeight: -1
   m_PreferredWidth: -1
-  m_PreferredHeight: 180
+  m_PreferredHeight: 270
   m_FlexibleWidth: -1
   m_FlexibleHeight: 1
   m_LayoutPriority: 1
@@ -412,14 +414,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -5119264307058764885, guid: df26ef2421ba0e24d8d85374ad3807a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -473,9 +475,11 @@ MonoBehaviour:
   slotLabelText: {fileID: 3096960654315777370}
   canvasGroup: {fileID: 3357766644716698331}
   tooltipTrigger: {fileID: 4915453758891177339}
-  normalBackgroundColor: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
-  validDropHighlightColor: {r: 0.22, g: 0.45, b: 0.25, a: 0.98}
-  invalidDropHighlightColor: {r: 0.48, g: 0.18, b: 0.18, a: 0.98}
+  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  validDropHighlightColor: {r: 0.6, g: 1, b: 0.6, a: 1}
+  invalidDropHighlightColor: {r: 1, g: 0.5, b: 0.5, a: 1}
+  emptySlotSprite: {fileID: -2436844786002217449, guid: b6819af968c44c64dbcd0b24fbc47957, type: 3}
+  emptySlotSpriteColor: {r: 0.25, g: 0.12, b: 0.08, a: 0.55}
 --- !u!1 &533915708788959334
 GameObject:
   m_ObjectHideFlags: 0
@@ -545,7 +549,7 @@ MonoBehaviour:
   m_text: "HP: 100/100   |   Th\u1EC3 l\u1EF1c: 270/270"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -628,9 +632,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: -1
-  m_MinHeight: 22
+  m_MinHeight: 26
   m_PreferredWidth: -1
-  m_PreferredHeight: 22
+  m_PreferredHeight: 26
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -766,7 +770,7 @@ MonoBehaviour:
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 215, y: 26}
+  m_CellSize: {x: 280, y: 30}
   m_Spacing: {x: 8, y: 4}
   m_Constraint: 1
   m_ConstraintCount: 2
@@ -853,14 +857,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -5119264307058764885, guid: df26ef2421ba0e24d8d85374ad3807a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -914,9 +918,11 @@ MonoBehaviour:
   slotLabelText: {fileID: 5451110283993081358}
   canvasGroup: {fileID: 7412264849179584639}
   tooltipTrigger: {fileID: 3047269738648934321}
-  normalBackgroundColor: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
-  validDropHighlightColor: {r: 0.22, g: 0.45, b: 0.25, a: 0.98}
-  invalidDropHighlightColor: {r: 0.48, g: 0.18, b: 0.18, a: 0.98}
+  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  validDropHighlightColor: {r: 0.6, g: 1, b: 0.6, a: 1}
+  invalidDropHighlightColor: {r: 1, g: 0.5, b: 0.5, a: 1}
+  emptySlotSprite: {fileID: -6164698108995111509, guid: b6819af968c44c64dbcd0b24fbc47957, type: 3}
+  emptySlotSpriteColor: {r: 0.25, g: 0.12, b: 0.08, a: 0.55}
 --- !u!1 &1563422442379460338
 GameObject:
   m_ObjectHideFlags: 0
@@ -1060,7 +1066,7 @@ MonoBehaviour:
   m_text: "M\u0169"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1192,8 +1198,8 @@ MonoBehaviour:
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 68, y: 68}
-  m_Spacing: {x: 8, y: 8}
+  m_CellSize: {x: 80, y: 80}
+  m_Spacing: {x: 10, y: 10}
   m_Constraint: 1
   m_ConstraintCount: 3
 --- !u!114 &5768739980965181904
@@ -1209,9 +1215,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: 230
+  m_MinWidth: 276
   m_MinHeight: -1
-  m_PreferredWidth: 230
+  m_PreferredWidth: 276
   m_PreferredHeight: -1
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
@@ -1255,8 +1261,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 176}
-  m_SizeDelta: {x: 760, y: 236}
+  m_AnchoredPosition: {x: 0, y: 245}
+  m_SizeDelta: {x: 900, y: 360}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6751244156740403970
 CanvasRenderer:
@@ -1279,15 +1285,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14, g: 0.11, b: 0.08, a: 0.94}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 6261799719329407541, guid: df26ef2421ba0e24d8d85374ad3807a8, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1295,7 +1301,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 2.5
 --- !u!114 &2242571794752003672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1309,10 +1315,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
-    m_Left: 10
-    m_Right: 10
-    m_Top: 8
-    m_Bottom: 8
+    m_Left: 22
+    m_Right: 22
+    m_Top: 20
+    m_Bottom: 20
   m_ChildAlignment: 0
   m_Spacing: 6
   m_ChildForceExpandWidth: 1
@@ -1354,8 +1360,8 @@ MonoBehaviour:
   statRowPrefab: {fileID: 0}
   activeTabColor: {r: 0.28, g: 0.22, b: 0.16, a: 0.98}
   inactiveTabColor: {r: 0.16, g: 0.13, b: 0.1, a: 0.85}
-  activeTabTextColor: {r: 1, g: 0.92, b: 0.72, a: 1}
-  inactiveTabTextColor: {r: 0.76, g: 0.72, b: 0.66, a: 0.9}
+  activeTabTextColor: {r: 1, g: 1, b: 1, a: 1}
+  inactiveTabTextColor: {r: 1, g: 1, b: 1, a: 0.7}
 --- !u!1 &2165822608940762544
 GameObject:
   m_ObjectHideFlags: 0
@@ -1424,7 +1430,7 @@ MonoBehaviour:
   m_text: "Nh\u1EABn 1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1722,7 +1728,7 @@ MonoBehaviour:
   m_text: "\xC1o"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1854,14 +1860,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -5119264307058764885, guid: df26ef2421ba0e24d8d85374ad3807a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1915,9 +1921,11 @@ MonoBehaviour:
   slotLabelText: {fileID: 2910498350518469419}
   canvasGroup: {fileID: 10608556453382013}
   tooltipTrigger: {fileID: 2201251522748983321}
-  normalBackgroundColor: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
-  validDropHighlightColor: {r: 0.22, g: 0.45, b: 0.25, a: 0.98}
-  invalidDropHighlightColor: {r: 0.48, g: 0.18, b: 0.18, a: 0.98}
+  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  validDropHighlightColor: {r: 0.6, g: 1, b: 0.6, a: 1}
+  invalidDropHighlightColor: {r: 1, g: 0.5, b: 0.5, a: 1}
+  emptySlotSprite: {fileID: -2715970912549934792, guid: b6819af968c44c64dbcd0b24fbc47957, type: 3}
+  emptySlotSpriteColor: {r: 0.25, g: 0.12, b: 0.08, a: 0.55}
 --- !u!1 &4199368885435709177
 GameObject:
   m_ObjectHideFlags: 0
@@ -2107,7 +2115,7 @@ MonoBehaviour:
   m_text: "Gi\xE0y"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2244,7 +2252,7 @@ MonoBehaviour:
   m_text: "Nh\u1EABn 2"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2376,14 +2384,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -5119264307058764885, guid: df26ef2421ba0e24d8d85374ad3807a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2437,9 +2445,11 @@ MonoBehaviour:
   slotLabelText: {fileID: 4345779998802880564}
   canvasGroup: {fileID: 4817395340120228239}
   tooltipTrigger: {fileID: 7797714545446863016}
-  normalBackgroundColor: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
-  validDropHighlightColor: {r: 0.22, g: 0.45, b: 0.25, a: 0.98}
-  invalidDropHighlightColor: {r: 0.48, g: 0.18, b: 0.18, a: 0.98}
+  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  validDropHighlightColor: {r: 0.6, g: 1, b: 0.6, a: 1}
+  invalidDropHighlightColor: {r: 1, g: 0.5, b: 0.5, a: 1}
+  emptySlotSprite: {fileID: 3394840542203956726, guid: b6819af968c44c64dbcd0b24fbc47957, type: 3}
+  emptySlotSpriteColor: {r: 0.25, g: 0.12, b: 0.08, a: 0.55}
 --- !u!1 &4733302268366675701
 GameObject:
   m_ObjectHideFlags: 0
@@ -2625,7 +2635,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 8}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &6669939174503294024
 MonoBehaviour:
@@ -2647,7 +2657,7 @@ MonoBehaviour:
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 330, y: 26}
+  m_CellSize: {x: 415, y: 30}
   m_Spacing: {x: 8, y: 4}
   m_Constraint: 1
   m_ConstraintCount: 2
@@ -2744,9 +2754,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: -1
-  m_MinHeight: 30
+  m_MinHeight: 34
   m_PreferredWidth: -1
-  m_PreferredHeight: 30
+  m_PreferredHeight: 34
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -2786,10 +2796,10 @@ RectTransform:
   - {fileID: 4673417822394040101}
   m_Father: {fileID: 8985888900226728739}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 450, y: -307.6}
+  m_SizeDelta: {x: 856, y: 64.799995}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2964489433139126838
 MonoBehaviour:
@@ -2888,7 +2898,7 @@ MonoBehaviour:
   m_MinWidth: -1
   m_MinHeight: -1
   m_PreferredWidth: -1
-  m_PreferredHeight: 180
+  m_PreferredHeight: 270
   m_FlexibleWidth: -1
   m_FlexibleHeight: 1
   m_LayoutPriority: 1
@@ -2955,14 +2965,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -5119264307058764885, guid: df26ef2421ba0e24d8d85374ad3807a8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3016,9 +3026,11 @@ MonoBehaviour:
   slotLabelText: {fileID: 412958995030382524}
   canvasGroup: {fileID: 4262193620401729602}
   tooltipTrigger: {fileID: 2216793733301272239}
-  normalBackgroundColor: {r: 0.22, g: 0.18, b: 0.14, a: 0.95}
-  validDropHighlightColor: {r: 0.22, g: 0.45, b: 0.25, a: 0.98}
-  invalidDropHighlightColor: {r: 0.48, g: 0.18, b: 0.18, a: 0.98}
+  normalBackgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  validDropHighlightColor: {r: 0.6, g: 1, b: 0.6, a: 1}
+  invalidDropHighlightColor: {r: 1, g: 0.5, b: 0.5, a: 1}
+  emptySlotSprite: {fileID: 7912674247709142728, guid: b6819af968c44c64dbcd0b24fbc47957, type: 3}
+  emptySlotSpriteColor: {r: 0.25, g: 0.12, b: 0.08, a: 0.55}
 --- !u!1 &6450669781465225979
 GameObject:
   m_ObjectHideFlags: 0
@@ -3272,7 +3284,7 @@ MonoBehaviour:
   m_text: "Chi ti\u1EBFt ch\u1EC9 s\u1ED1 nh\xE2n v\u1EADt"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3410,7 +3422,7 @@ MonoBehaviour:
   m_text: "\u0110ang c\u1EA7m: Tay kh\xF4ng  \u2022  DPS: 0.0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3493,9 +3505,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: -1
-  m_MinHeight: 20
+  m_MinHeight: 24
   m_PreferredWidth: -1
-  m_PreferredHeight: 20
+  m_PreferredHeight: 24
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -3688,7 +3700,7 @@ MonoBehaviour:
   m_text: "Ph\u1EE5 ki\u1EC7n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1196076ccef248b1b94b9eeeb4e43892, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

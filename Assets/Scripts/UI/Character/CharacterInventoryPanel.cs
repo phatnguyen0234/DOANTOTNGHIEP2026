@@ -481,11 +481,12 @@ public class CharacterInventoryPanel : MonoBehaviour
         }
 
         TMP_FontAsset sharedFont = resourceSummaryText != null ? resourceSummaryText.font : null;
+        Material sharedMaterial = resourceSummaryText != null ? resourceSummaryText.fontSharedMaterial : null;
         while (pool.Count < requiredCount)
         {
             CharacterStatRowUI created = statRowPrefab != null
                 ? Instantiate(statRowPrefab, container)
-                : CreateRuntimeStatRow(container, $"StatRow_{pool.Count}", sharedFont);
+                : CreateRuntimeStatRow(container, $"StatRow_{pool.Count}", sharedFont, sharedMaterial);
             pool.Add(created);
         }
 
@@ -495,7 +496,7 @@ public class CharacterInventoryPanel : MonoBehaviour
         }
     }
 
-    private static CharacterStatRowUI CreateRuntimeStatRow(Transform parent, string name, TMP_FontAsset sharedFont = null)
+    private static CharacterStatRowUI CreateRuntimeStatRow(Transform parent, string name, TMP_FontAsset sharedFont = null, Material sharedMaterial = null)
     {
         GameObject rowObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(CharacterStatRowUI));
         rowObj.transform.SetParent(parent, false);
@@ -518,19 +519,22 @@ public class CharacterInventoryPanel : MonoBehaviour
         labelObj.transform.SetParent(rowObj.transform, false);
         TextMeshProUGUI labelTmp = labelObj.GetComponent<TextMeshProUGUI>();
         if (sharedFont != null) labelTmp.font = sharedFont;
-        labelTmp.fontSize = 13f;
+        if (sharedMaterial != null) labelTmp.fontSharedMaterial = sharedMaterial;
+        labelTmp.fontSize = 15f;
+        labelTmp.fontStyle = FontStyles.Normal;
         labelTmp.alignment = TextAlignmentOptions.MidlineLeft;
-        labelTmp.color = new Color(0.92f, 0.89f, 0.82f, 1f);
+        labelTmp.color = Color.white;
         labelTmp.raycastTarget = false;
 
         GameObject valueObj = new GameObject("Value", typeof(RectTransform), typeof(TextMeshProUGUI));
         valueObj.transform.SetParent(rowObj.transform, false);
         TextMeshProUGUI valueTmp = valueObj.GetComponent<TextMeshProUGUI>();
         if (sharedFont != null) valueTmp.font = sharedFont;
-        valueTmp.fontSize = 13f;
-        valueTmp.fontStyle = FontStyles.Bold;
+        if (sharedMaterial != null) valueTmp.fontSharedMaterial = sharedMaterial;
+        valueTmp.fontSize = 15f;
+        valueTmp.fontStyle = FontStyles.Normal;
         valueTmp.alignment = TextAlignmentOptions.MidlineRight;
-        valueTmp.color = new Color(1f, 0.88f, 0.55f, 1f);
+        valueTmp.color = Color.white;
         valueTmp.raycastTarget = false;
 
         CharacterStatRowUI rowUI = rowObj.GetComponent<CharacterStatRowUI>();
