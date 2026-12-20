@@ -550,7 +550,8 @@ public class PlayerMovement : NetworkBehaviour
 
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
-        anim.SetFloat("Speed", HasManualInput ? moveDirection.magnitude : 0f);
+        // [MP-HOOK] BF-16: MapNavigator auto-move (L) also drives the walk animation.
+        anim.SetFloat("Speed", (HasManualInput ? moveDirection : autoMoveDirection).magnitude);
     }
 
     // ==================== TOOL USAGE METHODS (Called by FarmInputController) ====================

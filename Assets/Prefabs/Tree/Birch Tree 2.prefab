@@ -177,7 +177,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 2d1e00238a8f844459f3ee0cd6d3d761, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -249,10 +249,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tree
   dropTable: {fileID: 11400000, guid: 9c53a37e0261605deb793bc08c77bf79, type: 2}
-  maxHits: 3
+  maxHp: 100
   leafParticles: {fileID: 0}
   treeId: Birch Tree 2
-  currentHits: 0
+  currentDamage: 0
 --- !u!61 &3241858142084836732
 BoxCollider2D:
   m_ObjectHideFlags: 0

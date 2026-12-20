@@ -753,7 +753,29 @@ public class FarmInputController : MonoBehaviour
         if (groundTileMap == null || groundTileMap.GetTile(cell) == null) return false;
         if (PlaceableNetworkBridge.IsStructureAtCell(cell)) return false;
         if (IsWaterCell(cell)) return false;
+        // [MP-HOOK] BF-17: rocks, bushes and trees (scene-placed or generated decor) must be cleared before tilling.
+        if (HasObstacleAtCell(groundTileMap.GetCellCenterWorld(cell))) return false;
         return true;
+    }
+
+    // [MP-HOOK] BF-17: an unbroken Rock, an uncut Bush or a solid Tree collider covers the cell center.
+    private static bool HasObstacleAtCell(Vector3 cellCenter)
+    {
+        Collider2D[] hits = Physics2D.OverlapPointAll(cellCenter);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D col = hits[i];
+            if (col == null) continue;
+
+            Rock rock = col.GetComponentInParent<Rock>();
+            if (rock != null && !rock.IsBroken) return true;
+
+            Bush bush = col.GetComponentInParent<Bush>();
+            if (bush != null && !bush.IsCut) return true;
+
+            if (!col.isTrigger && col.GetComponentInParent<Tree>() != null) return true;
+        }
+        return false;
     }
 
     private bool TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)
