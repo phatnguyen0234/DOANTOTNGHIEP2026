@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -221,12 +222,21 @@ public class SoilManagerNetworkBridge : NetworkBehaviour
         ResolveSoilManager();
         if (_soilManager == null || _soilManager.currentFarmData == null) return;
 
-        _soilTiles.Clear();
+        var activeCells = new Dictionary<Vector3Int, NetworkSoilTileData>();
         foreach (FarmCell cell in _soilManager.currentFarmData.cells)
         {
-            if (cell == null) continue;
-            _soilTiles.Add(CreateNetworkData(cell));
+            if (cell == null || cell.state == FarmCellState.Empty) continue;
+            activeCells[cell.position] = CreateNetworkData(cell);
         }
+
+        for (int i = _soilTiles.Count - 1; i >= 0; i--)
+        {
+            if (activeCells.Remove(_soilTiles[i].Position, out NetworkSoilTileData data))
+                _soilTiles[i] = data;
+            else
+                _soilTiles.RemoveAt(i);
+        }
+        foreach (NetworkSoilTileData data in activeCells.Values) _soilTiles.Add(data);
     }
 
     // ==================== SERVER RPCS ====================
@@ -363,6 +373,7 @@ public class SoilManagerNetworkBridge : NetworkBehaviour
         if (_soilManager == null || _soilManager.currentFarmData == null) return;
 
         Vector3Int pos = new Vector3Int(x, y, 0);
+        if (_soilManager.currentFarmData.GetCell(pos)?.isWithered != true) return;
         _soilManager.ClearCropTile(pos);
         UpsertCell(pos);
     }
@@ -374,38 +385,27 @@ public class SoilManagerNetworkBridge : NetworkBehaviour
         if (_soilManager == null || _soilManager.currentFarmData == null) return;
 
         Vector3Int pos = new Vector3Int(x, y, 0);
-        FarmCell cell = _soilManager.currentFarmData.GetCell(pos);
-        if (cell == null) return;
-
-        // [MP-HOOK] Capture originTileName before ClearSoil clears it so clients can restore the ground tile.
-        string originTileName = cell.originTileName;
+        if (!_soilManager.IsTilled(pos)) return;
         _soilManager.ClearSoil(pos);
-        UpsertCell(pos, originTileName);
+        UpsertCell(pos);
     }
 
     // ==================== SERVER NETWORKLIST HELPERS ====================
 
-    private void UpsertCell(Vector3Int pos, string originTileNameOverride = null)
+    private void UpsertCell(Vector3Int pos)
     {
         if (!IsServer || _soilManager == null || _soilManager.currentFarmData == null) return;
 
         FarmCell cell = _soilManager.currentFarmData.GetCell(pos);
-        if (cell == null) return;
-
-        NetworkSoilTileData netData = CreateNetworkData(cell);
-        if (!string.IsNullOrEmpty(originTileNameOverride))
-        {
-            netData.originTileName = new FixedString64Bytes(originTileNameOverride);
-        }
+        bool active = cell != null && cell.state != FarmCellState.Empty;
         for (int i = 0; i < _soilTiles.Count; i++)
         {
-            if (_soilTiles[i].x == pos.x && _soilTiles[i].y == pos.y)
-            {
-                _soilTiles[i] = netData;
-                return;
-            }
+            if (_soilTiles[i].Position != pos) continue;
+            if (active) _soilTiles[i] = CreateNetworkData(cell);
+            else _soilTiles.RemoveAt(i);
+            return;
         }
-        _soilTiles.Add(netData);
+        if (active) _soilTiles.Add(CreateNetworkData(cell));
     }
 
     private static NetworkSoilTileData CreateNetworkData(FarmCell cell)
@@ -444,26 +444,31 @@ public class SoilManagerNetworkBridge : NetworkBehaviour
 
             case NetworkListEvent<NetworkSoilTileData>.EventType.Remove:
             case NetworkListEvent<NetworkSoilTileData>.EventType.RemoveAt:
-                _soilManager.ClearCropTile(changeEvent.Value.Position);
-                _soilManager.ClearSoil(changeEvent.Value.Position);
+                _soilManager.RemoveNetworkTileState(changeEvent.Value.Position, changeEvent.Value.originTileName.ToString());
                 break;
 
             case NetworkListEvent<NetworkSoilTileData>.EventType.Clear:
-                _soilManager.ReBuildFarm();
-                break;
-
             case NetworkListEvent<NetworkSoilTileData>.EventType.Full:
                 HydrateAllFromNetworkList();
                 break;
         }
     }
 
-    private void HydrateAllFromNetworkList()
+    public void HydrateAllFromNetworkList()
     {
-        if (IsServer) return;
+        if (!IsSpawned || IsServer) return;
 
         ResolveSoilManager();
-        if (_soilManager == null) return;
+        if (_soilManager == null || _soilManager.currentFarmData == null) return;
+
+        var activeCells = new HashSet<Vector3Int>();
+        for (int i = 0; i < _soilTiles.Count; i++) activeCells.Add(_soilTiles[i].Position);
+        var localCells = _soilManager.currentFarmData.cells;
+        for (int i = localCells.Count - 1; i >= 0; i--)
+        {
+            if (!activeCells.Contains(localCells[i].position))
+                _soilManager.RemoveNetworkTileState(localCells[i].position);
+        }
 
         for (int i = 0; i < _soilTiles.Count; i++)
         {

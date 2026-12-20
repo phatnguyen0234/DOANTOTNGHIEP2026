@@ -298,7 +298,10 @@ public class SaveManager : MonoBehaviour
             TimeManager.Instance.currentSeason = saveData.gameTimeData.currentSeason;
         }
 
-        if (SoilManager.Instance != null && saveData.farmData != null)
+        // [MP-HOOK] The host supplies farm state to connected peers.
+        var network = Unity.Netcode.NetworkManager.Singleton;
+        if (SoilManager.Instance != null && saveData.farmData != null &&
+            (network == null || !network.IsListening || network.IsServer))
         {
             SoilManager.Instance.currentFarmData = saveData.farmData;
             SoilManager.Instance.ReBuildFarm();

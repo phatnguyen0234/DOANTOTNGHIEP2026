@@ -38,6 +38,11 @@ public class Chest : MonoBehaviour, IInteractable
     private bool isOpen = false;
     // [MP-HOOK] Cached network bridge for multiplayer anti-race lock and slot sync
     private ChestNetworkBehaviour _networkBehaviour;
+    private bool placedChest;
+    public bool IsRetired { get; private set; }
+    public bool IsPlacedChest => placedChest || (_networkBehaviour != null &&
+        _networkBehaviour.NetworkObject != null && _networkBehaviour.NetworkObject.IsSceneObject == false &&
+        TryGetComponent<PlaceableStructure>(out var structure) && structure.StructureType == PlaceableStructureType.Chest);
 
     #region Properties
 
@@ -67,12 +72,16 @@ public class Chest : MonoBehaviour, IInteractable
             chestInventory.SetAsPlayerInventory(false);
         }
 
-        ChestStorage.Register(this);
     }
 
     private void Start()
     {
-        ChestStorage.TryRestore(this);
+        // [MP-HOOK] Placed chests use a placement identity and initialize before network spawn.
+        if (!IsPlacedChest)
+        {
+            ChestStorage.Register(this);
+            ChestStorage.TryRestore(this);
+        }
 
         // Đăng ký sau khi nạp xong để mọi thay đổi về sau đều được chụp lại vào ChestStorage
         if (chestInventory != null)
@@ -150,7 +159,7 @@ public class Chest : MonoBehaviour, IInteractable
 
     public bool CanInteract(GameObject interactor)
     {
-        if (interactor == null) return false;
+        if (IsRetired || interactor == null) return false;
         return Vector2.Distance(interactor.transform.position, transform.position) <= maxInteractDistance;
     }
 
@@ -254,5 +263,24 @@ public class Chest : MonoBehaviour, IInteractable
     public void ApplyNetworkVisual(bool open)
     {
         UpdateVisual(open);
+    }
+
+    // [MP-HOOK] A fresh placement never restores the inventory of an older chest at this cell.
+    public void InitializePlacement(string placementId, bool restore)
+    {
+        placedChest = true;
+        chestId = placementId;
+        chestInventory.ClearAll();
+        if (restore) ChestStorage.TryRestore(this);
+        ChestStorage.Register(this);
+    }
+
+    // [MP-HOOK] Retire before closing UI so a late save or close cannot recreate the record.
+    public void RetirePlacement()
+    {
+        IsRetired = true;
+        ChestStorage.ForgetPlacement(this);
+        chestInventory.ClearAll();
+        ChestUI.Instance?.CloseRemovedChest(this);
     }
 }
