@@ -85,7 +85,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: a9d24f8826335c84ebf162fe211b5419, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -160,7 +160,7 @@ MonoBehaviour:
   maxHp: 75
   leafParticles: {fileID: 0}
   treeId: Maple Tree
-  currentHits: 0
+  currentDamage: 0
 --- !u!61 &3938467042680680929
 BoxCollider2D:
   m_ObjectHideFlags: 0

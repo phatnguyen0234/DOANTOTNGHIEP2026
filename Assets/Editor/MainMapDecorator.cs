@@ -13,6 +13,7 @@ public static class MainMapDecorator
     private const string ParentName = "Generated_Decor";
     private const string PrefabFolder = "Assets/Prefabs/";
     private const string TreePrefabFolder = PrefabFolder + "Tree";
+    private const string RockPrefabFolder = PrefabFolder + "Rock";   // BF-17: farm stones (Rock, pickaxe), one prefab per stone sprite
     private const string ObjectsFolder = MainMapGenerator.AssetPackFolder + "Objects/";
     private const string PropsSheet = MainMapGenerator.AssetPackFolder + "Tileset/ALL props seasons.png";
     private const string FenceSheet = ObjectsFolder + "Exterior/Fence and Bridge/Fence Wood.png";
@@ -28,16 +29,23 @@ public static class MainMapDecorator
     private static GameObject forestTreePrefab, decorPrefab, stairsPrefab;
     private static List<Sprite> bushSprites, stumps, logs, twigs, stones, flowers, smallProps, forestProps;
     private static Dictionary<Vector2Int, Sprite> fenceSprites;
+    private static Dictionary<Sprite, GameObject> stonePrefabs;
 
     [MenuItem("Tools/Map/Regenerate Decor (random)")]
-    public static void RegenerateRandom()
+    public static void RegenerateRandom() => Regenerate(System.Environment.TickCount);
+
+    // BF-17: same seed as Generate Main Map, so only the decor objects change, not where they are.
+    [MenuItem("Tools/Map/Regenerate Decor (seed 2026)")]
+    public static void RegenerateDefaultSeed() => Regenerate(2026);
+
+    private static void Regenerate(int seed)
     {
         if (EditorSceneManager.GetActiveScene().name != "Main" || !MainMapGenerator.LoadLayout()) return;
 
         Tilemap ground = Object.FindObjectsByType<Tilemap>(FindObjectsInactive.Include).FirstOrDefault(t => t.name == "Ground");
         if (ground == null) return;
 
-        Decorate(ground, MainMapGenerator.StairsSprite(), System.Environment.TickCount);
+        Decorate(ground, MainMapGenerator.StairsSprite(), seed);
         EditorSceneManager.MarkSceneDirty(ground.gameObject.scene);
     }
 
@@ -129,7 +137,9 @@ public static class MainMapDecorator
             }
         }
 
-        // 3) Hoa, cỏ dại, nấm, cành khô, đá nhỏ (không collider, nằm dưới chân Player)
+        // 3) Hoa, cỏ dại, nấm, cành khô, đá nhỏ (nằm dưới chân Player)
+        // BF-17: stones become Rock prefabs (pickaxe); everything else is a weed cut by the Sickle. Both block the Hoe.
+        HashSet<Vector3Int> resourceCells = ResourceCells(ground);
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
@@ -150,7 +160,22 @@ public static class MainMapDecorator
 
                 if (sprite == null) continue;
                 Vector3 jitter = new Vector3(Range(-0.3f, 0.3f), Range(-0.3f, 0.3f), 0f);
-                CreateFlat("Decor", decorPrefab, sprite, center + jitter, FlatSortingOrder, root);
+
+                // BF-17 (after the random rolls, so the layout of a seed stays the same):
+                // one resource per cell, as SoilManager / WorldResourceNetworkBridge key rocks and trees by cell.
+                Vector3Int cell = LayoutCell(x, y);
+                if (resourceCells.Contains(cell)) continue;
+
+                if (stonePrefabs.TryGetValue(sprite, out GameObject stonePrefab))
+                {
+                    GameObject stone = (GameObject)PrefabUtility.InstantiatePrefab(stonePrefab, root);
+                    stone.transform.position = center + jitter;
+                    resourceCells.Add(cell);
+                    continue;
+                }
+
+                GameObject decor = CreateFlat("Decor", decorPrefab, sprite, center + jitter, FlatSortingOrder, root);
+                MakeCuttable(decor, center, cell);
             }
         }
     }
@@ -186,6 +211,15 @@ public static class MainMapDecorator
         forestProps = PropsByRow(new[] { 4 }, 272);     // nấm nhỏ cuối hàng 4
         forestProps.AddRange(PropsByRow(new[] { 5, 8 }, 0));
         fenceSprites = MainMapGenerator.LoadSprites(FenceSheet);
+
+        // BF-17: stone sprite -> the farm Rock prefab that shows it.
+        stonePrefabs = new Dictionary<Sprite, GameObject>();
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { RockPrefabFolder }))
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            SpriteRenderer renderer = prefab != null && prefab.GetComponent<Rock>() != null ? prefab.GetComponent<SpriteRenderer>() : null;
+            if (renderer != null && renderer.sprite != null && !stonePrefabs.ContainsKey(renderer.sprite)) stonePrefabs.Add(renderer.sprite, prefab);
+        }
     }
 
     // ---------- Tạo object ----------
@@ -236,8 +270,30 @@ public static class MainMapDecorator
             if (renderer != null && sprite != null) renderer.sprite = sprite;
             float half = renderer != null && renderer.sprite != null ? renderer.sprite.bounds.size.y / 2f : 1f;
             go.transform.position = center + new Vector3(Range(-0.25f, 0.25f), half - 0.45f, 0f);
+            go.AddComponent<GroundCover>().SetCell(LayoutCell(cx, cy));   // BF-17: gone again on farmed cells after a reload
             if (i > 0) bigObjects.Add(center);
         }
+    }
+
+    // BF-17: small decor becomes a weed: Bush layer + trigger over the whole cell + Bush (one Sickle swing) + GroundCover.
+    private static void MakeCuttable(GameObject go, Vector3 cellCenter, Vector3Int cell)
+    {
+        if (go == null) return;
+
+        int bushLayer = LayerMask.NameToLayer("Bush");
+        if (bushLayer >= 0) go.layer = bushLayer;
+
+        BoxCollider2D box = go.AddComponent<BoxCollider2D>();
+        box.isTrigger = true;
+        box.size = new Vector2(0.9f, 0.9f);
+        box.offset = cellCenter - go.transform.position;   // cover the cell whatever the jitter (scale is 1)
+
+        Bush bush = go.AddComponent<Bush>();
+        SerializedObject serializedBush = new SerializedObject(bush);
+        serializedBush.FindProperty("maxHp").intValue = 1;
+        serializedBush.ApplyModifiedPropertiesWithoutUndo();
+
+        go.AddComponent<GroundCover>().SetCell(cell);
     }
 
     // Hàng rào gỗ: chọn mảnh theo hàng xóm cùng là rào (đầu / giữa / góc / cột dọc), có collider chắn đường.
@@ -384,7 +440,21 @@ public static class MainMapDecorator
 
     private static Vector3 CellCenter(Tilemap ground, int x, int y)
     {
-        return ground.GetCellCenterWorld(new Vector3Int(MainMapGenerator.Origin.x + x, MainMapGenerator.Origin.y + y, 0));
+        return ground.GetCellCenterWorld(LayoutCell(x, y));
+    }
+
+    private static Vector3Int LayoutCell(int x, int y)
+    {
+        return new Vector3Int(MainMapGenerator.Origin.x + x, MainMapGenerator.Origin.y + y, 0);
+    }
+
+    // BF-17: cells that already hold a Rock or a Tree (hand-placed ones and the trees of step 2), same key as SoilManager.
+    private static HashSet<Vector3Int> ResourceCells(Tilemap ground)
+    {
+        HashSet<Vector3Int> cells = new HashSet<Vector3Int>();
+        foreach (Rock rock in Object.FindObjectsByType<Rock>()) cells.Add(ground.WorldToCell(rock.transform.position));
+        foreach (Tree tree in Object.FindObjectsByType<Tree>()) cells.Add(ground.WorldToCell(tree.transform.position));
+        return cells;
     }
 
     private static List<Sprite> Sprites(string path, System.Func<Sprite, bool> filter)
