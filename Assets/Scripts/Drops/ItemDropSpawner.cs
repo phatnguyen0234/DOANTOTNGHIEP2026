@@ -143,6 +143,55 @@ public class ItemDropSpawner : MonoBehaviour
         networkObject.Spawn(true); // true = destroy with scene
     }
 
+    public bool TrySpawnChestSpill(IReadOnlyList<NetworkInventorySlotData> stacks, Vector3 position)
+    {
+        if (worldItemPrefab == null || ItemDatabase.Instance == null) return false;
+        var manager = NetworkManager.Singleton;
+        bool networked = manager != null && manager.IsListening;
+        if (networked && (!manager.IsServer || !worldItemPrefab.TryGetComponent<NetworkObject>(out _) ||
+            !worldItemPrefab.TryGetComponent<WorldItemNetworkBehaviour>(out _) ||
+            !manager.NetworkConfig.Prefabs.Contains(worldItemPrefab.gameObject))) return false;
+
+        var items = new ItemData[stacks.Count];
+        for (int i = 0; i < stacks.Count; i++)
+        {
+            if (stacks[i].IsEmpty) return false;
+            items[i] = ItemDatabase.Instance.GetItemById(stacks[i].itemId.ToString());
+            if (items[i] == null) return false;
+        }
+
+        position.z = 0f;
+        var created = new List<WorldItem>(stacks.Count);
+        try
+        {
+            // The batch completes in one server callback, before any toss or pickup can finish.
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                WorldItem drop = CreateWorldItemInstance(position);
+                if (drop == null) throw new System.InvalidOperationException("Could not create chest spill drop.");
+                created.Add(drop);
+                var quality = (CropQuality)stacks[i].quality;
+                drop.Initialize(items[i], stacks[i].count, position, quality);
+                if (!networked) continue;
+                TrySpawnNetworked(drop, items[i], stacks[i].count, quality, position);
+                if (!drop.GetComponent<NetworkObject>().IsSpawned)
+                    throw new System.InvalidOperationException("Could not spawn chest spill drop on the network.");
+            }
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            foreach (WorldItem drop in created)
+            {
+                if (drop == null) continue;
+                if (drop.TryGetComponent<NetworkObject>(out var obj) && obj.IsSpawned) obj.Despawn(true);
+                else Destroy(drop.gameObject);
+            }
+            Debug.LogWarning($"[ItemDropSpawner] Chest spill canceled ({exception.GetType().Name}).");
+            return false;
+        }
+    }
+
 
     // Sinh danh sách nhiều loại vật phẩm rơi từ bảng kết quả DropGenerator
     public void SpawnDrops(IEnumerable<ItemDropResult> drops, Vector3 origin, float spreadRadius = -1f)

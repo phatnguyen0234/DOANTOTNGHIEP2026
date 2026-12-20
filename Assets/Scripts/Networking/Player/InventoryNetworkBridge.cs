@@ -534,7 +534,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
     /// <summary>
     /// Adds an item to this player's authoritative network inventory from a server system.
     /// </summary>
-    public bool TryAddItemServer(ItemData item, int amount)
+    public bool TryAddItemServer(ItemData item, int amount, int quality = 0)
     {
         if (!IsServer || item == null || amount <= 0 || _slots.Count != _capacity) return false;
 
@@ -546,7 +546,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
             {
                 availableSpace += item.MaxStack;
             }
-            else if (slot.itemId == item.ItemID && slot.count < item.MaxStack)
+            else if (slot.itemId == item.ItemID && slot.quality == quality && slot.count < item.MaxStack)
             {
                 availableSpace += item.MaxStack - slot.count;
             }
@@ -560,7 +560,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
         for (int i = 0; i < _capacity && remaining > 0; i++)
         {
             NetworkInventorySlotData slot = _slots[i];
-            if (!slot.IsEmpty && slot.itemId == item.ItemID && slot.count < item.MaxStack)
+            if (!slot.IsEmpty && slot.itemId == item.ItemID && slot.quality == quality && slot.count < item.MaxStack)
             {
                 int added = Math.Min(remaining, item.MaxStack - slot.count);
                 _slots[i] = new NetworkInventorySlotData(slot.itemId, slot.count + added, slot.quality);
@@ -573,7 +573,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
             if (_slots[i].IsEmpty)
             {
                 int added = Math.Min(remaining, item.MaxStack);
-                _slots[i] = new NetworkInventorySlotData(item.ItemID, added);
+                _slots[i] = new NetworkInventorySlotData(item.ItemID, added, quality);
                 remaining -= added;
             }
         }

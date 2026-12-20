@@ -2,6 +2,8 @@
 **Target:** Unity 6000.5.4f1 | Windows 64-bit | 4-Player Co-op Listen Server (NGO 2.x + Unity Services Relay)
 
 ## RESUME POINTER (READ THIS FIRST ON SESSION START)
+- **Approved Job:** [TODO] SHOVEL-MATRIX-4 Verify farm shovel animation, ripple rendering, and soil replication in licensed Solo and Host plus Client Play Mode.
+- **Approved Job:** [TODO] FARM-COOP-4 Verify both fixes in licensed Solo and Host plus Client Play Mode. Prior resume entries follow.
 - **Active Sprint:** Sprint 4 - World Systems & Social Sync
 - **Current Task:** [TODO] PLAY-TOOLS-4g Play Mode and MPPM verification
 - **Last Completed File:** GAMEPLAY_POINTER_SETUP.md
@@ -11,6 +13,34 @@
 - **Other Pending Verification:** Verify AUDIO-BGM-1, BF-14, and BF-15 in Unity Play Mode and MPPM. Separate approval is required to gate central Tab/Escape handling in Assets/UIManager/UIManager.cs.
 - **Known Blockers / Unity Editor Manual Steps Pending:** Attach `PlaceableNetworkBridge`, `TimeManagerNetworkBridge`, and `ShopNetworkBridge` to `WorldNetworkBridges` in `Main.unity`; create `Bed_Network.prefab` & `CraftingTable_Network.prefab` and register in `GameNetworkPrefabs.asset`; configure `ItemData.placeableType` for Bed, Chest, and CraftingTable items.
 - **Post-Merge Bug Audit (2026-12-12):** Last done: `BF-17` (2026-12-20: decor stones = Rock prefabs, other decor = Sickle weeds, no tilling under rocks / bushes / trees; awaits decor regeneration + Play Mode test), `BF-16` (2026-12-20: walk animation restored during L auto-move; awaits a Play Mode test), `BF-13` (2026-12-17: per-player house / store / mine transitions in co-op via local additive areas, S5-T1 scope; awaits an MPPM Host + Client test), `BF-12` (placed Bed = house bed flow + co-op Sleep Vote UI) and `BF-11` (mine transitions); both await a Play Mode test. Bugs `BF-1`..`BF-17` are listed in `POST-MERGE BUG AUDIT` below. Check the task's **Owner** before picking it up, and log every fix in `FILE MODIFICATION LOG` with its `BF-x` ID.
+
+## FARM SHOVEL MATRIX
+- Baseline: feature/multiplayer at b861d12f9eedf71354fa596db9d9915e346e551e. 15 staged paths and one pre-existing untracked file. Prior staged changes remain staged.
+- [DONE] **SHOVEL-MATRIX-1 (Large):** Resolve and apply the active shovel profile in FarmInputController.
+- [DONE] **SHOVEL-MATRIX-2:** Bind the pending shovel swing to PlayerMovement animation and cancellation.
+- [DONE] **SHOVEL-MATRIX-3:** Unity Roslyn compiled Editor and Windows development-player settings with 0 errors and 85 warnings each. All ten shovel ItemData IDs occur once and have one entry in the databases assigned in Main.unity. An isolated C# harness ran 1,207 assertions using production target selection, swing completion, and soil routing methods with Unity and NGO stand-ins. All four facings matched the authored footprint in local, host, and queued client simulations, including a synthetic asymmetric 6x4 profile with a disabled center. The harness covered ineligible centers, revalidation, repeated clicks and callbacks, hotbar changes, cancellation, reach, the missing-profile fallback, and one 2f charge per completed swing. Git whitespace, the original index, and unrelated dirty file hashes were verified.
+- [TODO] **SHOVEL-MATRIX-4:** The disposable Unity 6000.5.4f1 batch probe timed out after 35 seconds while licensing had yet to initialize. Verify the authored animation events, ripple rendering, timing of interrupted swings, and soil and fertilizer replication in Play Solo and Host plus remote Client.
+
+## FARM CO-OP DEFECTS
+- [DONE] **FARM-COOP-1:** Trace and fix shared soil decisions and rendering.
+  - [DONE] `Assets/Scripts/SoilManager.cs`: restore soil and fertilizer together, preserve local terrain under soil, and reconnect day handling on enable.
+  - [DONE] `Assets/Scripts/Networking/World/SoilManagerNetworkBridge.cs`: reconcile snapshots and replicate removal.
+  - [DONE] `Assets/Scripts/SaveManager.cs`: keep a peer's local save from replacing the host farm snapshot.
+- [DONE] **FARM-COOP-2:** Break placed chests and spill contents through host-authoritative drops.
+  - [DONE] `Assets/Scripts/Networking/World/ChestNetworkBehaviour.cs`: serialize placed chest transfers and break against the host slots.
+  - [DONE] `Assets/Scripts/Inventory/InventoryTransferHelper.cs`: route existing placed chest transfer entry points.
+  - [DONE] `Assets/Scripts/Inventory/Chest.cs`: assign placement identity and retire broken chest UI.
+  - [DONE] `Assets/Scripts/Inventory/ChestStorage.cs`: persist placement identity and authoritative slot metadata.
+  - [DONE] `Assets/Scripts/Drops/ItemDropSpawner.cs`: spawn the chest spill as a rollback-safe batch.
+  - [DONE] `Assets/Scripts/Networking/World/PlaceableNetworkBridge.cs`: validate the instance, commit the spill, and restore saved placements.
+  - [DONE] `Assets/Scripts/FarmInputController.cs`: prioritize a targeted chest over adjacent rocks.
+  - [DONE] `Assets/Scripts/Inventory/ChestUI.cs`: close a pending screen for a despawned chest.
+  - [DONE] `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs`: retain drop quality on authoritative pickup grants.
+  - [DONE] `Assets/Scripts/Networking/World/WorldItemNetworkBehaviour.cs`: pass drop quality to the existing pickup grant.
+- [DONE] **FARM-COOP-3:** Verified both fixes with Unity's cached Editor and Windows development-player compiler settings (0 errors, 85 warnings each) and standalone NGO IL post-processing (0 errors in both configurations). Git whitespace and serialized farm tilemap and prefab links were checked.
+  - An isolated C# harness using production methods with Unity and NGO stand-ins passed 42 assertions. At fixture cell (12, -7, 0), the baseline replicated `Empty` after decay while the host drew grass and the peer retained dry soil. The fix removed the replicated entry, restored the same seasonal ground on both sides, and reconciled stale cells on reentry and against an empty join snapshot. The harness also checked till and water requests from both sender roles, shovel reset, host-only retention, and list clear.
+  - A 20-slot chest spilled 21 objects. Wood moved from 190 chest + 95 bag to 186 ground + 99 bag. Stone moved from 7 chest + 198 bag to 7 ground + 198 bag. An empty chest produced one pickup. Injected spawn failure at drop 5 retained the chest and removed the partial spill before retry. Two simulated senders produced one eligible break and one pickup after a capacity refusal, and an old request did not break a replacement. Save records reloaded replacements at two cells empty, preserved 8 wood with quality 2 in an intact placement, and preserved 13 stone in another chest.
+- [TODO] **FARM-COOP-4:** The disposable Unity batch probe stopped after 35 seconds waiting for licensing initialization. In licensed Play Mode, record the same farm cell, replicated state, ground tile, and preview on Host and Client for each owner, daily decay, farm reentry, and joining after reset. In Solo and Host plus Client, inventory and ground counts should balance across full and empty chest breaks, races, failed pickups, and re-placement and reload. Rendered views and native NGO transport were not exercised by the harness.
 
 ## LOCAL PLAYER TOOLS AND CURSOR
 - Baseline: feature/multiplayer at 507f26fa0b053744131c85f636d27fbee372ee51. Index clean, seven tracked paths modified, and untracked local agent content preserved. All eight pre-existing dirty or untracked file hashes matched at verification.
@@ -191,6 +221,21 @@ Workflow per fix: set the task to `[DOING]` → fix → set `[DONE]` + append a 
 ## FILE MODIFICATION LOG (FOR THESIS & CODE REVIEW)
 | Sprint/Task | File Path | Status | Modified Methods & Line Ranges | Technical Summary |
 |-------------|-----------|--------|-------------------------------|-------------------|
+| SHOVEL-MATRIX-1 | `Assets/Scripts/FarmInputController.cs` | MODIFIED | Pending targets (57), `OnDisable` (141-145), `Update` (196), `Use` (485), `CanShovel` and `Shovel` (524-544), `CancelShovelSwing` and `OnShovelAnimationComplete` (1360-1388) | Resolve the active profile and snapshot eligible cells for the ripple and completion. |
+| SHOVEL-MATRIX-2 | `Assets/Scripts/PlayerMovement.cs` | MODIFIED | Swing state (71-73), `OnNetworkDespawn` (124), `ResetMovementLocks` (223), `TryUseShovel`, `LateUpdate`, `CancelShovelSwing`, and `OnShovelAnimationComplete` (602-657) | Bind the swing to its farm controller, discard interrupted swings, and charge 2f once on completion. |
+| FARM-COOP-1 | `Assets/Scripts/SoilManager.cs` | MODIFIED | `Awake`, `Start`, `OnEnable`, `OnDisable`, `SubscribeToDay` (33-66); `Tilled` (86-108); `GetTile` (183-190); `HandleNewDay` (217-287); `ClearSoil`, `ReBuildFarm`, `PaintSoil`, `InCurrentSeason`, `RestoreGround` (305-376); `RemoveNetworkTileState`, `ApplyNetworkTileState` (471-538) | Restore underlying terrain and reconcile farm presentation. |
+| FARM-COOP-1 | `Assets/Scripts/Networking/World/SoilManagerNetworkBridge.cs` | MODIFIED | `SyncAllFromSoilManager` (219-241); `ClearCropTileServerRpc`, `ClearSoilServerRpc`, `UpsertCell` (370-409); `OnSoilTilesChanged`, `HydrateAllFromNetworkList` (430-477) | Publish active cells and authoritative removals, and reconcile absent cells. |
+| FARM-COOP-1 | `Assets/Scripts/SaveManager.cs` | MODIFIED | `LoadGame` (301-310) | Load farm save data on the host or in offline mode. |
+| FARM-COOP-2 | `Assets/Scripts/FarmInputController.cs` | MODIFIED | `Pickaxe` (1229-1230) | Prioritize a chest under the cursor. |
+| FARM-COOP-2 | `Assets/Scripts/Inventory/Chest.cs` | MODIFIED | Placement fields and lifecycle (41-104); `CanInteract` (160-164); `InitializePlacement`, `RetirePlacement` (267-285) | Use a placement ID and retire the old inventory and UI on break. |
+| FARM-COOP-2 | `Assets/Scripts/Inventory/ChestStorage.cs` | MODIFIED | Save and snapshot fields (11-43); `Store`, `ForgetPlacement`, `GetPlacedChests`, `ApplyPlacedSlotMetadata` (83-144); `CaptureAll`, `ToSaveData`, `LoadFromSave` (175-253) | Persist placement identity and host slot data, and remove a broken placement record. |
+| FARM-COOP-2 | `Assets/Scripts/Inventory/ChestUI.cs` | MODIFIED | `OnPush` (104-105); `CloseRemovedChest` (179-185) | Disable stale slots and close the removed chest screen. |
+| FARM-COOP-2 | `Assets/Scripts/Inventory/InventoryTransferHelper.cs` | MODIFIED | `TransferBetweenSlots` (17-18); `TransferHalf` (75-76); `TransferOne` (109-110); `QuickTransferItem` (144-145); `TransferAll` (171-172) | Route existing UI entry points to host transactions for placed chests. |
+| FARM-COOP-2 | `Assets/Scripts/Networking/World/ChestNetworkBehaviour.cs` | MODIFIED | Placement state and network lifecycle (6-97); `RequestOpenServerRpc`, `SyncChestSlotsServerRpc` (119-172); transfer and break methods (175-287); `OpenResultClientRpc` (313-330); slot callbacks and initialization (351-414) | Serialize transfers and break against authoritative slots and close stale UI. |
+| FARM-COOP-2 | `Assets/Scripts/Networking/World/PlaceableNetworkBridge.cs` | MODIFIED | `OnNetworkSpawn`, `LateUpdate`, `OnNetworkDespawn`, `OnDestroy` (111-155); `IsPlacedChestAtCell` (178-188); placement and removal paths (263-503) | Restore saved placements and key reclaim to the target instance and a successful spill. |
+| FARM-COOP-2 | `Assets/Scripts/Drops/ItemDropSpawner.cs` | MODIFIED | `TrySpawnChestSpill` (146-193) | Spawn one drop per occupied slot plus a pickup, or roll back the whole spill. |
+| FARM-COOP-2 | `Assets/Scripts/Networking/Player/InventoryNetworkBridge.cs` | MODIFIED | `TryAddItemServer` (537-582) | Preserve quality in the existing capacity-checked grant. |
+| FARM-COOP-2 | `Assets/Scripts/Networking/World/WorldItemNetworkBehaviour.cs` | MODIFIED | `RequestPickupServerRpc` (145) | Pass drop quality through the existing pickup path. |
 | RECIPE-UI-1b2 | Assets/Tests/RecipePlayMode/RecipeProgressionTests.cs | Modified | Batch, scroll, and restore cases (54-161), MakeRecipe and icon assertion helpers (172-217) | Check output sprites and inactive notification labels while retaining progression assertions. |
 | RECIPE-UI-1b1 | Assets/Scripts/Crafting/RecipeUnlockPopupUI.cs | Modified | OnEnable (28-41), GatherAndDisplayBatch (90-116) | Disable notification labels within the popup and keep only output icon rendering. |
 | PLAY-TOOLS-4e | GAMEPLAY_POINTER_SETUP.md | Modified | 14 | Match the verified Main scene database order. |

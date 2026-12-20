@@ -14,6 +14,8 @@ public static class InventoryTransferHelper
     {
         if (fromInv == null || toInv == null) return false;
         if (!fromInv.IsValidIndex(fromIndex) || !toInv.IsValidIndex(toIndex)) return false;
+        // [MP-HOOK] Placed chest moves are applied together on the host.
+        if (ChestNetworkBehaviour.RoutePlacedChestTransfer(fromInv, fromIndex, toInv, toIndex, ChestTransferMode.Slot)) return false;
 
         // Nếu cùng 1 kho và cùng 1 index thì bỏ qua
         if (fromInv == toInv && fromIndex == toIndex) return false;
@@ -70,6 +72,8 @@ public static class InventoryTransferHelper
     public static bool TransferHalf(Inventory fromInv, int fromIndex, Inventory toInv, int toIndex)
     {
         if (fromInv == null || toInv == null) return false;
+        // [MP-HOOK]
+        if (ChestNetworkBehaviour.RoutePlacedChestTransfer(fromInv, fromIndex, toInv, toIndex, ChestTransferMode.Half)) return false;
 
         InventorySlot fromSlot = fromInv.GetSlot(fromIndex);
         InventorySlot toSlot = toInv.GetSlot(toIndex);
@@ -102,6 +106,8 @@ public static class InventoryTransferHelper
     public static bool TransferOne(Inventory fromInv, int fromIndex, Inventory toInv, int toIndex)
     {
         if (fromInv == null || toInv == null) return false;
+        // [MP-HOOK]
+        if (ChestNetworkBehaviour.RoutePlacedChestTransfer(fromInv, fromIndex, toInv, toIndex, ChestTransferMode.One)) return false;
 
         InventorySlot fromSlot = fromInv.GetSlot(fromIndex);
         InventorySlot toSlot = toInv.GetSlot(toIndex);
@@ -135,6 +141,8 @@ public static class InventoryTransferHelper
     public static int QuickTransferItem(Inventory fromInv, int fromIndex, Inventory toInv)
     {
         if (fromInv == null || toInv == null || !fromInv.IsValidIndex(fromIndex)) return 0;
+        // [MP-HOOK]
+        if (ChestNetworkBehaviour.RoutePlacedChestTransfer(fromInv, fromIndex, toInv, -1, ChestTransferMode.Quick)) return 0;
 
         InventorySlot fromSlot = fromInv.GetSlot(fromIndex);
         if (fromSlot == null || fromSlot.IsEmpty()) return 0;
@@ -160,6 +168,8 @@ public static class InventoryTransferHelper
     public static int TransferAll(Inventory fromInv, Inventory toInv)
     {
         if (fromInv == null || toInv == null) return 0;
+        // [MP-HOOK]
+        if (ChestNetworkBehaviour.RoutePlacedChestTransfer(fromInv, -1, toInv, -1, ChestTransferMode.All)) return 0;
 
         int totalTransferred = 0;
         for (int i = 0; i < fromInv.Capacity; i++)
