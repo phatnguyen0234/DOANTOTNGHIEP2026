@@ -231,7 +231,11 @@ public class UITooltipManager : MonoBehaviour
         textObj.transform.SetParent(panel.transform, false);
 
         TextMeshProUGUI tmp = textObj.GetComponent<TextMeshProUGUI>();
-        tmp.fontSize = 15f;
+        // Use the same white + dark-outline material as InventoryScreen (the default font material has a brown face).
+        Material itemCountMaterial = Resources.Load<Material>("Fonts & Materials/LiberationSans SDF - ItemCount");
+        if (itemCountMaterial != null) tmp.fontSharedMaterial = itemCountMaterial;
+        tmp.fontSize = 16f;
+        tmp.fontStyle = FontStyles.Normal;
         tmp.color = Color.white;
         tmp.alignment = TextAlignmentOptions.TopLeft;
         tmp.textWrappingMode = TextWrappingModes.Normal;

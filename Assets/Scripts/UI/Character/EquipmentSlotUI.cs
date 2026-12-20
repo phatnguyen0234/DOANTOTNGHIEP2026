@@ -29,6 +29,12 @@ public class EquipmentSlotUI : MonoBehaviour,
     [SerializeField] private Color validDropHighlightColor = new Color(0.22f, 0.45f, 0.25f, 0.98f);
     [SerializeField] private Color invalidDropHighlightColor = new Color(0.48f, 0.18f, 0.18f, 0.98f);
 
+    [Header("Empty Slot Silhouette")]
+    [Tooltip("Silhouette shown when the slot is empty (e.g. a sprite from Slot Armor.png). Leave empty to show the text label instead.")]
+    [SerializeField] private Sprite emptySlotSprite;
+    [Tooltip("Tint applied to the empty-slot silhouette.")]
+    [SerializeField] private Color emptySlotSpriteColor = new Color(0.25f, 0.12f, 0.08f, 0.55f);
+
     private ItemData currentItem;
     private bool isDragging;
     private bool hasCachedNormalColor;
@@ -76,15 +82,24 @@ public class EquipmentSlotUI : MonoBehaviour,
         if (slotLabelText != null)
         {
             slotLabelText.text = EquipmentSlotRules.GetDisplayName(slotType);
-            slotLabelText.gameObject.SetActive(equippedItem == null);
+            // The silhouette replaces the text label when one is assigned.
+            slotLabelText.gameObject.SetActive(equippedItem == null && emptySlotSprite == null);
         }
 
         if (iconImage != null)
         {
+            iconImage.preserveAspect = true;
+
             if (equippedItem != null && equippedItem.Icon != null)
             {
                 iconImage.sprite = equippedItem.Icon;
                 iconImage.color = Color.white;
+                iconImage.enabled = true;
+            }
+            else if (equippedItem == null && emptySlotSprite != null)
+            {
+                iconImage.sprite = emptySlotSprite;
+                iconImage.color = emptySlotSpriteColor;
                 iconImage.enabled = true;
             }
             else
