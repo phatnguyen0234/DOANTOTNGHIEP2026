@@ -29,6 +29,7 @@ public class ActBannerUI : MonoBehaviour
     {
         ActManager.OnActStarted += PassAct;
         ActManager.OnNewQuestAvailable += NotifyQuest;
+        ActManager.OnQuestCompleted += HideAlertIfNoQuest;
         questAlertButton.onClick.AddListener(OnQuestAlertClick);
         closeButton.onClick.AddListener(CloseQuestPanel);
     }
@@ -37,6 +38,7 @@ public class ActBannerUI : MonoBehaviour
     {
         ActManager.OnActStarted -= PassAct;
         ActManager.OnNewQuestAvailable -= NotifyQuest;
+        ActManager.OnQuestCompleted -= HideAlertIfNoQuest;
         questAlertButton.onClick.RemoveListener(OnQuestAlertClick);
         closeButton.onClick.RemoveListener(CloseQuestPanel);
     }
@@ -54,12 +56,11 @@ public class ActBannerUI : MonoBehaviour
 
     private void OnQuestAlertClick()
     {
-        questAlertButton.gameObject.SetActive(false);
         foreach(Transform child in questListContent)
         {
             Destroy(child.gameObject);
         }
-        List<QuestData> quests = ActManager.instance.TakeNewQuests();
+        List<QuestData> quests = ActManager.instance.GetActiveQuests();
         foreach(QuestData quest in quests)
         {
             TMP_Text entry = Instantiate(questEntryPrefab, questListContent);
@@ -75,6 +76,11 @@ public class ActBannerUI : MonoBehaviour
         if (PlayerMovement.instance != null) PlayerMovement.instance.isCutSceneLoaded = false;
     }
 
+    private void HideAlertIfNoQuest()
+    {
+        List<QuestData> quests = ActManager.instance.GetActiveQuests();
+        if (quests.Count == 0) questAlertButton.gameObject.SetActive(false);
+    }
 
     public void PassAct(ActData data)
     {

@@ -257,6 +257,7 @@ MonoBehaviour:
   interactableMask:
     serializedVersion: 2
     m_Bits: 256
+  keyInteractRadius: 2
 --- !u!114 &9114222705998827167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -270,9 +271,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
   ShowTopMostFoldoutHeaderGroup: 1
+  characterStats: {fileID: 0}
   maxStamina: 270
   passOutThreshold: -15
   exhaustedThreshold: 0
+  enableStaminaConsumption: 1
 --- !u!114 &4342791366961290995
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -286,12 +289,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   ShowTopMostFoldoutHeaderGroup: 1
+  characterStats: {fileID: 0}
   baseSpeed: 8
   rb: {fileID: 7797563493709992533}
   anim: {fileID: 2172287747085880276}
   spriteRenderer: {fileID: 0}
   particleLeafPrefab: {fileID: 3979579837839126627, guid: bbd56517e0c645044bccc8df12d5270b, type: 3}
   particleRockPrefab: {fileID: 8992599010326221315, guid: 2b799b2fdf65e9a44b761dedf5898ca4, type: 3}
+  footstepDistanceInterval: 2.55
   lastDirection: {x: 0, y: -1}
   isUsingHoe: 0
   isUsingWater: 0
@@ -299,7 +304,9 @@ MonoBehaviour:
   isUsingPickaxe: 0
   isUsingSickle: 0
   isUsingShovel: 0
+  isUsingSword: 0
   isSleeping: 0
+  isCutSceneLoaded: 0
 --- !u!114 &2807377244429194253
 MonoBehaviour:
   m_ObjectHideFlags: 0

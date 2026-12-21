@@ -1,17 +1,22 @@
 using System;
+using TMPro;
 using UnityEngine;
 
 public class Npc : MonoBehaviour
 {
     [SerializeField] private NPCDialogueData dialogueData;
     [SerializeField] private KeyCode interactKey;
+    [SerializeField] private TMP_Text overheadText;
+    [SerializeField] private GameObject defaultBubbleRoot;
+    [SerializeField] private GameObject speechBubbleRoot;
     private bool playerInRange;
     private bool isTalking;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        overheadText.text = dialogueData.npcName;
+        SetPrompt(false);
     }
 
     // Update is called once per frame
@@ -22,6 +27,7 @@ public class Npc : MonoBehaviour
         string[] lines = ChooseLines();
         if(lines == null || lines.Length == 0) return;
         isTalking = true;
+        SetPrompt(false);
         DialogueUI.instance.ShowDialogue(dialogueData.npcName, lines, OnDialogueFinished);
     }
 
@@ -43,6 +49,7 @@ public class Npc : MonoBehaviour
         if(!playerInRange && collision.CompareTag("Player"))
         {
             playerInRange = true;
+            if(ChooseLines() != null) SetPrompt(true);
         }
     }
 
@@ -51,6 +58,7 @@ public class Npc : MonoBehaviour
         if (playerInRange && collision.CompareTag("Player"))
         {
             playerInRange = false;
+            SetPrompt(false);
         }
     }
 
@@ -58,5 +66,12 @@ public class Npc : MonoBehaviour
     {
         isTalking = false;
         ActManager.instance.TalkedToNPC(dialogueData.npcId);
+        if (playerInRange && ChooseLines() != null) SetPrompt(true);
+    }
+
+    private void SetPrompt(bool show)
+    {
+        if (speechBubbleRoot != null) speechBubbleRoot.SetActive(show);
+        if (defaultBubbleRoot != null) defaultBubbleRoot.SetActive(!show);
     }
 }
