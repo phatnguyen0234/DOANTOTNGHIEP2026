@@ -91,7 +91,8 @@ public static class RanchBuilder
             V("Nâu", "Cow_Brown"), V("Đen", "Cow_Black"));
         AnimalSpecies goat = Species("Goat", "goat", "Dê", AnimalHome.Barn, 0.8f, 0.3f, 5f, "small_goat_milk", "large_goat_milk", 2, 5, V("Vàng", "Goat_Blonde"));
         AnimalSpecies sheep = Species("Sheep", "sheep", "Cừu", AnimalHome.Barn, 0.7f, 0.32f, 5f, "wool", null, 3, 4, V("Trắng", "Sheep_White"));
-        AnimalSpecies deer = Species("Deer", "deer", "Hươu", AnimalHome.WildOnly, 1.4f, 0.3f, 6f, null, null, 1, 0, V("Đực", "Deer_Male"));
+        // BF-21: a tamed deer lives in the Barn (no product).
+        AnimalSpecies deer = Species("Deer", "deer", "Hươu", AnimalHome.Barn, 1.4f, 0.3f, 6f, null, null, 1, 0, V("Đực", "Deer_Male"));
         AnimalSpecies fox = Species("Fox", "fox", "Cáo", AnimalHome.WildOnly, 1.5f, 0.28f, 7f, null, null, 1, 0, V("Đỏ", "Fox_Red"));
 
         // Thức ăn (thứ tự = ưu tiên khi ấn J). Thức ăn gia súc bán ở người bán trang trại, loài nào cũng ăn được.
@@ -101,16 +102,19 @@ public static class RanchBuilder
         cow.foods = Foods("carrot", "cabbage", "wheat", "corn", "animal_feed");
         goat.foods = Foods("carrot", "cabbage", "wheat", "animal_feed");
         sheep.foods = Foods("cabbage", "carrot", "wheat", "animal_feed");
+        deer.foods = Foods("carrot", "cabbage", "wheat", "animal_feed");
 
         rabbit.tameFood = Item("carrot");
-        rabbit.tameFeedsNeeded = 3;
+        rabbit.tameFeedsNeeded = 1;   // BF-20: a rabbit tames after 1 carrot, a deer after 3
         rabbit.fleeDistance = 3.5f;
+        deer.tameFood = Item("carrot");
+        deer.tameFeedsNeeded = 3;
         deer.fleeDistance = 5f;
         fox.fleeDistance = 5f;
 
         chicken.purchaseItem = PurchaseItem("animal_chicken", "Gà Con (Chick)", chicken, 800, "Cầm trên tay, chuột phải vào bãi chuồng gà để thả (tối đa 10 con). Ăn thóc, lúa mì, ngô, bắp cải. Lớn sau 3 ngày được ăn, ăn xong thì đẻ trứng.");
         duck.purchaseItem = PurchaseItem("animal_duck", "Vịt Con (Duckling)", duck, 1200, "Cầm trên tay, chuột phải vào bãi chuồng gà để thả. Ăn thóc, ngô, bắp cải. Lớn sau 4 ngày được ăn, cứ 2 bữa đẻ 1 trứng vịt.");
-        cow.purchaseItem = PurchaseItem("animal_cow", "Bê Con (Calf)", cow, 1500, "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Thích ăn cà rốt. Lớn sau 5 ngày được ăn, ăn xong thì cho sữa; thân thiết thì cho sữa lớn.");
+        cow.purchaseItem = PurchaseItem("animal_cow", "Bê Con (Calf)", cow, 1500, "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Thích ăn cà rốt. Lớn sau 5 ngày được ăn, ăn xong thì cho sữa.");
         goat.purchaseItem = PurchaseItem("animal_goat", "Dê Con (Kid Goat)", goat, 2000, "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Ăn cà rốt, bắp cải. Lớn sau 5 ngày được ăn, cứ 2 bữa cho 1 sữa dê.");
         sheep.purchaseItem = PurchaseItem("animal_sheep", "Cừu Con (Lamb)", sheep, 2500, "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Ăn bắp cải, cà rốt. Lớn sau 4 ngày được ăn, cứ 3 bữa cho 1 len.");
         foreach (AnimalSpecies s in new[] { chicken, duck, rabbit, cow, goat, sheep, deer, fox }) EditorUtility.SetDirty(s);
@@ -132,7 +136,7 @@ public static class RanchBuilder
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
         string missing = string.Join(", ", new[] { "chicken_egg", "duck_egg", "small_cow_milk", "small_goat_milk", "wool", "white_rabbit_fur", "carrot", "animal_feed", "wheat", "rice", "corn", "cabbage" }.Where(id => Item(id) == null));
         string message = "Đã dựng trang trại: chuồng gà, chuồng bò, 2 bãi quây, máng ăn, bảng tên, người bán gia súc, 8 loài con vật."
-                         + "\nTrong game: J = cho cả trang trại ăn, K = thu hoạch tất cả, chuột phải con vật = thu / cho ăn / vuốt ve."
+                         + "\nTrong game: J = cho cả trang trại ăn, K = thu hoạch tất cả, chuột phải con vật = thu / cho ăn / lấy ra."
                          + $"\nĐã dọn {removed} cây / decor đè lên khu trang trại."
                          + (missing.Length > 0 ? $"\nThiếu vật phẩm: {missing}" : "")
                          + "\n\nNhớ Ctrl+S để lưu scene.";
@@ -517,7 +521,8 @@ public static class RanchBuilder
         ss.FindProperty("wildPrefab").objectReferenceValue = wildPrefab;
         ss.FindProperty("forestTilemap").objectReferenceValue = Object.FindObjectsByType<Tilemap>(FindObjectsInactive.Include).FirstOrDefault(t => t.name == "Forest");
         SerializedProperty entries = ss.FindProperty("entries");
-        (AnimalSpecies species, int count, float radius)[] wild = { (rabbit, 6, 5f), (deer, 3, 8f), (fox, 2, 8f) };
+        // BF-21: 4 more of each species so wild animals are easier to find.
+        (AnimalSpecies species, int count, float radius)[] wild = { (rabbit, 10, 5f), (deer, 7, 8f), (fox, 6, 8f) };
         entries.arraySize = wild.Length;
         for (int i = 0; i < wild.Length; i++)
         {
