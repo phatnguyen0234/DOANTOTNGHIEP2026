@@ -2,8 +2,9 @@ using UnityEngine;
 
 // Con vật nuôi trong trang trại. Chuột phải vào con vật:
 //   có sản phẩm -> thu hoạch;  đang đói + cầm đúng thức ăn -> cho ăn;  đang đói + tay không -> nhắc cần ăn gì (hoặc ấn J);
-//   đã no -> vuốt ve (mỗi ngày 1 lần), lần sau xem tình trạng.
+//   already fed -> shows its status (BF-20: no petting; farm animals have no hearts, hearts are only for taming).
 // Chỉ sau khi được ăn mới có trứng / sữa; trạng thái thật nằm trong AnimalRecord do RanchManager giữ và lưu.
+// BF-19: when the scene has an AnimalActionMenu, a right-click with nothing to harvest opens feed / take out instead.
 [RequireComponent(typeof(AnimalMotor))]
 public class FarmAnimal : MonoBehaviour, IInteractable
 {
@@ -27,6 +28,13 @@ public class FarmAnimal : MonoBehaviour, IInteractable
 
     public bool IsHungry => Record != null && !Record.fedToday;
     public bool IsReadyToHarvest => Record != null && Record.productReady && Time.time >= readyAt;
+    // BF-19: read by AnimalActionMenu.
+    public bool IsAdult => Record != null && Species.IsAdult(Record.ageDays);
+
+    // BF-20: growth status shown in the menu title and when right-clicking a fed animal (replaces the heart count).
+    public string GrowthStatus => Record == null ? ""
+        : Species.IsAdult(Record.ageDays) ? "đã lớn"
+        : $"còn {Species.daysToAdult - Record.ageDays} ngày được ăn nữa thì lớn";
 
     public string InteractionPrompt
     {
@@ -34,7 +42,7 @@ public class FarmAnimal : MonoBehaviour, IInteractable
         {
             if (Record == null) return "";
             if (IsReadyToHarvest) return $"Thu {ProductName()}";
-            return IsHungry ? $"Cho {Species.displayName} ăn" : $"Vuốt ve {Species.displayName}";
+            return IsHungry ? $"Cho {Species.displayName} ăn" : Species.displayName;
         }
     }
 
@@ -118,6 +126,14 @@ public class FarmAnimal : MonoBehaviour, IInteractable
             return;
         }
 
+        // BF-19: feed / take out through the menu; without a menu in the scene the one-click flow below stays.
+        if (AnimalActionMenu.Instance != null)
+        {
+            motor.HoldFacing(interactor.transform.position, 4f);
+            AnimalActionMenu.Instance.Open(this, interactor);
+            return;
+        }
+
         if (IsHungry)
         {
             ItemData held = HeldItem();
@@ -131,25 +147,54 @@ public class FarmAnimal : MonoBehaviour, IInteractable
             return;
         }
 
+        ShowStatus(interactor);
+    }
+
+    // BF-20 (replaces petting): a fed animal only shows its status; friendship / hearts no longer exist for farm animals.
+    private void ShowStatus(GameObject interactor)
+    {
+        if (Record == null || interactor == null) return;
         motor.HoldFacing(interactor.transform.position, 1.2f);
-        if (!Record.pettedToday)
+        RanchFeedback.Text(transform.position, $"{Species.displayName} - hôm nay đã no, {GrowthStatus}", RanchFeedback.Info);
+    }
+
+    // BF-19 (menu "Cho ăn"): the held food if this species eats it, otherwise the first of its foods found in the bag.
+    public void FeedFromInventory(GameObject interactor)
+    {
+        if (Record == null) return;
+        if (!IsHungry)
         {
-            Record.pettedToday = true;
-            Record.friendship = Mathf.Min(1000, Record.friendship + 15);
-            if (bubble != null) bubble.FlashHeart();
-            // [SFX-HOOK] Play pet sound once when petting is accepted.
-            SFXManager.Instance?.PlayWorld(SFXId.AnimalPet, transform.position);
-            RanchFeedback.Text(transform.position, $"{Species.displayName} vui lắm! ({Hearts()}/5 tim)", RanchFeedback.Good);
+            RanchFeedback.Text(transform.position, $"{Species.displayName} hôm nay đã no rồi", RanchFeedback.Info);
             return;
         }
 
-        string status = !Species.IsAdult(Record.ageDays)
-            ? $"còn {Species.daysToAdult - Record.ageDays} ngày được ăn nữa thì lớn"
-            : "hôm nay đã no và được vuốt ve";
-        RanchFeedback.Text(transform.position, $"{Species.displayName} ({Hearts()}/5 tim) - {status}", RanchFeedback.Info);
+        Inventory inventory = Inventory.Instance;
+        ItemData food = HeldItem();
+        if (!Species.Eats(food))
+        {
+            food = null;
+            if (inventory != null && Species.foods != null)
+            {
+                foreach (ItemData candidate in Species.foods)
+                {
+                    if (candidate == null || inventory.GetItemCount(candidate) <= 0) continue;
+                    food = candidate;
+                    break;
+                }
+            }
+        }
+
+        if (food != null && inventory != null && inventory.TryRemoveItem(food, 1))
+        {
+            Feed(food, true);
+            return;
+        }
+        if (interactor != null) motor.HoldFacing(interactor.transform.position, 1f);
+        RanchFeedback.Text(transform.position, $"Trong túi không có thức ăn cho {Species.displayName}!\nCần {FoodNames(3)}", RanchFeedback.Warn);
     }
 
-    // Ăn 1 phần thức ăn (đã trừ khỏi túi ở nơi gọi): no hôm nay, thêm thân thiết; đủ số bữa thì có sản phẩm, hiện ra khi ăn xong.
+    // Eats 1 portion (already removed from the bag by the caller): fed today; after enough meals a product appears once eating ends.
+    // BF-20: no friendship gain and no large products (always the normal product).
     public void Feed(ItemData food, bool announce)
     {
         if (Record == null || Record.fedToday) return;
@@ -157,7 +202,6 @@ public class FarmAnimal : MonoBehaviour, IInteractable
         Record.fedToday = true;
         ActManager.instance.Action(QuestType.FeedAnimal);
         Record.daysHungry = 0;
-        Record.friendship = Mathf.Min(1000, Record.friendship + 10);
 
         if (Species.IsAdult(Record.ageDays) && !Record.productReady && Species.ProductFor(Record.variant, false) != null)
         {
@@ -166,15 +210,13 @@ public class FarmAnimal : MonoBehaviour, IInteractable
             {
                 Record.fedDays = 0;
                 Record.productReady = true;
-                float chance = RanchManager.Instance != null ? RanchManager.Instance.LargeProductChance : 0.5f;
-                Record.productLarge = Record.friendship >= Species.largeProductFriendship && Random.value < chance;
+                Record.productLarge = false;
                 readyAt = Time.time + EatSeconds;
                 revealPending = true;
             }
         }
 
         motor.PlayEat(EatSeconds);
-        if (bubble != null) bubble.FlashHeart();
         // [SFX-HOOK] Play eat sound (concurrency/cooldown capped in SFXDatabase).
         SFXManager.Instance?.PlayWorld(SFXId.AnimalEat, transform.position);
         Refresh();
@@ -192,7 +234,6 @@ public class FarmAnimal : MonoBehaviour, IInteractable
         if (item != null)
         {
             RanchManager.GiveItem(item, 1, transform.position);
-            Record.friendship = Mathf.Min(1000, Record.friendship + 5);
 
             ActManager.instance.Action(QuestType.CollectProduct);
 
@@ -204,8 +245,6 @@ public class FarmAnimal : MonoBehaviour, IInteractable
         Refresh();
         return item;
     }
-
-    private int Hearts() => Mathf.Clamp(Mathf.FloorToInt(Record.friendship / 200f), 0, 5);
 
     private string ProductName()
     {

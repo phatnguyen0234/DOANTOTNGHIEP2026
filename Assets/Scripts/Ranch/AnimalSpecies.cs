@@ -4,8 +4,8 @@ using UnityEngine;
 public enum AnimalHome
 {
     Coop,       // chuồng gà: gà, vịt, thỏ đã thuần hoá
-    Barn,       // chuồng bò: bò, dê, cừu
-    WildOnly    // chỉ sống trong rừng (hươu, cáo)
+    Barn,       // barn: cow, goat, sheep, tamed deer (BF-18)
+    WildOnly    // forest only, cannot be tamed (fox)
 }
 
 // Hàng trong sheet hoạt ảnh đã chuẩn hoá (4 khung mỗi hàng, sprite gốc quay mặt sang trái).
@@ -65,6 +65,10 @@ public class AnimalSpecies : ScriptableObject
     public ItemData tameFood;
     [Min(1)] public int tameFeedsNeeded = 3;
     [Min(0f)] public float fleeDistance = 3f;
+
+    [Header("Take out / sell (BF-19)")]
+    [Tooltip("Item an adult becomes when taken out of the pen: sold in the shipping bin, or held and right-clicked into the pen to place it back. Empty = cannot be taken out. Created by Tools > Map > Build Animal Menu.")]
+    public ItemData liveItem;
 
     public bool IsTamable => tameFood != null && home != AnimalHome.WildOnly;
 
