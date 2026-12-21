@@ -19,13 +19,13 @@ public class AnimalRecord
     public int variant;
     public bool wasTamed;
     public string houseId;            // chuồng đang ở ("Coop", "Barn")
-    public int friendship;            // 0..1000, 200 = 1 tim
+    public int friendship;            // BF-20: unused (farm animals have no hearts), kept so the save format stays unchanged
     public int ageDays;               // chỉ tăng vào những ngày được cho ăn
     public bool fedToday;             // hôm nay đã được cho ăn chưa (sang ngày mới lại đói)
     public int daysHungry;            // số ngày liên tiếp bị bỏ đói (không chết, chỉ để theo dõi)
     public int fedDays;               // số lần được ăn kể từ lần cho sản phẩm trước
     public bool productReady;
-    public bool productLarge;
-    public bool pettedToday;
+    public bool productLarge;         // BF-20: always false now (no large products)
+    public bool pettedToday;          // BF-20: unused (petting removed), kept so the save format stays unchanged
     public Vector2 position;
 }

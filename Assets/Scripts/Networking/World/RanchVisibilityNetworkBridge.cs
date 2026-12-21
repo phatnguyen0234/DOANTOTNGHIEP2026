@@ -68,6 +68,45 @@ public class RanchVisibilityNetworkBridge : NetworkBehaviour
             viewsDirty = false;
             foreach (AnimalView view in animals)
                 ShowAnimal(ranch, view);
+            RemoveStaleViews();
+        }
+    }
+
+    // [MP-HOOK] BF-19: an animal taken out of its owner's ranch (sold or carried) leaves the shared list.
+    internal static void UnpublishLocalAnimal(int recordId)
+    {
+        var avatar = PlayerNetworkAvatar.LocalInstance;
+        if (avatar == null || !LocalAreaTransition.ShouldUseLocalAreas() ||
+            !avatar.TryGetComponent(out RanchVisibilityNetworkBridge bridge) || !bridge.IsSpawned || !bridge.IsOwner)
+            return;
+
+        bridge.UnpublishAnimalServerRpc(recordId);
+    }
+
+    [ServerRpc]
+    private void UnpublishAnimalServerRpc(int recordId)
+    {
+        for (int i = animals.Count - 1; i >= 0; i--)
+        {
+            if (animals[i].RecordId == recordId) animals.RemoveAt(i);
+        }
+    }
+
+    // BF-19: destroy local copies whose record is no longer in the network list.
+    private void RemoveStaleViews()
+    {
+        var listed = new HashSet<int>();
+        foreach (AnimalView view in animals) listed.Add(view.RecordId);
+
+        var stale = new List<int>();
+        foreach (KeyValuePair<int, FarmAnimal> pair in views)
+        {
+            if (!listed.Contains(pair.Key)) stale.Add(pair.Key);
+        }
+        foreach (int id in stale)
+        {
+            if (views[id] != null) Destroy(views[id].gameObject);
+            views.Remove(id);
         }
     }
 

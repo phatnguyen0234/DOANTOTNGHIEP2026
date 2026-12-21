@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnimalSpecies
   id: deer
   displayName: "H\u01B0\u01A1u"
-  home: 2
+  home: 1
   variants:
   - name: "\u0110\u1EF1c"
     frames:
@@ -44,13 +44,18 @@ MonoBehaviour:
   moveSpeed: 1.4
   colliderRadius: 0.3
   framesPerSecond: 6
-  foods: []
+  foods:
+  - {fileID: 11400000, guid: 9e1c2d3a4b5f6a7b8c9d0e1f2a3b4c5d, type: 2}
+  - {fileID: 11400000, guid: 3b45993551f8b70ffceb405649f9bc36, type: 2}
+  - {fileID: 11400000, guid: eb10762a77b8ff53b2c9fef7827a2285, type: 2}
+  - {fileID: 11400000, guid: 775f585bdff69995944a36da7329bc2e, type: 2}
   product: {fileID: 0}
   largeProduct: {fileID: 0}
   productEveryDays: 1
   daysToAdult: 0
   largeProductFriendship: 600
   purchaseItem: {fileID: 0}
-  tameFood: {fileID: 0}
+  tameFood: {fileID: 11400000, guid: 9e1c2d3a4b5f6a7b8c9d0e1f2a3b4c5d, type: 2}
   tameFeedsNeeded: 3
   fleeDistance: 5
+  liveItem: {fileID: 11400000, guid: b669ee2fff5cc73468f965890e7c83f2, type: 2}

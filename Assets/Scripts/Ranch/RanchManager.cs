@@ -54,7 +54,15 @@ public class RanchManager : MonoBehaviour
     internal FarmAnimal AnimalPrefab => animalPrefab;
 
     // Đang cầm con giống trên tay -> chuột phải dùng để thả con vật (chuồng, máng, con vật khác bỏ qua cú bấm này).
-    public bool IsHoldingAnimal => SpeciesForPurchase(HeldItem()) != null;
+    // BF-19: a live adult taken out of the pen counts too.
+    public bool IsHoldingAnimal
+    {
+        get
+        {
+            ItemData held = HeldItem();
+            return SpeciesForPurchase(held) != null || SpeciesForLiveItem(held) != null;
+        }
+    }
 
     private void Awake()
     {
@@ -144,6 +152,13 @@ public class RanchManager : MonoBehaviour
     {
         ItemData held = HeldItem();
         AnimalSpecies sp = SpeciesForPurchase(held);
+        // BF-19: a live adult item places an adult back into the pen.
+        bool adult = false;
+        if (sp == null)
+        {
+            sp = SpeciesForLiveItem(held);
+            adult = sp != null;
+        }
         if (sp == null) return;
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;   // đang bấm lên giao diện
 
@@ -178,9 +193,44 @@ public class RanchManager : MonoBehaviour
         }
         if (Inventory.Instance == null || !Inventory.Instance.TryRemoveItem(held, 1)) return;
 
-        AddAnimal(sp, house, false, -1, false, house.ClampToPen(point));
-        ActManager.instance.Action(QuestType.AddAnimal);
-        RanchFeedback.Text(point, $"Đã thả {sp.displayName} con vào {house.DisplayName.ToLower()} ({CountIn(house.HouseId)}/{house.Capacity})", RanchFeedback.Good);
+        AddAnimal(sp, house, adult, -1, false, house.ClampToPen(point), adult && sp.IsTamable);
+        // BF-19: only a newly bought animal counts for the quest, so taking out and placing back cannot farm it.
+        if (!adult) ActManager.instance.Action(QuestType.AddAnimal);
+        string what = adult ? sp.displayName : $"{sp.displayName} con";
+        RanchFeedback.Text(point, $"Đã thả {what} vào {house.DisplayName.ToLower()} ({CountIn(house.HouseId)}/{house.Capacity})", RanchFeedback.Good);
+    }
+
+    // BF-19 (menu "Lấy ra khỏi chuồng"): an adult leaves the ranch as its live item, to sell in the shipping bin or place back later.
+    public bool TakeOut(FarmAnimal animal)
+    {
+        if (animal == null || animal.Record == null || animal.Species == null) return false;
+        EnsureInitialized();
+
+        AnimalSpecies sp = animal.Species;
+        Vector3 at = animal.transform.position;
+        if (sp.liveItem == null)
+        {
+            RanchFeedback.Text(at, $"{sp.displayName} chưa lấy ra được (thiếu vật phẩm, chạy Tools > Map > Build Animal Menu)", RanchFeedback.Warn);
+            return false;
+        }
+        if (!animal.IsAdult)
+        {
+            RanchFeedback.Text(at, $"{sp.displayName} còn nhỏ, lớn rồi mới lấy ra được", RanchFeedback.Info);
+            return false;
+        }
+
+        if (animal.IsReadyToHarvest) animal.Harvest(true);
+        AnimalRecord record = animal.Record;
+        if (!data.animals.Remove(record)) return false;
+        spawned.Remove(record.id);
+        // [MP-HOOK] BF-19: other players stop seeing a tamed animal that left the ranch.
+        if (record.wasTamed) RanchVisibilityNetworkBridge.UnpublishLocalAnimal(record.id);
+        Destroy(animal.gameObject);
+
+        GiveItem(sp.liveItem, 1, at);
+        UpdateTroughs();
+        RanchFeedback.Text(at, $"Đã cho {ShortName(sp.liveItem)} vào túi\nBỏ vào thùng giao hàng để bán ({sp.liveItem.SellPrice}đ)", RanchFeedback.Good);
+        return true;
     }
 
     private ItemData HeldItem()
@@ -217,8 +267,8 @@ public class RanchManager : MonoBehaviour
         initialized = true;
 
         if (data == null) data = new RanchData();
-        // Chuồng trống hẳn (vd save cũ từ bản có chết đói) -> cấp lại đàn có sẵn để còn có con mà chơi.
-        if (!data.starterAnimalsGiven || data.animals.Count == 0)
+        // BF-19: starters only once. An empty ranch no longer gets them again, otherwise selling every animal would give a free herd.
+        if (!data.starterAnimalsGiven)
         {
             // Con vật có sẵn vừa được chủ cũ cho ăn sáng nay: hôm nay đã no, con trưởng thành có sẵn trứng / sữa để thu.
             foreach (StarterAnimal starter in starterAnimals)
@@ -239,7 +289,8 @@ public class RanchManager : MonoBehaviour
 
     // ---------- Ngày mới ----------
 
-    // Sang ngày mới mọi con lại đói. Bỏ đói không chết, chỉ không có sản phẩm và giảm thân thiết.
+    // A new day makes every animal hungry again. Starving does not kill: it only stops growth and products.
+    // BF-20: no friendship / petting for farm animals any more (the AnimalRecord fields stay so the save format is unchanged).
     private void HandleNewDay()
     {
         EnsureInitialized();
@@ -253,13 +304,9 @@ public class RanchManager : MonoBehaviour
             else
             {
                 record.daysHungry++;
-                record.friendship -= 20;
             }
 
-            if (!record.pettedToday) record.friendship -= 5;
             record.fedToday = false;
-            record.pettedToday = false;
-            record.friendship = Mathf.Clamp(record.friendship, 0, 1000);
         }
 
         foreach (FarmAnimal animal in spawned.Values)
@@ -378,6 +425,12 @@ public class RanchManager : MonoBehaviour
     {
         // So theo ItemID giống Inventory.
         return item == null ? null : species.FirstOrDefault(s => s != null && s.purchaseItem != null && s.purchaseItem.ItemID == item.ItemID);
+    }
+
+    // BF-19: the species whose live adult item this is (compared by ItemID like Inventory).
+    public AnimalSpecies SpeciesForLiveItem(ItemData item)
+    {
+        return item == null ? null : species.FirstOrDefault(s => s != null && s.liveItem != null && s.liveItem.ItemID == item.ItemID);
     }
 
     // at = chỗ thả trong bãi (null = chỗ ngẫu nhiên).
