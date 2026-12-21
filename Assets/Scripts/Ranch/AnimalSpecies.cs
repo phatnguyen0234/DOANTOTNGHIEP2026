@@ -4,7 +4,7 @@ using UnityEngine;
 public enum AnimalHome
 {
     Coop,       // chuồng gà: gà, vịt, thỏ đã thuần hoá
-    Barn,       // barn: cow, goat, sheep, tamed deer (BF-18)
+    Barn,       // barn: cow, goat, sheep, tamed deer (BF-21)
     WildOnly    // forest only, cannot be tamed (fox)
 }
 

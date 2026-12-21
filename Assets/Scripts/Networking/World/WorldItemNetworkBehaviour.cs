@@ -142,7 +142,7 @@ public class WorldItemNetworkBehaviour : NetworkBehaviour
             if (inventoryBridge != null)
             {
                 ItemData itemData = ItemDatabase.Instance?.GetItemById(_itemData.Value.itemId.ToString());
-                bool added = inventoryBridge.TryAddItemServer(itemData, _itemData.Value.count);
+                bool added = inventoryBridge.TryAddItemServer(itemData, _itemData.Value.count, _itemData.Value.quality);
 
                 if (added)
                 {

@@ -91,7 +91,7 @@ public static class RanchBuilder
             V("Nâu", "Cow_Brown"), V("Đen", "Cow_Black"));
         AnimalSpecies goat = Species("Goat", "goat", "Dê", AnimalHome.Barn, 0.8f, 0.3f, 5f, "small_goat_milk", "large_goat_milk", 2, 5, V("Vàng", "Goat_Blonde"));
         AnimalSpecies sheep = Species("Sheep", "sheep", "Cừu", AnimalHome.Barn, 0.7f, 0.32f, 5f, "wool", null, 3, 4, V("Trắng", "Sheep_White"));
-        // BF-18: a tamed deer lives in the Barn (no product).
+        // BF-21: a tamed deer lives in the Barn (no product).
         AnimalSpecies deer = Species("Deer", "deer", "Hươu", AnimalHome.Barn, 1.4f, 0.3f, 6f, null, null, 1, 0, V("Đực", "Deer_Male"));
         AnimalSpecies fox = Species("Fox", "fox", "Cáo", AnimalHome.WildOnly, 1.5f, 0.28f, 7f, null, null, 1, 0, V("Đỏ", "Fox_Red"));
 
@@ -521,7 +521,7 @@ public static class RanchBuilder
         ss.FindProperty("wildPrefab").objectReferenceValue = wildPrefab;
         ss.FindProperty("forestTilemap").objectReferenceValue = Object.FindObjectsByType<Tilemap>(FindObjectsInactive.Include).FirstOrDefault(t => t.name == "Forest");
         SerializedProperty entries = ss.FindProperty("entries");
-        // BF-18: 4 more of each species so wild animals are easier to find.
+        // BF-21: 4 more of each species so wild animals are easier to find.
         (AnimalSpecies species, int count, float radius)[] wild = { (rabbit, 10, 5f), (deer, 7, 8f), (fox, 6, 8f) };
         entries.arraySize = wild.Length;
         for (int i = 0; i < wild.Length; i++)

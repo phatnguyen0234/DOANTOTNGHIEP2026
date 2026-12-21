@@ -26,32 +26,43 @@ public class SoilManager : MonoBehaviour
     public Dictionary<string, TileBase> dict = new Dictionary<string, TileBase>();
     public int maxunTillDays = 3;
     public SeasonTileSet seasonTileSet;
-
+    private readonly Dictionary<Vector3Int, TileBase> groundBeforeSoil = new();
+    private TimeManager subscribedTime;
+    private bool started;
 
     private void Awake()
     {
         Instance = this;
+        BuildTile();
     }
 
     private void Start()
     {
-        if(TimeManager.Instance != null)
-        {
-            TimeManager.Instance.onNewDay += HandleNewDay;
-        }
+        started = true;
+        SubscribeToDay();
         ReBuildFarm();
         ReBuildTree();
         ReBuildRock();
-        BuildTile();
     }
 
+    private void OnEnable()
+    {
+        if (!started) return;
+        SubscribeToDay();
+        // [MP-HOOK] Reconcile when a previously disabled farm is shown again.
+        SoilManagerNetworkBridge.Instance?.HydrateAllFromNetworkList();
+    }
 
     private void OnDisable()
     {
-        if(TimeManager.Instance != null)
-        {
-            TimeManager.Instance.onNewDay -= HandleNewDay;
-        }
+        if (subscribedTime != null) subscribedTime.onNewDay -= HandleNewDay;
+        subscribedTime = null;
+    }
+
+    private void SubscribeToDay()
+    {
+        subscribedTime = TimeManager.Instance;
+        if (subscribedTime != null) subscribedTime.onNewDay += HandleNewDay;
     }
 
     public bool IsTilled(Vector3Int pos)
@@ -79,13 +90,14 @@ public class SoilManager : MonoBehaviour
 
         FarmCell cell = currentFarmData.GetCell(pos);
         TileBase tile = groundTileMap.GetTile(pos);
+        if (tile == null) return;
         if(cell == null)
         {
             cell = currentFarmData.SetCell(pos);
         }
         if(cell.Till())
         { 
-            groundTileMap.SetTile(pos, soilTile);
+            PaintSoil(pos, soilTile);
             ActManager.instance.Action(QuestType.Till);
         }
         if(tile != soilTile)
@@ -170,7 +182,7 @@ public class SoilManager : MonoBehaviour
 
     public TileBase GetTile(string name)
     {
-        if(dict.TryGetValue(name, out TileBase tile) && tile != null)
+        if(!string.IsNullOrEmpty(name) && dict.TryGetValue(name, out TileBase tile) && tile != null)
         {
             return tile;
         }
@@ -215,25 +227,7 @@ public class SoilManager : MonoBehaviour
                 cell.untillDays++;
                 if(cell.untillDays >= maxunTillDays)
                 {
-                    TileBase tile = cell.originTile;
-                    if(tile == null)
-                    {
-                        tile = GetTile(cell.originTileName);
-                    }
-
-                    TileBase tileSeason = tile;
-                    if(tile != null)
-                    {
-                        tile = seasonTileSet.GetSeasonTile(tile, TimeManager.Instance.currentSeason);
-                    }
-                    groundTileMap.SetTile(cell.position, tile);
-                    fertilizerTileMap.SetTile(cell.position, null);
-                    cell.fertilizer = FertilizerType.None;
-                    cell.state = FarmCellState.Empty;
-                    cell.wateredToday = false;
-                    cell.originTile = null;
-                    cell.originTileName = null;
-                    cell.untillDays = 0;
+                    ClearSoil(cell.position);
                     continue;
                 }
             }
@@ -311,35 +305,39 @@ public class SoilManager : MonoBehaviour
     public void ClearSoil(Vector3Int pos)
     {
         FarmCell cell = currentFarmData.GetCell(pos);
-        TileBase tile = cell.originTile;
-        if(tile == null)
-        {
-            tile = GetTile(cell.originTileName);
-        }
-        tile = seasonTileSet.GetSeasonTile(tile, TimeManager.Instance.currentSeason);
-        groundTileMap.SetTile(pos, tile);
-        fertilizerTileMap.SetTile(pos, null);
+        if (cell == null || cell.state == FarmCellState.Empty) return;
+        ClearCropTile(pos);
+        RestoreGround(pos, cell.originTile != null ? cell.originTile : GetTile(cell.originTileName));
         cell.state = FarmCellState.Empty;
         cell.fertilizer = FertilizerType.None;
         cell.originTile = null;
         cell.originTileName = null;
         cell.wateredToday = false;
+        cell.untillDays = 0;
     }
 
     public void ReBuildFarm()
     {
+        // [MP-HOOK] A spawned peer rebuilds from the host snapshot.
+        var bridge = SoilManagerNetworkBridge.Instance;
+        if (bridge != null && bridge.IsSpawned && !bridge.IsServer)
+        {
+            bridge.HydrateAllFromNetworkList();
+            return;
+        }
+
+        foreach (var entry in groundBeforeSoil)
+        {
+            groundTileMap.SetTile(entry.Key, InCurrentSeason(entry.Value));
+            fertilizerTileMap?.SetTile(entry.Key, null);
+        }
+        groundBeforeSoil.Clear();
         ClearFarm();
         foreach(FarmCell cell in currentFarmData.cells)
         {
-            if (cell.wateredToday)
-            {
-                groundTileMap.SetTile(cell.position, soilWetTile);
-
-            }
-            else if(cell.state != FarmCellState.Empty)
-            {
-                groundTileMap.SetTile(cell.position, soilTile);
-            }
+            if (cell.state == FarmCellState.Empty) continue;
+            PaintSoil(cell.position, cell.wateredToday ? soilWetTile : soilTile);
+            fertilizerTileMap?.SetTile(cell.position, GetFertilizeTile(cell.fertilizer));
 
             if (!string.IsNullOrEmpty(cell.cropId))
             {
@@ -350,6 +348,31 @@ public class SoilManager : MonoBehaviour
                 farmCells[cell.position] = cropTile;
             }
         }
+        // [MP-HOOK] Publish the loaded host farm even if the bridge spawned before LoadGame.
+        bridge?.SyncAllFromSoilManager();
+    }
+
+    private void PaintSoil(Vector3Int pos, TileBase tile)
+    {
+        groundBeforeSoil.TryAdd(pos, groundTileMap.GetTile(pos));
+        groundTileMap.SetTile(pos, tile);
+    }
+
+    private TileBase InCurrentSeason(TileBase tile)
+    {
+        return tile != null && seasonTileSet != null && TimeManager.Instance != null
+            ? seasonTileSet.GetSeasonTile(tile, TimeManager.Instance.currentSeason)
+            : tile;
+    }
+
+    private void RestoreGround(Vector3Int pos, TileBase origin)
+    {
+        bool hadSoil = groundBeforeSoil.Remove(pos, out TileBase previousGround);
+        if (origin != null || hadSoil)
+        {
+            groundTileMap.SetTile(pos, InCurrentSeason(origin != null ? origin : previousGround));
+        }
+        fertilizerTileMap?.SetTile(pos, null);
     }
 
     private void ClearFarm()
@@ -445,11 +468,25 @@ public class SoilManager : MonoBehaviour
     }
 
     // [MP-HOOK] Client-side helper to apply replicated NetworkSoilTileData to local SoilManager & Tilemaps.
+    public void RemoveNetworkTileState(Vector3Int pos, string originTileName = null)
+    {
+        if (currentFarmData == null || groundTileMap == null) return;
+        FarmCell cell = currentFarmData.GetCell(pos);
+        RestoreGround(pos, GetTile(originTileName) ?? cell?.originTile ?? GetTile(cell?.originTileName));
+        ClearCropTile(pos);
+        if (cell != null) currentFarmData.cells.Remove(cell);
+    }
+
     public void ApplyNetworkTileState(NetworkSoilTileData netData)
     {
         if (currentFarmData == null || groundTileMap == null) return;
 
         Vector3Int pos = netData.Position;
+        if (netData.State == FarmCellState.Empty)
+        {
+            RemoveNetworkTileState(pos, netData.originTileName.ToString());
+            return;
+        }
         FarmCell cell = currentFarmData.GetCell(pos);
         if (cell == null)
         {
@@ -465,32 +502,9 @@ public class SoilManager : MonoBehaviour
         cell.fertilizer = netData.Fertilizer;
         cell.originTileName = netData.originTileName.IsEmpty ? null : netData.originTileName.ToString();
 
-        if (cell.state == FarmCellState.Empty)
-        {
-            TileBase originTile = !string.IsNullOrEmpty(cell.originTileName) ? GetTile(cell.originTileName) : null;
-            if (originTile != null && seasonTileSet != null && TimeManager.Instance != null)
-            {
-                originTile = seasonTileSet.GetSeasonTile(originTile, TimeManager.Instance.currentSeason);
-            }
-            if (originTile != null)
-            {
-                groundTileMap.SetTile(pos, originTile);
-            }
-            cell.originTile = null;
-            cell.originTileName = null;
-            if (fertilizerTileMap != null)
-            {
-                fertilizerTileMap.SetTile(pos, null);
-            }
-        }
-        else
-        {
-            groundTileMap.SetTile(pos, cell.wateredToday ? soilWetTile : soilTile);
-            if (fertilizerTileMap != null)
-            {
-                fertilizerTileMap.SetTile(pos, GetFertilizeTile(cell.fertilizer));
-            }
-        }
+        cell.originTile = GetTile(cell.originTileName);
+        PaintSoil(pos, cell.wateredToday ? soilWetTile : soilTile);
+        fertilizerTileMap?.SetTile(pos, GetFertilizeTile(cell.fertilizer));
 
         if (string.IsNullOrEmpty(cell.cropId))
         {
