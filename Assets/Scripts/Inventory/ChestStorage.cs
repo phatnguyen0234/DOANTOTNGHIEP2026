@@ -8,6 +8,9 @@ public class ChestSaveData
 {
     public string chestId;
     public InventoryData inventory;
+    public string placedItemId;
+    public Vector3Int placedCell;
+    public int[] placedSlotQuality;
 
     public ChestSaveData(string chestId, InventoryData inventory)
     {
@@ -27,6 +30,8 @@ public static class ChestStorage
     private class ChestSnapshot
     {
         public int capacity;
+        public string placedItemId;
+        public Vector3Int placedCell;
         public readonly List<SlotEntry> slots = new List<SlotEntry>();
     }
 
@@ -35,6 +40,7 @@ public static class ChestStorage
         public int slotIndex;
         public ItemData item;
         public int amount;
+        public int quality;
     }
 
     private static readonly Dictionary<string, ChestSnapshot> snapshots = new Dictionary<string, ChestSnapshot>();
@@ -76,20 +82,65 @@ public static class ChestStorage
     // Chụp lại nội dung hiện tại của rương vào kho
     public static void Store(Chest chest)
     {
-        if (chest == null || string.IsNullOrEmpty(chest.ChestId) || chest.Inventory == null) return;
+        if (chest == null || chest.IsRetired || string.IsNullOrEmpty(chest.ChestId) || chest.Inventory == null) return;
 
         Inventory inventory = chest.Inventory;
         ChestSnapshot snapshot = new ChestSnapshot { capacity = inventory.Capacity };
+        ChestNetworkBehaviour bridge = null;
+        if (chest.IsPlacedChest)
+        {
+            if (!liveChests.TryGetValue(chest.ChestId, out Chest registered) || registered != chest) return;
+            var structure = chest.GetComponent<PlaceableStructure>();
+            snapshot.placedItemId = structure.SourceItemId;
+            snapshot.placedCell = structure.GridCell;
+            bridge = chest.GetComponent<ChestNetworkBehaviour>();
+        }
 
         for (int i = 0; i < inventory.Capacity; i++)
         {
             InventorySlot slot = inventory.GetSlot(i);
+            if (bridge != null && bridge.IsSpawned && bridge.IsServer)
+            {
+                NetworkInventorySlotData data = bridge.GetSlotData(i);
+                if (!data.IsEmpty)
+                    snapshot.slots.Add(new SlotEntry { slotIndex = i, item = ItemDatabase.Instance?.GetItemById(data.itemId.ToString()), amount = data.count, quality = data.quality });
+                continue;
+            }
             if (slot == null || slot.IsEmpty()) continue;
 
             snapshot.slots.Add(new SlotEntry { slotIndex = i, item = slot.ItemData, amount = slot.Amount });
         }
 
         snapshots[chest.ChestId] = snapshot;
+    }
+
+    public static void ForgetPlacement(Chest chest)
+    {
+        if (!liveChests.TryGetValue(chest.ChestId, out Chest current) || current != chest) return;
+        liveChests.Remove(chest.ChestId);
+        snapshots.Remove(chest.ChestId);
+    }
+
+    public static List<ChestSaveData> GetPlacedChests()
+    {
+        var placements = new List<ChestSaveData>();
+        foreach (var pair in snapshots)
+        {
+            if (!string.IsNullOrEmpty(pair.Value.placedItemId)) placements.Add(ToSaveData(pair.Key, pair.Value));
+        }
+        return placements;
+    }
+
+    public static void ApplyPlacedSlotMetadata(Chest chest, Unity.Netcode.NetworkList<NetworkInventorySlotData> slots)
+    {
+        if (!snapshots.TryGetValue(chest.ChestId, out ChestSnapshot snapshot)) return;
+        foreach (SlotEntry entry in snapshot.slots)
+        {
+            if (entry.item == null || entry.slotIndex < 0 || entry.slotIndex >= slots.Count) continue;
+            var slot = slots[entry.slotIndex];
+            if (!slot.IsEmpty && slot.itemId == entry.item.ItemID)
+                slots[entry.slotIndex] = new NetworkInventorySlotData(slot.itemId, slot.count, entry.quality);
+        }
     }
 
     // Nạp lại nội dung đã lưu vào rương. Trả về false nếu rương chưa có dữ liệu (giữ nguyên nội dung mặc định).
@@ -131,17 +182,30 @@ public static class ChestStorage
         List<ChestSaveData> result = new List<ChestSaveData>(snapshots.Count);
         foreach (KeyValuePair<string, ChestSnapshot> pair in snapshots)
         {
-            List<InventorySlotData> slotData = new List<InventorySlotData>(pair.Value.slots.Count);
-            foreach (SlotEntry entry in pair.Value.slots)
-            {
-                if (entry.item == null) continue;
-                slotData.Add(new InventorySlotData(entry.slotIndex, entry.item.ItemID, entry.amount));
-            }
-
-            result.Add(new ChestSaveData(pair.Key, new InventoryData(pair.Value.capacity, slotData)));
+            result.Add(ToSaveData(pair.Key, pair.Value));
         }
 
         return result;
+    }
+
+    private static ChestSaveData ToSaveData(string id, ChestSnapshot snapshot)
+    {
+        var slots = new List<InventorySlotData>(snapshot.slots.Count);
+        bool placed = !string.IsNullOrEmpty(snapshot.placedItemId);
+        var qualities = placed ? new List<int>(snapshot.slots.Count) : null;
+        foreach (SlotEntry entry in snapshot.slots)
+        {
+            if (entry.item == null) continue;
+            slots.Add(new InventorySlotData(entry.slotIndex, entry.item.ItemID, entry.amount));
+            qualities?.Add(entry.quality);
+        }
+
+        return new ChestSaveData(id, new InventoryData(snapshot.capacity, slots))
+        {
+            placedItemId = snapshot.placedItemId,
+            placedCell = snapshot.placedCell,
+            placedSlotQuality = qualities?.ToArray()
+        };
     }
 
     // Nạp dữ liệu rương từ save.json vào kho. Chỉ thực hiện ở lần Load đầu tiên của phiên:
@@ -159,13 +223,16 @@ public static class ChestStorage
 
             ChestSnapshot snapshot = new ChestSnapshot
             {
-                capacity = chestData.inventory != null ? chestData.inventory.capacity : 0
+                capacity = chestData.inventory != null ? chestData.inventory.capacity : 0,
+                placedItemId = chestData.placedItemId,
+                placedCell = chestData.placedCell
             };
 
             if (chestData.inventory != null && chestData.inventory.slots != null)
             {
-                foreach (InventorySlotData slotData in chestData.inventory.slots)
+                for (int i = 0; i < chestData.inventory.slots.Count; i++)
                 {
+                    InventorySlotData slotData = chestData.inventory.slots[i];
                     if (slotData == null || string.IsNullOrEmpty(slotData.itemId)) continue;
 
                     ItemData item = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItemById(slotData.itemId) : null;
@@ -175,7 +242,9 @@ public static class ChestStorage
                         continue;
                     }
 
-                    snapshot.slots.Add(new SlotEntry { slotIndex = slotData.slotIndex, item = item, amount = slotData.amount });
+                    int quality = chestData.placedSlotQuality != null && i < chestData.placedSlotQuality.Length
+                        ? chestData.placedSlotQuality[i] : 0;
+                    snapshot.slots.Add(new SlotEntry { slotIndex = slotData.slotIndex, item = item, amount = slotData.amount, quality = quality });
                 }
             }
 

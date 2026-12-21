@@ -4,125 +4,46 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Panel Nhân vật & 6 ô Trang bị nằm trong prefab độc lập CharacterScreen.prefab (được UIManager mở cùng InventoryScreen khi nhấn Esc/Tab).
-// Bao gồm 2 tab: "Trang bị" (6 ô EquipmentSlotUI + tóm tắt nhanh) và "Chỉ số" (đầy đủ chỉ số + Breakdown Tooltip).
+// Bao gồm 6 ô EquipmentSlotUI và phần tóm tắt nhanh (HP, thể lực, vũ khí, 8 chỉ số chính + Breakdown Tooltip).
 public class CharacterInventoryPanel : MonoBehaviour
 {
-    public enum ActiveTab
-    {
-        Equipment = 0,
-        StatsDetail = 1
-    }
-
-    [Header("Tab Controls")]
-    [SerializeField] private Button equipmentTabButton;
-    [SerializeField] private Button statsTabButton;
-    [SerializeField] private Image equipmentTabBg;
-    [SerializeField] private Image statsTabBg;
-    [SerializeField] private GameObject equipmentTabContent;
-    [SerializeField] private GameObject statsTabContent;
-
-    [Header("Equipment Tab (6 Slots + Quick Summary)")]
+    [Header("Equipment (6 Slots + Quick Summary)")]
     [SerializeField] private List<EquipmentSlotUI> equipmentSlots = new List<EquipmentSlotUI>();
     [SerializeField] private TMP_Text resourceSummaryText;
     [SerializeField] private TMP_Text weaponSummaryText;
     [SerializeField] private Transform quickStatsContainer;
-
-    [Header("Stats Detail Tab")]
-    [SerializeField] private Transform detailStatsContainer;
     [SerializeField] private CharacterStatRowUI statRowPrefab;
 
-    [Header("Visual Colors")]
-    [SerializeField] private Color activeTabColor = new Color(0.28f, 0.22f, 0.16f, 0.98f);
-    [SerializeField] private Color inactiveTabColor = new Color(0.16f, 0.13f, 0.10f, 0.85f);
-    [SerializeField] private Color activeTabTextColor = new Color(1f, 0.92f, 0.72f, 1f);
-    [SerializeField] private Color inactiveTabTextColor = new Color(0.76f, 0.72f, 0.66f, 0.90f);
-
-    private static readonly StatType[] DetailStatsOrder =
-    {
-        // Giai đoạn 1 - Chỉ số lõi
-        StatType.MaxHealth,
-        StatType.MaxStamina,
-        StatType.MoveSpeed,
-        StatType.AttackBonus,
-        StatType.DamageMultiplier,
-        StatType.Defense,
-        StatType.AttackSpeed,
-        StatType.CriticalChanceBonus,
-        StatType.CriticalDamageBonus,
-        StatType.MiningPowerBonus,
-        StatType.MiningSpeed,
-        StatType.Luck,
-        // Giai đoạn 2 - Chỉ số mở rộng
-        StatType.HealingMultiplier,
-        StatType.StaminaCostMultiplier,
-        StatType.KnockbackResistance,
-        StatType.MiningYieldBonus,
-        StatType.PickupRadius,
-        StatType.FarmingSpeed,
-        StatType.HarvestBonusChance,
-        StatType.CropQualityBonus,
-        StatType.FishingPowerBonus,
-        StatType.FishingLuckBonus,
-        StatType.FishingControl,
-        StatType.SellPriceMultiplier
-    };
-
     private readonly List<CharacterStatRowUI> quickRows = new List<CharacterStatRowUI>();
-    private readonly List<CharacterStatRowUI> detailRows = new List<CharacterStatRowUI>();
 
     private CharacterStats characterStats;
     private EquipmentSystem equipmentSystem;
     private PlayerHealth playerHealth;
     private PlayerStamina playerStamina;
     private HotbarController hotbarController;
-    private ActiveTab currentTab = ActiveTab.Equipment;
-    private bool listenersBound = false;
 
-    public ActiveTab CurrentTab => currentTab;
     public IReadOnlyList<EquipmentSlotUI> EquipmentSlots => equipmentSlots;
     public int QuickRowCount => quickRows.Count;
-    public int DetailRowCount => detailRows.Count;
     public string CurrentResourceSummaryText => resourceSummaryText != null ? resourceSummaryText.text : string.Empty;
     public string CurrentWeaponSummaryText => weaponSummaryText != null ? weaponSummaryText.text : string.Empty;
 
     public void ConfigureReferences(
-        Button eqTabBtn,
-        Button stTabBtn,
-        Image eqTabImg,
-        Image stTabImg,
-        GameObject eqContent,
-        GameObject stContent,
         List<EquipmentSlotUI> slots,
         TMP_Text resSummary,
         TMP_Text wepSummary,
         Transform quickContainer,
-        Transform detailContainer,
         CharacterStatRowUI rowPrefab = null)
     {
-        equipmentTabButton = eqTabBtn;
-        statsTabButton = stTabBtn;
-        equipmentTabBg = eqTabImg;
-        statsTabBg = stTabImg;
-        equipmentTabContent = eqContent;
-        statsTabContent = stContent;
         equipmentSlots = slots ?? new List<EquipmentSlotUI>();
         resourceSummaryText = resSummary;
         weaponSummaryText = wepSummary;
         quickStatsContainer = quickContainer;
-        detailStatsContainer = detailContainer;
         statRowPrefab = rowPrefab;
-    }
-
-    private void Awake()
-    {
-        BindTabButtons();
     }
 
     private void OnEnable()
     {
-        BindTabButtons();
         ResolveAndSubscribe();
-        SelectTab(currentTab);
         RefreshAll();
     }
 
@@ -134,47 +55,6 @@ public class CharacterInventoryPanel : MonoBehaviour
     private void OnDestroy()
     {
         UnsubscribeAll();
-    }
-
-    public void SelectTab(ActiveTab tab)
-    {
-        currentTab = tab;
-        UITooltipManager.HideTooltipSafe();
-
-        if (equipmentTabContent != null)
-        {
-            equipmentTabContent.SetActive(tab == ActiveTab.Equipment);
-        }
-
-        if (statsTabContent != null)
-        {
-            statsTabContent.SetActive(tab == ActiveTab.StatsDetail);
-        }
-
-        if (equipmentTabBg != null)
-        {
-            equipmentTabBg.color = tab == ActiveTab.Equipment ? activeTabColor : inactiveTabColor;
-        }
-
-        if (statsTabBg != null)
-        {
-            statsTabBg.color = tab == ActiveTab.StatsDetail ? activeTabColor : inactiveTabColor;
-        }
-
-        UpdateTabButtonTextColor(equipmentTabButton, tab == ActiveTab.Equipment);
-        UpdateTabButtonTextColor(statsTabButton, tab == ActiveTab.StatsDetail);
-
-        RefreshAll();
-    }
-
-    private void UpdateTabButtonTextColor(Button button, bool isActive)
-    {
-        if (button == null) return;
-        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
-        {
-            label.color = isActive ? activeTabTextColor : inactiveTabTextColor;
-        }
     }
 
     public void BindDependencies(
@@ -199,25 +79,6 @@ public class CharacterInventoryPanel : MonoBehaviour
         ResolveDependencies();
         RefreshEquipmentSlots();
         RefreshQuickSummary();
-        RefreshDetailStats();
-    }
-
-    private void BindTabButtons()
-    {
-        if (listenersBound) return;
-        listenersBound = true;
-
-        if (equipmentTabButton != null)
-        {
-            equipmentTabButton.onClick.RemoveAllListeners();
-            equipmentTabButton.onClick.AddListener(() => SelectTab(ActiveTab.Equipment));
-        }
-
-        if (statsTabButton != null)
-        {
-            statsTabButton.onClick.RemoveAllListeners();
-            statsTabButton.onClick.AddListener(() => SelectTab(ActiveTab.StatsDetail));
-        }
     }
 
     private void ResolveDependencies()
@@ -391,26 +252,6 @@ public class CharacterInventoryPanel : MonoBehaviour
         BindStatRow(quickRows[7], "May mắn", $"{Mathf.RoundToInt(GetStat(StatType.Luck, 0f) * 100f)}%", BuildBreakdownTooltip(StatType.Luck));
     }
 
-    private void RefreshDetailStats()
-    {
-        if (detailStatsContainer == null) return;
-
-        EnsureRowPool(detailStatsContainer, detailRows, DetailStatsOrder.Length);
-
-        for (int i = 0; i < DetailStatsOrder.Length; i++)
-        {
-            StatType type = DetailStatsOrder[i];
-            StatDefinition def = characterStats != null ? characterStats.GetDefinition(type) : null;
-            float val = GetStat(type, def != null ? def.defaultValue : 0f);
-
-            string label = def != null && !string.IsNullOrWhiteSpace(def.displayName) ? def.displayName : type.ToString();
-            string formatted = def != null ? def.FormatValue(val) : val.ToString("0.##");
-            string tooltip = BuildBreakdownTooltip(type);
-
-            BindStatRow(detailRows[i], label, formatted, tooltip);
-        }
-    }
-
     private ItemData GetHeldHotbarItem()
     {
         if (hotbarController == null) return null;
@@ -481,11 +322,12 @@ public class CharacterInventoryPanel : MonoBehaviour
         }
 
         TMP_FontAsset sharedFont = resourceSummaryText != null ? resourceSummaryText.font : null;
+        Material sharedMaterial = resourceSummaryText != null ? resourceSummaryText.fontSharedMaterial : null;
         while (pool.Count < requiredCount)
         {
             CharacterStatRowUI created = statRowPrefab != null
                 ? Instantiate(statRowPrefab, container)
-                : CreateRuntimeStatRow(container, $"StatRow_{pool.Count}", sharedFont);
+                : CreateRuntimeStatRow(container, $"StatRow_{pool.Count}", sharedFont, sharedMaterial);
             pool.Add(created);
         }
 
@@ -495,7 +337,7 @@ public class CharacterInventoryPanel : MonoBehaviour
         }
     }
 
-    private static CharacterStatRowUI CreateRuntimeStatRow(Transform parent, string name, TMP_FontAsset sharedFont = null)
+    private static CharacterStatRowUI CreateRuntimeStatRow(Transform parent, string name, TMP_FontAsset sharedFont = null, Material sharedMaterial = null)
     {
         GameObject rowObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(CharacterStatRowUI));
         rowObj.transform.SetParent(parent, false);
@@ -518,19 +360,22 @@ public class CharacterInventoryPanel : MonoBehaviour
         labelObj.transform.SetParent(rowObj.transform, false);
         TextMeshProUGUI labelTmp = labelObj.GetComponent<TextMeshProUGUI>();
         if (sharedFont != null) labelTmp.font = sharedFont;
-        labelTmp.fontSize = 13f;
+        if (sharedMaterial != null) labelTmp.fontSharedMaterial = sharedMaterial;
+        labelTmp.fontSize = 15f;
+        labelTmp.fontStyle = FontStyles.Normal;
         labelTmp.alignment = TextAlignmentOptions.MidlineLeft;
-        labelTmp.color = new Color(0.92f, 0.89f, 0.82f, 1f);
+        labelTmp.color = Color.white;
         labelTmp.raycastTarget = false;
 
         GameObject valueObj = new GameObject("Value", typeof(RectTransform), typeof(TextMeshProUGUI));
         valueObj.transform.SetParent(rowObj.transform, false);
         TextMeshProUGUI valueTmp = valueObj.GetComponent<TextMeshProUGUI>();
         if (sharedFont != null) valueTmp.font = sharedFont;
-        valueTmp.fontSize = 13f;
-        valueTmp.fontStyle = FontStyles.Bold;
+        if (sharedMaterial != null) valueTmp.fontSharedMaterial = sharedMaterial;
+        valueTmp.fontSize = 15f;
+        valueTmp.fontStyle = FontStyles.Normal;
         valueTmp.alignment = TextAlignmentOptions.MidlineRight;
-        valueTmp.color = new Color(1f, 0.88f, 0.55f, 1f);
+        valueTmp.color = Color.white;
         valueTmp.raycastTarget = false;
 
         CharacterStatRowUI rowUI = rowObj.GetComponent<CharacterStatRowUI>();

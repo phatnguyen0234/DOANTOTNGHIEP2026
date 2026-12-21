@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+
+public enum ChestTransferMode : byte { Slot, Half, One, Quick, All }
 
 /// <summary>
 /// Server-authoritative network bridge for world Chests with anti-race lock.
@@ -25,11 +28,13 @@ public class ChestNetworkBehaviour : NetworkBehaviour
 
     private bool _isApplyingNetworkSync = false;
     private GameObject _pendingInteractor;
+    private bool _breaking;
 
     public bool IsOpen => _isOpen.Value;
     public ulong CurrentUserClientId => _currentUserClientId.Value;
 
     private Inventory ChestInventory => _chest != null ? _chest.Inventory : null;
+    private bool IsPlacedChest => _chest != null && _chest.IsPlacedChest;
 
     private void Awake()
     {
@@ -87,6 +92,7 @@ public class ChestNetworkBehaviour : NetworkBehaviour
         }
 
         _pendingInteractor = null;
+        if (IsPlacedChest && !_chest.IsRetired) ChestUI.Instance?.CloseRemovedChest(_chest);
     }
 
     /// <summary>
@@ -114,7 +120,7 @@ public class ChestNetworkBehaviour : NetworkBehaviour
     {
         ulong senderClientId = rpcParams.Receive.SenderClientId;
 
-        if (_isOpen.Value && _currentUserClientId.Value != senderClientId)
+        if (_breaking || (_isOpen.Value && _currentUserClientId.Value != senderClientId))
         {
             SendOpenResultToClient(senderClientId, false);
             return;
@@ -129,7 +135,7 @@ public class ChestNetworkBehaviour : NetworkBehaviour
     public void SyncChestSlotsServerRpc(NetworkInventorySlotData[] updatedSlots, ServerRpcParams rpcParams = default)
     {
         ulong senderClientId = rpcParams.Receive.SenderClientId;
-        if (!_isOpen.Value || _currentUserClientId.Value != senderClientId)
+        if (IsPlacedChest || !_isOpen.Value || _currentUserClientId.Value != senderClientId)
         {
             return;
         }
@@ -166,6 +172,120 @@ public class ChestNetworkBehaviour : NetworkBehaviour
         }
     }
 
+    public static bool RoutePlacedChestTransfer(Inventory from, int fromIndex, Inventory to, int toIndex, ChestTransferMode mode)
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening) return false;
+        var bridge = from.GetComponent<ChestNetworkBehaviour>() ?? to.GetComponent<ChestNetworkBehaviour>();
+        if (bridge == null || !bridge.IsPlacedChest) return false;
+
+        Inventory bag = PlayerNetworkAvatar.GetLocalPlayerInventory();
+        if (bridge.IsSpawned && bridge.IsOpen && bridge.CurrentUserClientId == NetworkManager.Singleton.LocalClientId &&
+            (from == bridge.ChestInventory || from == bag) && (to == bridge.ChestInventory || to == bag))
+        {
+            bridge.TransferPlacedChestServerRpc(from == bridge.ChestInventory, fromIndex,
+                to == bridge.ChestInventory, toIndex, mode);
+        }
+        return true;
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void TransferPlacedChestServerRpc(bool fromChest, int fromIndex, bool toChest, int toIndex,
+        ChestTransferMode mode, ServerRpcParams rpcParams = default)
+    {
+        ulong sender = rpcParams.Receive.SenderClientId;
+        if (!IsPlacedChest || _breaking || !_isOpen.Value || _currentUserClientId.Value != sender ||
+            (!fromChest && !toChest) || !NetworkManager.ConnectedClients.TryGetValue(sender, out var client) ||
+            client.PlayerObject == null || !_chest.CanInteract(client.PlayerObject.gameObject)) return;
+
+        var bag = client.PlayerObject.GetComponent<InventoryNetworkBridge>();
+        if (bag == null) return;
+        var from = fromChest ? _syncedSlots : bag.Slots;
+        var to = toChest ? _syncedSlots : bag.Slots;
+        if (mode == ChestTransferMode.All || mode == ChestTransferMode.Quick)
+        {
+            if (from == to) return;
+            if (mode == ChestTransferMode.All)
+            {
+                for (int i = 0; i < from.Count; i++) TransferToInventory(from, i, to);
+            }
+            else if (fromIndex >= 0 && fromIndex < from.Count)
+                TransferToInventory(from, fromIndex, to);
+        }
+        else if (fromIndex >= 0 && fromIndex < from.Count && toIndex >= 0 && toIndex < to.Count &&
+            (from != to || fromIndex != toIndex))
+        {
+            TransferSlot(from, fromIndex, to, toIndex, mode);
+        }
+    }
+
+    private static void TransferToInventory(NetworkList<NetworkInventorySlotData> from, int index,
+        NetworkList<NetworkInventorySlotData> to)
+    {
+        var source = from[index];
+        if (source.IsEmpty) return;
+        for (int i = 0; i < to.Count && !from[index].IsEmpty; i++)
+        {
+            if (SameStack(source, to[i])) TransferSlot(from, index, to, i, ChestTransferMode.Quick);
+        }
+        for (int i = 0; i < to.Count && !from[index].IsEmpty; i++)
+        {
+            if (to[i].IsEmpty) TransferSlot(from, index, to, i, ChestTransferMode.Quick);
+        }
+    }
+
+    private static bool SameStack(NetworkInventorySlotData a, NetworkInventorySlotData b)
+    {
+        return !b.IsEmpty && a.itemId == b.itemId && a.quality == b.quality;
+    }
+
+    private static void TransferSlot(NetworkList<NetworkInventorySlotData> from, int fromIndex,
+        NetworkList<NetworkInventorySlotData> to, int toIndex, ChestTransferMode mode)
+    {
+        var source = from[fromIndex];
+        if (source.IsEmpty) return;
+        ItemData item = ItemDatabase.Instance?.GetItemById(source.itemId.ToString());
+        if (item == null) return;
+
+        var target = to[toIndex];
+        int room = target.IsEmpty ? item.MaxStack : SameStack(source, target) ? item.MaxStack - target.count : 0;
+        if (room <= 0)
+        {
+            if (mode != ChestTransferMode.Slot) return;
+            from[fromIndex] = target;
+            to[toIndex] = source;
+            return;
+        }
+
+        int requested = mode switch
+        {
+            ChestTransferMode.One => 1,
+            ChestTransferMode.Half => Mathf.Max(1, source.count / 2),
+            _ => source.count
+        };
+        int moved = Mathf.Min(requested, room);
+        int remaining = source.count - moved;
+        from[fromIndex] = remaining > 0 ? new NetworkInventorySlotData(source.itemId, remaining, source.quality) : default;
+        to[toIndex] = new NetworkInventorySlotData(source.itemId, (target.IsEmpty ? 0 : target.count) + moved, source.quality);
+    }
+
+    public bool TryBeginBreak(List<NetworkInventorySlotData> contents)
+    {
+        if (!IsServer || !IsSpawned || _breaking) return false;
+        _breaking = true;
+        for (int i = 0; i < _syncedSlots.Count; i++)
+        {
+            if (!_syncedSlots[i].IsEmpty) contents.Add(_syncedSlots[i]);
+        }
+        return true;
+    }
+
+    public void CancelBreak()
+    {
+        _breaking = false;
+    }
+
+    public NetworkInventorySlotData GetSlotData(int index) => _syncedSlots[index];
+
     [ServerRpc(RequireOwnership = false)]
     public void CloseChestServerRpc(ServerRpcParams rpcParams = default)
     {
@@ -199,7 +319,7 @@ public class ChestNetworkBehaviour : NetworkBehaviour
             return;
         }
 
-        if (_chest != null)
+        if (_chest != null && !_chest.IsRetired && (!IsPlacedChest || _pendingInteractor != null))
         {
             GameObject interactor = _pendingInteractor != null
                 ? _pendingInteractor
@@ -230,7 +350,7 @@ public class ChestNetworkBehaviour : NetworkBehaviour
 
     private void OnLocalChestInventoryChanged()
     {
-        if (_isApplyingNetworkSync || !IsSpawned) return;
+        if (IsPlacedChest || _isApplyingNetworkSync || !IsSpawned) return;
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening) return;
         if (!_isOpen.Value || _currentUserClientId.Value != NetworkManager.Singleton.LocalClientId) return;
 
@@ -257,7 +377,7 @@ public class ChestNetworkBehaviour : NetworkBehaviour
     private void OnSyncedSlotsChanged(NetworkListEvent<NetworkInventorySlotData> changeEvent)
     {
         if (_isApplyingNetworkSync) return;
-        if (NetworkManager.Singleton != null && _isOpen.Value && _currentUserClientId.Value == NetworkManager.Singleton.LocalClientId)
+        if (!IsPlacedChest && NetworkManager.Singleton != null && _isOpen.Value && _currentUserClientId.Value == NetworkManager.Singleton.LocalClientId)
         {
             return;
         }
@@ -286,6 +406,7 @@ public class ChestNetworkBehaviour : NetworkBehaviour
                     _syncedSlots.Add(new NetworkInventorySlotData());
                 }
             }
+            if (IsPlacedChest) ChestStorage.ApplyPlacedSlotMetadata(_chest, _syncedSlots);
         }
         finally
         {

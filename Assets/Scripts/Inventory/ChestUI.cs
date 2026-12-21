@@ -101,6 +101,8 @@ public class ChestUI : BlitzyUI.Screen
 
         // BẮT BUỘC: Thông báo hoàn tất mở màn hình cho UIManager
         PushFinished();
+        // [MP-HOOK] A chest can despawn while its approved screen push is queued.
+        if (currentChest == null || currentChest.IsRetired) CloseChest();
     }
 
     public override void OnPop()
@@ -172,6 +174,14 @@ public class ChestUI : BlitzyUI.Screen
         {
             CloseChestInternal();
         }
+    }
+
+    public void CloseRemovedChest(Chest chest)
+    {
+        if (currentChest != chest) return;
+        // Stop slot input while BlitzyUI processes the queued close.
+        foreach (InventorySlotUI slot in chestSlotUIList) slot.gameObject.SetActive(false);
+        CloseChest();
     }
 
     private void OpenChestInternal(Chest chest)

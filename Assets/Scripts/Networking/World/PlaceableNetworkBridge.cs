@@ -92,6 +92,7 @@ public class PlaceableNetworkBridge : NetworkBehaviour
 
     private readonly NetworkList<NetworkPlacedStructureData> _placedStructures = new NetworkList<NetworkPlacedStructureData>();
     private readonly Dictionary<Vector3Int, NetworkObject> _serverSpawnedObjects = new();
+    private bool _restoreChests;
 
     // Local fallback registry for Play Solo mode (and fast local lookup when offline).
     private static readonly Dictionary<Vector3Int, PlaceableStructure> _localStructures = new();
@@ -111,6 +112,7 @@ public class PlaceableNetworkBridge : NetworkBehaviour
     {
         ResolveGroundTileMap();
         _placedStructures.OnListChanged += OnPlacedStructuresChanged;
+        _restoreChests = IsServer;
 
         if (!IsServer)
         {
@@ -121,19 +123,35 @@ public class PlaceableNetworkBridge : NetworkBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (!_restoreChests || !IsSpawned) return;
+        _restoreChests = false;
+        // SaveManager and SoilManager have loaded the farm by the first LateUpdate.
+        foreach (ChestSaveData saved in ChestStorage.GetPlacedChests())
+        {
+            var item = ItemDatabase.Instance?.GetItemById(saved.placedItemId);
+            if (item == null || item.PlaceableType != PlaceableStructureType.Chest || !CanPlaceAtCell(saved.placedCell)) continue;
+            var prefab = ResolvePrefab(item);
+            if (prefab != null) SpawnNetworkStructure(prefab, item, saved.placedCell, saved.chestId);
+        }
+    }
+
     public override void OnNetworkDespawn()
     {
         _placedStructures.OnListChanged -= OnPlacedStructuresChanged;
         _serverSpawnedObjects.Clear();
+        _restoreChests = false;
     }
 
-    private void OnDestroy()
+    public override void OnDestroy()
     {
         if (Instance == this)
         {
             Instance = null;
         }
         _localStructures.Clear();
+        base.OnDestroy();
     }
 
     /// <summary>
@@ -155,6 +173,17 @@ public class PlaceableNetworkBridge : NetworkBehaviour
         }
 
         return _localStructures.TryGetValue(cell, out PlaceableStructure existing) && existing != null;
+    }
+
+    public static bool IsPlacedChestAtCell(Vector3Int cell)
+    {
+        if (Instance != null && Instance.IsSpawned)
+        {
+            int index = Instance.FindPlacedStructureIndex(cell);
+            return index >= 0 && Instance._placedStructures[index].StructureType == PlaceableStructureType.Chest;
+        }
+        return _localStructures.TryGetValue(cell, out var structure) && structure != null &&
+            structure.StructureType == PlaceableStructureType.Chest;
     }
 
     /// <summary>
@@ -239,7 +268,9 @@ public class PlaceableNetworkBridge : NetworkBehaviour
         if (isNetworked)
         {
             if (!IsSpawned) return false;
-            RequestRemoveStructureServerRpc(cell.x, cell.y);
+            int index = FindPlacedStructureIndex(cell);
+            if (index < 0) return false;
+            RequestRemoveStructureServerRpc(cell.x, cell.y, _placedStructures[index].networkObjectId);
             return true;
         }
 
@@ -247,10 +278,12 @@ public class PlaceableNetworkBridge : NetworkBehaviour
         {
             string itemId = structure.SourceItemId;
             Vector3 dropPos = structure.transform.position;
+            Chest chest = structure.StructureType == PlaceableStructureType.Chest ? structure.GetComponent<Chest>() : null;
+            if (structure.StructureType == PlaceableStructureType.Chest && !TrySpillChest(chest, itemId, dropPos)) return false;
             _localStructures.Remove(cell);
             Destroy(structure.gameObject);
 
-            DropItemForStructure(itemId, dropPos);
+            if (chest == null) DropItemForStructure(itemId, dropPos);
             // [SFX-HOOK] Play reclaim structure sound once in solo mode (without wood_break).
             SFXManager.Instance?.PlayWorld(SFXId.ReclaimStructure, dropPos);
             return true;
@@ -307,43 +340,60 @@ public class PlaceableNetworkBridge : NetworkBehaviour
             return;
         }
 
-        Vector3 spawnPos = GetCellCenterWorld(cell);
-        spawnPos.z = 0f;
-
-        GameObject spawnedGo = Instantiate(prefab, spawnPos, Quaternion.identity);
-        NetworkObject netObj = spawnedGo.GetComponent<NetworkObject>();
-        if (netObj == null)
+        if (!SpawnNetworkStructure(prefab, itemData, cell))
         {
-            Debug.LogError($"[PlaceableNetworkBridge] Prefab '{prefab.name}' is missing a NetworkObject component.");
-            Destroy(spawnedGo);
             invBridge.TryAddItemServer(itemData, 1);
             return;
         }
+        // [SFX-HOOK] Broadcast structure placement SFX to all clients on live placement.
+        PlayStructureSfxClientRpc(true, _serverSpawnedObjects[cell].transform.position);
+    }
 
-        PlaceableStructure structure = spawnedGo.GetComponent<PlaceableStructure>();
-        if (structure == null)
+    private bool SpawnNetworkStructure(GameObject prefab, ItemData item, Vector3Int cell, string savedChestId = null)
+    {
+        if (!prefab.TryGetComponent<NetworkObject>(out _) ||
+            (item.PlaceableType == PlaceableStructureType.Chest &&
+                (!prefab.TryGetComponent<Chest>(out _) || !prefab.TryGetComponent<ChestNetworkBehaviour>(out _) ||
+                 !NetworkManager.NetworkConfig.Prefabs.Contains(prefab)))) return false;
+
+        Vector3 spawnPos = GetCellCenterWorld(cell);
+        spawnPos.z = 0f;
+        GameObject spawnedGo = Instantiate(prefab, spawnPos, Quaternion.identity);
+        NetworkObject netObj = spawnedGo.GetComponent<NetworkObject>();
+        PlaceableStructure structure = spawnedGo.GetComponent<PlaceableStructure>() ?? spawnedGo.AddComponent<PlaceableStructure>();
+        structure.InitializeStructure(item.PlaceableType, item.ItemID, cell);
+        Chest chest = item.PlaceableType == PlaceableStructureType.Chest ? spawnedGo.GetComponent<Chest>() : null;
+        chest?.InitializePlacement(savedChestId ?? Guid.NewGuid().ToString("N"), savedChestId != null);
+
+        try
         {
-            structure = spawnedGo.AddComponent<PlaceableStructure>();
+            netObj.Spawn(true);
         }
-        structure.InitializeStructure(itemData.PlaceableType, itemData.ItemID, cell);
+        catch (Exception exception)
+        {
+            if (chest != null) ChestStorage.Unregister(chest);
+            if (netObj.IsSpawned) netObj.Despawn(true);
+            else Destroy(spawnedGo);
+            Debug.LogWarning($"[PlaceableNetworkBridge] Placement spawn failed ({exception.GetType().Name}).");
+            return false;
+        }
 
-        netObj.Spawn(true);
         _serverSpawnedObjects[cell] = netObj;
 
         _placedStructures.Add(new NetworkPlacedStructureData
         {
             x = cell.x,
             y = cell.y,
-            structureType = (byte)itemData.PlaceableType,
-            itemId = itemId,
+            structureType = (byte)item.PlaceableType,
+            itemId = new FixedString64Bytes(item.ItemID),
             networkObjectId = netObj.NetworkObjectId
         });
-        // [SFX-HOOK] Broadcast structure placement SFX to all clients on live placement.
-        PlayStructureSfxClientRpc(true, spawnPos);
+        if (chest != null) ChestStorage.Store(chest);
+        return true;
     }
 
     [ServerRpc(RequireOwnership = false)]
-    public void RequestRemoveStructureServerRpc(int x, int y, ServerRpcParams rpcParams = default)
+    public void RequestRemoveStructureServerRpc(int x, int y, ulong expectedObjectId, ServerRpcParams rpcParams = default)
     {
         if (!IsServer) return;
 
@@ -356,12 +406,17 @@ public class PlaceableNetworkBridge : NetworkBehaviour
         if (listIndex < 0) return;
 
         NetworkPlacedStructureData data = _placedStructures[listIndex];
-        _placedStructures.RemoveAt(listIndex);
+        if (data.networkObjectId != expectedObjectId) return;
 
-        Vector3 dropPos = GetCellCenterWorld(cell);
-        if (_serverSpawnedObjects.TryGetValue(cell, out NetworkObject netObj) && netObj != null)
+        bool isChest = data.StructureType == PlaceableStructureType.Chest;
+        _serverSpawnedObjects.TryGetValue(cell, out NetworkObject netObj);
+        Vector3 dropPos = netObj != null ? netObj.transform.position : GetCellCenterWorld(cell);
+        if (isChest && (netObj == null || !netObj.IsSpawned ||
+            !TrySpillChest(netObj.GetComponent<Chest>(), data.itemId.ToString(), dropPos))) return;
+
+        _placedStructures.RemoveAt(listIndex);
+        if (netObj != null)
         {
-            dropPos = netObj.transform.position;
             _serverSpawnedObjects.Remove(cell);
             if (netObj.IsSpawned)
             {
@@ -373,9 +428,39 @@ public class PlaceableNetworkBridge : NetworkBehaviour
             }
         }
 
-        DropItemForStructure(data.itemId.ToString(), dropPos);
+        if (!isChest) DropItemForStructure(data.itemId.ToString(), dropPos);
         // [SFX-HOOK] Broadcast structure reclaim SFX to all clients on live removal.
         PlayStructureSfxClientRpc(false, dropPos);
+    }
+
+    private static bool TrySpillChest(Chest chest, string itemId, Vector3 position)
+    {
+        var spawner = ItemDropSpawner.Instance;
+        if (chest == null || chest.IsRetired || chest.Inventory == null || spawner == null || string.IsNullOrEmpty(itemId)) return false;
+
+        var drops = new List<NetworkInventorySlotData>(chest.Inventory.Capacity + 1);
+        var bridge = chest.GetComponent<ChestNetworkBehaviour>();
+        bool networked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+        if (networked)
+        {
+            if (bridge == null || !bridge.TryBeginBreak(drops)) return false;
+        }
+        else
+        {
+            foreach (InventorySlot slot in chest.Inventory.Slots)
+            {
+                if (slot != null && !slot.IsEmpty()) drops.Add(new NetworkInventorySlotData(slot.ItemData.ItemID, slot.Amount));
+            }
+        }
+
+        drops.Add(new NetworkInventorySlotData(itemId, 1));
+        if (!spawner.TrySpawnChestSpill(drops, position))
+        {
+            if (networked) bridge.CancelBreak();
+            return false;
+        }
+        chest.RetirePlacement();
+        return true;
     }
 
     [ClientRpc]
@@ -404,6 +489,17 @@ public class PlaceableNetworkBridge : NetworkBehaviour
             structure = spawnedGo.AddComponent<PlaceableStructure>();
         }
         structure.InitializeStructure(itemData.PlaceableType, itemData.ItemID, cell);
+        if (itemData.PlaceableType == PlaceableStructureType.Chest)
+        {
+            Chest chest = spawnedGo.GetComponent<Chest>();
+            if (chest == null)
+            {
+                Destroy(spawnedGo);
+                return false;
+            }
+            chest.InitializePlacement(Guid.NewGuid().ToString("N"), false);
+            ChestStorage.Store(chest);
+        }
         _localStructures[cell] = structure;
         // [SFX-HOOK] Play structure placement sound once in solo mode.
         SFXManager.Instance?.PlayWorld(SFXId.PlaceStructure, spawnPos);

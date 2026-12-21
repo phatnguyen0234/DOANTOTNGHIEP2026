@@ -68,6 +68,9 @@ public class PlayerMovement : NetworkBehaviour
 
     // Internal references
     private FarmInputController _controller;
+    private FarmInputController shovelSwingController;
+    private int shovelStartFrame;
+    private static readonly int ShovelState = Animator.StringToHash("Shovel");
     private Vector3 _currentTreePosition;
     private Vector3 _currentRockPosition;
     private float _nextRemoteResourceSwing;
@@ -118,6 +121,7 @@ public class PlayerMovement : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        CancelShovelSwing();
         // [MP-HOOK] Always unsubscribe static event
         PlayerStamina.onStateStaminaChanged -= HandleStateChanged;
 
@@ -216,7 +220,7 @@ public class PlayerMovement : NetworkBehaviour
         isUsingPickaxe = false;
         pickaxeSafetyTimer = 0f;
         isUsingSickle = false;
-        isUsingShovel = false;
+        CancelShovelSwing();
         isUsingSword = false;
         swordSafetyTimer = 0f;
 
@@ -550,7 +554,8 @@ public class PlayerMovement : NetworkBehaviour
 
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
-        anim.SetFloat("Speed", HasManualInput ? moveDirection.magnitude : 0f);
+        // [MP-HOOK] BF-16: MapNavigator auto-move (L) also drives the walk animation.
+        anim.SetFloat("Speed", (HasManualInput ? moveDirection : autoMoveDirection).magnitude);
     }
 
     // ==================== TOOL USAGE METHODS (Called by FarmInputController) ====================
@@ -595,14 +600,18 @@ public class PlayerMovement : NetworkBehaviour
         PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(staminaCost);
     }
 
-    public void TryUseShovel(Vector2 requestFaceDirection)
+    internal bool TryUseShovel(Vector2 requestFaceDirection, FarmInputController farmController)
     {
-        if (!IsOwner || isUsingShovel) return;
+        if (!IsOwner || IsMovementSuppressed() || anim == null || !anim.isActiveAndEnabled ||
+            !HasAnimatorParameter("UseShovel", AnimatorControllerParameterType.Trigger) ||
+            anim.GetCurrentAnimatorStateInfo(0).shortNameHash == ShovelState) return false;
         if (requestFaceDirection != Vector2.zero)
         {
             lastDirection = requestFaceDirection.normalized;
         }
         isUsingShovel = true;
+        shovelSwingController = farmController;
+        shovelStartFrame = Time.frameCount;
         moveDirection = Vector2.zero;
         anim.SetFloat("MoveX", lastDirection.x);
         anim.SetFloat("MoveY", lastDirection.y);
@@ -610,14 +619,42 @@ public class PlayerMovement : NetworkBehaviour
         anim.SetTrigger("UseShovel");
         // [SFX-HOOK] Play once per valid shovel action when digging begins.
         SFXManager.Instance?.PlayWorldNetworked(SFXId.Shovel, transform.position);
+        return true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!isUsingShovel || Time.frameCount == shovelStartFrame) return;
+
+        // An interrupted animation can leave without firing its completion event.
+        if (!IsOwner || anim == null || !anim.isActiveAndEnabled ||
+            anim.GetCurrentAnimatorStateInfo(0).shortNameHash != ShovelState)
+        {
+            CancelShovelSwing();
+        }
+    }
+
+    private void CancelShovelSwing()
+    {
+        if (isUsingShovel && HasAnimatorParameter("UseShovel", AnimatorControllerParameterType.Trigger))
+        {
+            anim.ResetTrigger("UseShovel");
+        }
+        isUsingShovel = false;
+        if (shovelSwingController != null) shovelSwingController.CancelShovelSwing();
+        shovelSwingController = null;
     }
 
     public void OnShovelAnimationComplete()
     {
         if (!isUsingShovel) return;
         isUsingShovel = false;
-        GetFarmController()?.OnShovelAnimationComplete();
-        PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
+        FarmInputController farmController = shovelSwingController;
+        shovelSwingController = null;
+        if (IsOwner && farmController != null && farmController.OnShovelAnimationComplete(this))
+        {
+            PlayerStamina.GetLocalPlayerStamina()?.ConsumeStamina(2f);
+        }
     }
 
     public void UsingWater(Vector2 requestFaceDirection)

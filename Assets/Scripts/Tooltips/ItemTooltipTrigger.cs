@@ -47,22 +47,6 @@ public class ItemTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerE
         else if (currentItem != null)
         {
             label = currentItem.ItemName;
-            if (currentItem.WeaponData != null)
-            {
-                label += $"\n<size=85%><color=#FFD580>{currentItem.WeaponData.BuildTooltipStatsLine()}</color></size>";
-            }
-            if (currentItem.MiningToolData != null)
-            {
-                label += $"\n<size=85%><color=#9EE6FF>{currentItem.MiningToolData.BuildTooltipStatsLine()}</color></size>";
-            }
-            if (currentItem.EquipmentData != null)
-            {
-                string eqStats = currentItem.EquipmentData.BuildTooltipStatsLine();
-                if (!string.IsNullOrWhiteSpace(eqStats))
-                {
-                    label += $"\n<size=85%><color=#80FF80>{eqStats}</color></size>";
-                }
-            }
         }
         else
         {

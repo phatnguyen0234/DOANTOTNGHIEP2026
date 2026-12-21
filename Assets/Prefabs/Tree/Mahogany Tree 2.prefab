@@ -85,7 +85,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 1bae4e26fd6bdf24cad3c73dcf92a893, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -157,10 +157,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tree
   dropTable: {fileID: 11400000, guid: 84437431f70d7e524166202a53c5dd0d, type: 2}
-  maxHits: 3
+  maxHp: 100
   leafParticles: {fileID: 0}
   treeId: Mahogany Tree 2
-  currentHits: 0
+  currentDamage: 0
 --- !u!114 &651694780871671549
 MonoBehaviour:
   m_ObjectHideFlags: 0

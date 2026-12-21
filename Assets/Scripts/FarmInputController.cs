@@ -54,7 +54,7 @@ public class FarmInputController : MonoBehaviour
     private float pendingPickaxeStaminaCost = 4f;
     private float pendingSickleStaminaCost = 2f;
     private int pendingSickleDamage = 50;
-    private Vector3Int targetCellShovel;
+    private List<Vector3Int> pendingShovelCells;
     public bool isWatering = false;
     public float PendingHoeStaminaCost => pendingHoeStaminaCost;
     public float PendingWaterStaminaCost => pendingWaterStaminaCost;
@@ -140,6 +140,7 @@ public class FarmInputController : MonoBehaviour
 
     private void OnDisable()
     {
+        CancelShovelSwing();
         UnsubscribeEvents();
     }
 
@@ -192,7 +193,7 @@ public class FarmInputController : MonoBehaviour
             }
         }
         if (!showSeedHighlight && !showPlaceableHighlight) ClearInputHighlight();
-        if (!canReadInput) return;
+        if (!canReadInput || playerMovement.isUsingShovel) return;
 
         if (CurrentTool == FarmTool.fishingRod || (FishingController.Instance != null && FishingController.Instance.IsFishing))
         {
@@ -481,7 +482,7 @@ public class FarmInputController : MonoBehaviour
         // Bỏ qua nếu túi đồ đang mở
         if (inventory != null && inventory.IsBagOpen) return;
 
-        if (mainCamera == null || player == null || playerMovement == null) return;
+        if (mainCamera == null || player == null || playerMovement == null || playerMovement.isUsingShovel) return;
 
         Debug.Log(CurrentTool);
         switch (CurrentTool)
@@ -522,28 +523,24 @@ public class FarmInputController : MonoBehaviour
 
     private bool CanShovel(Vector3Int pos)
     {
-        return SoilManager.Instance.IsTilled(pos);
-        //TODO: goi soilmaanger.instance.IsTilled(pos)
+        SoilManager soil = SoilManager.Instance;
+        return soil != null && soil.currentFarmData != null && soil.IsTilled(pos);
     }
+
     private void Shovel()
     {
-        Vector3 mouseWorld = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int mouseCell = groundTileMap.WorldToCell(mouseWorld);
-        Vector3Int playerCell = groundTileMap.WorldToCell(player.position);
-        Vector3Int distance = mouseCell - playerCell;
-        if (!CheckDistance(distance)) return;
+        if (groundTileMap == null || LocalAreaTransition.IsInArea || playerMovement.isUsingShovel) return;
+        if (!TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)) return;
 
-        targetCellShovel = mouseCell;
-        Vector2 direction = (Vector2)(mouseWorld - player.position);
-        if (CanShovel(targetCellShovel))
-        {
-            _rippleFootprintBuffer.Clear();
-            _rippleFootprintBuffer.Add(targetCellShovel);
-            _rippleValidBuffer.Clear();
-            _rippleValidBuffer.Add(targetCellShovel);
-            TriggerToolRipple(null, targetCellShovel, _rippleFootprintBuffer, direction, _rippleValidBuffer, RipplePatternMode.RadialExpand);
-            playerMovement.TryUseShovel(direction);
-        }
+        TryGetActiveToolConfig(out ToolConfigEntry toolConfig, out ToolConfigDatabase matchedDb);
+        var cells = new List<Vector3Int>();
+        ResolveToolCells(toolConfig, originCell, swingDirection, cells);
+        cells.RemoveAll(cell => !CanShovel(cell));
+        if (cells.Count == 0 || !playerMovement.TryUseShovel(swingDirection, this)) return;
+
+        // Keep the start-of-swing targets independent of hotbar changes and other tools' buffers.
+        pendingShovelCells = cells;
+        TriggerToolRipple(matchedDb, originCell, cells, swingDirection, null, RipplePatternMode.RadialExpand);
     }
 
     private bool CanSickle(Vector3Int cell)
@@ -753,7 +750,29 @@ public class FarmInputController : MonoBehaviour
         if (groundTileMap == null || groundTileMap.GetTile(cell) == null) return false;
         if (PlaceableNetworkBridge.IsStructureAtCell(cell)) return false;
         if (IsWaterCell(cell)) return false;
+        // [MP-HOOK] BF-17: rocks, bushes and trees (scene-placed or generated decor) must be cleared before tilling.
+        if (HasObstacleAtCell(groundTileMap.GetCellCenterWorld(cell))) return false;
         return true;
+    }
+
+    // [MP-HOOK] BF-17: an unbroken Rock, an uncut Bush or a solid Tree collider covers the cell center.
+    private static bool HasObstacleAtCell(Vector3 cellCenter)
+    {
+        Collider2D[] hits = Physics2D.OverlapPointAll(cellCenter);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D col = hits[i];
+            if (col == null) continue;
+
+            Rock rock = col.GetComponentInParent<Rock>();
+            if (rock != null && !rock.IsBroken) return true;
+
+            Bush bush = col.GetComponentInParent<Bush>();
+            if (bush != null && !bush.IsCut) return true;
+
+            if (!col.isTrigger && col.GetComponentInParent<Tree>() != null) return true;
+        }
+        return false;
     }
 
     private bool TryGetOriginAndDirection(out Vector3Int originCell, out Vector2 swingDirection)
@@ -1226,7 +1245,8 @@ public class FarmInputController : MonoBehaviour
             }
         }
 
-        if (matchedRocks.Count > 0)
+        // [MP-HOOK] A chest under the cursor takes priority over rocks in the tool footprint.
+        if (matchedRocks.Count > 0 && !PlaceableNetworkBridge.IsPlacedChestAtCell(originCell))
         {
             ItemData pickaxeItem = hotbarController != null && hotbarController.SelectedSlot != null && !hotbarController.SelectedSlot.IsEmpty()
                 ? hotbarController.SelectedSlot.ItemData
@@ -1359,16 +1379,34 @@ public class FarmInputController : MonoBehaviour
         return distance != Vector3Int.zero && Mathf.Abs(distance.x) <= 1 && Mathf.Abs(distance.y) <= 1;
     }
 
-    internal void OnShovelAnimationComplete()
+    internal void CancelShovelSwing()
     {
-        if (!CanProcessLocalInput()) return;
+        pendingShovelCells = null;
+    }
+
+    internal bool OnShovelAnimationComplete(PlayerMovement swingOwner)
+    {
+        List<Vector3Int> cells = pendingShovelCells;
+        CancelShovelSwing();
+        if (cells == null || !isActiveAndEnabled || LocalAreaTransition.IsInArea ||
+            !CanProcessLocalInput() || swingOwner != playerMovement) return false;
+
         // [MP-HOOK] Route soil clearing to server in multiplayer.
-        if (TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge))
+        bool useNetworkSoil = TryUseNetworkSoilBridge(out SoilManagerNetworkBridge bridge);
+        foreach (Vector3Int cell in cells)
         {
-            bridge?.RequestClearSoil(targetCellShovel);
-            return;
+            if (!CanShovel(cell)) continue;
+
+            if (useNetworkSoil)
+            {
+                bridge?.RequestClearSoil(cell);
+            }
+            else
+            {
+                SoilManager.Instance.ClearSoil(cell);
+            }
         }
-        SoilManager.Instance.ClearSoil(targetCellShovel);
+        return true;
     }
 
     // [MP-HOOK] Returns true when multiplayer is active; resolves SoilManagerNetworkBridge or logs a clear warning if missing/unspawned.
