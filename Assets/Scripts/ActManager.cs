@@ -16,7 +16,8 @@ public class ActManager : MonoBehaviour
     public static event Action OnNewQuestAvailable;
     public bool hasLoaded = false;
     public CurrentActData currentData => currentActData;
-    bool isReady = false;   
+    bool isReady = false;
+    public static event Action OnQuestCompleted;
     //TODO: [SerializeField] private Vector2 position;
     private void Awake()
     {
@@ -89,7 +90,7 @@ public class ActManager : MonoBehaviour
     {
         foreach(QuestProgressData progress in currentActData.currentQuest)
         {
-            if(progress.status == QuestProgressData.QuestStatus.InProgress && !progress.hasNotifiedUI)
+            if(progress.status == QuestProgressData.QuestStatus.InProgress)
             {
                 OnNewQuestAvailable?.Invoke();
                 break;
@@ -106,22 +107,16 @@ public class ActManager : MonoBehaviour
         return null;
     }
 
-    public List<QuestData> TakeNewQuests()
+    public List<QuestData> GetActiveQuests()
     {
-        List<QuestData> newQuests = new List<QuestData>();
-        foreach(QuestProgressData progess in currentActData.currentQuest)
+        List<QuestData> quests = new List<QuestData>();
+        foreach (QuestProgressData progress in currentActData.currentQuest)
         {
-            if(progess.status == QuestProgressData.QuestStatus.InProgress && !progess.hasNotifiedUI)
-            {
-                QuestData quest = GetQuestData(progess.questId);
-                if (quest != null)
-                {
-                    newQuests.Add(quest);
-                    progess.hasNotifiedUI = true;
-                }
-            }
+            if (progress.status != QuestProgressData.QuestStatus.InProgress) continue;
+            QuestData quest = GetQuestData(progress.questId);
+            if (quest != null) quests.Add(quest);
         }
-        return newQuests;
+        return quests;
     }
 
     public QuestProgressData.QuestStatus GetQuestStatus(QuestData quest)
@@ -145,6 +140,7 @@ public class ActManager : MonoBehaviour
 
     public void Action(QuestType type, string targetId = "")
     {
+        bool completed = false;
         foreach(QuestProgressData progress in currentActData.currentQuest)
         {
             if(progress.status == QuestProgressData.QuestStatus.InProgress)
@@ -158,12 +154,14 @@ public class ActManager : MonoBehaviour
                     {
                         progress.amount = currentQuest.amountRequired;
                         progress.status = QuestProgressData.QuestStatus.Completed;
+                        completed = true;
                         GiveReward(currentQuest);
                         TriggerQuests(TriggerType.QuestCompleted, currentQuest.questId);
                     }
                 }
             }
         }
+        if (completed) OnQuestCompleted?.Invoke();
         CheckActCompletion();
     }
 

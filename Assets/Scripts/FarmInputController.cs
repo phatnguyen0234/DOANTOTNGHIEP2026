@@ -194,7 +194,10 @@ public class FarmInputController : MonoBehaviour
         }
         if (!showSeedHighlight && !showPlaceableHighlight) ClearInputHighlight();
         if (!canReadInput || playerMovement.isUsingShovel) return;
-
+        if(Input.GetMouseButtonDown(1) && !isPointerOverUI && !isBagOpen && CurrentTool != FarmTool.fishingRod)
+        {
+            if (TryHarvestAtMouse()) return;
+        }
         if (CurrentTool == FarmTool.fishingRod || (FishingController.Instance != null && FishingController.Instance.IsFishing))
         {
             HandleFishingInput(isPointerOverUI, isBagOpen);
@@ -496,9 +499,6 @@ public class FarmInputController : MonoBehaviour
             case FarmTool.Water:
                 Water();
                 break;
-            case FarmTool.Harvest:
-                Harvest();
-                break;
             case FarmTool.Axe:
                 Axe();
                 break;
@@ -513,10 +513,6 @@ public class FarmInputController : MonoBehaviour
                 break;
             case FarmTool.Fertilizer:
                 Fertilizer();
-                break;
-            case FarmTool.None:
-                // Nếu tay không hoặc vật phẩm không phải công cụ canh tác, cho phép click thu hoạch cây chín
-                TryHarvestAtMouse();
                 break;
         }
     }
