@@ -52,8 +52,22 @@ public class MineEntrance : MonoBehaviour, IInteractable
 
     public bool CanInteract(GameObject interactor)
     {
-        if (isEntering || interactor == null) return false;
-        return Vector2.Distance(interactor.transform.position, transform.position) <= maxInteractDistance;
+        if (isEntering || interactor == null)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsClickFrame)
+                MineDoorTrace.Record($"ENTRANCE_GATE entering={isEntering} missingInteractor={interactor == null}");
+#endif
+            return false;
+        }
+
+        float distance = Vector2.Distance(interactor.transform.position, transform.position);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (MineDoorTrace.IsClickFrame)
+            MineDoorTrace.Record($"ENTRANCE_RANGE distance={distance:F3} limit={maxInteractDistance:F3} " +
+                $"accepted={distance <= maxInteractDistance}");
+#endif
+        return distance <= maxInteractDistance;
     }
 
     public void Interact(GameObject interactor)
@@ -66,6 +80,9 @@ public class MineEntrance : MonoBehaviour, IInteractable
         if (BlitzyUI.UIManager.Instance != null &&
             Resources.Load<GameObject>($"Prefabs/UI/Screens/{BlitzyUI.ScreenIds.MineEntrance.defaultPrefabName}") != null)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing) MineDoorTrace.Record("ENTRANCE_REQUEST MineEntranceScreen");
+#endif
             BlitzyUI.Screen.Data data = new BlitzyUI.Screen.Data();
             data.Add("entrance", this);
             if (floorDatabase != null)
@@ -76,6 +93,9 @@ public class MineEntrance : MonoBehaviour, IInteractable
             return;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (MineDoorTrace.IsCapturing) MineDoorTrace.Record("ENTRANCE_FALLBACK missingManagerOrPrefab");
+#endif
         EnterMine(defaultStartFloor);
     }
 
@@ -116,7 +136,12 @@ public class MineEntrance : MonoBehaviour, IInteractable
     // [MP-HOOK] BF-11: same warning as AreaSwitch when the session cannot change scenes.
     private bool IsSceneChangeBlocked()
     {
-        if (NetworkSceneTransition.CanLoadScene(out string blockedReason)) return false;
+        bool canLoad = NetworkSceneTransition.CanLoadScene(out string blockedReason);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (MineDoorTrace.IsCapturing)
+            MineDoorTrace.Record($"ENTRANCE_SCENE_GATE accepted={canLoad} reason={blockedReason ?? "-"}");
+#endif
+        if (canLoad) return false;
 
         Vector3 feedbackPos = PlayerMovement.instance != null ? PlayerMovement.instance.transform.position : transform.position;
         RanchFeedback.Text(feedbackPos + new Vector3(0f, 0.6f, 0f), "Chưa vào được khi đang chơi nhiều người", RanchFeedback.Warn);

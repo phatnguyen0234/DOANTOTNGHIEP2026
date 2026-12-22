@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1638754164732125061}
   - component: {fileID: 5536920940653615429}
   - component: {fileID: 2305226782583606022}
+  - component: {fileID: 3852249330454620273}
   m_Layer: 0
   m_Name: Samuel
   m_TagString: Untagged
@@ -133,7 +134,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.875, y: 2.125}
+    oldSize: {x: 1.1538461, y: 1.3076923}
     newSize: {x: 1.1875, y: 1.4375}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -191,3 +192,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Npc
   dialogueData: {fileID: 11400000, guid: 9d235979242fd10468a5052085a260b7, type: 2}
   interactKey: 101
+--- !u!95 &3852249330454620273
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7156050380990402215}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3dc55303cfd804e44aca4ab4a4acee6a, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

@@ -56,9 +56,9 @@ namespace BlitzyUI
                     _instance = FindAnyObjectByType<UIManager>(FindObjectsInactive.Include);
                     if (_instance == null)
                     {
+                        // The fallback belongs to the current scene so it cannot replace the next scene's authored manager.
                         GameObject go = new GameObject("UIManager_Blitzy");
                         _instance = go.AddComponent<UIManager>();
-                        DontDestroyOnLoad(go);
                     }
                 }
                 return _instance;
@@ -104,6 +104,22 @@ namespace BlitzyUI
         public Vector2 ReferenceResolution => _rootCanvasScalar != null ? _rootCanvasScalar.referenceResolution : new Vector2(1600, 900);
         public bool HasActiveScreens => _stack != null && _stack.Count > 0;
         public int ActiveScreenCount => _stack != null ? _stack.Count : 0;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal static string MineDoorTraceState()
+        {
+            // Read the existing manager without invoking the singleton's creation path.
+            if (_instance == null) return "manager=missing";
+            var queue = _instance._queue;
+            Canvas canvas = _instance.rootCanvas;
+            Screen top = _instance.GetTopScreen();
+            string canvasName = canvas != null ? canvas.name : ReferenceEquals(canvas, null) ? "missing" : "destroyed";
+            return $"managerActive={_instance.isActiveAndEnabled} state={_instance._state} " +
+                $"queue={queue?.Count ?? 0} next={(queue?.Count > 0 ? queue.Peek().ToString() : "-")} " +
+                $"stack={_instance.ActiveScreenCount} top={(top != null ? top.id : null)} " +
+                $"rootCanvas={canvasName} rootActive={canvas != null && canvas.isActiveAndEnabled}";
+        }
+#endif
 
         private enum State
         {
@@ -284,14 +300,14 @@ namespace BlitzyUI
 
             if (rootCanvas == null)
             {
-                // Ưu tiên tìm kiếm Canvas chính của Scene (bỏ qua ScreenFader, HUD và UIManager_RootCanvas)
+                // A fade overlay can be a root Canvas even when ScreenFader is on its parent.
                 var allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 foreach (var c in allCanvases)
                 {
-                    if (c.isRootCanvas &&
+                    if (c.gameObject.scene == gameObject.scene && c.isRootCanvas &&
                         c.gameObject.name != "UIManager_RootCanvas" &&
                         c.gameObject.name != "MineHUDCanvas" &&
-                        c.GetComponent<ScreenFader>() == null &&
+                        c.GetComponentInParent<ScreenFader>(true) == null &&
                         c.gameObject.activeInHierarchy)
                     {
                         if (c.gameObject.layer == 5 || c.transform.childCount > 1)
@@ -328,6 +344,10 @@ namespace BlitzyUI
         /// </summary>
         public void QueuePush(Screen.Id id, Screen.Data data = null, string prefabName = null, PushedDelegate callback = null)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"PUSH_REQUEST id={id} caller={MineDoorTrace.Caller()} {MineDoorTraceState()}");
+#endif
             if (id == null)
             {
                 Debug.LogError("[UIManager] Cannot push null Screen.Id!");
@@ -338,6 +358,10 @@ namespace BlitzyUI
 
             if (GetScreen(id) != null)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (MineDoorTrace.IsCapturing)
+                    MineDoorTrace.Record($"PUSH_REJECT alreadyInStack id={id}");
+#endif
                 Debug.LogWarning(string.Format("[UIManager] Screen {0} already exists in the stack. Ignoring push request.", id));
                 return;
             }
@@ -351,6 +375,10 @@ namespace BlitzyUI
             };
 
             _queue.Enqueue(push);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"PUSH_ENQUEUE id={id} prefab={prefab} {MineDoorTraceState()}");
+#endif
 
             if (CanExecuteNextQueueItem())
                 ExecuteNextQueueItem();
@@ -361,6 +389,11 @@ namespace BlitzyUI
         /// </summary>
         public void QueuePopTo(Screen.Id id, bool include = false, PoppedDelegate callback = null)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"POP_TO_REQUEST id={id} include={include} " +
+                    $"caller={MineDoorTrace.Caller()} {MineDoorTraceState()}");
+#endif
             bool found = false;
 
             for (int i = 0; i < _stack.Count; i++)
@@ -395,6 +428,10 @@ namespace BlitzyUI
             if (!found)
                 Debug.LogWarning(string.Format("[UIManager] {0} was not in the stack.", id));
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"POP_TO_RESULT id={id} found={found} {MineDoorTraceState()}");
+#endif
             if (CanExecuteNextQueueItem())
                 ExecuteNextQueueItem();
         }
@@ -404,6 +441,10 @@ namespace BlitzyUI
         /// </summary>
         public void QueuePop(PoppedDelegate callback = null)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"POP_REQUEST caller={MineDoorTrace.Caller()} {MineDoorTraceState()}");
+#endif
             Screen topScreen = GetTopScreen();
             if (topScreen == null)
                 return;
@@ -415,6 +456,10 @@ namespace BlitzyUI
             };
 
             _queue.Enqueue(pop);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"POP_ENQUEUE id={topScreen.id} {MineDoorTraceState()}");
+#endif
 
             if (CanExecuteNextQueueItem())
                 ExecuteNextQueueItem();
@@ -459,6 +504,10 @@ namespace BlitzyUI
             canvasGroup.alpha = visible ? 1.0f : 0.0f;
             canvasGroup.interactable = visible;
             canvasGroup.blocksRaycasts = visible;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"ROOT_VISIBILITY alpha={canvasGroup.alpha} caller={MineDoorTrace.Caller()} {MineDoorTraceState()}");
+#endif
         }
 
         private bool CanExecuteNextQueueItem()
@@ -468,6 +517,9 @@ namespace BlitzyUI
 
         private void ExecuteNextQueueItem()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing) MineDoorTrace.Record($"DEQUEUE {MineDoorTraceState()}");
+#endif
             EnsureRootCanvas();
             QueuedScreen queued = _queue.Dequeue();
 
@@ -541,6 +593,9 @@ namespace BlitzyUI
 
                         if (prefabGo == null)
                         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                            if (MineDoorTrace.IsCapturing) MineDoorTrace.Record($"PUSH_FAILED missingPrefab path={path}");
+#endif
                             Debug.LogError(string.Format("[UIManager] Failed to load Screen prefab at path: 'Resources/{0}'", path));
                             _state = State.Ready;
                             if (CanExecuteNextQueueItem()) ExecuteNextQueueItem();
@@ -571,6 +626,9 @@ namespace BlitzyUI
 
                         if (screenInstance == null)
                         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                            if (MineDoorTrace.IsCapturing) MineDoorTrace.Record($"PUSH_FAILED missingScreenComponent path={path}");
+#endif
                             Debug.LogError(string.Format("[UIManager] Prefab at 'Resources/{0}' does not contain any component inheriting from BlitzyUI.Screen!", path));
                             Destroy(screenGo);
                             _state = State.Ready;
@@ -603,6 +661,9 @@ namespace BlitzyUI
                 // Start deadlock watchdog timer
                 StartWatchdog(screenInstance, State.Push);
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (MineDoorTrace.IsCapturing) MineDoorTrace.Open(screenInstance);
+#endif
                 screenInstance.OnPush(queuedPush.data);
 
                 if (_queue.Count == 0)
@@ -611,6 +672,10 @@ namespace BlitzyUI
                 }
 
                 OnScreenPushedEvent?.Invoke(screenInstance);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (MineDoorTrace.IsCapturing)
+                    MineDoorTrace.Record($"SCREEN_ACTIVE_BROADCAST source={screenInstance.id} active=true {MineDoorTraceState()}");
+#endif
                 OnAnyScreenActiveChanged?.Invoke(true);
             }
             else if (queued is QueuedScreenPop queuedPop)
@@ -619,6 +684,10 @@ namespace BlitzyUI
 
                 if (screenToPop == null || screenToPop.id != queued.id)
                 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    if (MineDoorTrace.IsCapturing)
+                        MineDoorTrace.Record($"POP_REJECT topMismatch id={queued.id} {MineDoorTraceState()}");
+#endif
                     Debug.LogWarning(string.Format("[UIManager] Top screen {0} does not match queued pop {1}", screenToPop != null ? screenToPop.id.ToString() : "null", queued.id));
                     _state = State.Ready;
                     if (CanExecuteNextQueueItem()) ExecuteNextQueueItem();
@@ -643,11 +712,19 @@ namespace BlitzyUI
                 // Start deadlock watchdog timer
                 StartWatchdog(screenToPop, State.Pop);
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (MineDoorTrace.IsCapturing)
+                    MineDoorTrace.Record($"POP_BEGIN id={screenToPop.id} {MineDoorTraceState()}");
+#endif
                 screenToPop.OnPop();
 
                 OnScreenPoppedEvent?.Invoke(screenToPop.id);
                 if (_stack.Count == 0)
                 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    if (MineDoorTrace.IsCapturing)
+                        MineDoorTrace.Record($"SCREEN_ACTIVE_BROADCAST source={screenToPop.id} active=false {MineDoorTraceState()}");
+#endif
                     OnAnyScreenActiveChanged?.Invoke(false);
                 }
             }
@@ -707,6 +784,10 @@ namespace BlitzyUI
 
             if (_state == expectedState)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (MineDoorTrace.IsCapturing)
+                    MineDoorTrace.Record($"WATCHDOG id={targetScreen.id} expected={expectedState} {MineDoorTraceState()}");
+#endif
                 Debug.LogError(string.Format("[UIManager] <color=red>WATCHDOG TIMEOUT:</color> Screen '{0}' did not complete {1} in {2}s! Forcing State to Ready to prevent UI deadlock.", targetScreen.id, expectedState, watchdogTimeoutDuration));
 
                 if (expectedState == State.Push)
@@ -729,6 +810,13 @@ namespace BlitzyUI
             }
 
             _state = State.Ready;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+            {
+                MineDoorTrace.Record($"PUSH_FINISHED id={screen?.id} {MineDoorTraceState()}");
+                MineDoorTrace.PushFinished(screen);
+            }
+#endif
 
             if (_activePushCallback != null)
             {
@@ -771,6 +859,10 @@ namespace BlitzyUI
             }
 
             _state = State.Ready;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"POP_FINISHED id={screen?.id} {MineDoorTraceState()}");
+#endif
 
             if (_activePopCallback != null)
             {

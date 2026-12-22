@@ -29,6 +29,9 @@ public class MinimapUI : MonoBehaviour
     private readonly Dictionary<Transform, RectTransform> _icons = new Dictionary<Transform, RectTransform>();
     private readonly List<Transform> _removeBuffer = new List<Transform>();
 
+    // [MP-HOOK] Expose the standalone world map to local gameplay input guards.
+    internal bool IsWorldMapOpen => worldMapPanel != null && worldMapPanel.activeInHierarchy;
+
     private Bounds _mapBounds;
     private bool _hasMapBounds;
 

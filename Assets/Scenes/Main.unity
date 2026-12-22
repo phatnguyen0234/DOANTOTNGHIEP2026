@@ -57688,7 +57688,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: m_text
-      value: "\xD4ng H\xF9ng - Trang Tr\u1EA1i Ch\u0103n Nu\xF4i"
+      value: "\xD4ng C\u01B0\u1EDDng - Trang Tr\u1EA1i Ch\u0103n Nu\xF4i"
       objectReference: {fileID: 0}
     - target: {fileID: 4584146659690808062, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: m_fontSize
@@ -57700,7 +57700,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: npcName
-      value: "\xD4ng H\xF9ng - Trang Tr\u1EA1i Ch\u0103n Nu\xF4i"
+      value: "\xD4ng C\u01B0\u1EDDng - Trang Tr\u1EA1i Ch\u0103n Nu\xF4i"
       objectReference: {fileID: 0}
     - target: {fileID: 7543017158705959713, guid: fc8e9faedf2415a49b0e354cb7059307, type: 3}
       propertyPath: itemsPerRotation
@@ -91313,7 +91313,7 @@ Transform:
   m_GameObject: {fileID: 430960067}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.1, y: 4.78, z: 0}
+  m_LocalPosition: {x: -12.34, y: 2.33, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -99903,7 +99903,7 @@ Transform:
   m_GameObject: {fileID: 477956724}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.52, y: 1.89, z: 0}
+  m_LocalPosition: {x: 6.09, y: -8.09, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -120608,7 +120608,7 @@ Transform:
   m_GameObject: {fileID: 617947605}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.93, y: 5.01, z: 0}
+  m_LocalPosition: {x: -4.16, y: 1.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -538438,7 +538438,7 @@ Transform:
   m_GameObject: {fileID: 1006503009}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -12.82, y: 1.8456984, z: 0}
+  m_LocalPosition: {x: -22.37, y: -22.23, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -549060,6 +549060,7 @@ MonoBehaviour:
       currentHour: 0
       currentDay: 0
       currentSeason: 0
+      totalDaysElapsed: 0
     farmData:
       farmId: 
       playerId: 
@@ -777422,11 +777423,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fdcc5f3c0c9f6be4ebe2b3809dea8aac, type: 2}
   - {fileID: 11400000, guid: 20f8786469b1cb6408ea3074a2748f17, type: 2}
   - {fileID: 11400000, guid: 38aa9a437da84b84bb42985acb4a9eaf, type: 2}
+  - {fileID: 11400000, guid: c0d733b5a0221f040a6ffae1077bb1b9, type: 2}
+  - {fileID: 11400000, guid: cb9b79fbdf9a2ac44bb3dd47d05fa9b6, type: 2}
+  - {fileID: 11400000, guid: 202541109f49dbd498504d99b245ac20, type: 2}
   - {fileID: 11400000, guid: 654e89531e67fb340acbf573e963967c, type: 2}
   - {fileID: 11400000, guid: 1e8d763787093a047ac745f1a892a8fa, type: 2}
   - {fileID: 11400000, guid: a25850ea2b23c214a83fc9c3cdf432b9, type: 2}
   - {fileID: 11400000, guid: b07d24320ccf1a548a8e96e82989b11e, type: 2}
   - {fileID: 11400000, guid: 86680d5a720be9140b0bf2ca3b9f794a, type: 2}
+  - {fileID: 11400000, guid: 1e140ac1cf57c274a80b2ba87d47255d, type: 2}
+  - {fileID: 11400000, guid: b30ec0d5189150a4d95570a1e783adc5, type: 2}
+  - {fileID: 11400000, guid: 58374ef082aa5bf42b7a19893c0c840e, type: 2}
   - {fileID: 11400000, guid: 3fcf7aa82a70a154d9ad8d930c2cfd49, type: 2}
   - {fileID: 11400000, guid: 3e1514c920a67104bb59981c4ab55e18, type: 2}
   - {fileID: 11400000, guid: f19b3ba42d84ab24ab75187a3b419ecf, type: 2}
@@ -777434,6 +777441,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f0679a78c681560458d0aa2f063e08e8, type: 2}
   - {fileID: 11400000, guid: 1947663d85fbe4b4ab97cb0d6d7964c9, type: 2}
   - {fileID: 11400000, guid: 2daf2c98715a7924b9f6cb8e989ebc2f, type: 2}
+  - {fileID: 11400000, guid: ab880c9e23832b74e8b78bfe13c055c2, type: 2}
   - {fileID: 11400000, guid: e31f904ed2085db4d942e650177a74d5, type: 2}
   - {fileID: 11400000, guid: f6c4e800ab57b004c9716fc48e0f8f37, type: 2}
   - {fileID: 11400000, guid: dc922f949d660ed4cb586301a8052981, type: 2}
@@ -777441,8 +777449,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ba06411f0e5751c48ab4aca372f4e079, type: 2}
   - {fileID: 11400000, guid: c092052344b5199418c2768bed31e610, type: 2}
   - {fileID: 11400000, guid: 106096dffa042c74d9d84525b6c36bc7, type: 2}
+  - {fileID: 11400000, guid: 671ca0fdf03904240a7e544734b16ad7, type: 2}
+  - {fileID: 11400000, guid: af656566f99225442bf5042afe809d38, type: 2}
   - {fileID: 11400000, guid: 01a13375c57d1f54bb23d4cd68920fdb, type: 2}
   - {fileID: 11400000, guid: a26e3a5278e5bb0479ee3126a92196bb, type: 2}
+  - {fileID: 11400000, guid: b326325132b700b46a675f9956ac6389, type: 2}
   - {fileID: 11400000, guid: 1405f6187a01e9a45a789397647dcbfd, type: 2}
   - {fileID: 11400000, guid: 69bc8d3759d3ead46bbab5bcc5693b83, type: 2}
   - {fileID: 11400000, guid: 61d1b9b49de10fa4598c2a46b342376e, type: 2}
@@ -806875,6 +806886,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ea88e9d0e13bbff65299e8c83e0791e6, type: 2}
   - {fileID: 11400000, guid: e5ed3ffc9d3154851a50d257baa6b586, type: 2}
   - {fileID: 11400000, guid: 77bcbd7fcbdaf3c720cc1722807f5d28, type: 2}
+  - {fileID: 11400000, guid: 61e52e43c444d51123a43e41a4c01902, type: 2}
   blueberrySeed: {fileID: 11400000, guid: 019eaa7e607a1774c8fc2f14f898e56e, type: 2}
   fertilizerList:
   - {fileID: 11400000, guid: 812adb310554750469f55953c6c896cb, type: 2}

@@ -1,0 +1,2922 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2868f756bbb47c2889458301f9000e6, type: 3}
+  m_Name: FoodConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FoodEffectDatabase
+  foods:
+  - item: {fileID: 11400000, guid: 61e52e43c444d51123a43e41a4c01902, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 45
+      stamina: 115
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 5
+      defense: 0
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 8
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 775f585bdff69995944a36da7329bc2e, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f6f32a30f8d61d1ee01d9f65f53a8842, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 115
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 10
+      miningSpeed: 0
+      critChance: 6
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 5fab3b5c1ec069a2e1bc8677405e0293, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 8
+      stamina: 25
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 562d6f3e6a5ccf66a9a24e2dc33e4dc9, type: 2}
+    durationSeconds: 240
+    instant:
+      health: 65
+      stamina: 160
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 7
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 18
+      staminaCostReduction: 18
+  - item: {fileID: 11400000, guid: ccb8191615df87da2295344ef99dbfe1, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 45
+      stamina: 130
+    flat:
+      maxHealth: 25
+      maxStamina: 55
+      attack: 0
+      defense: 5
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8a1af8ef6bd58987dda836b234bbf13f, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 55
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 1
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 7
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d56a9babd7d92371ec1c31bada9df82e, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 15
+      stamina: 50
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: ae3638750ae881e04e5e843ac551072a, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 30
+      stamina: 90
+    flat:
+      maxHealth: 15
+      maxStamina: 0
+      attack: 0
+      defense: 3
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 0d8e97618e9bc857974855fc30e076f0, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 80
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.4
+    percent:
+      moveSpeed: 6
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 327bfe291e09ac5c21d2a10835381a9f, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 75
+    flat:
+      maxHealth: 0
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 6
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 7e8f54147d1fdad8fa73d774392b8dc5, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 30
+      stamina: 90
+    flat:
+      maxHealth: 15
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 4645c7305b70cd04748cfaeb286e820b, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 70
+    flat:
+      maxHealth: 0
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 6
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d3c4797d4344e36de51d9ceae9616ce1, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 80
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.5
+    percent:
+      moveSpeed: 8
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: c84534b28c69ea80697fba647a2cc514, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 65
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.4
+    percent:
+      moveSpeed: 6
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: ad6f143138d0419fb8b3e89403f24a39, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 60
+    flat:
+      maxHealth: 0
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 8
+  - item: {fileID: 11400000, guid: b54a097fe85d7a0205eddc8cef440b40, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 22
+      stamina: 70
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: bfdae12759ebf14cbfd0778ee5376e76, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 12
+      stamina: 45
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: fa7dccf1fd0556df8c2c920aa7981539, type: 2}
+    durationSeconds: 210
+    instant:
+      health: 55
+      stamina: 160
+    flat:
+      maxHealth: 30
+      maxStamina: 65
+      attack: 0
+      defense: 6
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 68b164dcd3a94d53a9fad2b1ae05f557, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 115
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.6
+    percent:
+      moveSpeed: 10
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 487b5f7ed09eafb4b02cb005f7389e46, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 40
+      stamina: 150
+    flat:
+      maxHealth: 0
+      maxStamina: 55
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 12
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 23776c6719ea86a2abe3a8d8382b80e5, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 65
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 6
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 60a781ffe96c3c51b3c99ec7d9e0c99b, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 80
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 6
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 216b2215b9428261fc7a39878f9a24e0, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 20
+      stamina: 110
+    flat:
+      maxHealth: 0
+      maxStamina: 45
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 10
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: ebcd83c2deb14df04e8ba2abe46d3291, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 85
+    flat:
+      maxHealth: 15
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 964883dacf54ebbaad04e6e5c4ad743f, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 75ae547e6f48cbb72488f16ff8787d8b, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 15
+      stamina: 50
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 5
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: dce9c909d4aeb3dc0ddfe57ed9bd2f4a, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 15
+      stamina: 50
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 5
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8f8097df0bd53e083d21d359005d15ba, type: 2}
+    durationSeconds: 210
+    instant:
+      health: 40
+      stamina: 165
+    flat:
+      maxHealth: 25
+      maxStamina: 65
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 13
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 3dec82e7d61793d93200b0d871bbccb9, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 30
+      stamina: 130
+    flat:
+      maxHealth: 0
+      maxStamina: 45
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 10
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8b27ab85255f73e261a113d401b9df21, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 95
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 8
+      miningSpeed: 0
+      critChance: 5
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: c9be2241f782843b627084ff8384939c, type: 2}
+    durationSeconds: 240
+    instant:
+      health: 45
+      stamina: 185
+    flat:
+      maxHealth: 30
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 1
+    percent:
+      moveSpeed: 15
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 9f9ac8901381fa170154ae141f2470bc, type: 2}
+    durationSeconds: 240
+    instant:
+      health: 65
+      stamina: 175
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 7
+      defense: 7
+      miningPower: 3
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 16
+      critChance: 10
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: acbf29c3417e590163a80956d63a9c88, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 0
+      stamina: 70
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 8
+      attackSpeed: 8
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 7b75f59f5d26eb4fb6466b75c69a80ff, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 40
+      stamina: 120
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.75
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 14
+  - item: {fileID: 11400000, guid: 6fc71c4d94e2318d285808fdebec1b54, type: 2}
+    durationSeconds: 300
+    instant:
+      health: 95
+      stamina: 250
+    flat:
+      maxHealth: 50
+      maxStamina: 100
+      attack: 10
+      defense: 10
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 10
+      knockbackResistance: 0
+      staminaCostReduction: 20
+  - item: {fileID: 11400000, guid: 55fb00d5d04866088bdcd23415cf8307, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 30
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: c5e403dfd77254abb3a4d7eb7f3653b1, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 15
+      stamina: 55
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: c7f7428f276d5c5a5ebdfdda23305bd4, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 50
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: ca0cd96cbe0e81a05fe633a0f6b62a13, type: 2}
+    durationSeconds: 210
+    instant:
+      health: 55
+      stamina: 155
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 6
+      miningPower: 3
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 18
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 5dfcd0edd3024fbf3a2ae4f9c3aafc7e, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 35
+      stamina: 90
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.5
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 6
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 923b46c340605c31834d14efab248c96, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 10
+      stamina: 40
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 0047989b0d06699bf97c53e3328b8c1b, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 30
+      stamina: 95
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 3
+      defense: 3
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 1185715db7da3978e70a246c329cb9d1, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 80
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 3
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 10
+  - item: {fileID: 11400000, guid: ae6358cb1ea99aacd0375304947c8a9a, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 85
+    flat:
+      maxHealth: 0
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 8
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8b8f881abeb3cf709550a7b83271a095, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 3ac3aff4b39aa179b118a2edc22adeb9, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: b9f148d2502f5ebbdd4e7fd37fa76a19, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 120
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 10
+      miningSpeed: 0
+      critChance: 6
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 6a96368d92f1d4396a269b35f0fa4f37, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d91240aece30d2434713723310f5c81b, type: 2}
+    durationSeconds: 240
+    instant:
+      health: 60
+      stamina: 170
+    flat:
+      maxHealth: 35
+      maxStamina: 0
+      attack: 7
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 11
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 21c6063b4d1f72f09645de6b3217b471, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 1a30295a526c02785401724eda4ec918, type: 2}
+    durationSeconds: 210
+    instant:
+      health: 50
+      stamina: 135
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 6
+      miningPower: 3
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 14
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: ffcb3b9d07f25220cd29e8c688fd1760, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 0
+      stamina: 45
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 6
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 6
+  - item: {fileID: 11400000, guid: 94d1fb4775cd6fc4b65bf393efe45f8e, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 20
+      stamina: 65
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 2
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 23d82d1cf907356ec68d183def289d03, type: 2}
+    durationSeconds: 210
+    instant:
+      health: 55
+      stamina: 160
+    flat:
+      maxHealth: 30
+      maxStamina: 0
+      attack: 6
+      defense: 0
+      miningPower: 3
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 14
+      critChance: 9
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f399ede9ed6c72b28079812588aca32a, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 40
+      stamina: 110
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 4
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 10
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 29f48ce11796ae4a3d1507c150d8932b, type: 2}
+    durationSeconds: 240
+    instant:
+      health: 60
+      stamina: 165
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 8
+      defense: 0
+      miningPower: 3
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 14
+      miningSpeed: 0
+      critChance: 11
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 16982e917a1c2658a62e27875317eb9d, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 95528c9bc93c92c9990cc149c160ce84, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 20
+      stamina: 75
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 2
+      defense: 2
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 2e224733ccf7160ed42b203d5119a8fb, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 35
+      stamina: 105
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 4
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 10
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f26290056917cedd463c705c01f72427, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 18
+      stamina: 55
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 93d498460f6f9e714845d9ed09cdaf8b, type: 2}
+    durationSeconds: 240
+    instant:
+      health: 60
+      stamina: 175
+    flat:
+      maxHealth: 35
+      maxStamina: 75
+      attack: 0
+      defense: 7
+      miningPower: 3
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 16
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: a1c3183ad81cece6e9b4a9d3d64f3741, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 30
+      stamina: 100
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 4
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 12
+      staminaCostReduction: 12
+  - item: {fileID: 11400000, guid: 1c1b3cb944d0e3d0403d36c1845b0723, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 20
+      stamina: 100
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 10
+      attackSpeed: 10
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 676a7eefab8e5175f322bad179b3adef, type: 2}
+    durationSeconds: 270
+    instant:
+      health: 80
+      stamina: 210
+    flat:
+      maxHealth: 45
+      maxStamina: 90
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 1.25
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 20
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 2a938b4641c31026691c669581d93419, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 16
+      stamina: 55
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: a5b4b72db77da8b0cb4f49f897351cf2, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 10
+      stamina: 35
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 6
+  - item: {fileID: 11400000, guid: 1825ee36e7fb0eed2542a03cc64141ae, type: 2}
+    durationSeconds: 240
+    instant:
+      health: 65
+      stamina: 180
+    flat:
+      maxHealth: 40
+      maxStamina: 0
+      attack: 8
+      defense: 7
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 16
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: b853c39668342096a742bc73d79d3740, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 85
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 3
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 8
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 7a31ab3e06d323b843fbbf6da26687b6, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 85
+    flat:
+      maxHealth: 15
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d776202844f64124448238e0ee04b415, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 10
+      stamina: 35
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 5377f8c35854e5a188ad13fc3d3fc30b, type: 2}
+    durationSeconds: 210
+    instant:
+      health: 40
+      stamina: 160
+    flat:
+      maxHealth: 25
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 14
+      miningSpeed: 0
+      critChance: 9
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 3f8c662909f0757b32472648da897bf9, type: 2}
+    durationSeconds: 270
+    instant:
+      health: 65
+      stamina: 215
+    flat:
+      maxHealth: 0
+      maxStamina: 80
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 1
+    percent:
+      moveSpeed: 15
+      attackSpeed: 18
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: da3b4ec9ce977e235e0558c802ab4f86, type: 2}
+    durationSeconds: 270
+    instant:
+      health: 85
+      stamina: 200
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 10
+      defense: 8
+      miningPower: 3
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 16
+      critChance: 12
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 1072a72875ed889675991addec1f6e63, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 0
+      stamina: 45
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 5
+  - item: {fileID: 11400000, guid: a727758ab77874d53a763d171128c94f, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 15
+      stamina: 55
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 5
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 4e4706148f63d3a083ca603d9bebf7fd, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 80
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 8
+      miningSpeed: 0
+      critChance: 5
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: bf515ce1cb9cb67f2802f8b98dd139b7, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 90
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 8
+      miningSpeed: 0
+      critChance: 5
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: b6e2b046eae2d6d68e3d36dc1a839a26, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 65
+    flat:
+      maxHealth: 0
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 8
+  - item: {fileID: 11400000, guid: e7e0c24d166568d3963abbb83cb888fb, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 95322b2a22ba8c37fcf0cccae4130b23, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 100
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: a4fe106adb0dbcc352755a43db6728e7, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 1306c8af6ee0656128d171da6a8d355f, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 75
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 6
+      attackSpeed: 6
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 6735d46483978ddafe2a1f1e9911c9af, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 65
+    flat:
+      maxHealth: 0
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 8
+  - item: {fileID: 11400000, guid: 964257ef550be8b0c093f6d46480065d, type: 2}
+    durationSeconds: 210
+    instant:
+      health: 50
+      stamina: 140
+    flat:
+      maxHealth: 30
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 14
+      critChance: 0
+      knockbackResistance: 15
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: e64a8b68199a5c7aaa57bdf78be29b11, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 40
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 27b85cf781f8ec3e921a7cb651b08b68, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 30
+      stamina: 90
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 4
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 10
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: b6058240ecc8a7c98d728be49bcce792, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 85
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.5
+    percent:
+      moveSpeed: 8
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8a6554281e8e50391ab75da1205ec0f5, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 115
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.6
+    percent:
+      moveSpeed: 10
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 2bfbb61509e96427225a5c1d7b999b71, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 28ee59e7b87f1e10a480d7ad7045017d, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 60
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: b6cc33c739283aad9c97ce4a819f3d6a, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d976318fd16b4269e66d3ba74889da40, type: 2}
+    durationSeconds: 270
+    instant:
+      health: 70
+      stamina: 210
+    flat:
+      maxHealth: 0
+      maxStamina: 85
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 16
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 22
+  - item: {fileID: 11400000, guid: f5404108114a9c546c8d8849bb8a156d, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 6cbbdcc48862dd5e288863d8c65b48b6, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 20
+      stamina: 70
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 2
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 126e2cf7e721bffd94c7907071b9bc66, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d754610b840635b48a4265221439e4b0, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: dfe929b7de0e139aa6e2f2c5a48f9ed2, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 01d126ff43b315d967361b81e38bd66f, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 20
+      stamina: 50
+    flat:
+      maxHealth: 10
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 5f28c6b9bf850e5d9863e412e1ed9f2a, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 55
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 2
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: a8fa7aa8013cc9cb98949a2b108fa22b, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 40
+      stamina: 120
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 5
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 14
+      staminaCostReduction: 14
+  - item: {fileID: 11400000, guid: 8001f7eb5344ce300461d334038479e7, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: e1d78143741ba1e36f85e6ccc7d19e58, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 30
+      stamina: 100
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 4
+      defense: 4
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 12
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 3828d21fb7550f42877e2e8c49f45776, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 70
+    flat:
+      maxHealth: 0
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: b17251df4bcb0c052c5fba3a72db8ac5, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 85
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 4
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 8
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 5
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f2fee5aad60614e325cd8edc93c7a10c, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 55
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 2
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 8
+  - item: {fileID: 11400000, guid: 6bdd5f04629a30a5fdebd298fe7ceffe, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 110
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 10
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 12
+  - item: {fileID: 11400000, guid: be09e93b614a65089555140caa5b30b5, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 45
+      stamina: 135
+    flat:
+      maxHealth: 25
+      maxStamina: 55
+      attack: 0
+      defense: 5
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: a93dfe19f2cda7a4e4a33a0918ea2bf8, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 60
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 72878c59a2d707ebae26f0f7a144eb2e, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 10
+      stamina: 65
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 6
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 1ae98df0bd2d59de24fc4c113e32dcb9, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 30
+      stamina: 100
+    flat:
+      maxHealth: 20
+      maxStamina: 0
+      attack: 0
+      defense: 4
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 12
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f1bb2acddbc4cb50c9727a3b41e63b2c, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 35
+      stamina: 140
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 12
+      miningSpeed: 0
+      critChance: 8
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 3845155010ee33542acf46cb7e0cce57, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 35
+      stamina: 110
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 4
+      defense: 4
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 12
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f4f6e747272485060f6ee059d6ed84a7, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 85
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 3
+      defense: 3
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d14c56976bd70f21f469dc57d2c6b63d, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 20
+      stamina: 65
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 2
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8055974be645ac27fb52ad611bd415bd, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 45
+      stamina: 135
+    flat:
+      maxHealth: 25
+      maxStamina: 55
+      attack: 0
+      defense: 5
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: df3a007b3b067fc6284925eaf52f7b82, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 95
+    flat:
+      maxHealth: 0
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 8
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: d3425f666ab31fa813f35dbd43aefd8f, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 45
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 90c54eed1862b4f59e9e64d0ca035f37, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 15
+      stamina: 40
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.3
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 5
+  - item: {fileID: 11400000, guid: 9f1d29f9193a1f82c9266061a3630c22, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f2771f819cdbb9c437c642fa35eca90c, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 20
+      stamina: 75
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 2
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 4
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 243a2f3fc2087476da9d1c18ff4b7589, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 40
+      stamina: 110
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 5
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 8
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: f55e7f2bd6f17d590472f78592f98340, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 7693998b30663ea417e186705dd04657, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 40
+      stamina: 110
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 5
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 8
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 46dbf2bc71247ddc82c46771268a58e4, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 30
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 124bbffcc71c29e29523739d434de3eb, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: a756e9c6be8527b8275634820fab54ac, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 90
+    flat:
+      maxHealth: 0
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 10
+  - item: {fileID: 11400000, guid: aac0468e7a21f26cee78b1e52ff2b12f, type: 2}
+    durationSeconds: 60
+    instant:
+      health: 20
+      stamina: 45
+    flat:
+      maxHealth: 10
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 198089641c8d7ec14d5e916aeeb2151c, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 85
+    flat:
+      maxHealth: 15
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: c4331146403893918dca41cb1c2c9d7f, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 20
+      attackSpeed: 15
+      miningSpeed: 15
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8b958c71c15a172c696c6a7852f4a599, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 115
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 10
+      attackSpeed: 10
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 618e370ad84137155b9f5dd7972e986e, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 30
+      stamina: 105
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 5
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 12
+      miningSpeed: 0
+      critChance: 7
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 5c9b5144c6e41ff808b46851ef465c78, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 0
+      stamina: 120
+    flat:
+      maxHealth: 0
+      maxStamina: 40
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 15
+  - item: {fileID: 11400000, guid: ce69205c883d5ed72d69fd1f44d305db, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 40
+      stamina: 125
+    flat:
+      maxHealth: 20
+      maxStamina: 0
+      attack: 0
+      defense: 4
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 12
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 9505f02b25d508ebf79437ef262c4819, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 10
+      stamina: 35
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 177fc953246edf8065406d6afee5d10a, type: 2}
+    durationSeconds: 270
+    instant:
+      health: 75
+      stamina: 220
+    flat:
+      maxHealth: 0
+      maxStamina: 90
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 18
+      attackSpeed: 18
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 20
+  - item: {fileID: 11400000, guid: ffb8a8273d095f526b30c1f4c6577789, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 90
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 3
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 5
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 222b82f2925e0d480b6f8f69030dcf6a, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: ef9e64c46a32b085706752fc2bc6bd10, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 15
+      stamina: 75
+    flat:
+      maxHealth: 0
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 8
+  - item: {fileID: 11400000, guid: b999a4a6b302d8e83758cecd75f5a618, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 115
+    flat:
+      maxHealth: 0
+      maxStamina: 45
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 10
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: b4f2fe2456841d7aadf3f6ef11c56511, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 115
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 10
+      miningSpeed: 0
+      critChance: 6
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8c2541eacc1e34cbccb79cc7aac9e17c, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 25
+      stamina: 110
+    flat:
+      maxHealth: 0
+      maxStamina: 45
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 10
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 549d01a2bc7351ec7c346dd0ce4af1a4, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 20
+      stamina: 70
+    flat:
+      maxHealth: 10
+      maxStamina: 25
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 2f3fe3f5ab18528fe598ce60463a9cf7, type: 2}
+    durationSeconds: 90
+    instant:
+      health: 20
+      stamina: 75
+    flat:
+      maxHealth: 10
+      maxStamina: 0
+      attack: 0
+      defense: 2
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 59373a8ecb87c8754a018bfa2c5bc573, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 35
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 0238086f981913c5eed7bfcd14bfae14, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 40
+      stamina: 110
+    flat:
+      maxHealth: 20
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.6
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 3aed1a18e5d513be2821c2764dcaa281, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 50
+      stamina: 130
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 5
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 8
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 8f6b6730c4aa9430e3ab615f589d2a1c, type: 2}
+    durationSeconds: 150
+    instant:
+      health: 35
+      stamina: 100
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 4
+      miningPower: 2
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 6
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 838f696b8cad1139b613b8839867e843, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 20
+      stamina: 90
+    flat:
+      maxHealth: 0
+      maxStamina: 35
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 8
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 20f5cda59da62aea1e9100471f2d0084, type: 2}
+    durationSeconds: 120
+    instant:
+      health: 25
+      stamina: 75
+    flat:
+      maxHealth: 15
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.5
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 3f7ecbf244034595c2673b9c3906acaf, type: 2}
+    durationSeconds: 180
+    instant:
+      health: 40
+      stamina: 120
+    flat:
+      maxHealth: 25
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0.75
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: 4cb9a2c6848d28ebb7619dfdabe9b9be, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 0
+      stamina: 0
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0
+  - item: {fileID: 11400000, guid: ebbb5d54f6c9a8271e09e7dd8d3e709e, type: 2}
+    durationSeconds: 0
+    instant:
+      health: 15
+      stamina: 40
+    flat:
+      maxHealth: 0
+      maxStamina: 0
+      attack: 0
+      defense: 0
+      miningPower: 0
+      pickupRadius: 0
+    percent:
+      moveSpeed: 0
+      attackSpeed: 0
+      miningSpeed: 0
+      critChance: 0
+      knockbackResistance: 0
+      staminaCostReduction: 0

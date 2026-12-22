@@ -74,31 +74,40 @@ public class InventoryNetworkBridge : NetworkBehaviour
     [Header("Component References")]
     [SerializeField] private Inventory _localInventory;
     [SerializeField] private HotbarController _hotbarController;
+    private HotbarController _boundHotbar;
 
     private NetworkList<NetworkInventorySlotData> _slots = new NetworkList<NetworkInventorySlotData>();
     private NetworkVariable<int> _selectedHotbarSlot = new NetworkVariable<int>(
         0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    private NetworkVariable<int> _serverRevision = new NetworkVariable<int>(
+        0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private bool _isApplyingNetworkSync = false;
+    private int _localSnapshotRevision;
+    private int _acceptedOwnerSnapshotRevision;
+    private readonly int[] _localSlotQualities = new int[MaxSupportedCapacity];
 
     public int Capacity => _capacity;
     public int HotbarSize => _hotbarSize;
     public NetworkList<NetworkInventorySlotData> Slots => _slots;
     public int SelectedHotbarSlot => _selectedHotbarSlot.Value;
     public Inventory LocalInventory => _localInventory;
-    public HotbarController HotbarController => _hotbarController;
+    public HotbarController HotbarController => IsOwner && _boundHotbar != null && _boundHotbar.isActiveAndEnabled
+        ? _boundHotbar
+        : null;
     public bool IsLocalInventoryBound => IsSpawned && IsOwner && _isBound;
-
-    private void Awake()
-    {
-        _slots.OnListChanged += OnSlotsChanged;
-        _selectedHotbarSlot.OnValueChanged += OnSelectedHotbarSlotChanged;
-    }
 
     public override void OnNetworkSpawn()
     {
+        _slots.OnListChanged += OnSlotsChanged;
+        _selectedHotbarSlot.OnValueChanged += OnSelectedHotbarSlotChanged;
+
         if (IsServer)
         {
+            _serverRevision.Value = 0;
+            _acceptedOwnerSnapshotRevision = 0;
+            _localSnapshotRevision = 0;
+            Array.Clear(_localSlotQualities, 0, _localSlotQualities.Length);
             ResizeServerSlots(_capacity);
         }
 
@@ -110,23 +119,45 @@ public class InventoryNetworkBridge : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsSpawned || !IsOwner) return;
+        if (!IsSpawned || !IsOwner || HotbarController != null) return;
 
-        if (!_isBound)
+        // A Single scene load keeps the player and inventory but replaces the scene hotbar.
+        if (!ReferenceEquals(_boundHotbar, null))
         {
-            _bindTimer -= Time.unscaledDeltaTime;
-            if (_bindTimer <= 0f)
-            {
-                _bindTimer = BindInterval;
-                TryBindLocalSystems();
-            }
+            UnbindHotbar();
+            _bindTimer = 0f;
         }
+
+        _bindTimer -= Time.unscaledDeltaTime;
+        if (_bindTimer > 0f) return;
+        _bindTimer = BindInterval;
+        TryBindLocalSystems();
     }
 
     private void TryBindLocalSystems()
     {
-        if (_isBound || !IsOwner) return;
+        HotbarController hotbar = FindActiveHotbar();
+        if (hotbar == null || (!_isBound && !TryBindLocalInventory())) return;
 
+        _boundHotbar = hotbar;
+        hotbar.SetInventoryReference(_localInventory);
+        hotbar.OnSelectedSlotChanged += OnLocalHotbarSlotChanged;
+        PushSelectedHotbarSlotToServer();
+    }
+
+    private HotbarController FindActiveHotbar()
+    {
+        if (_hotbarController != null && _hotbarController.isActiveAndEnabled) return _hotbarController;
+
+        foreach (HotbarController hotbar in FindObjectsByType<HotbarController>(FindObjectsSortMode.None))
+        {
+            if (hotbar.isActiveAndEnabled) return hotbar;
+        }
+        return null;
+    }
+
+    private bool TryBindLocalInventory()
+    {
         bool isNetListening = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
 
         Inventory inventory = null;
@@ -148,52 +179,40 @@ public class InventoryNetworkBridge : NetworkBehaviour
             }
         }
 
-        HotbarController hotbar = _hotbarController != null
-            ? _hotbarController
-            : FindFirstObjectByType<HotbarController>();
+        if (inventory == null || !SetInventoryCapacity(inventory.Capacity)) return false;
 
-        if (inventory != null && hotbar != null)
-        {
-            if (!SetInventoryCapacity(inventory.Capacity))
-            {
-                return;
-            }
-
-            _localInventory = inventory;
-            _hotbarController = hotbar;
-            _hotbarController.SetInventoryReference(_localInventory);
-
-            _localInventory.OnInventoryChanged -= OnLocalInventoryChanged;
-            _localInventory.OnInventoryChanged += OnLocalInventoryChanged;
-            _hotbarController.OnSelectedSlotChanged -= OnLocalHotbarSlotChanged;
-            _hotbarController.OnSelectedSlotChanged += OnLocalHotbarSlotChanged;
-
-            PushFullInventoryToServer();
-            PushSelectedHotbarSlotToServer();
-
-            _isBound = true;
-            Debug.Log($"[InventoryNetworkBridge] Bound to local Inventory & HotbarController for client {OwnerClientId}");
-        }
+        _localInventory = inventory;
+        _localInventory.OnInventoryChanged += OnLocalInventoryChanged;
+        _isBound = true;
+        PushFullInventoryToServer();
+        Debug.Log($"[InventoryNetworkBridge] Bound to local Inventory for client {OwnerClientId}");
+        return true;
     }
 
     public override void OnNetworkDespawn()
     {
         _slots.OnListChanged -= OnSlotsChanged;
         _selectedHotbarSlot.OnValueChanged -= OnSelectedHotbarSlotChanged;
+        UnbindLocalSystems();
+    }
 
-        if (IsOwner)
-        {
-            if (_localInventory != null)
-            {
-                _localInventory.OnInventoryChanged -= OnLocalInventoryChanged;
-            }
-            if (_hotbarController != null)
-            {
-                _hotbarController.OnSelectedSlotChanged -= OnLocalHotbarSlotChanged;
-            }
-        }
+    public override void OnLostOwnership() => UnbindLocalSystems();
 
+    private void UnbindLocalSystems()
+    {
+        UnbindHotbar();
+        if (_isBound && !ReferenceEquals(_localInventory, null))
+            _localInventory.OnInventoryChanged -= OnLocalInventoryChanged;
         _isBound = false;
+        _bindTimer = 0f;
+    }
+
+    private void UnbindHotbar()
+    {
+        // The managed event can still hold the bridge after Unity destroys the controller.
+        if (!ReferenceEquals(_boundHotbar, null))
+            _boundHotbar.OnSelectedSlotChanged -= OnLocalHotbarSlotChanged;
+        _boundHotbar = null;
     }
 
     // ==================== NETWORK EVENT HANDLERS ====================
@@ -209,6 +228,7 @@ public class InventoryNetworkBridge : NetworkBehaviour
             {
                 var netSlot = _slots[i];
                 var localSlot = _localInventory.GetSlot(i);
+                _localSlotQualities[i] = netSlot.quality;
                 if (localSlot == null) continue;
 
                 if (netSlot.IsEmpty)
@@ -244,23 +264,24 @@ public class InventoryNetworkBridge : NetworkBehaviour
 
     private void OnSelectedHotbarSlotChanged(int previous, int current)
     {
-        if (!IsOwner || _isApplyingNetworkSync || _hotbarController == null) return;
+        HotbarController hotbar = HotbarController;
+        if (_isApplyingNetworkSync || hotbar == null) return;
 
         _isApplyingNetworkSync = true;
         try
         {
-            if (current >= 0 && current < _hotbarController.GetEffectiveHotbarSize())
+            if (current >= 0 && current < hotbar.GetEffectiveHotbarSize())
             {
-                _hotbarController.SelectSlot(current);
+                hotbar.SelectSlot(current);
             }
+
+            // Refresh local UI without treating a selection change as an inventory mutation.
+            _localInventory.NotifyInventoryChanged();
         }
         finally
         {
             _isApplyingNetworkSync = false;
         }
-
-        // [MP-HOOK] Notify HotbarUI and InventoryUI after applying network slot updates.
-        _localInventory.NotifyInventoryChanged();
     }
 
     // ==================== LOCAL EVENT HANDLERS (Owner only) ====================
@@ -291,68 +312,90 @@ public class InventoryNetworkBridge : NetworkBehaviour
                 return;
             }
 
-            // [MP-HOOK] Guard against _slots.OnListChanged firing mid-loop and clearing local slots 1..N-1.
-            _isApplyingNetworkSync = true;
-            try
-            {
-                for (int i = 0; i < _capacity; i++)
-                {
-                    var localSlot = _localInventory.GetSlot(i);
-                    if (localSlot != null && !localSlot.IsEmpty() && localSlot.ItemData != null)
-                    {
-                        _slots[i] = new NetworkInventorySlotData(localSlot.ItemData.ItemID, localSlot.Amount);
-                    }
-                    else
-                    {
-                        _slots[i] = new NetworkInventorySlotData();
-                    }
-                }
-            }
-            finally
-            {
-                _isApplyingNetworkSync = false;
-            }
+            NetworkInventorySlotData[] payload = BuildLocalSnapshot();
+            int ownerRevision = ++_localSnapshotRevision;
+            _acceptedOwnerSnapshotRevision = ownerRevision;
+            ApplyFullSnapshotServer(payload);
+            BumpServerRevision();
         }
         else
         {
-            NetworkInventorySlotData[] payload = new NetworkInventorySlotData[_capacity];
+            NetworkInventorySlotData[] payload = BuildLocalSnapshot();
+            int ownerRevision = ++_localSnapshotRevision;
+            SyncFullInventoryServerRpc(payload, ownerRevision, _serverRevision.Value);
+        }
+    }
+
+    private NetworkInventorySlotData[] BuildLocalSnapshot()
+    {
+        NetworkInventorySlotData[] payload = new NetworkInventorySlotData[_capacity];
+        for (int i = 0; i < _capacity; i++)
+        {
+            var localSlot = _localInventory.GetSlot(i);
+            if (localSlot != null && !localSlot.IsEmpty() && localSlot.ItemData != null)
+            {
+                payload[i] = new NetworkInventorySlotData(
+                    localSlot.ItemData.ItemID,
+                    localSlot.Amount,
+                    _localSlotQualities[i]);
+            }
+            else
+            {
+                payload[i] = new NetworkInventorySlotData();
+            }
+        }
+        return payload;
+    }
+
+    private void ApplyFullSnapshotServer(NetworkInventorySlotData[] fullSlots)
+    {
+        if (fullSlots == null || fullSlots.Length != _capacity || _slots.Count != _capacity) return;
+
+        // [MP-HOOK] Guard against _slots.OnListChanged firing mid-loop and clearing local slots 1..N-1.
+        _isApplyingNetworkSync = true;
+        try
+        {
             for (int i = 0; i < _capacity; i++)
             {
-                var localSlot = _localInventory.GetSlot(i);
-                if (localSlot != null && !localSlot.IsEmpty() && localSlot.ItemData != null)
-                {
-                    payload[i] = new NetworkInventorySlotData(localSlot.ItemData.ItemID, localSlot.Amount);
-                }
-                else
-                {
-                    payload[i] = new NetworkInventorySlotData();
-                }
+                _localSlotQualities[i] = fullSlots[i].quality;
+                _slots[i] = fullSlots[i];
             }
-            SyncFullInventoryServerRpc(payload);
         }
+        finally
+        {
+            _isApplyingNetworkSync = false;
+        }
+    }
+
+    private void BumpServerRevision()
+    {
+        if (!IsServer) return;
+        _serverRevision.Value++;
     }
 
     private void PushSelectedHotbarSlotToServer()
     {
-        if (!IsOwner || _hotbarController == null) return;
-        _selectedHotbarSlot.Value = _hotbarController.SelectedSlotIndex;
+        HotbarController hotbar = HotbarController;
+        if (hotbar != null && hotbar.SelectedSlotIndex >= 0)
+            _selectedHotbarSlot.Value = hotbar.SelectedSlotIndex;
     }
 
     // ==================== SERVER RPCS ====================
 
     [ServerRpc(RequireOwnership = true)]
-    public void SyncFullInventoryServerRpc(NetworkInventorySlotData[] fullSlots, ServerRpcParams rpcParams = default)
+    public void SyncFullInventoryServerRpc(
+        NetworkInventorySlotData[] fullSlots,
+        int ownerRevision,
+        int baseServerRevision,
+        ServerRpcParams rpcParams = default)
     {
         if (!rpcParams.Receive.SenderClientId.Equals(OwnerClientId)) return;
-        if (fullSlots == null || fullSlots.Length < 1 || fullSlots.Length > MaxSupportedCapacity) return;
+        if (ownerRevision <= _acceptedOwnerSnapshotRevision || baseServerRevision != _serverRevision.Value) return;
+        if (fullSlots == null || fullSlots.Length != _capacity || _slots.Count != _capacity) return;
 
-        _capacity = fullSlots.Length;
-        ResizeServerSlots(_capacity);
-
-        for (int i = 0; i < _capacity; i++)
-        {
-            _slots[i] = fullSlots[i];
-        }
+        _acceptedOwnerSnapshotRevision = ownerRevision;
+        ApplyFullSnapshotServer(fullSlots);
+        BumpServerRevision();
     }
 
     [ServerRpc(RequireOwnership = true)]
@@ -390,7 +433,10 @@ public class InventoryNetworkBridge : NetworkBehaviour
         if (!added)
         {
             Debug.Log($"[InventoryNetworkBridge] Inventory full, could not add {itemId} x{amount}");
+            return;
         }
+
+        BumpServerRevision();
     }
 
     [ServerRpc(RequireOwnership = true)]
@@ -413,6 +459,11 @@ public class InventoryNetworkBridge : NetworkBehaviour
                 remaining -= canRemove;
             }
         }
+
+        if (remaining < amount)
+        {
+            BumpServerRevision();
+        }
     }
 
     [ServerRpc(RequireOwnership = true)]
@@ -427,10 +478,12 @@ public class InventoryNetworkBridge : NetworkBehaviour
 
         if (fromSlot.IsEmpty) return;
 
+        bool mutated = false;
         if (toSlot.IsEmpty)
         {
             _slots[toIndex] = fromSlot;
             _slots[fromIndex] = new NetworkInventorySlotData();
+            mutated = true;
         }
         else if (toSlot.itemId == fromSlot.itemId)
         {
@@ -447,11 +500,13 @@ public class InventoryNetworkBridge : NetworkBehaviour
                     _slots[fromIndex] = remaining <= 0
                         ? new NetworkInventorySlotData()
                         : new NetworkInventorySlotData(fromSlot.itemId, remaining, fromSlot.quality);
+                    mutated = true;
                 }
                 else
                 {
                     _slots[fromIndex] = toSlot;
                     _slots[toIndex] = fromSlot;
+                    mutated = true;
                 }
             }
         }
@@ -459,6 +514,12 @@ public class InventoryNetworkBridge : NetworkBehaviour
         {
             _slots[fromIndex] = toSlot;
             _slots[toIndex] = fromSlot;
+            mutated = true;
+        }
+
+        if (mutated)
+        {
+            BumpServerRevision();
         }
     }
 
@@ -578,7 +639,13 @@ public class InventoryNetworkBridge : NetworkBehaviour
             }
         }
 
-        return remaining == 0;
+        if (remaining == 0)
+        {
+            BumpServerRevision();
+            return true;
+        }
+
+        return false;
     }
 
     // Send discovery only for an accepted pickup. Slot snapshots also carry loads and moves.
@@ -648,7 +715,35 @@ public class InventoryNetworkBridge : NetworkBehaviour
             }
         }
 
-        return remaining == 0;
+        if (remaining == 0)
+        {
+            BumpServerRevision();
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Consumes one exact server-authoritative slot while preserving its quality.
+    /// </summary>
+    public bool TryConsumeSlotServer(int slotIndex, FixedString64Bytes itemId, int amount)
+    {
+        if (!IsServer || slotIndex < 0 || slotIndex >= _capacity ||
+            itemId.IsEmpty || amount <= 0 || _slots.Count != _capacity)
+        {
+            return false;
+        }
+
+        NetworkInventorySlotData slot = _slots[slotIndex];
+        if (slot.IsEmpty || slot.itemId != itemId || slot.count < amount) return false;
+
+        int remaining = slot.count - amount;
+        _slots[slotIndex] = remaining > 0
+            ? new NetworkInventorySlotData(slot.itemId, remaining, slot.quality)
+            : new NetworkInventorySlotData();
+        BumpServerRevision();
+        return true;
     }
 
     public bool HasItemLocally(FixedString64Bytes itemId, int amount)
@@ -657,6 +752,23 @@ public class InventoryNetworkBridge : NetworkBehaviour
         ItemData itemData = ItemDatabase.Instance?.GetItemById(itemId.ToString());
         if (itemData == null) return false;
         return _localInventory.HasItem(itemData, amount);
+    }
+
+    public bool HasItemServer(FixedString64Bytes itemId, int amount)
+    {
+        if (!IsServer || itemId.IsEmpty || amount <= 0 || _slots.Count != _capacity) return false;
+
+        int available = 0;
+        for (int i = 0; i < _capacity; i++)
+        {
+            NetworkInventorySlotData slot = _slots[i];
+            if (!slot.IsEmpty && slot.itemId == itemId)
+            {
+                available += slot.count;
+                if (available >= amount) return true;
+            }
+        }
+        return false;
     }
 
     public bool TryAddItemLocally(ItemData item, int amount)

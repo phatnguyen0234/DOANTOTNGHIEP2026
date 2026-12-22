@@ -76,6 +76,13 @@ public class ItemDropSpawner : MonoBehaviour
 
         // [MP-HOOK] BF-13: drops inside a local area (house / store / mine loaded on this machine only) stay local, on every machine.
         Scene localAreaScene = LocalAreaTransition.GetLocalAreaSceneAt(origin);
+        // [MP-HOOK] Play Solo loads Mine as a Single scene and uses its local WorldItem prefab.
+        if (!localAreaScene.IsValid() && NetworkSessionService.Instance != null && NetworkSessionService.Instance.IsSolo)
+        {
+            Scene activeScene = SceneManager.GetActiveScene();
+            if (activeScene.name == "Mine") localAreaScene = activeScene;
+        }
+
         bool isLocalAreaDrop = localAreaScene.IsValid();
 
         // [MP-HOOK] In multiplayer, only the Server may spawn drops.
@@ -100,38 +107,101 @@ public class ItemDropSpawner : MonoBehaviour
         if (isLocalAreaDrop)
         {
             // Unspawned copy: ItemCollector picks it up locally, and it is unloaded together with the area.
-            SceneManager.MoveGameObjectToScene(worldItemInstance.gameObject, localAreaScene);
+            if (worldItemInstance.gameObject.scene != localAreaScene)
+            {
+                SceneManager.MoveGameObjectToScene(worldItemInstance.gameObject, localAreaScene);
+            }
             return worldItemInstance;
         }
 
         // [MP-HOOK] Spawn as networked object if in multiplayer session
-        TrySpawnNetworked(worldItemInstance, item, amount, quality, landingPos);
+        if (!TrySpawnNetworked(worldItemInstance, item, amount, quality, landingPos))
+        {
+            if (worldItemInstance != null)
+            {
+                Destroy(worldItemInstance.gameObject);
+            }
+            return null;
+        }
 
         return worldItemInstance;
     }
 
     /// <summary>
-    /// Attempts to spawn the WorldItem as a networked object if NetworkManager is listening.
-    /// Falls back gracefully if the prefab doesn't have NetworkObject or if not in multiplayer.
+    /// Spawns an overflow/reward drop near the local player. On a non-server client outside local areas,
+    /// routes the request to the server via PlayerNetworkAvatar so both Host and Client see and can pick it up.
     /// </summary>
-    private void TrySpawnNetworked(WorldItem worldItem, ItemData item, int amount, CropQuality quality, Vector3 landingPos)
+    public bool TrySpawnLocalPlayerDrop(
+        ItemData item,
+        int amount,
+        Vector3 origin,
+        CropQuality quality = CropQuality.Normal,
+        System.Action<bool> onCompleted = null,
+        int transactionId = 0,
+        byte transactionKind = 0)
+    {
+        if (item == null || amount <= 0)
+        {
+            onCompleted?.Invoke(false);
+            return false;
+        }
+
+        Scene localAreaScene = LocalAreaTransition.GetLocalAreaSceneAt(origin);
+        bool isLocalAreaDrop = localAreaScene.IsValid();
+        bool isNetworked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+
+        if (isLocalAreaDrop || !isNetworked || NetworkManager.Singleton.IsServer)
+        {
+            bool ok = SpawnDrop(item, amount, origin, quality) != null;
+            onCompleted?.Invoke(ok);
+            return ok;
+        }
+
+        PlayerNetworkAvatar localAvatar = PlayerNetworkAvatar.LocalInstance;
+        if (localAvatar == null || !localAvatar.IsSpawned)
+        {
+            onCompleted?.Invoke(false);
+            return false;
+        }
+
+        return localAvatar.RequestSpawnOverflowDrop(
+            item,
+            amount,
+            origin,
+            quality,
+            onCompleted,
+            transactionId,
+            transactionKind);
+    }
+
+    /// <summary>
+    /// Attempts to spawn the WorldItem as a networked object if NetworkManager is listening.
+    /// Returns false if networked spawning failed or was invoked on a non-server peer.
+    /// </summary>
+    private bool TrySpawnNetworked(WorldItem worldItem, ItemData item, int amount, CropQuality quality, Vector3 landingPos)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
         {
-            return; // Offline/singleplayer - no network spawn needed
+            return true; // Offline/singleplayer - no network spawn needed
         }
 
-        if (worldItem == null) return;
+        if (worldItem == null) return false;
+
+        // Only server can spawn networked drops
+        if (!NetworkManager.Singleton.IsServer) return false;
 
         var networkObject = worldItem.GetComponent<NetworkObject>();
         if (networkObject == null)
         {
-            Debug.LogWarning("[ItemDropSpawner] WorldItem prefab missing NetworkObject - cannot spawn networked. Falling back to local-only.");
-            return;
+            Debug.LogWarning("[ItemDropSpawner] WorldItem prefab missing NetworkObject - cannot spawn networked.");
+            return false;
         }
 
-        // Only server can spawn
-        if (!NetworkManager.Singleton.IsServer) return;
+        if (!NetworkManager.Singleton.NetworkConfig.Prefabs.Contains(worldItemPrefab.gameObject))
+        {
+            Debug.LogWarning($"[ItemDropSpawner] '{worldItemPrefab.name}' is not registered in NetworkConfig.Prefabs.");
+            return false;
+        }
 
         // Initialize network data before spawning
         var netBehaviour = worldItem.GetComponent<WorldItemNetworkBehaviour>();
@@ -140,7 +210,17 @@ public class ItemDropSpawner : MonoBehaviour
             netBehaviour.InitializeServerData(item, amount, quality, landingPos);
         }
 
-        networkObject.Spawn(true); // true = destroy with scene
+        try
+        {
+            networkObject.Spawn(true); // true = destroy with scene
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning($"[ItemDropSpawner] Network spawn failed ({exception.GetType().Name}).");
+            return false;
+        }
+
+        return networkObject.IsSpawned;
     }
 
     public bool TrySpawnChestSpill(IReadOnlyList<NetworkInventorySlotData> stacks, Vector3 position)

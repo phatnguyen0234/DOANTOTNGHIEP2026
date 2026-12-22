@@ -25,6 +25,7 @@ public class ShippingSummaryUI : MonoBehaviour
     private void OnDisable()
     {
         ShippingSettlement.OnSettlementCalculated -= ShowSummary;
+        Hide();
     }
 
     private void ShowSummary(ShippingSummary summary)

@@ -105,7 +105,9 @@ public class TimeManager : MonoBehaviour
     private void Update()
     {
         // [MP-HOOK] The active server advances time. Clients display its snapshots.
-        if (NetworkSessionService.CanAdvanceWorldTime)
+        bool soloHouseSleep = LocalAreaTransition.IsInSoloHouse &&
+                              PlayerMovement.instance != null && PlayerMovement.instance.isSleeping;
+        if (NetworkSessionService.CanAdvanceWorldTime && !soloHouseSleep)
         {
             currentHour += Time.deltaTime * timeSpeed;
 
@@ -255,6 +257,20 @@ public class TimeManager : MonoBehaviour
         }
         // [SFX-HOOK] Play morning day-transition jingle after genuine sleep/day advance.
         SFXManager.Instance?.PlayLocal(SFXId.DayTransition);
+    }
+
+    public void RestoreSavedTime(GameTimeData data)
+    {
+        // Older saves recorded only the day of the month.
+        totalDaysElapsed = data.totalDaysElapsed > 0
+            ? data.totalDaysElapsed
+            : Mathf.Max(0, data.currentDay - startDay);
+        currentHour = data.currentHour;
+        RecalculateCalendarFromTotalDays(notifyChanges: false);
+        if (data.totalDaysElapsed == 0) currentSeason = data.currentSeason;
+        UpdateDateUI();
+        UpdateClockUI();
+        UpdateLighting();
     }
 
     // [MP-HOOK] Applies server-replicated time and day on remote clients.

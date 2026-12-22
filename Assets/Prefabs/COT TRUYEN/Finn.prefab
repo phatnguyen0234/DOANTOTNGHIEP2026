@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3849592486765983112}
   - component: {fileID: 6918682577368501869}
   - component: {fileID: 8070157089462834143}
+  - component: {fileID: 7002801379159075611}
   m_Layer: 0
   m_Name: Finn
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7326034899775742671, guid: d842c336b97185143a94b59f5796dcc8, type: 3}
+  m_Sprite: {fileID: 7975766514761671933, guid: 695ee5156bc27ab4d8264ca4fbb051a7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -133,7 +134,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.25, y: 1.4166666}
+    oldSize: {x: 0.86271065, y: 1.2375}
     newSize: {x: 0.9375, y: 1.3125}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -191,3 +192,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Npc
   dialogueData: {fileID: 11400000, guid: 02e8aeda8720d134aaac1fe5f520d778, type: 2}
   interactKey: 101
+--- !u!95 &7002801379159075611
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946165711392050478}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3001aaeaa009e0b448cb991dfa54f0dd, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

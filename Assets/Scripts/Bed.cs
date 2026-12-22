@@ -195,8 +195,8 @@ public class Bed : MonoBehaviour
             screenText.text = "Zzz...";
             yield return Fade(screenFade.alpha, 1f);
         }
-        ShippingSettlement.SettleDay();
-        yield return new WaitUntil (() => !ShippingSummaryUI.IsShowing);
+        // The host has already settled and saved the night before sending sleep completion.
+        yield return new WaitUntil(() => !ShippingSummaryUI.IsShowing);
         ActManager.instance.Action(QuestType.Sleep);
         yield return WakeUpRoutine(PlayerMovement.instance);
     }

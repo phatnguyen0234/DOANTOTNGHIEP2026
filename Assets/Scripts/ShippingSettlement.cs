@@ -13,8 +13,34 @@ public class ShippingSummary
 public static class ShippingSettlement 
 {
     public static event Action<ShippingSummary> OnSettlementCalculated;
+
+    internal static void RaiseSettlementCalculated(ShippingSummary summary)
+    {
+        if (summary != null)
+        {
+            OnSettlementCalculated?.Invoke(summary);
+        }
+    }
+
     public static void SettleDay()
     {
+        var network = Unity.Netcode.NetworkManager.Singleton;
+        if (network != null && network.IsListening)
+        {
+            var bridge = ShippingBinNetworkBridge.Instance != null
+                ? ShippingBinNetworkBridge.Instance
+                : UnityEngine.Object.FindFirstObjectByType<ShippingBinNetworkBridge>();
+            if (bridge != null && bridge.IsSpawned)
+            {
+                if (network.IsServer)
+                {
+                    bridge.ProcessEndOfDayShipments(notifySummary: true);
+                }
+                ShippingLedger.Clear();
+                return;
+            }
+        }
+
         List<ShippingEntry> entries = ShippingLedger.Capture();
         if(entries.Count == 0) return;
         ShippingSummary summary = new ShippingSummary();

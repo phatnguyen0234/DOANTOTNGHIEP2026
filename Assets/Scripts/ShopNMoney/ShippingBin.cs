@@ -74,39 +74,42 @@ public class ShippingBin : MonoBehaviour, IInteractable
         InventorySlot activeSlot = hotbar.SelectedSlot;
 
         // 2. Check if player is holding something
-        if (activeSlot != null && !activeSlot.IsEmpty())
+        if (activeSlot != null && !activeSlot.IsEmpty() && activeSlot.ItemData != null)
         {
             ItemData heldItem = activeSlot.ItemData;
 
             if (heldItem.CanSell)
             {
-                // Trừ 1 vật phẩm ngay tại ô hotbar đang cầm (không trừ nhầm ô khác cùng loại)
-                if (hotbar.ConsumeSelected(1) == 1)
+                bool shipWholeStack = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+                int amountToShip = shipWholeStack ? activeSlot.Amount : 1;
+                if (amountToShip <= 0) return;
+
+                // [MP-HOOK] In multiplayer, validate & deduct from the server-authoritative inventory slot before recording.
+                if (isNetworked && _networkBridge != null && _networkBridge.IsSpawned)
                 {
-                    ShippingLedger.Add(heldItem.ItemID, 1);
-                    // [MP-HOOK] Redirect deposit through server when networked
-                    if (Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening && _networkBridge != null && _networkBridge.IsSpawned)
-                    {
-                        _networkBridge.RequestDepositItem(heldItem.ItemID, 1);
-                        Debug.Log($"Tossed 1x {heldItem.ItemName} into the Shipping Bin.");
-                    }
+                    _networkBridge.RequestDepositFromSlot(hotbar.SelectedSlotIndex, heldItem.ItemID, amountToShip);
+                    return;
+                }
+
+                // Singleplayer / offline fallback: deduct from the exact selected slot.
+                int consumed = hotbar.ConsumeSelected(amountToShip);
+                if (consumed > 0)
+                {
+                    ShippingLedger.Add(heldItem.ItemID, consumed);
+                    if (pendingShipments.ContainsKey(heldItem))
+                        pendingShipments[heldItem] += consumed;
                     else
+                        pendingShipments.Add(heldItem, consumed);
+
+                    Debug.Log($"Tossed {consumed}x {heldItem.ItemName} into the Shipping Bin.");
+
+                    if (ActManager.instance != null)
                     {
-                        // Singleplayer / offline fallback
-                        if (pendingShipments.ContainsKey(heldItem))
-                            pendingShipments[heldItem] += 1;
-                        else
-                            pendingShipments.Add(heldItem, 1);
-
-
-                        Debug.Log($"Tossed 1x {heldItem.ItemName} into the Shipping Bin.");
+                        ActManager.instance.Action(QuestType.ShipItem);
                     }
-
-                    ActManager.instance.Action(QuestType.ShipItem);
 
                     // [SFX-HOOK] Play bin deposit sound after item is successfully deposited.
                     SFXManager.Instance?.PlayWorldNetworked(SFXId.BinDeposit, transform.position);
-
                 }
             }
             else
@@ -188,5 +191,6 @@ public class ShippingBin : MonoBehaviour, IInteractable
         }
         Debug.Log($"TOTAL DAILY INCOME: {dailyTotal}G");
         pendingShipments.Clear();
+        ShippingLedger.Clear();
     }
 }

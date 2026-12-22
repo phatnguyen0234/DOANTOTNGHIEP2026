@@ -12,6 +12,8 @@ using UnityEngine;
 [RequireComponent(typeof(ShippingBin))]
 public class ShippingBinNetworkBridge : NetworkBehaviour
 {
+    public static ShippingBinNetworkBridge Instance { get; private set; }
+
     [Header("References")]
     [Tooltip("Reference to the ShippingBin component on this GameObject (auto-resolved if empty).")]
     [SerializeField] private ShippingBin _shippingBin;
@@ -26,10 +28,26 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+
         if (_shippingBin == null)
         {
             _shippingBin = GetComponent<ShippingBin>();
         }
+    }
+
+    public override void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+        base.OnDestroy();
     }
 
     public override void OnNetworkSpawn()
@@ -57,6 +75,16 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
     }
 
     /// <summary>
+    /// Called by the local ShippingBin when the player tries to deposit items from a specific hotbar slot.
+    /// Server validates the slot, deducts the exact amount, preserves quality, and records the shipment.
+    /// </summary>
+    public void RequestDepositFromSlot(int slotIndex, FixedString64Bytes expectedItemId, int amount)
+    {
+        if (!IsSpawned || slotIndex < 0 || amount <= 0 || expectedItemId.IsEmpty) return;
+        DepositFromSlotServerRpc(slotIndex, expectedItemId, amount);
+    }
+
+    /// <summary>
     /// Called by the local ShippingBin when the player tries to deposit an item.
     /// Requests server validation and deposit.
     /// </summary>
@@ -64,6 +92,64 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
     {
         if (!IsSpawned) return;
         DepositItemServerRpc(itemId, amount, quality);
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void DepositFromSlotServerRpc(int slotIndex, FixedString64Bytes expectedItemId, int amount, ServerRpcParams rpcParams = default)
+    {
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+
+        if (slotIndex < 0 || amount <= 0 || expectedItemId.IsEmpty) return;
+        if (NetworkManager == null ||
+            !NetworkManager.ConnectedClients.TryGetValue(senderClientId, out var client) ||
+            client.PlayerObject == null)
+        {
+            return;
+        }
+
+        InventoryNetworkBridge invBridge =
+            client.PlayerObject.GetComponent<InventoryNetworkBridge>() ??
+            client.PlayerObject.GetComponentInChildren<InventoryNetworkBridge>();
+        if (invBridge == null || !invBridge.IsSpawned || slotIndex >= invBridge.Slots.Count) return;
+
+        NetworkInventorySlotData slot = invBridge.Slots[slotIndex];
+        if (slot.IsEmpty || slot.itemId != expectedItemId || slot.count < amount) return;
+
+        ItemData itemData = ItemDatabase.Instance?.GetItemById(slot.itemId.ToString());
+        if (itemData == null || !itemData.CanSell)
+        {
+            Debug.LogWarning($"[ShippingBinNetworkBridge] Cannot ship item '{slot.itemId}' - invalid or not sellable.");
+            return;
+        }
+
+        if (!invBridge.TryConsumeSlotServer(slotIndex, slot.itemId, amount)) return;
+
+        RecordPendingShipment(senderClientId, slot.itemId, amount, slot.quality);
+
+        ClientRpcParams targetRpcParams = new ClientRpcParams
+        {
+            Send = new ClientRpcSendParams
+            {
+                TargetClientIds = new[] { senderClientId }
+            }
+        };
+        ConfirmDepositClientRpc(slot.itemId, amount, targetRpcParams);
+    }
+
+    [ClientRpc]
+    private void ConfirmDepositClientRpc(FixedString64Bytes itemId, int amount, ClientRpcParams clientRpcParams = default)
+    {
+        if (ActManager.instance != null)
+        {
+            ActManager.instance.Action(QuestType.ShipItem);
+        }
+
+        Vector3 binPos = _shippingBin != null ? _shippingBin.transform.position : transform.position;
+        SFXManager.Instance?.PlayWorldNetworked(SFXId.BinDeposit, binPos);
+
+        ItemData itemData = ItemDatabase.Instance?.GetItemById(itemId.ToString());
+        string displayName = itemData != null ? itemData.ItemName : itemId.ToString();
+        Debug.Log($"Tossed {amount}x {displayName} into the Shipping Bin.");
     }
 
     /// <summary>
@@ -83,35 +169,43 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
             return;
         }
 
-        // Ensure list exists for this client
-        if (!_pendingShipmentsByClient.TryGetValue(senderClientId, out var list))
+        RecordPendingShipment(senderClientId, itemId, amount, quality);
+    }
+
+    private void RecordPendingShipment(ulong clientId, FixedString64Bytes itemId, int amount, int quality)
+    {
+        if (!_pendingShipmentsByClient.TryGetValue(clientId, out var list))
         {
             list = new List<NetworkInventorySlotData>();
-            _pendingShipmentsByClient[senderClientId] = list;
+            _pendingShipmentsByClient[clientId] = list;
         }
 
-        // Check if item already exists in shipments (merge stacks)
+        // Shipping bin stores total daily quantity per (itemId, quality) without MaxStack truncation.
         int existingIndex = list.FindIndex(s => s.itemId == itemId && s.quality == quality);
         if (existingIndex >= 0)
         {
             var existing = list[existingIndex];
-            int maxStack = itemData.MaxStack;
-            int newAmount = Mathf.Min(existing.count + amount, maxStack);
+            long totalCount = (long)existing.count + amount;
+            int newAmount = totalCount > int.MaxValue ? int.MaxValue : (int)totalCount;
             list[existingIndex] = new NetworkInventorySlotData(itemId, newAmount, quality);
         }
         else
         {
-            int clampedAmount = Mathf.Min(amount, itemData.MaxStack);
-            list.Add(new NetworkInventorySlotData(itemId, clampedAmount, quality));
+            list.Add(new NetworkInventorySlotData(itemId, amount, quality));
         }
 
-        Debug.Log($"[ShippingBinNetworkBridge] Client {senderClientId} deposited {itemId} x{amount} (Quality: {quality})");
+        Debug.Log($"[ShippingBinNetworkBridge] Client {clientId} deposited {itemId} x{amount} (Quality: {quality})");
     }
 
     /// <summary>
-    /// Called by TimeManager (server only) at end of day to process all pending shipments and award gold.
+    /// Called by TimeManager / ShippingSettlement or quick-sell (P) on server to process all pending shipments.
     /// </summary>
     public void ProcessEndOfDayShipments()
+    {
+        ProcessEndOfDayShipments(notifySummary: false);
+    }
+
+    public void ProcessEndOfDayShipments(bool notifySummary)
     {
         if (!IsServer) return;
 
@@ -122,7 +216,7 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
 
             if (shipments.Count == 0) continue;
 
-            int dailyTotal = 0;
+            ShippingSummary summary = new ShippingSummary();
             Debug.Log($"--- END OF DAY SHIPPING SUMMARY for Client {clientId} ---");
 
             foreach (var shipment in shipments)
@@ -133,20 +227,75 @@ public class ShippingBinNetworkBridge : NetworkBehaviour
                 if (itemData == null) continue;
 
                 int revenue = itemData.SellPrice * shipment.count;
-                dailyTotal += revenue;
+
+                switch (itemData.ItemType)
+                {
+                    case ItemType.Crop:
+                        summary.farming += revenue;
+                        break;
+                    case ItemType.AnimalProduct:
+                        summary.ranch += revenue;
+                        break;
+                    case ItemType.Resource:
+                    case ItemType.Material:
+                        summary.mining += revenue;
+                        break;
+                    default:
+                        summary.other += revenue;
+                        break;
+                }
+
+                summary.total += revenue;
                 Debug.Log($"- Sold {shipment.count}x {itemData.ItemName} (Quality: {shipment.quality}): +{revenue}G");
             }
 
-            if (dailyTotal > 0)
+            if (summary.total > 0)
             {
-                // Award gold via PlayerMoney ServerRpc (authoritative)
-                AwardGoldToClient(clientId, dailyTotal);
-                Debug.Log($"TOTAL DAILY INCOME for Client {clientId}: {dailyTotal}G");
+                AwardGoldToClient(clientId, summary.total);
+                Debug.Log($"TOTAL DAILY INCOME for Client {clientId}: {summary.total}G");
+            }
+
+            if (notifySummary)
+            {
+                ClientRpcParams targetRpcParams = new ClientRpcParams
+                {
+                    Send = new ClientRpcSendParams
+                    {
+                        TargetClientIds = new[] { clientId }
+                    }
+                };
+                NotifySettlementSummaryClientRpc(
+                    summary.farming,
+                    summary.ranch,
+                    summary.mining,
+                    summary.other,
+                    summary.total,
+                    targetRpcParams);
             }
         }
 
-        // Clear all shipments after processing
+        // Clear all shipments after processing so subsequent deposits start fresh and sleep won't double-pay.
         _pendingShipmentsByClient.Clear();
+        ShippingLedger.Clear();
+    }
+
+    [ClientRpc]
+    private void NotifySettlementSummaryClientRpc(
+        int farming,
+        int ranch,
+        int mining,
+        int other,
+        int total,
+        ClientRpcParams clientRpcParams = default)
+    {
+        ShippingSettlement.RaiseSettlementCalculated(new ShippingSummary
+        {
+            farming = farming,
+            ranch = ranch,
+            mining = mining,
+            other = other,
+            total = total
+        });
     }
 
     /// <summary>

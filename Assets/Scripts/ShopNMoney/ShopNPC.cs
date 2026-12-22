@@ -1,5 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TMPro;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -121,6 +122,10 @@ public class ShopNPC : MonoBehaviour
                 ShopNetworkBridge.Instance.TryGetShopRotation(NpcName, out int syncedSeed, out Season syncedSeason, out int syncedDays))
             {
                 ApplyNetworkRotation(syncedSeed, syncedSeason, syncedDays);
+            }
+            else
+            {
+                ShopNetworkBridge.Instance?.ApplyStocksToNpc(this);
             }
         }
         else
@@ -256,6 +261,12 @@ public class ShopNPC : MonoBehaviour
     {
         currentSeason = newSeason;
         BuildSeasonalStock(newSeason);
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && NetworkManager.Singleton.IsServer)
+        {
+            ShopNetworkBridge.Instance?.ClearStocksForNpcCycle(NpcName, StockCycleType.Seasonal);
+            ShopNetworkBridge.Instance?.ClearStocksForNpcCycle(NpcName, StockCycleType.Daily);
+            ShopNetworkBridge.Instance?.PublishShopRotation(NpcName, currentRotationSeed, currentSeason, daysSinceLastRefresh);
+        }
         ApplyRotationFromSeed(currentRotationSeed, newSeason, notifyOnNewUnlock: true);
     }
 
@@ -360,6 +371,7 @@ public class ShopNPC : MonoBehaviour
         // [MP-HOOK] Replicate the newly generated rotation seed & season to all Clients.
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && NetworkManager.Singleton.IsServer)
         {
+            ShopNetworkBridge.Instance?.ClearStocksForNpcCycle(NpcName, StockCycleType.Daily);
             ShopNetworkBridge.Instance?.PublishShopRotation(NpcName, currentRotationSeed, currentSeason, daysSinceLastRefresh);
         }
     }
@@ -375,6 +387,63 @@ public class ShopNPC : MonoBehaviour
             BuildSeasonalStock(season);
         }
         ApplyRotationFromSeed(seed, season, notifyOnNewUnlock: hasInitializedUnlockSnapshot);
+        ShopNetworkBridge.Instance?.ApplyStocksToNpc(this);
+    }
+
+    // [MP-HOOK] Helpers for server-authoritative ShopNetworkBridge purchases and stock replication.
+    internal ShopItem FindActiveShopItem(StockCycleType cycleType, string itemId)
+    {
+        if (string.IsNullOrEmpty(itemId)) return null;
+
+        List<ShopItem> bucket = cycleType switch
+        {
+            StockCycleType.Permanent => permanentStock,
+            StockCycleType.Seasonal => seasonalStock,
+            StockCycleType.Daily => currentDailyStock,
+            _ => null
+        };
+        if (bucket == null) return null;
+
+        for (int i = 0; i < bucket.Count; i++)
+        {
+            ShopItem entry = bucket[i];
+            if (entry != null && entry.itemData != null &&
+                string.Equals(entry.itemData.ItemID, itemId, System.StringComparison.Ordinal))
+            {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    internal bool IsServerPurchaseAllowed(ShopItem shopItem, InventoryNetworkBridge buyerInventory)
+    {
+        if (shopItem == null || shopItem.itemData == null) return false;
+        if (!shopItem.IsValidForSeason(currentSeason)) return false;
+
+        ShopUnlockCondition condition = shopItem.unlockCondition;
+        if (condition == null) return true;
+
+        return condition.conditionType switch
+        {
+            ShopUnlockConditionType.MinDaysPlayed => GetTotalDaysPlayed() >= condition.requiredDaysPlayed,
+            ShopUnlockConditionType.RequiredMaterialObtained =>
+                condition.requiredMaterial == null ||
+                (buyerInventory != null &&
+                 buyerInventory.HasItemServer(
+                     new FixedString64Bytes(condition.requiredMaterial.ItemID),
+                     1)),
+            ShopUnlockConditionType.HolidayOnly => IsHolidayConditionMet(condition.requiredHolidayEventId),
+            _ => true
+        };
+    }
+
+    internal bool ApplyNetworkStock(StockCycleType cycleType, string itemId, int remainingStock)
+    {
+        ShopItem entry = FindActiveShopItem(cycleType, itemId);
+        if (entry == null || entry.IsUnlimited) return false;
+        entry.stock = Mathf.Max(0, remainingStock);
+        return true;
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -61,6 +62,18 @@ public class FishingController : MonoBehaviour
     private float biteTimer;
     private float reactionTimer;
     private Coroutine pendingMinigameRoutine;
+    private readonly Queue<PendingOverflowReward> pendingOverflowRewards = new Queue<PendingOverflowReward>();
+    private PendingOverflowReward activeOverflowReward;
+    private bool hasActiveOverflowReward;
+    private float nextOverflowRetryTime;
+    private const float OverflowRetryInterval = 1f;
+
+    private struct PendingOverflowReward
+    {
+        public ItemData item;
+        public int amount;
+        public Vector3 origin;
+    }
 
     public static FishingController Instance { get; private set; }
 
@@ -197,6 +210,11 @@ public class FishingController : MonoBehaviour
 
     private void Update()
     {
+        if (hasActiveOverflowReward && Time.unscaledTime >= nextOverflowRetryTime)
+        {
+            TrySpawnPendingOverflowReward();
+        }
+
         switch (CurrentState)
         {
             case FishingState.WaitingForBite:
@@ -591,7 +609,12 @@ public class FishingController : MonoBehaviour
         // [SFX-HOOK] Play fish caught fanfare once when rewards are awarded.
         SFXManager.Instance?.PlayLocal(SFXId.FishCaught);
 
-        if (inventory == null)
+        Inventory localNetInv = PlayerNetworkAvatar.GetLocalPlayerInventory();
+        if (localNetInv != null)
+        {
+            inventory = localNetInv;
+        }
+        else if (inventory == null || !inventory.isActiveAndEnabled)
         {
             inventory = Inventory.Instance ?? FindAnyObjectByType<Inventory>(FindObjectsInactive.Include);
         }
@@ -606,31 +629,89 @@ public class FishingController : MonoBehaviour
             itemToGive = fallbackFishItem;
         }
 
-        // 1. Thêm vật phẩm vào Inventory / Hotbar
-        if (itemToGive != null && inventory != null)
+        int quantity = Mathf.Max(0, result.Quantity);
+
+        // 1. Thêm tối đa phần chứa được vào Inventory / Hotbar; chỉ phần dư mới rơi ra đất
+        if (itemToGive != null && quantity > 0)
         {
-            bool added = inventory.TryAddItem(itemToGive, result.Quantity);
-            if (added)
+            int remaining = inventory != null ? inventory.AddItem(itemToGive, quantity) : quantity;
+            int addedCount = quantity - remaining;
+
+            if (addedCount > 0)
             {
-                Debug.Log($"<color=#00FF66>[FishingController] Đã thêm {result.Quantity}x {itemToGive.ItemName} vào Inventory / Hotbar thành công!</color>");
-                ActManager.instance.Action(QuestType.CatchFish);
-            }
-            else
-            {
-                Debug.LogWarning($"[FishingController] Túi đồ đã đầy! Đang drop {itemToGive.ItemName} ra đất cạnh nhân vật.");
-                if (itemDropSpawner != null && playerMovement != null)
+                Debug.Log($"<color=#00FF66>[FishingController] Đã thêm {addedCount}x {itemToGive.ItemName} vào Inventory / Hotbar thành công!</color>");
+                if (ActManager.instance != null)
                 {
-                    itemDropSpawner.SpawnDrop(itemToGive, result.Quantity, playerMovement.transform.position);
+                    ActManager.instance.Action(QuestType.CatchFish);
                 }
+            }
+
+            if (remaining > 0)
+            {
+                Debug.LogWarning($"[FishingController] Túi đồ không đủ chỗ ({addedCount}/{quantity} vào túi)! Đang drop {remaining}x {itemToGive.ItemName} ra đất cạnh nhân vật.");
+                Vector3 dropOrigin = playerMovement != null
+                    ? playerMovement.transform.position
+                    : (PlayerNetworkAvatar.LocalInstance != null ? PlayerNetworkAvatar.LocalInstance.transform.position : transform.position);
+                pendingOverflowRewards.Enqueue(new PendingOverflowReward
+                {
+                    item = itemToGive,
+                    amount = remaining,
+                    origin = dropOrigin
+                });
+                TryStartPendingOverflowReward();
             }
         }
         else
         {
-            Debug.LogWarning($"[FishingController] Không thể thêm cá vào Inventory (ItemToGive={(itemToGive != null ? itemToGive.ItemName : "NULL")}, Inventory={(inventory != null)}).");
+            Debug.LogWarning($"[FishingController] Không thể thêm cá vào Inventory (ItemToGive={(itemToGive != null ? itemToGive.ItemName : "NULL")}, Quantity={quantity}).");
         }
 
         string fishName = result.CaughtFish != null ? result.CaughtFish.FishName : (itemToGive != null ? itemToGive.ItemName : "Cá");
         Debug.Log($"[FishingController] Câu thành công {fishName}! Nhận {result.EarnedExp} EXP. Perfect: {result.IsPerfect}");
+    }
+
+    private void TryStartPendingOverflowReward()
+    {
+        if (hasActiveOverflowReward || pendingOverflowRewards.Count == 0) return;
+
+        activeOverflowReward = pendingOverflowRewards.Dequeue();
+        hasActiveOverflowReward = true;
+        nextOverflowRetryTime = 0f;
+        TrySpawnPendingOverflowReward();
+    }
+
+    private void TrySpawnPendingOverflowReward()
+    {
+        if (!hasActiveOverflowReward) return;
+
+        ItemDropSpawner spawner = itemDropSpawner != null ? itemDropSpawner : ItemDropSpawner.Instance;
+        if (spawner == null)
+        {
+            nextOverflowRetryTime = Time.unscaledTime + OverflowRetryInterval;
+            return;
+        }
+
+        bool dispatched = spawner.TrySpawnLocalPlayerDrop(
+            activeOverflowReward.item,
+            activeOverflowReward.amount,
+            activeOverflowReward.origin,
+            CropQuality.Normal,
+            success =>
+            {
+                if (success)
+                {
+                    hasActiveOverflowReward = false;
+                    TryStartPendingOverflowReward();
+                    return;
+                }
+
+                nextOverflowRetryTime = Time.unscaledTime + OverflowRetryInterval;
+            });
+
+        if (!dispatched)
+        {
+            nextOverflowRetryTime = Time.unscaledTime + OverflowRetryInterval;
+        }
     }
 
     private void HandleResultUIClosed()

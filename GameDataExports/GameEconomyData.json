@@ -1,5 +1,5 @@
 ﻿{
-    "exportedAtUtc": "2026-12-13T13:16:27.8051536Z",
+    "exportedAtUtc": "2026-12-21T12:11:41.9150590Z",
     "items": [
         {
             "itemID": "albacore",
@@ -64,7 +64,7 @@
             "buyPrice": 1500,
             "sellPrice": 0,
             "canSell": false,
-            "description": "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Thích ăn cà rốt. Lớn sau 5 ngày được ăn, ăn xong thì cho sữa; thân thiết thì cho sữa lớn."
+            "description": "Cầm trên tay, chuột phải vào bãi chuồng bò để thả. Thích ăn cà rốt. Lớn sau 5 ngày được ăn, ăn xong thì cho sữa."
         },
         {
             "itemID": "animal_duck",
@@ -728,6 +728,97 @@
             "sellPrice": 360,
             "canSell": true,
             "description": ""
+        },
+        {
+            "itemID": "live_chicken",
+            "itemName": "Gà Lớn (Adult Chicken)",
+            "itemType": "AnimalProduct",
+            "toolType": "None",
+            "cropId": "Carrot",
+            "fertilizerType": "None",
+            "maxStack": 10,
+            "buyPrice": 0,
+            "sellPrice": 500,
+            "canSell": true,
+            "description": "Gà đã lớn, lấy ra từ chuồng. Bỏ vào thùng giao hàng để bán, hoặc cầm trên tay chuột phải vào bãi chuồng gà để thả lại."
+        },
+        {
+            "itemID": "live_cow",
+            "itemName": "Bò Lớn (Adult Cow)",
+            "itemType": "AnimalProduct",
+            "toolType": "None",
+            "cropId": "Carrot",
+            "fertilizerType": "None",
+            "maxStack": 10,
+            "buyPrice": 0,
+            "sellPrice": 900,
+            "canSell": true,
+            "description": "Bò đã lớn, lấy ra từ chuồng. Bỏ vào thùng giao hàng để bán, hoặc cầm trên tay chuột phải vào bãi chuồng bò để thả lại."
+        },
+        {
+            "itemID": "live_deer",
+            "itemName": "Hươu Thuần Hoá (Tamed Deer)",
+            "itemType": "AnimalProduct",
+            "toolType": "None",
+            "cropId": "Carrot",
+            "fertilizerType": "None",
+            "maxStack": 10,
+            "buyPrice": 0,
+            "sellPrice": 5000,
+            "canSell": true,
+            "description": "Hươu đã lớn, lấy ra từ chuồng. Bỏ vào thùng giao hàng để bán, hoặc cầm trên tay chuột phải vào bãi chuồng bò để thả lại. Thú hoang đã thuần hoá nên bán được giá cao."
+        },
+        {
+            "itemID": "live_duck",
+            "itemName": "Vịt Lớn (Adult Duck)",
+            "itemType": "AnimalProduct",
+            "toolType": "None",
+            "cropId": "Carrot",
+            "fertilizerType": "None",
+            "maxStack": 10,
+            "buyPrice": 0,
+            "sellPrice": 700,
+            "canSell": true,
+            "description": "Vịt đã lớn, lấy ra từ chuồng. Bỏ vào thùng giao hàng để bán, hoặc cầm trên tay chuột phải vào bãi chuồng gà để thả lại."
+        },
+        {
+            "itemID": "live_goat",
+            "itemName": "Dê Lớn (Adult Goat)",
+            "itemType": "AnimalProduct",
+            "toolType": "None",
+            "cropId": "Carrot",
+            "fertilizerType": "None",
+            "maxStack": 10,
+            "buyPrice": 0,
+            "sellPrice": 1200,
+            "canSell": true,
+            "description": "Dê đã lớn, lấy ra từ chuồng. Bỏ vào thùng giao hàng để bán, hoặc cầm trên tay chuột phải vào bãi chuồng bò để thả lại."
+        },
+        {
+            "itemID": "live_rabbit",
+            "itemName": "Thỏ Thuần Hoá (Tamed Rabbit)",
+            "itemType": "AnimalProduct",
+            "toolType": "None",
+            "cropId": "Carrot",
+            "fertilizerType": "None",
+            "maxStack": 10,
+            "buyPrice": 0,
+            "sellPrice": 1200,
+            "canSell": true,
+            "description": "Thỏ đã lớn, lấy ra từ chuồng. Bỏ vào thùng giao hàng để bán, hoặc cầm trên tay chuột phải vào bãi chuồng gà để thả lại. Thú hoang đã thuần hoá nên bán được giá cao."
+        },
+        {
+            "itemID": "live_sheep",
+            "itemName": "Cừu Lớn (Adult Sheep)",
+            "itemType": "AnimalProduct",
+            "toolType": "None",
+            "cropId": "Carrot",
+            "fertilizerType": "None",
+            "maxStack": 10,
+            "buyPrice": 0,
+            "sellPrice": 1500,
+            "canSell": true,
+            "description": "Cừu đã lớn, lấy ra từ chuồng. Bỏ vào thùng giao hàng để bán, hoặc cầm trên tay chuột phải vào bãi chuồng bò để thả lại."
         },
         {
             "itemID": "lobster",
@@ -7608,6 +7699,14 @@
         }
     ],
     "scrolls": [
+        {
+            "scrollItemID": "basic_fertilizer_scroll",
+            "scrollName": "Cuộn công thức Phân bón",
+            "buyPrice": 0,
+            "sellPrice": 0,
+            "unlocksRecipeName": "Basic Fertilizer",
+            "unlocksResultItemID": "basic_fertilizer"
+        },
         {
             "scrollItemID": "crimsonstaff_scroll",
             "scrollName": "Cuộn công thức Crimson Staff",
@@ -17254,6 +17353,114 @@
             ]
         },
         {
+            "recipeAssetName": "basic_fertilizer",
+            "category": "Resource",
+            "unlockType": "ManualViaScroll",
+            "resultItemID": "basic_fertilizer",
+            "resultItemName": "Phân Bón Cơ Bản",
+            "resultAmount": 1,
+            "slot0": "bone:1",
+            "slot1": "bone:1",
+            "slot2": "bone:1",
+            "slot3": "wood:1",
+            "slot4": "stone:1",
+            "slot5": "wood:1",
+            "slot6": "",
+            "slot7": "stone:1",
+            "slot8": "",
+            "ingredientsSummary": "3x Xương Thú (Bone) (bone) + 2x Gỗ (Wood) (wood) + 2x Đá Tự Nhiên (Stone) (stone)",
+            "ingredients": [
+                {
+                    "itemID": "bone",
+                    "itemName": "Xương Thú (Bone)",
+                    "totalAmount": 3,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wood",
+                    "itemName": "Gỗ (Wood)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "stone",
+                    "itemName": "Đá Tự Nhiên (Stone)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "Basic Fertilizer",
+            "category": "Resource",
+            "unlockType": "ManualViaScroll",
+            "resultItemID": "basic_fertilizer",
+            "resultItemName": "Phân Bón Cơ Bản",
+            "resultAmount": 2,
+            "slot0": "wood:1",
+            "slot1": "stone:1",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Gỗ (Wood) (wood) + 1x Đá Tự Nhiên (Stone) (stone)",
+            "ingredients": [
+                {
+                    "itemID": "wood",
+                    "itemName": "Gỗ (Wood)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "stone",
+                    "itemName": "Đá Tự Nhiên (Stone)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "basic_retaining_soil",
+            "category": "Resource",
+            "unlockType": "DefaultUnlocked",
+            "resultItemID": "basic_retaining_soil",
+            "resultItemName": "Đất Giữ Nước Cơ Bản",
+            "resultAmount": 1,
+            "slot0": "stone:1",
+            "slot1": "shell:1",
+            "slot2": "stone:1",
+            "slot3": "wood:1",
+            "slot4": "",
+            "slot5": "wood:1",
+            "slot6": "stone:1",
+            "slot7": "",
+            "slot8": "stone:1",
+            "ingredientsSummary": "4x Đá Tự Nhiên (Stone) (stone) + 1x Shell (shell) + 2x Gỗ (Wood) (wood)",
+            "ingredients": [
+                {
+                    "itemID": "stone",
+                    "itemName": "Đá Tự Nhiên (Stone)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "shell",
+                    "itemName": "Shell",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "wood",
+                    "itemName": "Gỗ (Wood)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Cloth",
             "category": "Resource",
             "unlockType": "AutoByIngredients",
@@ -17414,6 +17621,120 @@
                 {
                     "itemID": "coal",
                     "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "deluxe_fertilizer",
+            "category": "Resource",
+            "unlockType": "ManualViaScroll",
+            "resultItemID": "deluxe_fertilizer",
+            "resultItemName": "Phân Bón Thượng Hạng",
+            "resultAmount": 4,
+            "slot0": "",
+            "slot1": "ruby:1",
+            "slot2": "",
+            "slot3": "honey:1",
+            "slot4": "truffle:1",
+            "slot5": "honey:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Hồng Ngọc (Ruby) (ruby) + 2x Hũ Mật Ong (Honey) (honey) + 1x Nấm Truffle (Truffle) (truffle)",
+            "ingredients": [
+                {
+                    "itemID": "ruby",
+                    "itemName": "Hồng Ngọc (Ruby)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "honey",
+                    "itemName": "Hũ Mật Ong (Honey)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "truffle",
+                    "itemName": "Nấm Truffle (Truffle)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "deluxe_retaining_soil",
+            "category": "Resource",
+            "unlockType": "ManualViaScroll",
+            "resultItemID": "deluxe_retaining_soil",
+            "resultItemName": "Đất Giữ Nước Thượng Hạng",
+            "resultAmount": 4,
+            "slot0": "",
+            "slot1": "diamond:1",
+            "slot2": "",
+            "slot3": "aloe:1",
+            "slot4": "frost_ore:1",
+            "slot5": "aloe:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Kim Cương (Diamond) (diamond) + 2x Nha Đam (Aloe) (aloe) + 1x Quặng Băng Tuyết (Frost Ore) (frost_ore)",
+            "ingredients": [
+                {
+                    "itemID": "diamond",
+                    "itemName": "Kim Cương (Diamond)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "aloe",
+                    "itemName": "Nha Đam (Aloe)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "frost_ore",
+                    "itemName": "Quặng Băng Tuyết (Frost Ore)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "deluxe_speed_gro",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "deluxe_speed_gro",
+            "resultItemName": "Phân Tăng Tốc Cao Cấp",
+            "resultAmount": 3,
+            "slot0": "",
+            "slot1": "crab:1",
+            "slot2": "",
+            "slot3": "",
+            "slot4": "honey:1",
+            "slot5": "",
+            "slot6": "",
+            "slot7": "amethyst:1",
+            "slot8": "",
+            "ingredientsSummary": "1x Crab (crab) + 1x Hũ Mật Ong (Honey) (honey) + 1x Thạch Anh Tím (Amethyst) (amethyst)",
+            "ingredients": [
+                {
+                    "itemID": "crab",
+                    "itemName": "Crab",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "honey",
+                    "itemName": "Hũ Mật Ong (Honey)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "amethyst",
+                    "itemName": "Thạch Anh Tím (Amethyst)",
                     "totalAmount": 1,
                     "isWildcardGroup": false
                 }
@@ -17674,6 +17995,44 @@
             ]
         },
         {
+            "recipeAssetName": "hyper_speed_gro",
+            "category": "Resource",
+            "unlockType": "ManualViaScroll",
+            "resultItemID": "hyper_speed_gro",
+            "resultItemName": "Phân Tăng Tốc Siêu Cấp",
+            "resultAmount": 5,
+            "slot0": "",
+            "slot1": "pink_sapphire:1",
+            "slot2": "",
+            "slot3": "honey:1",
+            "slot4": "lobster:1",
+            "slot5": "honey:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Lam Ngọc Hồng (Pink Sapphire) (pink_sapphire) + 2x Hũ Mật Ong (Honey) (honey) + 1x Lobster (lobster)",
+            "ingredients": [
+                {
+                    "itemID": "pink_sapphire",
+                    "itemName": "Lam Ngọc Hồng (Pink Sapphire)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "honey",
+                    "itemName": "Hũ Mật Ong (Honey)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "lobster",
+                    "itemName": "Lobster",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Iron Arrow",
             "category": "Resource",
             "unlockType": "AutoByIngredients",
@@ -17910,6 +18269,94 @@
             ]
         },
         {
+            "recipeAssetName": "quality_fertilizer",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "quality_fertilizer",
+            "resultItemName": "Phân Bón Cao Cấp",
+            "resultAmount": 2,
+            "slot0": "group:Normal_Fish:1",
+            "slot1": "wheat:1",
+            "slot2": "group:Normal_Fish:1",
+            "slot3": "bone:1",
+            "slot4": "coal:1",
+            "slot5": "bone:1",
+            "slot6": "",
+            "slot7": "coal:1",
+            "slot8": "",
+            "ingredientsSummary": "2x [Group: Any Fish] (group:Normal_Fish) + 1x Lúa Mì (Wheat) (wheat) + 2x Xương Thú (Bone) (bone) + 2x Than Đá (Coal) (coal)",
+            "ingredients": [
+                {
+                    "itemID": "group:Normal_Fish",
+                    "itemName": "[Group: Any Fish]",
+                    "totalAmount": 2,
+                    "isWildcardGroup": true
+                },
+                {
+                    "itemID": "wheat",
+                    "itemName": "Lúa Mì (Wheat)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "bone",
+                    "itemName": "Xương Thú (Bone)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "quality_retaining_soil",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "quality_retaining_soil",
+            "resultItemName": "Đất Giữ Nước Cao Cấp",
+            "resultAmount": 2,
+            "slot0": "stone:1",
+            "slot1": "aloe:1",
+            "slot2": "stone:1",
+            "slot3": "",
+            "slot4": "snail:1",
+            "slot5": "",
+            "slot6": "stone:1",
+            "slot7": "coal:1",
+            "slot8": "stone:1",
+            "ingredientsSummary": "4x Đá Tự Nhiên (Stone) (stone) + 1x Nha Đam (Aloe) (aloe) + 1x Snail (snail) + 1x Than Đá (Coal) (coal)",
+            "ingredients": [
+                {
+                    "itemID": "stone",
+                    "itemName": "Đá Tự Nhiên (Stone)",
+                    "totalAmount": 4,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "aloe",
+                    "itemName": "Nha Đam (Aloe)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "snail",
+                    "itemName": "Snail",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "coal",
+                    "itemName": "Than Đá (Coal)",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                }
+            ]
+        },
+        {
             "recipeAssetName": "Shadow Arrow",
             "category": "Resource",
             "unlockType": "AutoByIngredients",
@@ -17976,6 +18423,44 @@
                     "itemName": "Than Đá (Coal)",
                     "totalAmount": 1,
                     "isWildcardGroup": false
+                }
+            ]
+        },
+        {
+            "recipeAssetName": "speed_gro",
+            "category": "Resource",
+            "unlockType": "AutoByIngredients",
+            "resultItemID": "speed_gro",
+            "resultItemName": "Phân Tăng Tốc",
+            "resultAmount": 2,
+            "slot0": "",
+            "slot1": "clam:1",
+            "slot2": "",
+            "slot3": "drop_of_honey:1",
+            "slot4": "group:Any_Feather:1",
+            "slot5": "drop_of_honey:1",
+            "slot6": "",
+            "slot7": "",
+            "slot8": "",
+            "ingredientsSummary": "1x Clam (clam) + 2x Giọt Mật Ong (Drop of honey) (drop_of_honey) + 1x [Group: Any Feather] (group:Any_Feather)",
+            "ingredients": [
+                {
+                    "itemID": "clam",
+                    "itemName": "Clam",
+                    "totalAmount": 1,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "drop_of_honey",
+                    "itemName": "Giọt Mật Ong (Drop of honey)",
+                    "totalAmount": 2,
+                    "isWildcardGroup": false
+                },
+                {
+                    "itemID": "group:Any_Feather",
+                    "itemName": "[Group: Any Feather]",
+                    "totalAmount": 1,
+                    "isWildcardGroup": true
                 }
             ]
         },
