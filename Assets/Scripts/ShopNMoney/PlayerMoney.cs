@@ -100,7 +100,8 @@ public class PlayerMoney : NetworkBehaviour
     }
 
     /// <summary>
-    /// Try to spend money. Returns true if successful. Owner only.
+    /// Try to spend money. Returns true if successful. Owner/offline only;
+    /// in multiplayer, non-server clients must use a server-authoritative transaction RPC.
     /// </summary>
     public bool TrySpendMoney(int amount)
     {
@@ -115,9 +116,13 @@ public class PlayerMoney : NetworkBehaviour
 
         if (!IsOwner) return false;
 
-        bool hasEnough = _currentMoney.Value >= amount;
-        TrySpendMoneyServerRpc(amount);
-        return hasEnough;
+        if (IsServer)
+        {
+            return TrySpendMoneyOnServer(amount);
+        }
+
+        Debug.LogWarning("[PlayerMoney] Client TrySpendMoney cannot confirm spend synchronously; use a server-authoritative RPC.");
+        return false;
     }
 
     /// <summary>
@@ -167,6 +172,17 @@ public class PlayerMoney : NetworkBehaviour
     {
         if (!IsServer || amount <= 0) return;
         _currentMoney.Value += amount;
+    }
+
+    /// <summary>
+    /// Deducts money directly when invoked by a server-authoritative system.
+    /// </summary>
+    public bool TrySpendMoneyOnServer(int amount)
+    {
+        if (!IsServer || amount <= 0) return false;
+        if (_currentMoney.Value < amount) return false;
+        _currentMoney.Value -= amount;
+        return true;
     }
 
     // ==================== LEGACY BRIDGE ====================

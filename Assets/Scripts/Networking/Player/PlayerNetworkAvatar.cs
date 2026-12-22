@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
@@ -134,6 +135,13 @@ public class PlayerNetworkAvatar : NetworkBehaviour
         _facingDirection.OnValueChanged -= OnFacingDirectionChanged;
         UpdateInstancedAreaVisibility(false);
         UpdateMineCollisions(false);
+
+        foreach (Action<bool> callback in _pendingOverflowDropCallbacks.Values)
+        {
+            callback?.Invoke(false);
+        }
+        _pendingOverflowDropCallbacks.Clear();
+        _overflowDropRequestResults.Clear();
 
         if (IsOwner && LocalInstance == this)
         {
@@ -403,6 +411,155 @@ public class PlayerNetworkAvatar : NetworkBehaviour
             return LocalInstance._inventoryNetworkBridge.LocalInventory;
         }
         return null;
+    }
+
+    // [MP-HOOK] Server-managed overflow drop spawning when a client's inventory is full (fishing / ranch).
+    private int _nextOverflowDropRequestId = 1;
+    private readonly Dictionary<int, Action<bool>> _pendingOverflowDropCallbacks = new Dictionary<int, Action<bool>>();
+    private readonly Dictionary<int, bool> _overflowDropRequestResults = new Dictionary<int, bool>();
+
+    internal bool RequestSpawnOverflowDrop(
+        ItemData item,
+        int amount,
+        Vector3 origin,
+        CropQuality quality,
+        Action<bool> onCompleted = null,
+        int transactionId = 0,
+        byte transactionKind = 0)
+    {
+        if (!IsSpawned || !IsOwner || item == null || string.IsNullOrEmpty(item.ItemID) || amount <= 0)
+        {
+            onCompleted?.Invoke(false);
+            return false;
+        }
+
+        if (NetworkManager == null || NetworkManager.ShutdownInProgress)
+        {
+            onCompleted?.Invoke(false);
+            return false;
+        }
+
+        int requestId = _nextOverflowDropRequestId++;
+        FixedString64Bytes itemId = new FixedString64Bytes(item.ItemID);
+        Vector2 requestedOrigin = new Vector2(origin.x, origin.y);
+        byte qualityByte = (byte)quality;
+        if (onCompleted != null)
+        {
+            _pendingOverflowDropCallbacks[requestId] = onCompleted;
+            StartCoroutine(RetryOverflowDropRpc(
+                requestId,
+                itemId,
+                amount,
+                requestedOrigin,
+                qualityByte,
+                transactionId,
+                transactionKind));
+        }
+
+        RequestSpawnOverflowDropServerRpc(
+            requestId,
+            itemId,
+            amount,
+            requestedOrigin,
+            qualityByte,
+            transactionId,
+            transactionKind);
+        return true;
+    }
+
+    private IEnumerator RetryOverflowDropRpc(
+        int requestId,
+        FixedString64Bytes itemId,
+        int amount,
+        Vector2 requestedOrigin,
+        byte qualityByte,
+        int transactionId,
+        byte transactionKind)
+    {
+        while (_pendingOverflowDropCallbacks.ContainsKey(requestId))
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            if (!_pendingOverflowDropCallbacks.ContainsKey(requestId)) yield break;
+            RequestSpawnOverflowDropServerRpc(
+                requestId,
+                itemId,
+                amount,
+                requestedOrigin,
+                qualityByte,
+                transactionId,
+                transactionKind);
+        }
+    }
+
+    [ServerRpc(RequireOwnership = true)]
+    private void RequestSpawnOverflowDropServerRpc(
+        int requestId,
+        FixedString64Bytes itemId,
+        int amount,
+        Vector2 requestedOrigin,
+        byte qualityByte,
+        int transactionId,
+        byte transactionKind,
+        ServerRpcParams rpcParams = default)
+    {
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+        if (senderClientId != OwnerClientId) return;
+
+        bool success;
+        if (_overflowDropRequestResults.TryGetValue(requestId, out success))
+        {
+            // Reuse the server result so a lost acknowledgement cannot spawn a duplicate.
+        }
+        else
+        {
+            success = false;
+            bool canSpawnRanchTakeOut = transactionKind != 1 ||
+                                        RanchManager.CanCompleteTakeOut(transactionId);
+            if (canSpawnRanchTakeOut && !itemId.IsEmpty && amount > 0 && amount <= 99)
+            {
+                ItemData item = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItemById(itemId.ToString()) : null;
+                ItemDropSpawner spawner = ItemDropSpawner.Instance != null
+                    ? ItemDropSpawner.Instance
+                    : FindFirstObjectByType<ItemDropSpawner>();
+                if (item != null && spawner != null)
+                {
+                    Vector3 spawnOrigin = ((Vector2)transform.position - requestedOrigin).sqrMagnitude <= 16f
+                        ? new Vector3(requestedOrigin.x, requestedOrigin.y, 0f)
+                        : new Vector3(transform.position.x, transform.position.y, 0f);
+                    CropQuality quality = Enum.IsDefined(typeof(CropQuality), (int)qualityByte)
+                        ? (CropQuality)qualityByte
+                        : CropQuality.Normal;
+
+                    WorldItem drop = spawner.SpawnDrop(item, amount, spawnOrigin, quality);
+                    success = drop != null && drop.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned;
+                }
+            }
+            _overflowDropRequestResults[requestId] = success;
+        }
+
+        if (success && transactionKind == 1)
+        {
+            RanchManager.NotifyOverflowDropSpawned(transactionId);
+        }
+
+        ClientRpcParams targetRpcParams = new ClientRpcParams
+        {
+            Send = new ClientRpcSendParams
+            {
+                TargetClientIds = new[] { senderClientId }
+            }
+        };
+        NotifyOverflowDropResultClientRpc(requestId, success, targetRpcParams);
+    }
+
+    [ClientRpc]
+    private void NotifyOverflowDropResultClientRpc(int requestId, bool success, ClientRpcParams clientRpcParams = default)
+    {
+        if (!IsOwner) return;
+        if (_pendingOverflowDropCallbacks.Remove(requestId, out Action<bool> callback))
+        {
+            callback?.Invoke(success);
+        }
     }
 
     // [SFX-HOOK] Transient positional world SFX broadcast (owner-excluded, server-validated & rate-limited).

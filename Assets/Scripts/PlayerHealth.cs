@@ -220,9 +220,21 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             : 1f;
         int scaledAmount = Mathf.Max(1, Mathf.RoundToInt(amount * healingMult));
 
+        RestoreHealthPoints(scaledAmount);
+    }
+
+    // [MP-HOOK] Configured food restores literal HP points with the existing heal feedback.
+    internal void RestoreFoodHealth(float points)
+    {
+        if (points > 0f && !isKnockedOut)
+            RestoreHealthPoints(Mathf.RoundToInt(Mathf.Min(points, MaxHp)));
+    }
+
+    private void RestoreHealthPoints(int amount)
+    {
         int effectiveMax = MaxHp;
         int previous = currentHp;
-        currentHp = Mathf.Min(effectiveMax, currentHp + scaledAmount);
+        currentHp += Mathf.Min(amount, effectiveMax - currentHp);
         int actualHealed = currentHp - previous;
 
         if (actualHealed > 0)

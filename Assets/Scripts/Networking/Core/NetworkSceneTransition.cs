@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Single entry point for full scene changes (Main.unity &lt;-&gt; interior scenes). BF-7, BF-13.
 /// Offline: plain <see cref="SceneManager.LoadScene(string)"/>.
-/// Play Solo: the server loads through <see cref="NetworkSceneManager"/> so NGO keeps the player avatar
+/// Play Solo: the house uses a local area to keep the farm clock and pending shipments alive.
+/// Other destinations load through <see cref="NetworkSceneManager"/> so NGO keeps the player avatar
 /// (spawned with DestroyWithScene = false) and spawns the in-scene NetworkObjects of the loaded scene
 /// (WorldNetworkBridges, NetworkPlayerRegistry). A plain SceneManager.LoadScene destroys the avatar and
 /// leaves the reloaded Main.unity bridges unspawned.
@@ -14,6 +15,8 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class NetworkSceneTransition
 {
+    internal const string HouseScene = "indoor";
+
     /// <summary>
     /// Returns false (with an English reason for logs) when the current session cannot change scenes.
     /// </summary>
@@ -55,8 +58,8 @@ public static class NetworkSceneTransition
 
     /// <summary>
     /// Loads <paramref name="sceneName"/>. Returns true when the load has started.
-    /// <paramref name="farmReturnPosition"/> is where a co-op player reappears on the farm when leaving the area
-    /// (defaults to the current player position); Play Solo ignores it.
+    /// <paramref name="farmReturnPosition"/> is where the player reappears on the farm after leaving a local area
+    /// (defaults to the current player position).
     /// </summary>
     public static bool LoadScene(string sceneName, Vector3? farmReturnPosition = null)
     {
@@ -73,8 +76,11 @@ public static class NetworkSceneTransition
             return true;
         }
 
-        // [BF-13] Co-op: leaving to the farm unloads the local area; any other scene is entered as a local area.
-        if (LocalAreaTransition.ShouldUseLocalAreas())
+        // [MP-HOOK] Keep the farm loaded for the Solo House door and reuse the paired local-area exit.
+        bool soloHouseEntry = sceneName == HouseScene && AreaSwitch.currentScene == "House" &&
+                              LocalAreaTransition.IsFarmScene("Main") &&
+                              NetworkSessionService.Instance?.IsSolo == true;
+        if (soloHouseEntry || LocalAreaTransition.ShouldUseLocalAreas())
         {
             if (LocalAreaTransition.IsFarmScene(sceneName))
             {

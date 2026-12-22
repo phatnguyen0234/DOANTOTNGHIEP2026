@@ -51,6 +51,10 @@ public class WorldMapClick : MonoBehaviour, IPointerClickHandler
         if (!GameplayInputGate.CanRead) return;
         if (eventData.button == PointerEventData.InputButton.Right)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"UI_RMB caller=WorldMapClick.OnPointerClick target={name} action=ClearSelection");
+#endif
             ClearSelection();
             return;
         }

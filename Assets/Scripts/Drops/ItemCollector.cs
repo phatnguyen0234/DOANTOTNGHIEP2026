@@ -66,6 +66,15 @@ public class ItemCollector : MonoBehaviour
         RefreshMagnetRadius();
     }
 
+    // [MP-HOOK] Bind the owner's stat source when it becomes available on the farm.
+    internal void BindFoodCharacterStats(CharacterStats stats)
+    {
+        UnsubscribeStats();
+        characterStats = stats;
+        if (isActiveAndEnabled) SubscribeStats();
+        RefreshMagnetRadius();
+    }
+
     private void ResolveCharacterStats()
     {
         if (characterStats == null) characterStats = GetComponent<CharacterStats>();

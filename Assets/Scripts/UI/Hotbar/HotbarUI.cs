@@ -174,9 +174,18 @@ public class HotbarUI : MonoBehaviour
 
         if (hotbarCanvasGroup != null)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            float previousAlpha = hotbarCanvasGroup.alpha;
+#endif
             hotbarCanvasGroup.alpha = isAnyScreenActive ? 0f : 1f;
             hotbarCanvasGroup.interactable = !isAnyScreenActive;
             hotbarCanvasGroup.blocksRaycasts = !isAnyScreenActive;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (MineDoorTrace.IsCapturing)
+                MineDoorTrace.Record($"HOTBAR_VISIBILITY object={name} group={hotbarCanvasGroup.name} " +
+                    $"alpha={previousAlpha:F2}->{hotbarCanvasGroup.alpha:F2} screenActive={isAnyScreenActive} " +
+                    $"slot={hotbarController?.SelectedSlotIndex} caller={MineDoorTrace.Caller()} {MineDoorTrace.State()}");
+#endif
         }
     }
 

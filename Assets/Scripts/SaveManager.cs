@@ -160,7 +160,8 @@ public class SaveManager : MonoBehaviour
 
         if(TimeManager.Instance != null)
         {
-            saveData.gameTimeData = new GameTimeData(TimeManager.Instance.currentHour, TimeManager.Instance.currentDay, TimeManager.Instance.currentSeason);
+            TimeManager time = TimeManager.Instance;
+            saveData.gameTimeData = new GameTimeData(time.currentHour, time.currentDay, time.currentSeason, time.totalDaysElapsed);
         }
 
         if(SoilManager.Instance != null)
@@ -293,9 +294,7 @@ public class SaveManager : MonoBehaviour
 
         if (TimeManager.Instance != null && saveData.gameTimeData != null)
         {
-            TimeManager.Instance.currentHour = saveData.gameTimeData.currentHour;
-            TimeManager.Instance.currentDay = saveData.gameTimeData.currentDay;
-            TimeManager.Instance.currentSeason = saveData.gameTimeData.currentSeason;
+            TimeManager.Instance.RestoreSavedTime(saveData.gameTimeData);
         }
 
         // [MP-HOOK] The host supplies farm state to connected peers.

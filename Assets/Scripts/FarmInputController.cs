@@ -1251,11 +1251,13 @@ public class FarmInputController : MonoBehaviour
             ItemData pickaxeItem = hotbarController != null && hotbarController.SelectedSlot != null && !hotbarController.SelectedSlot.IsEmpty()
                 ? hotbarController.SelectedSlot.ItemData
                 : null;
-            ResolvedMiningProfile miningProfile = MiningStatResolver.Resolve(pickaxeItem, CharacterStats.Instance);
+            // [MP-HOOK] Resolve the active owner's stats for farm mining.
+            CharacterStats miningStats = playerMovement.GetComponent<CharacterStats>() ?? CharacterStats.Instance;
+            ResolvedMiningProfile miningProfile = MiningStatResolver.Resolve(pickaxeItem, miningStats);
 
             pendingPickaxeStaminaCost = toolConfig != null ? toolConfig.StaminaCost : 4f;
             int pickaxeDamage = toolConfig != null && toolConfig.ResourceDamage > 0
-                ? toolConfig.ResourceDamage
+                ? FoodEffectProvider.GetFarmMiningDamage(toolConfig.ResourceDamage, miningStats) // [MP-HOOK]
                 : miningProfile.MiningDamage;
 
             TriggerToolRipple(matchedDb, originCell, _areaCellsBuffer, swingDirection, _rippleValidBuffer, RipplePatternMode.RadialExpand);

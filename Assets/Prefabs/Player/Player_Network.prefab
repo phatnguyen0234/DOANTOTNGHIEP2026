@@ -74,6 +74,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7154937621508312644}
+    - targetCorrespondingSourceObject: {fileID: 8077905736443313833, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9129672166642250852}
   m_SourcePrefab: {fileID: 100100000, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}
 --- !u!95 &1816733052417122762 stripped
 Animator:
@@ -113,7 +116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1089255698
+  GlobalObjectIdHash: 646482526
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -212,11 +215,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemCollector
   inventory: {fileID: 0}
+  characterStats: {fileID: 0}
   magnetRadius: 2
   pickupRadius: 0.5
   itemLayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  fullNotificationCooldown: 2
   pickupSound: {fileID: 0}
   audioSource: {fileID: 0}
 --- !u!114 &-1398561384995275288
@@ -246,8 +251,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2ed09937f44b4f6482b071782a79ae5b, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RanchVisibilityNetworkBridge
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &9129672166642250852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8577577525859800247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05c38203900a4ed3be4394b0e0eee70f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FoodEffectConsumer
+  defaultDatabase: {fileID: 11400000, guid: e51a29126a4cd1840b41d77022b6727d, type: 2}
+  eatKey: 117
+  offlineHotbar: {fileID: 0}
 --- !u!114 &8750468119902315649 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9114222705998827167, guid: 44d0af0b93b0c6345bf98eaee87127c7, type: 3}

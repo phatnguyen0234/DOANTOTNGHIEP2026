@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 /// hides duplicate area HUD copies and the farm minimap, and teleports the avatar back to the recorded farm position on exit.
 /// Houses and stores share one layout per scene (players in the same house see each other);
 /// the mine is built per machine, so remote avatars inside the mine region are hidden (see <see cref="IsInstancedAreaPosition"/>).
-/// Play Solo keeps the BF-7 single-mode path through <see cref="NetworkSceneTransition"/>.
+/// Play Solo reuses this path for the house and uses BF-7 single-mode loads for other destinations.
 /// </summary>
 public static class LocalAreaTransition
 {
@@ -43,6 +43,9 @@ public static class LocalAreaTransition
 
     /// <summary>True while the local player is inside (or entering) a local area scene.</summary>
     public static bool IsInArea => !string.IsNullOrEmpty(_areaSceneName);
+
+    internal static bool IsInSoloHouse => _areaSceneName == NetworkSceneTransition.HouseScene &&
+                                          NetworkSessionService.Instance?.IsSolo == true;
 
     /// <summary>True while an area scene is loading or unloading.</summary>
     public static bool IsBusy => _isLoading || _isUnloading;
@@ -154,6 +157,7 @@ public static class LocalAreaTransition
 
         Scene areaScene = _areaScene;
         string areaName = _areaSceneName;
+        if (IsInSoloHouse) AreaSwitch.currentScene = null;
         ClearState();
 
         if (areaScene.IsValid() && areaScene.isLoaded)

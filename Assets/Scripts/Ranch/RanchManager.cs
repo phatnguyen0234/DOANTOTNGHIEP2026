@@ -43,6 +43,7 @@ public class RanchManager : MonoBehaviour
 
     private RanchData data;
     private readonly Dictionary<int, FarmAnimal> spawned = new Dictionary<int, FarmAnimal>();
+    private readonly HashSet<int> pendingTakeOutIds = new HashSet<int>();
     private bool initialized;
     private TimeManager subscribedTime;
     private HotbarController hotbar;
@@ -90,6 +91,7 @@ public class RanchManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        pendingTakeOutIds.Clear();
         if (Instance == this) Instance = null;
     }
 
@@ -219,18 +221,120 @@ public class RanchManager : MonoBehaviour
             return false;
         }
 
-        if (animal.IsReadyToHarvest) animal.Harvest(true);
         AnimalRecord record = animal.Record;
-        if (!data.animals.Remove(record)) return false;
+        if (pendingTakeOutIds.Contains(record.id) || !data.animals.Contains(record)) return false;
+
+        Inventory targetInventory = PlayerNetworkAvatar.GetLocalPlayerInventory() ?? Inventory.Instance;
+        if (targetInventory != null && targetInventory.AddItem(sp.liveItem, 1) == 0)
+        {
+            CompleteTakeOut(animal, record, sp, at, droppedToGround: false);
+            return true;
+        }
+
+        ItemDropSpawner spawner = ItemDropSpawner.Instance;
+        if (spawner == null)
+        {
+            RanchFeedback.Text(at, $"Túi đồ đã đầy và không thể thả {ShortName(sp.liveItem)} ra đất", RanchFeedback.Warn);
+            return false;
+        }
+
+        Vector3 dropOrigin = PlayerMovement.instance != null ? PlayerMovement.instance.transform.position : at;
+        bool isClientOnly = Unity.Netcode.NetworkManager.Singleton != null &&
+                            Unity.Netcode.NetworkManager.Singleton.IsListening &&
+                            !Unity.Netcode.NetworkManager.Singleton.IsServer &&
+                            !LocalAreaTransition.GetLocalAreaSceneAt(dropOrigin).IsValid();
+
+        if (!isClientOnly)
+        {
+            if (!spawner.TrySpawnLocalPlayerDrop(sp.liveItem, 1, dropOrigin))
+            {
+                RanchFeedback.Text(at, $"Túi đồ đã đầy và không thể thả {ShortName(sp.liveItem)} ra đất", RanchFeedback.Warn);
+                return false;
+            }
+
+            CompleteTakeOut(animal, record, sp, at, droppedToGround: true);
+            return true;
+        }
+
+        pendingTakeOutIds.Add(record.id);
+        bool dispatched = spawner.TrySpawnLocalPlayerDrop(
+            sp.liveItem,
+            1,
+            dropOrigin,
+            CropQuality.Normal,
+            success =>
+            {
+                pendingTakeOutIds.Remove(record.id);
+                if (!success)
+                {
+                    if (animal != null)
+                    {
+                        RanchFeedback.Text(animal.transform.position, $"Túi đồ đã đầy và không thể thả {ShortName(sp.liveItem)} ra đất", RanchFeedback.Warn);
+                    }
+                    return;
+                }
+
+                if (this == null || animal == null || !data.animals.Contains(record)) return;
+                CompleteTakeOut(animal, record, sp, animal.transform.position, droppedToGround: true);
+            },
+            transactionId: record.id,
+            transactionKind: 1);
+
+        if (!dispatched)
+        {
+            pendingTakeOutIds.Remove(record.id);
+            RanchFeedback.Text(at, $"Túi đồ đã đầy và không thể thả {ShortName(sp.liveItem)} ra đất", RanchFeedback.Warn);
+            return false;
+        }
+
+        return true;
+    }
+
+    internal static bool CanCompleteTakeOut(int animalId)
+    {
+        return Instance != null && Instance.CanCompleteTakeOutInternal(animalId);
+    }
+
+    internal static void NotifyOverflowDropSpawned(int animalId)
+    {
+        Instance?.CompleteTakeOutById(animalId);
+    }
+
+    private bool CanCompleteTakeOutInternal(int animalId)
+    {
+        EnsureInitialized();
+        if (!spawned.TryGetValue(animalId, out FarmAnimal animal) || animal == null || animal.Record == null)
+        {
+            return false;
+        }
+        return data.animals.Contains(animal.Record);
+    }
+
+    private void CompleteTakeOutById(int animalId)
+    {
+        if (!CanCompleteTakeOutInternal(animalId)) return;
+
+        FarmAnimal animal = spawned[animalId];
+        AnimalRecord record = animal.Record;
+        AnimalSpecies sp = animal.Species;
+        if (record == null || sp == null) return;
+        CompleteTakeOut(animal, record, sp, animal.transform.position, droppedToGround: true);
+    }
+
+    private void CompleteTakeOut(FarmAnimal animal, AnimalRecord record, AnimalSpecies sp, Vector3 at, bool droppedToGround)
+    {
+        if (animal.IsReadyToHarvest) animal.Harvest(true);
+        if (!data.animals.Remove(record)) return;
         spawned.Remove(record.id);
         // [MP-HOOK] BF-19: other players stop seeing a tamed animal that left the ranch.
         if (record.wasTamed) RanchVisibilityNetworkBridge.UnpublishLocalAnimal(record.id);
         Destroy(animal.gameObject);
 
-        GiveItem(sp.liveItem, 1, at);
         UpdateTroughs();
-        RanchFeedback.Text(at, $"Đã cho {ShortName(sp.liveItem)} vào túi\nBỏ vào thùng giao hàng để bán ({sp.liveItem.SellPrice}đ)", RanchFeedback.Good);
-        return true;
+        string deliveryMsg = droppedToGround
+            ? $"Túi đầy — đã thả {ShortName(sp.liveItem)} ra đất\nBỏ vào thùng giao hàng để bán ({sp.liveItem.SellPrice}đ)"
+            : $"Đã cho {ShortName(sp.liveItem)} vào túi\nBỏ vào thùng giao hàng để bán ({sp.liveItem.SellPrice}đ)";
+        RanchFeedback.Text(at, deliveryMsg, RanchFeedback.Good);
     }
 
     private ItemData HeldItem()
@@ -465,9 +569,13 @@ public class RanchManager : MonoBehaviour
     // Cho vật phẩm vào túi; túi đầy thì rơi ra đất cạnh con vật.
     public static void GiveItem(ItemData item, int amount, Vector3 at)
     {
-        int left = amount;
-        if (Inventory.Instance != null) left = Inventory.Instance.AddItem(item, amount);
-        if (left > 0 && ItemDropSpawner.Instance != null) ItemDropSpawner.Instance.SpawnDrop(item, left, at);
+        if (item == null || amount <= 0) return;
+        Inventory targetInventory = PlayerNetworkAvatar.GetLocalPlayerInventory() ?? Inventory.Instance;
+        int left = targetInventory != null ? targetInventory.AddItem(item, amount) : amount;
+        if (left > 0 && ItemDropSpawner.Instance != null)
+        {
+            ItemDropSpawner.Instance.TrySpawnLocalPlayerDrop(item, left, at);
+        }
     }
 
     // "Trứng Gà (Chicken Egg)" -> "Trứng Gà"

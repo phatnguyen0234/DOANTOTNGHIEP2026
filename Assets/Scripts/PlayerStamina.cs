@@ -9,7 +9,7 @@ using UnityEngine;
 /// Works offline (not spawned) for editor verification and legacy singleplayer paths.
 /// Legacy singleton bridge maintained for backward compatibility.
 /// </summary>
-public class PlayerStamina : NetworkBehaviour
+public partial class PlayerStamina : NetworkBehaviour
 {
     public enum StaminaState
     {
@@ -42,7 +42,9 @@ public class PlayerStamina : NetworkBehaviour
     public static event Action<StaminaState> OnStaminaStateChanged; // new name
 
     // Properties
-    public float MaxStamina => characterStats != null
+    public float MaxStamina => RemoteFoodStaminaLimit > 0f
+        ? RemoteFoodStaminaLimit
+        : characterStats != null
         ? Mathf.Max(1f, characterStats.GetValue(StatType.MaxStamina))
         : Mathf.Max(1f, maxStamina);
     public float CurrentStamina => _currentStamina.Value;
@@ -122,6 +124,8 @@ public class PlayerStamina : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        // [MP-HOOK] Forget the remote owner's food-adjusted limit for this session.
+        RemoteFoodStaminaLimit = 0f;
         _currentStamina.OnValueChanged -= OnCurrentStaminaChanged;
         _staminaState.OnValueChanged -= OnStaminaStateChangedInternal;
 

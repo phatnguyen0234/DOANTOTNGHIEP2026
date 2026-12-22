@@ -285,29 +285,43 @@ public class ShopManager : MonoBehaviour
             return;
         }
 
-        // Commit state changes
-        playerMoney.TrySpendMoney(itemToBuy.itemData.BuyPrice);
-
-        // [MP-HOOK] Route item grant through the local player's InventoryNetworkBridge so Client purchases replicate to Server.
         bool isNetListening = Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsListening;
-        InventoryNetworkBridge invBridge = isNetListening ? PlayerNetworkAvatar.LocalInstance?.InventoryNetworkBridge : null;
-        if (invBridge != null && invBridge.IsSpawned)
+        if (isNetListening)
         {
-            if (!invBridge.TryAddItemLocally(itemToBuy.itemData, 1))
+            if (CurrentShopNpc != null && ShopNetworkBridge.Instance != null && ShopNetworkBridge.Instance.IsSpawned)
             {
-                Debug.LogWarning($"[ShopManager] Failed to replicate purchased item '{itemToBuy.itemData.ItemID}' via InventoryNetworkBridge.");
+                ShopNetworkBridge.Instance.RequestBuyItem(
+                    CurrentShopNpc.NpcName,
+                    itemToBuy.cycleType,
+                    itemToBuy.itemData.ItemID);
             }
+            else
+            {
+                Debug.LogWarning("[ShopManager] Cannot purchase in multiplayer: ShopNetworkBridge is missing or not spawned.");
+                SFXManager.Instance?.PlayError();
+            }
+            return;
         }
-        else
+
+        // Offline / Singleplayer fallback: commit state changes locally.
+        if (!playerMoney.TrySpendMoney(itemToBuy.itemData.BuyPrice))
         {
-            playerInventory.TryAddItem(itemToBuy.itemData, 1);
+            SFXManager.Instance?.PlayError();
+            return;
         }
+
+        if (!playerInventory.TryAddItem(itemToBuy.itemData, 1))
+        {
+            playerMoney.AddMoney(itemToBuy.itemData.BuyPrice);
+            SFXManager.Instance?.PlayError();
+            return;
+        }
+
         if (!itemToBuy.IsUnlimited)
         {
             itemToBuy.stock--;
         }
 
-        // In Multiplayer: Broadcast updated stock to all clients via ClientRpc
         OnTransactionCompleted(index);
         // [SFX-HOOK] Play purchase sound after confirmed transaction (local buyer only).
         SFXManager.Instance?.PlayLocal(SFXId.ShopBuy);
@@ -316,6 +330,17 @@ public class ShopManager : MonoBehaviour
         if (CurrentShopNpc != null)
         {
             CurrentShopNpc.SyncObtainedMaterialsFromInventory();
+        }
+    }
+
+    public void RefreshOpenShopSlots()
+    {
+        for (int i = 0; i < activeUIElements.Count; i++)
+        {
+            if (activeUIElements[i] != null)
+            {
+                activeUIElements[i].RefreshUI();
+            }
         }
     }
 
